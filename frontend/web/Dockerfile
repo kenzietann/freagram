@@ -1,0 +1,17 @@
+# syntax=docker/dockerfile:1
+# Build context: repository root.
+
+FROM node:24-alpine AS build
+WORKDIR /repo
+ENV CI=true NX_DAEMON=false NX_TUI=false
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci
+COPY . .
+RUN npx nx build web --configuration=production
+
+# Unprivileged nginx: runs as a non-root user and listens on 8080.
+FROM nginxinc/nginx-unprivileged:1.29-alpine AS runtime
+COPY frontend/web/nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=build /repo/dist/frontend/web/browser /usr/share/nginx/html
+ENV API_UPSTREAM=api:3000
+EXPOSE 8080

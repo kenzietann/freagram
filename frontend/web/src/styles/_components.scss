@@ -1,0 +1,374 @@
+// Global building blocks. Kept as plain classes (not components) so native
+// elements — <button>, <a>, <input> — keep their built-in semantics.
+
+// --- Buttons ---------------------------------------------------------------
+.fg-btn {
+  --_bg: var(--fg-surface);
+  --_bg-hover: var(--fg-surface-2);
+  --_fg: var(--fg-text);
+  --_border: var(--fg-border-strong);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fg-space-2);
+  min-height: var(--fg-control-height);
+  padding: 0 var(--fg-space-3);
+  border: 1px solid var(--_border);
+  border-radius: var(--fg-radius-md);
+  background: var(--_bg);
+  color: var(--_fg);
+  font-size: var(--fg-text-md);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--fg-duration-fast) var(--fg-ease),
+    border-color var(--fg-duration-fast) var(--fg-ease),
+    color var(--fg-duration-fast) var(--fg-ease);
+
+  &:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--_bg-hover);
+    color: var(--_fg);
+  }
+
+  &:active:not(:disabled, [aria-disabled='true']) {
+    transform: translateY(0.5px);
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &--primary {
+    --_bg: var(--fg-primary);
+    --_bg-hover: var(--fg-primary-hover);
+    --_fg: var(--fg-on-primary);
+    --_border: transparent;
+  }
+
+  &--danger {
+    --_bg: var(--fg-danger);
+    --_bg-hover: var(--fg-danger-hover);
+    --_fg: var(--fg-on-danger);
+    --_border: transparent;
+  }
+
+  &--ghost {
+    --_bg: transparent;
+    --_border: transparent;
+    font-weight: 550;
+  }
+
+  &--danger-ghost {
+    --_bg: transparent;
+    --_bg-hover: var(--fg-danger-soft);
+    --_fg: var(--fg-danger);
+    --_border: transparent;
+  }
+
+  &--lg {
+    min-height: var(--fg-control-height-lg);
+    padding: 0 var(--fg-space-5);
+    font-size: var(--fg-text-lg);
+  }
+
+  &--block {
+    width: 100%;
+  }
+
+  // Square button holding a single icon. Always give it an aria-label.
+  &--icon {
+    width: var(--fg-control-height);
+    padding: 0;
+    flex: none;
+  }
+}
+
+// --- Form fields -----------------------------------------------------------
+.fg-field {
+  display: grid;
+  gap: var(--fg-space-1);
+
+  &__label {
+    font-size: var(--fg-text-sm);
+    font-weight: 600;
+    color: var(--fg-text);
+  }
+
+  &__hint {
+    font-size: var(--fg-text-sm);
+    color: var(--fg-text-muted);
+  }
+
+  &__error {
+    font-size: var(--fg-text-sm);
+    color: var(--fg-danger);
+  }
+}
+
+.fg-input,
+.fg-select,
+.fg-textarea {
+  width: 100%;
+  min-height: var(--fg-control-height);
+  padding: 0 var(--fg-space-3);
+  border: 1px solid var(--fg-border-input);
+  border-radius: var(--fg-radius-md);
+  background: var(--fg-surface);
+  color: var(--fg-text);
+  font-size: var(--fg-text-md);
+  transition: border-color var(--fg-duration-fast) var(--fg-ease);
+
+  &::placeholder {
+    color: var(--fg-text-subtle);
+  }
+
+  &:hover:not(:disabled) {
+    border-color: var(--fg-text-muted);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fg-focus-ring);
+    outline-offset: 0;
+    border-color: var(--fg-focus-ring);
+    border-radius: var(--fg-radius-md);
+  }
+
+  &:disabled {
+    background: var(--fg-surface-2);
+    color: var(--fg-text-muted);
+    cursor: not-allowed;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--fg-danger);
+  }
+}
+
+.fg-textarea {
+  padding: var(--fg-space-2) var(--fg-space-3);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+// --- Surfaces --------------------------------------------------------------
+.fg-card {
+  border: 1px solid var(--fg-border);
+  border-radius: var(--fg-radius-lg);
+  background: var(--fg-surface);
+}
+
+// --- Menus (cdkMenu) -------------------------------------------------------
+.fg-menu {
+  display: grid;
+  min-width: 13rem;
+  max-width: 20rem;
+  padding: var(--fg-space-1);
+  border: 1px solid var(--fg-border);
+  border-radius: var(--fg-radius-lg);
+  background: var(--fg-overlay);
+  box-shadow: var(--fg-shadow-overlay);
+  animation: fg-pop-in var(--fg-duration-fast) var(--fg-ease);
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: var(--fg-space-2);
+    width: 100%;
+    min-height: var(--fg-control-height);
+    padding: 0 var(--fg-space-2);
+    border-radius: var(--fg-radius-sm);
+    color: var(--fg-text);
+    font-size: var(--fg-text-md);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible,
+    &[aria-expanded='true'] {
+      background: var(--fg-surface-2);
+      color: var(--fg-text);
+      outline: none;
+    }
+
+    &[aria-checked='true'] {
+      color: var(--fg-primary);
+      font-weight: 600;
+    }
+
+    &[aria-disabled='true'],
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    &--danger {
+      color: var(--fg-danger);
+
+      &:hover,
+      &:focus-visible {
+        background: var(--fg-danger-soft);
+        color: var(--fg-danger);
+      }
+    }
+  }
+
+  &__shortcut {
+    margin-left: auto;
+    padding-left: var(--fg-space-4);
+    color: var(--fg-text-subtle);
+    font-size: var(--fg-text-xs);
+  }
+
+  &__separator {
+    height: 1px;
+    margin: var(--fg-space-1) calc(var(--fg-space-1) * -1);
+    background: var(--fg-border);
+  }
+
+  &__label {
+    padding: var(--fg-space-2) var(--fg-space-2) var(--fg-space-1);
+    color: var(--fg-text-subtle);
+    font-size: var(--fg-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+}
+
+// --- Dialogs (cdkDialog) ---------------------------------------------------
+.fg-dialog-backdrop {
+  background: var(--fg-scrim);
+}
+
+.fg-dialog-panel {
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+
+  &--wide {
+    width: min(56rem, calc(100vw - 2rem));
+  }
+}
+
+.fg-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 2rem);
+  border: 1px solid var(--fg-border);
+  border-radius: var(--fg-radius-xl);
+  background: var(--fg-overlay);
+  box-shadow: var(--fg-shadow-overlay);
+  animation: fg-pop-in var(--fg-duration) var(--fg-ease);
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--fg-space-4);
+    padding: var(--fg-space-5) var(--fg-space-5) 0;
+  }
+
+  &__title {
+    font-size: var(--fg-text-lg);
+  }
+
+  &__body {
+    display: grid;
+    gap: var(--fg-space-4);
+    padding: var(--fg-space-4) var(--fg-space-5);
+    overflow-y: auto;
+    color: var(--fg-text-muted);
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--fg-space-2);
+    padding: 0 var(--fg-space-5) var(--fg-space-5);
+  }
+}
+
+// --- Small pieces ----------------------------------------------------------
+.fg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fg-space-1);
+  padding: 0 var(--fg-space-2);
+  min-height: 1.375rem;
+  border-radius: var(--fg-radius-full);
+  background: var(--fg-surface-2);
+  color: var(--fg-text-muted);
+  font-size: var(--fg-text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+
+  &--primary {
+    background: var(--fg-primary-soft);
+    color: var(--fg-primary-hover);
+  }
+
+  &--danger {
+    background: var(--fg-danger-soft);
+    color: var(--fg-danger);
+  }
+}
+
+:root[data-theme='dark'] .fg-badge--primary {
+  color: var(--fg-primary);
+}
+
+.fg-notice {
+  display: flex;
+  gap: var(--fg-space-3);
+  padding: var(--fg-space-3) var(--fg-space-4);
+  border: 1px solid var(--fg-border);
+  border-left-width: 3px;
+  border-radius: var(--fg-radius-md);
+  background: var(--fg-surface);
+  color: var(--fg-text);
+  font-size: var(--fg-text-md);
+
+  &--danger {
+    border-left-color: var(--fg-danger);
+    background: var(--fg-danger-soft);
+  }
+
+  &--success {
+    border-left-color: var(--fg-success);
+    background: var(--fg-success-soft);
+  }
+
+  &--info {
+    border-left-color: var(--fg-primary);
+    background: var(--fg-primary-soft);
+  }
+}
+
+.fg-spinner {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: fg-spin 0.7s linear infinite;
+}
+
+@keyframes fg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fg-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}

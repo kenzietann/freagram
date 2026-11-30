@@ -1,0 +1,132 @@
+html {
+  font-family: var(--fg-font-sans);
+  font-size: 100%;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--fg-bg);
+  color: var(--fg-text);
+  font-size: var(--fg-text-md);
+  transition:
+    background-color var(--fg-duration) var(--fg-ease),
+    color var(--fg-duration) var(--fg-ease);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--fg-font-mono);
+  font-size: 0.925em;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0 0.35em;
+  border: 1px solid var(--fg-border-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--fg-radius-sm);
+  background: var(--fg-surface-2);
+  color: var(--fg-text-muted);
+  font-size: var(--fg-text-xs);
+  line-height: 1.5;
+  text-align: center;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--fg-primary) 28%, transparent);
+}
+
+// One focus style everywhere, only for keyboard users.
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--fg-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--fg-radius-sm);
+}
+
+a {
+  color: var(--fg-primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    color: var(--fg-primary-hover);
+  }
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--fg-border);
+  margin: 0;
+}
+
+// Thin, theme-aware scrollbars.
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--fg-border-strong) transparent;
+}
+
+.fg-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.fg-skip-link {
+  position: fixed;
+  top: var(--fg-space-2);
+  left: var(--fg-space-2);
+  z-index: var(--fg-z-toast);
+  padding: var(--fg-space-2) var(--fg-space-4);
+  border-radius: var(--fg-radius-md);
+  background: var(--fg-primary);
+  color: var(--fg-on-primary);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: none;
+    color: var(--fg-on-primary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

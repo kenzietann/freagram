@@ -1,0 +1,171 @@
+// Freagram design tokens.
+//
+// Every colour in the app comes from these custom properties — components
+// never use raw hex values. Text tokens are checked for WCAG AA (4.5:1) on
+// every surface they are used on; control borders for 3:1.
+
+:root {
+  // --- Typography ---------------------------------------------------------
+  --fg-font-sans:
+    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system,
+    'Segoe UI', Roboto, sans-serif;
+  --fg-font-mono:
+    'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo,
+    Consolas, monospace;
+
+  --fg-text-xs: 0.75rem; // 12px — meta labels, never body copy
+  --fg-text-sm: 0.8125rem; // 13px
+  --fg-text-md: 0.875rem; // 14px — default UI text
+  --fg-text-lg: 1rem; // 16px
+  --fg-text-xl: 1.25rem; // 20px
+  --fg-text-2xl: 1.625rem; // 26px
+  --fg-text-3xl: 2.25rem; // 36px
+
+  // --- Spacing (4px grid) -------------------------------------------------
+  --fg-space-1: 0.25rem;
+  --fg-space-2: 0.5rem;
+  --fg-space-3: 0.75rem;
+  --fg-space-4: 1rem;
+  --fg-space-5: 1.25rem;
+  --fg-space-6: 1.5rem;
+  --fg-space-8: 2rem;
+  --fg-space-10: 2.5rem;
+  --fg-space-12: 3rem;
+  --fg-space-16: 4rem;
+
+  // --- Shape --------------------------------------------------------------
+  --fg-radius-sm: 4px;
+  --fg-radius-md: 6px;
+  --fg-radius-lg: 10px;
+  --fg-radius-xl: 14px;
+  --fg-radius-full: 999px;
+
+  // --- Sizing -------------------------------------------------------------
+  --fg-control-height: 2rem; // 32px with a fine pointer
+  --fg-control-height-lg: 2.5rem;
+  --fg-topbar-height: 3.25rem;
+
+  // --- Motion -------------------------------------------------------------
+  --fg-duration-fast: 120ms;
+  --fg-duration: 180ms;
+  --fg-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  // --- Layers -------------------------------------------------------------
+  --fg-z-sticky: 10;
+  --fg-z-overlay: 1000;
+  --fg-z-toast: 1100;
+}
+
+// Larger hit targets on touch devices (44px minimum).
+@media (pointer: coarse) {
+  :root {
+    --fg-control-height: 2.75rem;
+    --fg-control-height-lg: 3rem;
+  }
+}
+
+@mixin light-theme {
+  color-scheme: light;
+
+  --fg-bg: #f4f6f6;
+  --fg-surface: #ffffff;
+  --fg-surface-2: #edf1f1;
+  --fg-surface-3: #e1e8e8;
+  --fg-overlay: #ffffff;
+  --fg-scrim: rgb(14 31 31 / 45%);
+
+  --fg-border: #d7dede;
+  --fg-border-strong: #a9b7b7;
+  --fg-border-input: #7f9191;
+
+  --fg-text: #0e1f1f;
+  --fg-text-muted: #465a5a;
+  --fg-text-subtle: #5a6e6e;
+
+  --fg-primary: #0f766e;
+  --fg-primary-hover: #115e59;
+  --fg-primary-soft: #d7f2ee;
+  --fg-on-primary: #ffffff;
+
+  --fg-accent: #c2410c;
+  --fg-accent-soft: #ffedd5;
+
+  --fg-danger: #b42318;
+  --fg-danger-hover: #912018;
+  --fg-danger-soft: #fee4e2;
+  --fg-on-danger: #ffffff;
+
+  --fg-success: #067647;
+  --fg-success-soft: #dcfae6;
+  --fg-warning: #a15c07;
+  --fg-warning-soft: #fef0c7;
+
+  --fg-focus-ring: #0f766e;
+  --fg-canvas: #f8fafa;
+  --fg-canvas-dot: #c3cece;
+
+  --fg-shadow-overlay:
+    0 12px 32px rgb(14 31 31 / 14%), 0 2px 6px rgb(14 31 31 / 8%);
+  --fg-shadow-raised: 0 1px 2px rgb(14 31 31 / 8%);
+}
+
+@mixin dark-theme {
+  color-scheme: dark;
+
+  --fg-bg: #0a1111;
+  --fg-surface: #111a1a;
+  --fg-surface-2: #182424;
+  --fg-surface-3: #213030;
+  --fg-overlay: #162121;
+  --fg-scrim: rgb(0 0 0 / 60%);
+
+  --fg-border: #263636;
+  --fg-border-strong: #4a6060;
+  --fg-border-input: #566c6c;
+
+  --fg-text: #e6eeee;
+  --fg-text-muted: #a3b5b5;
+  --fg-text-subtle: #869a9a;
+
+  --fg-primary: #2dd4bf;
+  --fg-primary-hover: #5eead4;
+  --fg-primary-soft: #113631;
+  --fg-on-primary: #04201d;
+
+  --fg-accent: #fb923c;
+  --fg-accent-soft: #3a2010;
+
+  --fg-danger: #f97066;
+  --fg-danger-hover: #fda29b;
+  --fg-danger-soft: #3b1512;
+  --fg-on-danger: #2a0a07;
+
+  --fg-success: #47cd89;
+  --fg-success-soft: #0f2e1f;
+  --fg-warning: #fdb022;
+  --fg-warning-soft: #33250a;
+
+  --fg-focus-ring: #2dd4bf;
+  --fg-canvas: #0d1616;
+  --fg-canvas-dot: #2a3b3b;
+
+  --fg-shadow-overlay:
+    0 16px 40px rgb(0 0 0 / 55%), 0 0 0 1px rgb(255 255 255 / 4%);
+  --fg-shadow-raised: 0 1px 2px rgb(0 0 0 / 40%);
+}
+
+// `data-theme` is set before first paint by /theme-init.js and kept in sync
+// by ThemeService. Without JavaScript the OS preference applies.
+:root {
+  @include light-theme;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark-theme;
+  }
+}
+
+:root[data-theme='dark'] {
+  @include dark-theme;
+}

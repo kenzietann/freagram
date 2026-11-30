@@ -1,0 +1,213 @@
+import type { OAuthProvider } from '@freagram/shared';
+import { z } from 'zod';
+
+const DEV_JWT_SECRET_PLACEHOLDER = 'dev-only-secret-change-me-0123456789abcdef';
+
+const optionalUrl = z.url().optional();
+
+const OAUTH_ENDPOINT_KEYS = [
+  'GOOGLE_AUTHORIZATION_URL',
+  'GOOGLE_TOKEN_URL',
+  'GOOGLE_USERINFO_URL',
+  'GITHUB_AUTHORIZATION_URL',
+  'GITHUB_TOKEN_URL',
+  'GITHUB_USER_URL',
+  'GITHUB_EMAILS_URL',
+] as const;
+
+/**
+ * Every environment variable the API reads is declared here. Nothing else in
+ * the codebase should touch `process.env` directly — inject {@link AppConfig}.
+ */
+export const envSchema = z.object({
+  NODE_ENV: z
+    .enum(['development', 'test', 'production'])
+    .default('development'),
+  API_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  API_HOST: z.string().min(1).default('0.0.0.0'),
+  /** Public origin of the web app, e.g. https://freagram.example.com */
+  APP_URL: z.url().default('http://localhost:4200'),
+  /** Number of reverse proxies in front of the API (for correct client IPs). */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(10).default(0),
+
+  DATABASE_URL: z
+    .string()
+    .min(1, 'DATABASE_URL is required')
+    .refine(
+      (value) => /^postgres(ql)?:\/\//.test(value),
+      'DATABASE_URL must be a postgres:// connection string',
+    ),
+  DB_SSL: z.stringbool().default(false),
+  DB_RUN_MIGRATIONS: z.stringbool().default(false),
+  DB_POOL_SIZE: z.coerce.number().int().min(1).max(200).default(10),
+
+  /** Signs access tokens, CSRF tokens and OAuth state. */
+  JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
+  ACCESS_TOKEN_TTL_SECONDS: z.coerce
+    .number()
+    .int()
+    .min(60)
+    .max(3600)
+    .default(900),
+  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+  /** Only disable for plain-http local development in browsers that need it. */
+  COOKIE_SECURE: z.stringbool().default(true),
+
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  GITHUB_CLIENT_ID: z.string().optional(),
+  GITHUB_CLIENT_SECRET: z.string().optional(),
+
+  // Endpoint overrides: used by the test suites to point the real Passport
+  // strategies at a mock provider (and usable for GitHub Enterprise).
+  GOOGLE_AUTHORIZATION_URL: optionalUrl,
+  GOOGLE_TOKEN_URL: optionalUrl,
+  GOOGLE_USERINFO_URL: optionalUrl,
+  GITHUB_AUTHORIZATION_URL: optionalUrl,
+  GITHUB_TOKEN_URL: optionalUrl,
+  GITHUB_USER_URL: optionalUrl,
+  GITHUB_EMAILS_URL: optionalUrl,
+
+  RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(600),
+  RATE_LIMIT_AUTH_PER_MINUTE: z.coerce.number().int().min(1).default(30),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+export interface OAuthProviderConfig {
+  clientId: string;
+  clientSecret: string;
+  callbackUrl: string;
+  authorizationUrl?: string;
+  tokenUrl?: string;
+  userProfileUrl?: string;
+  userEmailUrl?: string;
+}
+
+export class AppConfig {
+  readonly nodeEnv: Env['NODE_ENV'];
+  readonly isProduction: boolean;
+  readonly isTest: boolean;
+  readonly port: number;
+  readonly host: string;
+  readonly appUrl: string;
+  readonly trustProxyHops: number;
+  readonly database: {
+    readonly url: string;
+    readonly ssl: boolean;
+    readonly runMigrations: boolean;
+    readonly poolSize: number;
+  };
+  readonly auth: {
+    readonly jwtSecret: string;
+    readonly accessTokenTtlSeconds: number;
+    readonly refreshTokenTtlSeconds: number;
+    readonly cookieSecure: boolean;
+  };
+  readonly oauth: Readonly<Partial<Record<OAuthProvider, OAuthProviderConfig>>>;
+  readonly rateLimit: {
+    readonly perMinute: number;
+    readonly authPerMinute: number;
+  };
+
+  constructor(env: Env) {
+    this.nodeEnv = env.NODE_ENV;
+    this.isProduction = env.NODE_ENV === 'production';
+    this.isTest = env.NODE_ENV === 'test';
+    this.port = env.API_PORT;
+    this.host = env.API_HOST;
+    this.appUrl = env.APP_URL.replace(/\/+$/, '');
+    this.trustProxyHops = env.TRUST_PROXY_HOPS;
+    this.database = {
+      url: env.DATABASE_URL,
+      ssl: env.DB_SSL,
+      runMigrations: env.DB_RUN_MIGRATIONS,
+      poolSize: env.DB_POOL_SIZE,
+    };
+    this.auth = {
+      jwtSecret: env.JWT_SECRET,
+      accessTokenTtlSeconds: env.ACCESS_TOKEN_TTL_SECONDS,
+      refreshTokenTtlSeconds: env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60,
+      cookieSecure: env.COOKIE_SECURE,
+    };
+
+    const oauth: Partial<Record<OAuthProvider, OAuthProviderConfig>> = {};
+    if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
+      oauth.google = {
+        clientId: env.GOOGLE_CLIENT_ID,
+        clientSecret: env.GOOGLE_CLIENT_SECRET,
+        callbackUrl: `${this.appUrl}/api/auth/google/callback`,
+        authorizationUrl: env.GOOGLE_AUTHORIZATION_URL,
+        tokenUrl: env.GOOGLE_TOKEN_URL,
+        userProfileUrl: env.GOOGLE_USERINFO_URL,
+      };
+    }
+    if (env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET) {
+      oauth.github = {
+        clientId: env.GITHUB_CLIENT_ID,
+        clientSecret: env.GITHUB_CLIENT_SECRET,
+        callbackUrl: `${this.appUrl}/api/auth/github/callback`,
+        authorizationUrl: env.GITHUB_AUTHORIZATION_URL,
+        tokenUrl: env.GITHUB_TOKEN_URL,
+        userProfileUrl: env.GITHUB_USER_URL,
+        userEmailUrl: env.GITHUB_EMAILS_URL,
+      };
+    }
+    this.oauth = oauth;
+
+    this.rateLimit = {
+      perMinute: env.RATE_LIMIT_PER_MINUTE,
+      authPerMinute: env.RATE_LIMIT_AUTH_PER_MINUTE,
+    };
+  }
+
+  get enabledOAuthProviders(): OAuthProvider[] {
+    return (Object.keys(this.oauth) as OAuthProvider[]).sort();
+  }
+
+  /**
+   * Parses and validates the environment. Throws a readable error that lists
+   * every invalid variable by name (values are never echoed back).
+   */
+  static fromEnv(source: Record<string, string | undefined> = process.env) {
+    // Treat `KEY=` in a .env file the same as the key being absent.
+    const cleaned: Record<string, string | undefined> = {};
+    for (const [key, value] of Object.entries(source)) {
+      cleaned[key] = value === '' ? undefined : value;
+    }
+
+    const parsed = envSchema.safeParse(cleaned);
+    if (!parsed.success) {
+      const problems = parsed.error.issues
+        .map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`)
+        .join('\n');
+      throw new Error(`Invalid environment configuration:\n${problems}`);
+    }
+
+    const env = parsed.data;
+    if (env.NODE_ENV === 'production') {
+      // The endpoint overrides exist for tests and self-hosted providers. A
+      // plain-http provider in production would leak authorization codes
+      // (and usually means the development mock was left switched on).
+      const insecure = OAUTH_ENDPOINT_KEYS.filter((key) =>
+        env[key]?.startsWith('http://'),
+      );
+      if (insecure.length > 0) {
+        throw new Error(
+          'Invalid environment configuration:\n' +
+            insecure
+              .map((key) => `  - ${key}: must use https in production`)
+              .join('\n'),
+        );
+      }
+      if (env.JWT_SECRET === DEV_JWT_SECRET_PLACEHOLDER) {
+        throw new Error(
+          'Invalid environment configuration:\n' +
+            '  - JWT_SECRET: still set to the development placeholder; ' +
+            'generate one with `openssl rand -base64 48`',
+        );
+      }
+    }
+    return new AppConfig(env);
+  }
+}

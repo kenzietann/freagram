@@ -1,0 +1,194 @@
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--fg-border);
+  border-radius: var(--fg-radius-lg);
+  background: var(--fg-surface);
+  overflow: hidden;
+  transition: border-color var(--fg-duration-fast) var(--fg-ease);
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--fg-border-strong);
+  }
+}
+
+// --- Preview (grid only): the first lines of the source on the canvas grid ----
+.preview {
+  position: relative;
+  height: 8.5rem;
+  border-bottom: 1px solid var(--fg-border);
+  background-color: var(--fg-canvas);
+  background-image: radial-gradient(var(--fg-canvas-dot) 1px, transparent 1px);
+  background-size: 16px 16px;
+  overflow: hidden;
+}
+
+.preview__code {
+  margin: 0;
+  padding: var(--fg-space-3);
+  color: var(--fg-text-muted);
+  font-family: var(--fg-font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  white-space: pre;
+  // Fade out instead of cutting lines mid-glyph.
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+.preview__kind {
+  position: absolute;
+  top: var(--fg-space-2);
+  right: var(--fg-space-2);
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--fg-border);
+  border-radius: var(--fg-radius-sm);
+  background: var(--fg-surface);
+  color: var(--fg-primary);
+}
+
+// --- Body --------------------------------------------------------------------
+.body {
+  display: flex;
+  align-items: center;
+  gap: var(--fg-space-2);
+  min-width: 0;
+  padding: var(--fg-space-3);
+}
+
+.kind-icon {
+  display: none;
+  flex: none;
+  color: var(--fg-primary);
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  color: var(--fg-text);
+  font-weight: 650;
+  overflow: hidden;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  // Makes the whole card clickable while keeping one real link for
+  // keyboards and screen readers.
+  &--link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--fg-radius-lg);
+  }
+
+  &--link:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--fg-focus-ring);
+      outline-offset: -2px;
+    }
+  }
+}
+
+.meta {
+  display: flex;
+  gap: 0.25em;
+  color: var(--fg-text-muted);
+  font-size: var(--fg-text-sm);
+  overflow: hidden;
+  white-space: nowrap;
+
+  > * {
+    flex: none;
+  }
+}
+
+.meta__warning {
+  color: var(--fg-warning);
+}
+
+.folder {
+  display: none;
+  align-items: center;
+  gap: var(--fg-space-1);
+  max-width: 10rem;
+  color: var(--fg-text-muted);
+  font-size: var(--fg-text-sm);
+}
+
+.folder__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Sits above the stretched link so the buttons stay clickable.
+.actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+.star {
+  color: var(--fg-text-subtle);
+
+  &.is-on {
+    color: var(--fg-accent);
+
+    ::ng-deep svg {
+      fill: currentColor;
+    }
+  }
+}
+
+:host(.is-trashed) .preview {
+  opacity: 0.6;
+}
+
+// --- List layout -----------------------------------------------------------------
+:host(.is-list) {
+  flex-direction: row;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: none;
+
+  &:hover,
+  &:focus-within {
+    background: var(--fg-surface-2);
+  }
+
+  .preview {
+    display: none;
+  }
+
+  .body {
+    flex: 1;
+    gap: var(--fg-space-3);
+    padding: var(--fg-space-2) var(--fg-space-3);
+  }
+
+  .kind-icon {
+    display: inline-flex;
+  }
+
+  .folder {
+    display: inline-flex;
+  }
+
+  .title--link::after {
+    border-radius: 0;
+  }
+}

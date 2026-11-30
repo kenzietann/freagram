@@ -1,0 +1,113 @@
+# Freagram — local "production-like" stack and the reference deployment.
+#
+#   cp .env.example .env
+#   docker compose up --build        ->  http://localhost:8080
+#
+# Only `web` publishes a port. `renderer` lives on an internal network with no
+# route to the internet and is reachable by `api` alone.
+name: freagram
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-freagram}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-freagram}
+      POSTGRES_DB: ${POSTGRES_DB:-freagram}
+    ports:
+      # Loopback only: lets `npm run dev:api` on the host use this database.
+      - '127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [data]
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      API_PORT: '3000'
+      API_HOST: 0.0.0.0
+      # Public origin of the deployment. Separate from APP_URL so one .env works
+      # for both `npm run dev` (port 4200) and this stack.
+      APP_URL: ${COMPOSE_APP_URL:-http://localhost:${WEB_PORT:-8080}}
+      TRUST_PROXY_HOPS: '1'
+      DATABASE_URL: postgres://${POSTGRES_USER:-freagram}:${POSTGRES_PASSWORD:-freagram}@postgres:5432/${POSTGRES_DB:-freagram}
+      DB_RUN_MIGRATIONS: 'true'
+      RENDERER_URL: http://renderer:3100
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (openssl rand -hex 32)}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-600}
+      RATE_LIMIT_AUTH_PER_MINUTE: ${RATE_LIMIT_AUTH_PER_MINUTE:-30}
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks: [edge, data, render]
+
+  renderer:
+    build:
+      context: .
+      dockerfile: backend/renderer/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      RENDERER_PORT: '3100'
+      RENDERER_HOST: 0.0.0.0
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3100/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    # No published ports and an internal-only network: not reachable from the
+    # host or the internet, and it cannot make outbound requests either.
+    networks: [render]
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      API_UPSTREAM: api:3000
+    ports:
+      - '${WEB_PORT:-8080}:8080'
+    networks: [edge]
+
+networks:
+  edge:
+  data:
+  render:
+    internal: true
+
+volumes:
+  pgdata:

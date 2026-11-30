@@ -1,0 +1,115 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+} from '@angular/core';
+import { Title } from '@angular/platform-browser';
+import { RouterLink } from '@angular/router';
+import {
+  ChevronRight,
+  Folder,
+  Inbox,
+  LayoutGrid,
+  LayoutList,
+  Plus,
+  Search,
+  SearchX,
+  Star,
+  Trash2,
+} from 'lucide';
+import { Icon } from '../../core/ui/icon';
+import {
+  type DashboardView,
+  DashboardStore,
+  SORT_OPTIONS,
+  type SortOption,
+} from './dashboard.store';
+import { DiagramCard } from './diagram-card';
+import { FolderSidebar } from './folder-sidebar';
+
+export type DashboardViewKind = DashboardView['kind'];
+
+const VIEW_TITLES: Record<Exclude<DashboardViewKind, 'folder'>, string> = {
+  all: 'All diagrams',
+  favorites: 'Favourites',
+  trash: 'Trash',
+};
+
+/** The home of a signed-in user: their diagrams, folders, favourites, trash. */
+@Component({
+  selector: 'fg-dashboard-page',
+  imports: [RouterLink, Icon, DiagramCard, FolderSidebar],
+  providers: [DashboardStore],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './dashboard.page.html',
+  styleUrl: './dashboard.page.scss',
+})
+export class DashboardPage {
+  /** From the route's `data`. */
+  readonly viewKind = input<DashboardViewKind>('all');
+  /** From the `/folder/:folderId` route parameter. */
+  readonly folderId = input<string>();
+
+  protected readonly store = inject(DashboardStore);
+  protected readonly sortOptions = SORT_OPTIONS;
+  protected readonly icons = {
+    search: Search,
+    grid: LayoutGrid,
+    list: LayoutList,
+    plus: Plus,
+    folder: Folder,
+    chevron: ChevronRight,
+    empty: Inbox,
+    noResults: SearchX,
+    star: Star,
+    trash: Trash2,
+  };
+  protected readonly skeletons = Array.from({ length: 8 }, (_, index) => index);
+
+  protected readonly title = computed(() => {
+    const view = this.store.view();
+    if (view.kind !== 'folder') return VIEW_TITLES[view.kind];
+    return this.store.breadcrumbs().at(-1)?.name ?? 'Folder';
+  });
+
+  protected readonly countLabel = computed(() => {
+    const total = this.store.total();
+    return `${total} ${total === 1 ? 'diagram' : 'diagrams'}`;
+  });
+
+  /** The folder in the URL no longer exists (deleted, or a stale link). */
+  protected readonly folderMissing = computed(() => {
+    const view = this.store.view();
+    return (
+      view.kind === 'folder' &&
+      this.store.folders().length > 0 &&
+      !this.store.foldersById().has(view.folderId)
+    );
+  });
+
+  constructor() {
+    const documentTitle = inject(Title);
+    // The route title cannot know a folder's name; set it once it is loaded.
+    effect(() => {
+      if (this.store.view().kind === 'folder') {
+        documentTitle.setTitle(`${this.title()} — Freagram`);
+      }
+    });
+    effect(() => {
+      const kind = this.viewKind();
+      const folderId = this.folderId();
+      this.store.show(
+        kind === 'folder' && folderId
+          ? { kind, folderId }
+          : { kind: kind === 'folder' ? 'all' : kind },
+      );
+    });
+  }
+
+  protected setSort(value: string): void {
+    this.store.setSort(value as SortOption);
+  }
+}

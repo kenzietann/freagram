@@ -1,0 +1,257 @@
+import type { DiagramLayout, DiagramTheme } from './diagram';
+import { MAX_DIAGRAM_BYTES } from './limits';
+
+/** What the UI and the renderer need to know about a diagram theme. */
+export interface DiagramThemeMeta {
+  id: DiagramTheme;
+  label: string;
+  /** Dark themes are drawn on a dark surface (canvas and solid exports). */
+  dark: boolean;
+  /** Surface colour the theme is designed for. */
+  background: string;
+  /** The Mermaid theme to select. */
+  mermaidTheme: string;
+  /** Overrides on top of Mermaid's `base` theme (Freagram's own themes). */
+  themeVariables?: Readonly<Record<string, string | boolean>>;
+  /** Node fill, node border and line colour, for the theme picker. */
+  swatch: readonly [fill: string, border: string, line: string];
+}
+
+const LIGHT = '#ffffff';
+
+export const DIAGRAM_THEME_META: Readonly<
+  Record<DiagramTheme, DiagramThemeMeta>
+> = {
+  // --- Built into Mermaid ---------------------------------------------------
+  default: {
+    id: 'default',
+    label: 'Default',
+    dark: false,
+    background: LIGHT,
+    mermaidTheme: 'default',
+    swatch: ['#ececff', '#9370db', '#333333'],
+  },
+  neutral: {
+    id: 'neutral',
+    label: 'Neutral',
+    dark: false,
+    background: LIGHT,
+    mermaidTheme: 'neutral',
+    swatch: ['#eeeeee', '#999999', '#666666'],
+  },
+  dark: {
+    id: 'dark',
+    label: 'Dark',
+    dark: true,
+    background: '#1b1b1f',
+    mermaidTheme: 'dark',
+    swatch: ['#1f2020', '#cccccc', '#d3d3d3'],
+  },
+  forest: {
+    id: 'forest',
+    label: 'Forest',
+    dark: false,
+    background: LIGHT,
+    mermaidTheme: 'forest',
+    swatch: ['#cde498', '#13540c', '#008000'],
+  },
+  neo: {
+    id: 'neo',
+    label: 'Neo',
+    dark: false,
+    background: LIGHT,
+    mermaidTheme: 'neo',
+    swatch: ['#ffffff', '#000000', '#000000'],
+  },
+  'neo-dark': {
+    id: 'neo-dark',
+    label: 'Neo dark',
+    dark: true,
+    background: '#1b1b1f',
+    mermaidTheme: 'neo-dark',
+    swatch: ['#1f2020', '#ffffff', '#ffffff'],
+  },
+  redux: {
+    id: 'redux',
+    label: 'Redux',
+    dark: false,
+    background: LIGHT,
+    mermaidTheme: 'redux',
+    swatch: ['#ffffff', '#28253d', '#28253d'],
+  },
+  'redux-dark': {
+    id: 'redux-dark',
+    label: 'Redux dark',
+    dark: true,
+    background: '#1b1b1f',
+    mermaidTheme: 'redux-dark',
+    swatch: ['#1f1f24', '#ffffff', '#ffffff'],
+  },
+  'redux-color': {
+    id: 'redux-color',
+    label: 'Redux colour',
+    dark: false,
+    background: LIGHT,
+    mermaidTheme: 'redux-color',
+    swatch: ['#f1ecff', '#7c5cff', '#28253d'],
+  },
+  'redux-dark-color': {
+    id: 'redux-dark-color',
+    label: 'Redux dark colour',
+    dark: true,
+    background: '#1b1b1f',
+    mermaidTheme: 'redux-dark-color',
+    swatch: ['#2a2540', '#a48dff', '#ffffff'],
+  },
+
+  // --- Freagram's own (Mermaid `base` + variables) ---------------------------
+  tidewater: {
+    id: 'tidewater',
+    label: 'Tidewater',
+    dark: false,
+    background: LIGHT,
+    mermaidTheme: 'base',
+    themeVariables: {
+      darkMode: false,
+      background: LIGHT,
+      primaryColor: '#d7f2ee',
+      primaryTextColor: '#0e1f1f',
+      primaryBorderColor: '#0f766e',
+      lineColor: '#465a5a',
+      secondaryColor: '#ffedd5',
+      secondaryBorderColor: '#c2410c',
+      secondaryTextColor: '#3b1d0f',
+      tertiaryColor: '#edf1f1',
+      tertiaryBorderColor: '#a9b7b7',
+      tertiaryTextColor: '#0e1f1f',
+      noteBkgColor: '#fef0c7',
+      noteBorderColor: '#a15c07',
+      noteTextColor: '#0e1f1f',
+    },
+    swatch: ['#d7f2ee', '#0f766e', '#465a5a'],
+  },
+  blueprint: {
+    id: 'blueprint',
+    label: 'Blueprint',
+    dark: true,
+    background: '#0b1b33',
+    mermaidTheme: 'base',
+    themeVariables: {
+      darkMode: true,
+      background: '#0b1b33',
+      primaryColor: '#12305a',
+      primaryTextColor: '#e6f0ff',
+      primaryBorderColor: '#5cc8ff',
+      lineColor: '#8fd3ff',
+      secondaryColor: '#1a3f73',
+      secondaryBorderColor: '#5cc8ff',
+      secondaryTextColor: '#e6f0ff',
+      tertiaryColor: '#0f2647',
+      tertiaryBorderColor: '#3d6ea8',
+      tertiaryTextColor: '#e6f0ff',
+      noteBkgColor: '#1a3f73',
+      noteBorderColor: '#8fd3ff',
+      noteTextColor: '#e6f0ff',
+    },
+    swatch: ['#12305a', '#5cc8ff', '#8fd3ff'],
+  },
+  ember: {
+    id: 'ember',
+    label: 'Ember',
+    dark: false,
+    background: '#fffaf5',
+    mermaidTheme: 'base',
+    themeVariables: {
+      darkMode: false,
+      background: '#fffaf5',
+      primaryColor: '#ffe8d6',
+      primaryTextColor: '#3b1d0f',
+      primaryBorderColor: '#c2410c',
+      lineColor: '#7c4a2d',
+      secondaryColor: '#fde68a',
+      secondaryBorderColor: '#a15c07',
+      secondaryTextColor: '#3b1d0f',
+      tertiaryColor: '#fff1e6',
+      tertiaryBorderColor: '#e0a37e',
+      tertiaryTextColor: '#3b1d0f',
+      noteBkgColor: '#fde68a',
+      noteBorderColor: '#a15c07',
+      noteTextColor: '#3b1d0f',
+    },
+    swatch: ['#ffe8d6', '#c2410c', '#7c4a2d'],
+  },
+  graphite: {
+    id: 'graphite',
+    label: 'Graphite',
+    dark: true,
+    background: '#17191c',
+    mermaidTheme: 'base',
+    themeVariables: {
+      darkMode: true,
+      background: '#17191c',
+      primaryColor: '#2a2e33',
+      primaryTextColor: '#f1f3f5',
+      primaryBorderColor: '#8b949e',
+      lineColor: '#adb5bd',
+      secondaryColor: '#343a40',
+      secondaryBorderColor: '#8b949e',
+      secondaryTextColor: '#f1f3f5',
+      tertiaryColor: '#212529',
+      tertiaryBorderColor: '#495057',
+      tertiaryTextColor: '#f1f3f5',
+      noteBkgColor: '#343a40',
+      noteBorderColor: '#adb5bd',
+      noteTextColor: '#f1f3f5',
+    },
+    swatch: ['#2a2e33', '#8b949e', '#adb5bd'],
+  },
+};
+
+export function themeMeta(theme: DiagramTheme): DiagramThemeMeta {
+  return DIAGRAM_THEME_META[theme] ?? DIAGRAM_THEME_META.default;
+}
+
+/** Font stack used for diagram text, in the browser and in the renderer. */
+export const DIAGRAM_FONT_FAMILY =
+  '"Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+/**
+ * Diagrams larger than this many edges are refused by Mermaid; raised from
+ * its default of 500 because Freagram places no product limit on size.
+ */
+export const MAX_DIAGRAM_EDGES = 10_000;
+
+export interface MermaidRenderOptions {
+  theme: DiagramTheme;
+  layout: DiagramLayout;
+  fontFamily?: string;
+}
+
+/**
+ * The Mermaid configuration for rendering a diagram — identical in the web
+ * app and in the server-side renderer, so both produce the same picture.
+ *
+ * `securityLevel: 'strict'` is non-negotiable: it makes Mermaid encode HTML
+ * in labels and disables click handlers. Mermaid treats it (and the size
+ * limits) as "secure" keys, so diagram source cannot override them.
+ */
+export function buildMermaidConfig(
+  options: MermaidRenderOptions,
+): Record<string, unknown> {
+  const meta = themeMeta(options.theme);
+  const fontFamily = options.fontFamily ?? DIAGRAM_FONT_FAMILY;
+  return {
+    startOnLoad: false,
+    securityLevel: 'strict',
+    // Never draw Mermaid's own "syntax error" graphic into the page; errors
+    // are reported through the API and shown by our UI.
+    suppressErrorRendering: true,
+    maxTextSize: MAX_DIAGRAM_BYTES,
+    maxEdges: MAX_DIAGRAM_EDGES,
+    theme: meta.mermaidTheme,
+    darkMode: meta.dark,
+    layout: options.layout,
+    fontFamily,
+    themeVariables: { ...(meta.themeVariables ?? {}), fontFamily },
+  };
+}

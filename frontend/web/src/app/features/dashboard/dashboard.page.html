@@ -1,0 +1,243 @@
+<div class="dashboard">
+  <aside class="dashboard__sidebar" aria-label="Folders and views">
+    <fg-folder-sidebar />
+  </aside>
+
+  <section class="dashboard__main" aria-labelledby="dashboard-title">
+    <header class="header">
+      <div class="header__heading">
+        @if (store.breadcrumbs().length > 0) {
+        <nav class="crumbs" aria-label="Folder path">
+          <a routerLink="/">All diagrams</a>
+          @for (crumb of store.breadcrumbs(); track crumb.id; let last = $last)
+          {
+          <fg-icon [icon]="icons.chevron" [size]="12" />
+          @if (last) {
+          <span aria-current="page">{{ crumb.name }}</span>
+          } @else {
+          <a [routerLink]="['/folder', crumb.id]">{{ crumb.name }}</a>
+          } }
+        </nav>
+        }
+        <h1 class="header__title" id="dashboard-title">{{ title() }}</h1>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <fg-icon [icon]="icons.search" />
+          <label class="fg-visually-hidden" for="diagram-search"
+            >Search diagrams by title or content</label
+          >
+          <input
+            id="diagram-search"
+            class="fg-input"
+            type="search"
+            placeholder="Search title or content"
+            autocomplete="off"
+            [value]="store.searchInput()"
+            (input)="store.searchInput.set($any($event.target).value)"
+          />
+        </div>
+
+        <label class="fg-visually-hidden" for="diagram-sort">Sort by</label>
+        <select
+          id="diagram-sort"
+          class="fg-select sort"
+          [value]="store.sort()"
+          (change)="setSort($any($event.target).value)"
+        >
+          @for (option of sortOptions; track option.value) {
+          <option
+            [value]="option.value"
+            [selected]="option.value === store.sort()"
+          >
+            {{ option.label }}
+          </option>
+          }
+        </select>
+
+        <div class="layout-toggle" role="group" aria-label="Layout">
+          <button
+            type="button"
+            class="fg-btn fg-btn--ghost fg-btn--icon"
+            [class.is-on]="store.layout() === 'grid'"
+            [attr.aria-pressed]="store.layout() === 'grid'"
+            aria-label="Grid view"
+            title="Grid view"
+            (click)="store.setLayout('grid')"
+          >
+            <fg-icon [icon]="icons.grid" />
+          </button>
+          <button
+            type="button"
+            class="fg-btn fg-btn--ghost fg-btn--icon"
+            [class.is-on]="store.layout() === 'list'"
+            [attr.aria-pressed]="store.layout() === 'list'"
+            aria-label="List view"
+            title="List view"
+            (click)="store.setLayout('list')"
+          >
+            <fg-icon [icon]="icons.list" />
+          </button>
+        </div>
+
+        @if (store.isTrash() && store.total() > 0) {
+        <button
+          type="button"
+          class="fg-btn fg-btn--danger-ghost"
+          (click)="store.emptyTrash()"
+        >
+          Empty trash
+        </button>
+        }
+      </div>
+    </header>
+
+    @if (store.isTrash()) {
+    <p class="banner">
+      <fg-icon [icon]="icons.trash" />
+      Diagrams in the trash can be restored for 30 days. After that they are
+      deleted for good.
+    </p>
+    } @if (!store.isSearching() && store.subfolders().length > 0) {
+    <ul class="subfolders" role="list" aria-label="Sub-folders">
+      @for (folder of store.subfolders(); track folder.id) {
+      <li>
+        <a class="subfolder" [routerLink]="['/folder', folder.id]">
+          <fg-icon [icon]="icons.folder" />
+          <span class="subfolder__name">{{ folder.name }}</span>
+          <span class="subfolder__count">{{ folder.diagramCount }}</span>
+        </a>
+      </li>
+      }
+    </ul>
+    }
+
+    <!-- Announces the outcome of loading and searching to screen readers. -->
+    <p class="fg-visually-hidden" role="status" aria-live="polite">
+      @if (store.status() === 'ready') { {{ countLabel() }}{{
+      store.isSearching() ? ' found' : '' }} }
+    </p>
+
+    @switch (store.status()) { @case ('loading') {
+    <ul
+      class="items"
+      [class.items--list]="store.layout() === 'list'"
+      role="list"
+      aria-busy="true"
+      aria-label="Loading diagrams"
+    >
+      @for (index of skeletons; track index) {
+      <li class="skeleton" aria-hidden="true"></li>
+      }
+    </ul>
+    } @case ('error') {
+    <div class="fg-notice fg-notice--danger" role="alert">
+      <span>
+        {{ store.errorMessage() }}
+        <button type="button" class="link-button" (click)="store.reload()">
+          Try again
+        </button>
+      </span>
+    </div>
+    } @default { @if (folderMissing()) {
+    <div class="empty">
+      <span class="empty__icon"
+        ><fg-icon [icon]="icons.folder" [size]="28"
+      /></span>
+      <h2>This folder does not exist</h2>
+      <p>It may have been deleted. Its diagrams, if any, are in the trash.</p>
+      <a class="fg-btn" routerLink="/">Back to all diagrams</a>
+    </div>
+    } @else if (store.items().length === 0) {
+    <div class="empty">
+      @if (store.isSearching()) {
+      <span class="empty__icon"
+        ><fg-icon [icon]="icons.noResults" [size]="28"
+      /></span>
+      <h2>No matches</h2>
+      <p>
+        Nothing here matches “{{ store.search() }}”. Search looks at titles and
+        at the Mermaid source.
+      </p>
+      <button type="button" class="fg-btn" (click)="store.searchInput.set('')">
+        Clear search
+      </button>
+      } @else { @switch (store.view().kind) { @case ('trash') {
+      <span class="empty__icon"
+        ><fg-icon [icon]="icons.trash" [size]="28"
+      /></span>
+      <h2>The trash is empty</h2>
+      <p>
+        Diagrams you delete stay here for 30 days before they are removed for
+        good.
+      </p>
+      } @case ('favorites') {
+      <span class="empty__icon"
+        ><fg-icon [icon]="icons.star" [size]="28"
+      /></span>
+      <h2>No favourites yet</h2>
+      <p>Star the diagrams you come back to and they will be collected here.</p>
+      } @case ('folder') {
+      <span class="empty__icon"
+        ><fg-icon [icon]="icons.folder" [size]="28"
+      /></span>
+      <h2>This folder is empty</h2>
+      <p>Create a diagram here, or drag one onto the folder in the sidebar.</p>
+      <button
+        type="button"
+        class="fg-btn fg-btn--primary"
+        [disabled]="store.creating()"
+        (click)="store.newDiagram()"
+      >
+        <fg-icon [icon]="icons.plus" /> New diagram
+      </button>
+      } @default {
+      <span class="empty__icon"
+        ><fg-icon [icon]="icons.empty" [size]="28"
+      /></span>
+      <h2>Create your first diagram</h2>
+      <p>
+        Write Mermaid, watch it render, share it. Start blank or from one of the
+        templates.
+      </p>
+      <button
+        type="button"
+        class="fg-btn fg-btn--primary"
+        [disabled]="store.creating()"
+        (click)="store.newDiagram()"
+      >
+        <fg-icon [icon]="icons.plus" /> New diagram
+      </button>
+      } } }
+    </div>
+    } @else {
+    <ul
+      class="items"
+      [class.items--list]="store.layout() === 'list'"
+      role="list"
+      [attr.aria-label]="title()"
+    >
+      @for (diagram of store.items(); track diagram.id) {
+      <li><fg-diagram-card [diagram]="diagram" [layout]="store.layout()" /></li>
+      }
+    </ul>
+
+    <footer class="footer">
+      <span>Showing {{ store.items().length }} of {{ countLabel() }}</span>
+      @if (store.hasMore()) {
+      <button
+        type="button"
+        class="fg-btn"
+        [disabled]="store.loadingMore()"
+        (click)="store.loadMore()"
+      >
+        @if (store.loadingMore()) {
+        <span class="fg-spinner" aria-hidden="true"></span>
+        } Load more
+      </button>
+      }
+    </footer>
+    } } }
+  </section>
+</div>

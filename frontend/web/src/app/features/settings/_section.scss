@@ -1,0 +1,32 @@
+// Shared layout for one settings section.
+@mixin section {
+  :host {
+    display: grid;
+    gap: var(--fg-space-5);
+  }
+
+  .section__header {
+    display: grid;
+    gap: var(--fg-space-1);
+  }
+
+  .section__title {
+    font-size: var(--fg-text-xl);
+  }
+
+  .section__lead {
+    color: var(--fg-text-muted);
+  }
+
+  .section__card {
+    display: grid;
+    gap: var(--fg-space-5);
+    padding: var(--fg-space-5);
+  }
+
+  .section__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--fg-space-3);
+  }
+}

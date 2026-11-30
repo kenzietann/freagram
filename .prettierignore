@@ -1,0 +1,10 @@
+# Add files here to ignore them from prettier formatting
+/dist
+/coverage
+/.nx
+/tmp
+package-lock.json
+.angular
+playwright-report
+test-results
+*.md

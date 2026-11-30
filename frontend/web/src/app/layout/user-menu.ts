@@ -1,0 +1,162 @@
+import {
+  CdkMenu,
+  CdkMenuGroup,
+  CdkMenuItem,
+  CdkMenuItemRadio,
+  CdkMenuTrigger,
+} from '@angular/cdk/menu';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { LogOut, Monitor, Moon, Settings, Sun } from 'lucide';
+import { AuthService } from '../core/auth/auth.service';
+import {
+  type ThemePreference,
+  ThemeService,
+} from '../core/theme/theme.service';
+import { Avatar } from '../core/ui/avatar';
+import { Icon } from '../core/ui/icon';
+
+@Component({
+  selector: 'fg-user-menu',
+  imports: [
+    Avatar,
+    Icon,
+    CdkMenu,
+    CdkMenuGroup,
+    CdkMenuItem,
+    CdkMenuItemRadio,
+    CdkMenuTrigger,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    @if (auth.user(); as user) {
+      <button
+        type="button"
+        class="trigger"
+        [cdkMenuTriggerFor]="menu"
+        [attr.aria-label]="'Account menu for ' + user.name"
+      >
+        <fg-avatar [name]="user.name" [src]="user.avatarUrl" [size]="28" />
+      </button>
+
+      <ng-template #menu>
+        <div class="fg-menu" cdkMenu>
+          <div class="identity">
+            <fg-avatar [name]="user.name" [src]="user.avatarUrl" [size]="36" />
+            <div class="identity__text">
+              <span class="identity__name">{{ user.name }}</span>
+              <span class="identity__email">{{ user.email }}</span>
+            </div>
+          </div>
+          <div class="fg-menu__separator" role="separator"></div>
+
+          <button
+            type="button"
+            class="fg-menu__item"
+            cdkMenuItem
+            (cdkMenuItemTriggered)="openSettings()"
+          >
+            <fg-icon [icon]="icons.settings" />
+            Settings
+          </button>
+
+          <div class="fg-menu__separator" role="separator"></div>
+          <div class="fg-menu__label" id="user-menu-theme">Theme</div>
+          <div cdkMenuGroup aria-labelledby="user-menu-theme">
+            @for (option of themeOptions; track option.value) {
+              <button
+                type="button"
+                class="fg-menu__item"
+                cdkMenuItemRadio
+                [cdkMenuItemChecked]="theme.preference() === option.value"
+                (cdkMenuItemTriggered)="theme.set(option.value)"
+              >
+                <fg-icon [icon]="option.icon" />
+                {{ option.label }}
+              </button>
+            }
+          </div>
+
+          <div class="fg-menu__separator" role="separator"></div>
+          <button
+            type="button"
+            class="fg-menu__item"
+            cdkMenuItem
+            (cdkMenuItemTriggered)="auth.signOut()"
+          >
+            <fg-icon [icon]="icons.signOut" />
+            Sign out
+          </button>
+        </div>
+      </ng-template>
+    }
+  `,
+  styles: `
+    .trigger {
+      display: grid;
+      place-items: center;
+      width: var(--fg-control-height);
+      height: var(--fg-control-height);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: box-shadow var(--fg-duration-fast) var(--fg-ease);
+
+      &:hover,
+      &[aria-expanded='true'] {
+        box-shadow: 0 0 0 3px var(--fg-surface-3);
+      }
+
+      &:focus-visible {
+        border-radius: 50%;
+      }
+    }
+
+    .identity {
+      display: flex;
+      align-items: center;
+      gap: var(--fg-space-3);
+      padding: var(--fg-space-2);
+      min-width: 0;
+    }
+
+    .identity__text {
+      display: grid;
+      min-width: 0;
+    }
+
+    .identity__name {
+      font-weight: 650;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .identity__email {
+      color: var(--fg-text-muted);
+      font-size: var(--fg-text-sm);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  `,
+})
+export class UserMenu {
+  protected readonly auth = inject(AuthService);
+  protected readonly theme = inject(ThemeService);
+  private readonly router = inject(Router);
+
+  protected readonly icons = { settings: Settings, signOut: LogOut };
+  protected readonly themeOptions: ReadonlyArray<{
+    value: ThemePreference;
+    label: string;
+    icon: typeof Sun;
+  }> = [
+    { value: 'light', label: 'Light', icon: Sun },
+    { value: 'dark', label: 'Dark', icon: Moon },
+    { value: 'system', label: 'System', icon: Monitor },
+  ];
+
+  protected openSettings(): void {
+    void this.router.navigate(['/settings']);
+  }
+}

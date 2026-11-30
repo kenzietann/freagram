@@ -1,0 +1,106 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import {
+  DIAGRAM_KIND_LABELS,
+  type DiagramSummaryDto,
+  TRASH_RETENTION_DAYS,
+} from '@freagram/shared';
+import {
+  Copy,
+  Ellipsis,
+  ExternalLink,
+  Folder,
+  FolderInput,
+  Pencil,
+  RotateCcw,
+  Star,
+  Trash2,
+} from 'lucide';
+import { Icon } from '../../core/ui/icon';
+import { KIND_ICONS } from '../../core/ui/kind-icon';
+import { TimeAgoPipe } from '../../core/ui/time-ago.pipe';
+import {
+  DIAGRAM_DRAG_TYPE,
+  type DashboardLayout,
+  DashboardStore,
+} from './dashboard.store';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** One diagram in the dashboard, as a card (grid) or a row (list). */
+@Component({
+  selector: 'fg-diagram-card',
+  imports: [
+    RouterLink,
+    Icon,
+    TimeAgoPipe,
+    CdkMenu,
+    CdkMenuItem,
+    CdkMenuTrigger,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[class.is-list]': 'layout() === "list"',
+    '[class.is-trashed]': 'trashed()',
+    '[attr.draggable]': 'trashed() ? null : "true"',
+    '(dragstart)': 'onDragStart($event)',
+  },
+  templateUrl: './diagram-card.html',
+  styleUrl: './diagram-card.scss',
+})
+export class DiagramCard {
+  readonly diagram = input.required<DiagramSummaryDto>();
+  readonly layout = input<DashboardLayout>('grid');
+
+  protected readonly store = inject(DashboardStore);
+  private readonly router = inject(Router);
+
+  protected readonly icons = {
+    star: Star,
+    more: Ellipsis,
+    open: ExternalLink,
+    rename: Pencil,
+    duplicate: Copy,
+    move: FolderInput,
+    trash: Trash2,
+    restore: RotateCcw,
+    folder: Folder,
+  };
+
+  protected readonly trashed = computed(
+    () => this.diagram().deletedAt !== null,
+  );
+  protected readonly kindIcon = computed(() => KIND_ICONS[this.diagram().kind]);
+  protected readonly kindLabel = computed(
+    () => DIAGRAM_KIND_LABELS[this.diagram().kind],
+  );
+  protected readonly folderName = computed(() =>
+    this.store.folderName(this.diagram().folderId),
+  );
+  /** Whole days before a trashed diagram is purged. */
+  protected readonly daysLeft = computed(() => {
+    const deletedAt = this.diagram().deletedAt;
+    if (!deletedAt) return null;
+    const purgeAt =
+      new Date(deletedAt).getTime() + TRASH_RETENTION_DAYS * DAY_MS;
+    return Math.max(0, Math.ceil((purgeAt - Date.now()) / DAY_MS));
+  });
+
+  protected open(): void {
+    void this.router.navigate(['/d', this.diagram().id]);
+  }
+
+  protected onDragStart(event: DragEvent): void {
+    if (this.trashed() || !event.dataTransfer) return;
+    event.dataTransfer.setData(DIAGRAM_DRAG_TYPE, this.diagram().id);
+    event.dataTransfer.setData('text/plain', this.diagram().title);
+    event.dataTransfer.effectAllowed = 'move';
+  }
+}

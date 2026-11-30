@@ -1,0 +1,100 @@
+{
+  "name": "web",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "fg",
+  "sourceRoot": "frontend/web/src",
+  "tags": ["scope:web", "type:app"],
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/frontend/web",
+        "browser": "frontend/web/src/main.ts",
+        "tsConfig": "frontend/web/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "frontend/web/public"
+          }
+        ],
+        "styles": [
+          "node_modules/@fontsource-variable/plus-jakarta-sans/index.css",
+          "node_modules/@fontsource-variable/jetbrains-mono/index.css",
+          "node_modules/@angular/cdk/overlay-prebuilt.css",
+          "frontend/web/src/styles.scss"
+        ]
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "8kb",
+              "maximumError": "16kb"
+            }
+          ],
+          "outputHashing": "all"
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        }
+      }
+    },
+    "serve": {
+      "continuous": true,
+      "readyWhen": {
+        "signal": true
+      },
+      "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "development",
+      "configurations": {
+        "production": {
+          "buildTarget": "web:build:production"
+        },
+        "development": {
+          "buildTarget": "web:build:development"
+        },
+        "e2e": {
+          "buildTarget": "web:build:development",
+          "port": 4201,
+          "proxyConfig": "frontend/web/proxy.e2e.conf.json"
+        }
+      },
+      "options": {
+        "proxyConfig": "frontend/web/proxy.conf.json",
+        "port": 4200
+      }
+    },
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "watch": false
+      }
+    },
+    "serve-static": {
+      "continuous": true,
+      "readyWhen": {
+        "signal": true
+      },
+      "dependsOn": ["build"],
+      "executor": "@nx/web:file-server",
+      "options": {
+        "buildTarget": "web:build",
+        "port": 4200,
+        "staticFilePath": "dist/frontend/web/browser",
+        "spa": true
+      }
+    }
+  }
+}

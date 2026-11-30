@@ -1,0 +1,15 @@
+node_modules
+dist
+tmp
+coverage
+.nx
+.angular
+.git
+.github
+.vscode
+.env
+.env.*
+!.env.example
+playwright-report
+test-results
+**/*.log

@@ -1,0 +1,127 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import {
+  type AuthProvidersDto,
+  CSRF_COOKIE_NAME,
+  type MeDto,
+  type OAuthProvider,
+  type UserDto,
+} from '@freagram/shared';
+import { firstValueFrom } from 'rxjs';
+
+type AuthState =
+  | { status: 'loading' }
+  | { status: 'anonymous' }
+  | { status: 'authenticated'; me: MeDto };
+
+const REFRESH_LOCK = 'freagram.session-refresh';
+
+function hasCookie(name: string): boolean {
+  return document.cookie
+    .split(';')
+    .some((part) => part.trim().startsWith(`${name}=`));
+}
+
+/**
+ * Who is signed in. The session itself lives in httpOnly cookies that
+ * JavaScript cannot read; this service only mirrors what `/api/v1/me` says.
+ */
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+
+  private readonly state = signal<AuthState>({ status: 'loading' });
+  private refreshInFlight: Promise<boolean> | null = null;
+
+  readonly me = computed(() => {
+    const state = this.state();
+    return state.status === 'authenticated' ? state.me : null;
+  });
+  readonly user = computed(() => this.me()?.user ?? null);
+  readonly isAuthenticated = computed(
+    () => this.state().status === 'authenticated',
+  );
+
+  /** Loads the current session, if any. Runs once before the first route. */
+  async load(): Promise<void> {
+    try {
+      const me = await firstValueFrom(this.http.get<MeDto>('/api/v1/me'));
+      this.state.set({ status: 'authenticated', me });
+    } catch {
+      this.state.set({ status: 'anonymous' });
+    }
+  }
+
+  providers(): Promise<OAuthProvider[]> {
+    return firstValueFrom(
+      this.http.get<AuthProvidersDto>('/api/auth/providers'),
+    ).then((body) => body.providers);
+  }
+
+  /** Reflects a profile change without another round trip. */
+  setUser(user: UserDto): void {
+    const me = this.me();
+    if (me) this.state.set({ status: 'authenticated', me: { ...me, user } });
+  }
+
+  /**
+   * Exchanges the refresh cookie for a new access cookie.
+   *
+   * Single-flight within a tab, and serialised across tabs with the Web
+   * Locks API so that two tabs never present the same refresh token at once.
+   */
+  refreshSession(): Promise<boolean> {
+    this.refreshInFlight ??= this.runRefresh().finally(() => {
+      this.refreshInFlight = null;
+    });
+    return this.refreshInFlight;
+  }
+
+  async signOut(): Promise<void> {
+    try {
+      await firstValueFrom(this.http.post('/api/auth/logout', null));
+    } catch {
+      // Signing out locally must always work, even offline.
+    }
+    this.state.set({ status: 'anonymous' });
+    await this.router.navigate(['/login']);
+  }
+
+  /** The session could not be renewed: forget it and ask to sign in again. */
+  async sessionExpired(): Promise<void> {
+    if (!this.isAuthenticated()) return;
+    this.state.set({ status: 'anonymous' });
+    await this.router.navigate(['/login'], {
+      queryParams: { returnTo: this.router.url, reason: 'expired' },
+    });
+  }
+
+  /** After the account is deleted there is no session left to end. */
+  async accountDeleted(): Promise<void> {
+    this.state.set({ status: 'anonymous' });
+    await this.router.navigate(['/login'], {
+      queryParams: { reason: 'deleted' },
+    });
+  }
+
+  private async runRefresh(): Promise<boolean> {
+    // The CSRF cookie lives exactly as long as the refresh cookie. Without
+    // it there is no session to renew, so do not bother the server.
+    if (!hasCookie(CSRF_COOKIE_NAME)) return false;
+
+    const attempt = async (): Promise<boolean> => {
+      try {
+        await firstValueFrom(this.http.post('/api/auth/refresh', null));
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    if (typeof navigator !== 'undefined' && navigator.locks) {
+      return navigator.locks.request(REFRESH_LOCK, attempt);
+    }
+    return attempt();
+  }
+}

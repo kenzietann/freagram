@@ -1,0 +1,172 @@
+<button
+  type="button"
+  class="fg-btn fg-btn--primary fg-btn--block new"
+  [disabled]="store.creating()"
+  (click)="store.newDiagram()"
+>
+  <fg-icon [icon]="icons.plus" />
+  New diagram
+</button>
+
+<nav class="views" aria-label="Diagram views">
+  <a
+    class="row"
+    routerLink="/"
+    routerLinkActive="is-active"
+    [routerLinkActiveOptions]="{ exact: true }"
+    ariaCurrentWhenActive="page"
+  >
+    <fg-icon [icon]="icons.all" />
+    <span class="row__label">All diagrams</span>
+  </a>
+  <a
+    class="row"
+    routerLink="/favorites"
+    routerLinkActive="is-active"
+    ariaCurrentWhenActive="page"
+  >
+    <fg-icon [icon]="icons.star" />
+    <span class="row__label">Favourites</span>
+  </a>
+  <a
+    class="row"
+    routerLink="/trash"
+    routerLinkActive="is-active"
+    ariaCurrentWhenActive="page"
+  >
+    <fg-icon [icon]="icons.trash" />
+    <span class="row__label">Trash</span>
+  </a>
+</nav>
+
+<section class="folders" aria-labelledby="folders-heading">
+  <header class="folders__header">
+    <h2 class="folders__title" id="folders-heading">Folders</h2>
+    <button
+      type="button"
+      class="fg-btn fg-btn--ghost fg-btn--icon"
+      aria-label="New folder"
+      title="New folder"
+      (click)="store.newFolder(null)"
+    >
+      <fg-icon [icon]="icons.newFolder" />
+    </button>
+  </header>
+
+  @if (store.tree().length === 0) {
+  <p class="folders__empty">
+    No folders yet. Create one to organise your diagrams.
+  </p>
+  } @else {
+  <ul class="tree" role="list">
+    <ng-container
+      *ngTemplateOutlet="branch; context: { $implicit: store.tree() }"
+    />
+  </ul>
+  }
+</section>
+
+<ng-template #branch let-nodes>
+  @for (node of nodes; track node.folder.id) {
+  <li>
+    <div
+      class="row row--folder"
+      [class.is-drop-target]="dropTarget() === node.folder.id"
+      [style.padding-inline-start.rem]="0.25 + node.depth * 0.875"
+      (dragover)="onDragOver($event, node.folder.id)"
+      (dragleave)="onDragLeave(node.folder.id)"
+      (drop)="onDrop($event, node.folder.id)"
+    >
+      @if (node.children.length > 0) {
+      <button
+        type="button"
+        class="twisty"
+        [class.is-open]="expanded().has(node.folder.id)"
+        [attr.aria-expanded]="expanded().has(node.folder.id)"
+        [attr.aria-label]="(expanded().has(node.folder.id) ? 'Collapse ' : 'Expand ') + node.folder.name"
+        (click)="toggle(node.folder.id)"
+      >
+        <fg-icon [icon]="icons.chevron" [size]="14" />
+      </button>
+      } @else {
+      <span class="twisty twisty--spacer"></span>
+      }
+
+      <a
+        class="row__link"
+        [routerLink]="['/folder', node.folder.id]"
+        routerLinkActive="is-active"
+        ariaCurrentWhenActive="page"
+      >
+        <fg-icon [icon]="icons.folder" />
+        <span class="row__label">{{ node.folder.name }}</span>
+      </a>
+
+      @if (node.folder.diagramCount > 0) {
+      <span
+        class="row__count"
+        [attr.aria-label]="node.folder.diagramCount + ' diagrams'"
+      >
+        {{ node.folder.diagramCount }}
+      </span>
+      }
+
+      <button
+        type="button"
+        class="fg-btn fg-btn--ghost fg-btn--icon row__menu"
+        [cdkMenuTriggerFor]="folderMenu"
+        [cdkMenuTriggerData]="{ $implicit: node.folder }"
+        [attr.aria-label]="'Actions for folder ' + node.folder.name"
+      >
+        <fg-icon [icon]="icons.more" />
+      </button>
+    </div>
+
+    @if (node.children.length > 0 && expanded().has(node.folder.id)) {
+    <ul class="tree" role="list">
+      <ng-container
+        *ngTemplateOutlet="branch; context: { $implicit: node.children }"
+      />
+    </ul>
+    }
+  </li>
+  }
+</ng-template>
+
+<ng-template #folderMenu let-folder>
+  <div class="fg-menu" cdkMenu>
+    <button
+      type="button"
+      class="fg-menu__item"
+      cdkMenuItem
+      (cdkMenuItemTriggered)="newSubfolder(folder)"
+    >
+      <fg-icon [icon]="icons.newFolder" /> New folder inside…
+    </button>
+    <button
+      type="button"
+      class="fg-menu__item"
+      cdkMenuItem
+      (cdkMenuItemTriggered)="store.renameFolder(folder)"
+    >
+      <fg-icon [icon]="icons.rename" /> Rename…
+    </button>
+    <button
+      type="button"
+      class="fg-menu__item"
+      cdkMenuItem
+      (cdkMenuItemTriggered)="store.moveFolder(folder)"
+    >
+      <fg-icon [icon]="icons.move" /> Move to…
+    </button>
+    <div class="fg-menu__separator" role="separator"></div>
+    <button
+      type="button"
+      class="fg-menu__item fg-menu__item--danger"
+      cdkMenuItem
+      (cdkMenuItemTriggered)="store.deleteFolder(folder)"
+    >
+      <fg-icon [icon]="icons.trash" /> Delete folder…
+    </button>
+  </div>
+</ng-template>
