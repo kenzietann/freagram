@@ -22,6 +22,8 @@
           }
         ],
         "styles": [
+          "node_modules/@fontsource-variable/sofia-sans/index.css",
+          "node_modules/@fontsource-variable/sofia-sans-extra-condensed/index.css",
           "node_modules/@fontsource-variable/plus-jakarta-sans/index.css",
           "node_modules/@fontsource-variable/jetbrains-mono/index.css",
           "node_modules/@angular/cdk/overlay-prebuilt.css",

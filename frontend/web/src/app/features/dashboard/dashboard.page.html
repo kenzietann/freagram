@@ -213,8 +213,10 @@
           <ul
             class="items"
             [class.items--list]="store.layout() === 'list'"
+            [class.is-refreshing]="store.refreshing()"
             role="list"
             [attr.aria-label]="title()"
+            [attr.aria-busy]="store.refreshing() ? 'true' : null"
           >
             @for (diagram of store.items(); track diagram.id) {
               <li><fg-diagram-card [diagram]="diagram" [layout]="store.layout()" /></li>

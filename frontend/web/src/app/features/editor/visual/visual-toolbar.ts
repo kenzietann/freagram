@@ -280,7 +280,7 @@ import { VisualEditor } from './visual-editor';
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
-      transition: background-color 120ms ease;
+      transition: background-color var(--fg-duration-fast) var(--fg-ease);
 
       &:hover:not(:disabled),
       &[aria-expanded='true'] {

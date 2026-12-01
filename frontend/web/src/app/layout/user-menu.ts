@@ -103,7 +103,9 @@ import { Icon } from '../core/ui/icon';
 
       &:hover,
       &[aria-expanded='true'] {
-        box-shadow: 0 0 0 3px var(--fg-surface-3);
+        box-shadow:
+          0 0 0 2px var(--fg-surface),
+          0 0 0 4px var(--fg-rule);
       }
 
       &:focus-visible {

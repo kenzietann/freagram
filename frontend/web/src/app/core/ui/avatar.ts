@@ -6,13 +6,30 @@ import {
   signal,
 } from '@angular/core';
 
-/** A stable hue per person, so the fallback avatar is recognisable. */
+/** The blue ink of the app, and how far a person's shade of it may differ. */
+const INK_HUE = 224;
+const INK_RANGE = 22;
+
+/**
+ * A stable shade per person, so the fallback avatar is recognisable. It stays
+ * within the blue ink of the app: a little towards indigo for some, lighter
+ * or darker for others (see `lightnessFor`).
+ */
 function hueFor(seed: string): number {
   let hash = 0;
   for (let index = 0; index < seed.length; index++) {
     hash = (hash * 31 + seed.charCodeAt(index)) | 0;
   }
-  return Math.abs(hash) % 360;
+  return INK_HUE + (Math.abs(hash) % INK_RANGE);
+}
+
+/** How dark the ink is, per person: 30 to 42 %, always enough for white. */
+function lightnessFor(seed: string): number {
+  let hash = 7;
+  for (let index = 0; index < seed.length; index++) {
+    hash = (hash * 17 + seed.charCodeAt(index)) | 0;
+  }
+  return 30 + (Math.abs(hash) % 13);
 }
 
 export function initialsOf(name: string): string {
@@ -35,6 +52,7 @@ export function initialsOf(name: string): string {
     'aria-hidden': 'true',
     '[style.--_size.px]': 'size()',
     '[style.--_hue]': 'hue()',
+    '[style.--_ink.%]': 'ink()',
   },
   template: `
     @if (showImage()) {
@@ -64,9 +82,9 @@ export function initialsOf(name: string): string {
       height: var(--_size);
       border-radius: 50%;
       overflow: hidden;
-      // Dark enough for white initials on every hue (yellows are the
-      // brightest: at this lightness they still give more than 4.5 : 1).
-      background: hsl(var(--_hue) 45% 30%);
+      // Dark enough for white initials in every shade it can take (more
+      // than 7 : 1 at the lightest).
+      background: hsl(var(--_hue) 58% var(--_ink, 36%));
       color: #fff;
       font-size: calc(var(--_size) * 0.4);
       font-weight: 600;
@@ -90,4 +108,5 @@ export class Avatar {
   protected readonly showImage = computed(() => !!this.src() && !this.failed());
   protected readonly initials = computed(() => initialsOf(this.name()));
   protected readonly hue = computed(() => hueFor(this.name()));
+  protected readonly ink = computed(() => lightnessFor(this.name()));
 }

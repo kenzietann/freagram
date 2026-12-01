@@ -1,25 +1,40 @@
 // Freagram design tokens.
 //
-// Every colour in the app comes from these custom properties — components
+// The world is an engineering drawing set. The light theme is a blueline
+// print (ultramarine ink on cool drafting film), the dark theme the same
+// drawing as a blueprint (pale lines on navy). There are four inks and no
+// fifth: ink blue for structure and action, redline red for change and
+// danger, highlighter yellow for what is new or selected, graphite for
+// drafts and secondary text. More tones come from tints of those four.
+//
+// Every colour in the app comes from these custom properties: components
 // never use raw hex values. Text tokens are checked for WCAG AA (4.5:1) on
 // every surface they are used on; control borders for 3:1.
 
 :root {
   // --- Typography ---------------------------------------------------------
+  // Sofia Sans descends from DIN, the lettering of technical drawings.
   --fg-font-sans:
-    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system,
-    'Segoe UI', Roboto, sans-serif;
+    'Sofia Sans Variable', 'Sofia Sans', 'DIN Alternate', system-ui,
+    -apple-system, 'Segoe UI', Roboto, sans-serif;
+  // Display and lettering: page titles, the homepage, title-block cells.
+  --fg-font-display:
+    'Sofia Sans Extra Condensed Variable', 'Sofia Sans Extra Condensed',
+    'DIN Condensed', 'Arial Narrow', sans-serif;
+  // Code, measured data, and the small capital lettering of title-block
+  // cells, tabs and sheet marks (see .fg-lettering).
   --fg-font-mono:
     'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo,
     Consolas, monospace;
 
   --fg-text-xs: 0.75rem; // 12px — meta labels, never body copy
   --fg-text-sm: 0.8125rem; // 13px
-  --fg-text-md: 0.875rem; // 14px — default UI text
-  --fg-text-lg: 1rem; // 16px
-  --fg-text-xl: 1.25rem; // 20px
-  --fg-text-2xl: 1.625rem; // 26px
-  --fg-text-3xl: 2.25rem; // 36px
+  --fg-text-md: 0.9375rem; // 15px — default UI text
+  --fg-text-lg: 1.0625rem; // 17px
+  --fg-text-xl: 1.3125rem; // 21px
+  --fg-text-2xl: 1.75rem; // 28px
+  --fg-text-3xl: 2.5rem; // 40px
+  --fg-text-4xl: 3.5rem; // 56px
 
   // --- Spacing (4px grid) -------------------------------------------------
   --fg-space-1: 0.25rem;
@@ -32,13 +47,18 @@
   --fg-space-10: 2.5rem;
   --fg-space-12: 3rem;
   --fg-space-16: 4rem;
+  --fg-space-20: 5rem;
+  --fg-space-24: 6rem;
 
   // --- Shape --------------------------------------------------------------
-  --fg-radius-sm: 4px;
-  --fg-radius-md: 6px;
-  --fg-radius-lg: 10px;
-  --fg-radius-xl: 14px;
+  // Sheets, cells and controls are square, as drawn. Only people are round.
+  --fg-radius-sm: 0;
+  --fg-radius-md: 0;
+  --fg-radius-lg: 0;
+  --fg-radius-xl: 0;
   --fg-radius-full: 999px;
+  // The ink line of frames and title blocks.
+  --fg-rule-width: 2px;
 
   // --- Sizing -------------------------------------------------------------
   --fg-control-height: 2rem; // 32px with a fine pointer
@@ -46,9 +66,19 @@
   --fg-topbar-height: 3.25rem;
 
   // --- Motion -------------------------------------------------------------
+  // One curve: fast out of the gate, long settle. Short for feedback, longer
+  // for what enters, longest for lines that are drawn.
   --fg-duration-fast: 120ms;
-  --fg-duration: 180ms;
-  --fg-ease: cubic-bezier(0.2, 0, 0, 1);
+  --fg-duration: 200ms;
+  --fg-duration-enter: 420ms;
+  --fg-duration-draw: 900ms;
+  --fg-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  // --- Brand -------------------------------------------------------------
+  // The mark is printed the same on every sheet, light or dark.
+  --fg-brand: #1e33cc;
+  --fg-on-brand: #ffffff;
+  --fg-brand-node: #ffd23f;
 
   // --- Layers -------------------------------------------------------------
   --fg-z-sticky: 10;
@@ -64,117 +94,159 @@
   }
 }
 
+// Blueline print: ink on drafting film.
 @mixin light-theme {
   // "only": the app has a dark theme of its own, so a browser that darkens
   // pages by itself (Chrome's automatic dark mode) must leave this one alone.
   color-scheme: only light;
 
-  --fg-bg: #f4f6f6;
-  --fg-surface: #ffffff;
-  --fg-surface-2: #edf1f1;
-  --fg-surface-3: #e1e8e8;
-  --fg-overlay: #ffffff;
-  --fg-scrim: rgb(14 31 31 / 45%);
+  // The table, and the sheets that lie on it.
+  --fg-bg: #e9edf7;
+  --fg-surface: #f8fafe;
+  --fg-surface-2: #eef1f9;
+  --fg-surface-3: #dfe5f4;
+  --fg-overlay: #fdfeff;
+  --fg-scrim: rgb(12 20 64 / 48%);
 
-  --fg-border: #d7dede;
-  --fg-border-strong: #a9b7b7;
-  --fg-border-input: #7f9191;
+  --fg-border: #c6cfea;
+  --fg-border-strong: #7885c2;
+  --fg-border-input: #6a78b8;
+  // Frames, title blocks, the edges of the shell: drawn in ink.
+  --fg-rule: #1e33cc;
 
-  --fg-text: #0e1f1f;
-  --fg-text-muted: #465a5a;
-  --fg-text-subtle: #5a6e6e;
+  --fg-text: #0c1440;
+  --fg-text-muted: #3a4675;
+  --fg-text-subtle: #525e8c;
 
-  --fg-primary: #0f766e;
-  --fg-primary-hover: #115e59;
-  --fg-primary-soft: #d7f2ee;
+  --fg-primary: #1e33cc;
+  --fg-primary-hover: #1626a0;
+  --fg-primary-soft: #dde3fb;
   --fg-on-primary: #ffffff;
 
-  --fg-accent: #c2410c;
-  --fg-accent-soft: #ffedd5;
+  // Redline: what somebody changed, and what an agent did.
+  --fg-accent: #c8281c;
+  --fg-accent-soft: #fbe1de;
+  // Highlighter: new, selected, found.
+  --fg-highlight: #ffd23f;
+  --fg-highlight-soft: #fff2bf;
+  --fg-on-highlight: #0c1440;
 
-  --fg-danger: #b42318;
-  --fg-danger-hover: #912018;
-  --fg-danger-soft: #fee4e2;
+  --fg-danger: #b8221a;
+  --fg-danger-hover: #931812;
+  --fg-danger-soft: #fbe1de;
   --fg-on-danger: #ffffff;
 
-  --fg-success: #067647;
-  --fg-success-soft: #dcfae6;
-  --fg-warning: #a15c07;
-  --fg-warning-soft: #fef0c7;
+  // (No green ink: what went well is written in the ink of the drawing.)
+  --fg-success: #1e33cc;
+  --fg-success-soft: #dde3fb;
+  --fg-warning: #7a5200;
+  --fg-warning-soft: #fff2bf;
 
-  --fg-focus-ring: #0f766e;
-  --fg-canvas: #f8fafa;
-  --fg-canvas-dot: #c3cece;
+  --fg-focus-ring: #1e33cc;
+  --fg-canvas: #eef1f9;
+  --fg-canvas-dot: #b9c3e4;
+  // The grid a sheet of drafting film is ruled with.
+  --fg-grid: #d5dcf2;
+  // What the homepage's table is made of.
+  --fg-table: #0a1b5e;
+  --fg-on-table: #eef1f9;
+  // A sheet printed in negative: film on ink.
+  --fg-negative: #1e33cc;
+  --fg-negative-cell: #1626a0;
+  --fg-negative-line: #8f9cf0;
+  --fg-on-negative: #ffffff;
+  --fg-on-negative-muted: #dbe1ff;
 
   --fg-shadow-overlay:
-    0 12px 32px rgb(14 31 31 / 14%), 0 2px 6px rgb(14 31 31 / 8%);
-  --fg-shadow-raised: 0 1px 2px rgb(14 31 31 / 8%);
+    0 18px 40px rgb(12 20 64 / 16%), 0 2px 6px rgb(12 20 64 / 10%);
+  --fg-shadow-raised: 0 1px 2px rgb(12 20 64 / 10%);
+  --fg-shadow-sheet:
+    0 24px 60px rgb(4 10 40 / 34%), 0 2px 8px rgb(4 10 40 / 18%);
+  // A sheet picked up a little from the pile.
+  --fg-shadow-lift: 0 10px 22px rgb(12 20 64 / 16%);
 
-  // Syntax colours of the code editor (each ≥ 4.5:1 on --fg-surface).
-  --fg-code-header: #9a3412;
-  --fg-code-keyword: #0f766e;
-  --fg-code-operator: #c2410c;
-  --fg-code-string: #7e22ce;
-  --fg-code-comment: #5a6e6e;
-  --fg-code-meta: #1d4ed8;
-  --fg-code-number: #a15c07;
-  --fg-code-bracket: #465a5a;
-  --fg-code-name: #0e1f1f;
+  // Syntax colours of the code editor (each ≥ 4.5:1 on --fg-surface and
+  // --fg-surface-2). The inks and nothing else: blue for what Mermaid knows
+  // and for what is quoted, red for what connects, graphite for the rest.
+  --fg-code-header: #b8221a;
+  --fg-code-keyword: #1e33cc;
+  --fg-code-operator: #b8221a;
+  --fg-code-string: #1626a0;
+  --fg-code-comment: #525e8c;
+  --fg-code-meta: #3a4675;
+  --fg-code-number: #0c1440;
+  --fg-code-bracket: #3a4675;
+  --fg-code-name: #0c1440;
 }
 
+// Blueprint: the same drawing, printed white on blue.
 @mixin dark-theme {
   color-scheme: only dark;
 
-  --fg-bg: #0a1111;
-  --fg-surface: #111a1a;
-  --fg-surface-2: #182424;
-  --fg-surface-3: #213030;
-  --fg-overlay: #162121;
-  --fg-scrim: rgb(0 0 0 / 60%);
+  --fg-bg: #06101f;
+  --fg-surface: #0b1b33;
+  --fg-surface-2: #102544;
+  --fg-surface-3: #173059;
+  --fg-overlay: #0e2140;
+  --fg-scrim: rgb(0 4 14 / 66%);
 
-  --fg-border: #263636;
-  --fg-border-strong: #4a6060;
-  --fg-border-input: #566c6c;
+  --fg-border: #1c3560;
+  --fg-border-strong: #4467ac;
+  --fg-border-input: #5878bc;
+  --fg-rule: #8fd3ff;
 
-  --fg-text: #e6eeee;
-  --fg-text-muted: #a3b5b5;
-  --fg-text-subtle: #869a9a;
+  --fg-text: #e6f0ff;
+  --fg-text-muted: #a8bce2;
+  --fg-text-subtle: #8ca2ce;
 
-  --fg-primary: #2dd4bf;
-  --fg-primary-hover: #5eead4;
-  --fg-primary-soft: #113631;
-  --fg-on-primary: #04201d;
+  --fg-primary: #9dd6ff;
+  --fg-primary-hover: #c8e8ff;
+  --fg-primary-soft: #12305a;
+  --fg-on-primary: #06162e;
 
-  --fg-accent: #fb923c;
-  --fg-accent-soft: #3a2010;
+  --fg-accent: #ff8a7a;
+  --fg-accent-soft: #3a1512;
+  --fg-highlight: #ffd23f;
+  --fg-highlight-soft: #3a300c;
+  --fg-on-highlight: #0c1440;
 
-  --fg-danger: #f97066;
-  --fg-danger-hover: #fda29b;
-  --fg-danger-soft: #3b1512;
+  --fg-danger: #ff8a7a;
+  --fg-danger-hover: #ffb0a5;
+  --fg-danger-soft: #3a1512;
   --fg-on-danger: #2a0a07;
 
-  --fg-success: #47cd89;
-  --fg-success-soft: #0f2e1f;
-  --fg-warning: #fdb022;
-  --fg-warning-soft: #33250a;
+  --fg-success: #9dd6ff;
+  --fg-success-soft: #12305a;
+  --fg-warning: #ffd23f;
+  --fg-warning-soft: #3a300c;
 
-  --fg-focus-ring: #2dd4bf;
-  --fg-canvas: #0d1616;
-  --fg-canvas-dot: #2a3b3b;
+  --fg-focus-ring: #9dd6ff;
+  --fg-canvas: #081529;
+  --fg-canvas-dot: #24406f;
+  --fg-grid: #132a4d;
+  --fg-table: #030a16;
+  --fg-on-table: #e6f0ff;
+  --fg-negative: #12379c;
+  --fg-negative-cell: #0b2670;
+  --fg-negative-line: #7f95e6;
+  --fg-on-negative: #ffffff;
+  --fg-on-negative-muted: #d5deff;
 
   --fg-shadow-overlay:
-    0 16px 40px rgb(0 0 0 / 55%), 0 0 0 1px rgb(255 255 255 / 4%);
+    0 20px 48px rgb(0 0 0 / 55%), 0 0 0 1px rgb(143 211 255 / 10%);
   --fg-shadow-raised: 0 1px 2px rgb(0 0 0 / 40%);
+  --fg-shadow-sheet: 0 24px 60px rgb(0 0 0 / 60%), 0 2px 8px rgb(0 0 0 / 40%);
+  --fg-shadow-lift: 0 10px 22px rgb(0 0 0 / 50%);
 
-  --fg-code-header: #fdba74;
-  --fg-code-keyword: #5eead4;
-  --fg-code-operator: #fb923c;
-  --fg-code-string: #d8b4fe;
-  --fg-code-comment: #869a9a;
-  --fg-code-meta: #93c5fd;
-  --fg-code-number: #fcd34d;
-  --fg-code-bracket: #a3b5b5;
-  --fg-code-name: #e6eeee;
+  --fg-code-header: #ff9f91;
+  --fg-code-keyword: #9dd6ff;
+  --fg-code-operator: #ff8a7a;
+  --fg-code-string: #c8e8ff;
+  --fg-code-comment: #8ca2ce;
+  --fg-code-meta: #a8bce2;
+  --fg-code-number: #e6f0ff;
+  --fg-code-bracket: #a8bce2;
+  --fg-code-name: #e6f0ff;
 }
 
 // `data-theme` is set before first paint by /theme-init.js and kept in sync

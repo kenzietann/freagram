@@ -94,9 +94,9 @@ const MAX_FACES = 3;
       display: inline-flex;
       align-items: center;
       padding: var(--fg-space-1);
-      border-radius: var(--fg-radius-pill, 999px);
+      border-radius: var(--fg-radius-full);
       cursor: pointer;
-      transition: background-color 150ms ease;
+      transition: background-color var(--fg-duration-fast) var(--fg-ease);
 
       &:hover,
       &[aria-expanded='true'] {

@@ -11,17 +11,22 @@
   }
 
   .section__title {
-    font-size: var(--fg-text-xl);
+    font-family: var(--fg-font-display);
+    font-size: var(--fg-text-2xl);
+    font-weight: 700;
+    line-height: 1.1;
   }
 
   .section__lead {
     color: var(--fg-text-muted);
   }
 
+  // A sheet of its own: ruled in ink.
   .section__card {
     display: grid;
     gap: var(--fg-space-5);
     padding: var(--fg-space-5);
+    border: var(--fg-rule-width) solid var(--fg-rule);
   }
 
   .section__actions {

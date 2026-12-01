@@ -1,11 +1,9 @@
+// Signing in: one small sheet on the table.
 .login {
   display: grid;
   grid-template-rows: auto 1fr;
   min-height: 100dvh;
-  background-color: var(--fg-canvas);
-  // The canvas motif: the same dotted grid diagrams are drawn on.
-  background-image: radial-gradient(var(--fg-canvas-dot) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background: var(--fg-table);
 }
 
 .top {
@@ -17,9 +15,16 @@
 
 .top__brand {
   display: inline-flex;
-  border-radius: var(--fg-radius-md);
-  color: inherit;
+  color: var(--fg-on-table);
   text-decoration: none;
+
+  fg-logo {
+    color: inherit;
+  }
+
+  &:focus-visible {
+    outline-color: var(--fg-on-table);
+  }
 }
 
 // --- The one thing to do here -------------------------------------------------
@@ -27,27 +32,47 @@
   display: grid;
   place-items: center;
   // (A little above the middle: where the eye expects the centre to be.)
-  padding: var(--fg-space-6) var(--fg-space-5) var(--fg-space-16);
+  padding: var(--fg-space-6) var(--fg-space-4) var(--fg-space-16);
 }
 
 .panel__inner {
+  --_frame: var(--fg-space-3);
+  --fg-sheet-frame: var(--_frame);
+
+  position: relative;
   display: grid;
   gap: var(--fg-space-5);
-  width: min(100%, 25rem);
-  padding: var(--fg-space-8);
-  border: 1px solid var(--fg-border);
-  border-radius: var(--fg-radius-xl);
-  background: var(--fg-surface);
-  box-shadow: var(--fg-shadow-raised);
+  width: min(100%, 28rem);
+  padding: var(--fg-space-12) var(--fg-space-8) var(--fg-space-12);
+  background-color: var(--fg-surface-2);
+  background-image:
+    linear-gradient(var(--fg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--fg-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  box-shadow: var(--fg-shadow-sheet);
+  transform-origin: top left;
+  animation: fg-register var(--fg-duration-enter) var(--fg-ease) both;
+
+  // The frame of the sheet.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: var(--_frame);
+    border: var(--fg-rule-width) solid var(--fg-rule);
+    pointer-events: none;
+  }
 }
 
 .panel__title {
-  font-size: var(--fg-text-2xl);
+  color: var(--fg-primary);
+  font-size: var(--fg-text-4xl);
+  font-weight: 700;
+  line-height: 0.95;
 }
 
 .panel__lead {
-  margin-top: calc(var(--fg-space-3) * -1);
-  color: var(--fg-text-muted);
+  margin-top: calc(var(--fg-space-2) * -1);
+  color: var(--fg-text);
   font-size: var(--fg-text-lg);
 }
 
@@ -59,18 +84,27 @@
 .panel__loading {
   display: grid;
   place-items: center;
-  min-height: 5.75rem;
+  min-height: 7.25rem;
   color: var(--fg-text-muted);
 }
 
+// A way in: a ruled cell, with the provider's own mark.
 .provider {
   justify-content: flex-start;
   gap: var(--fg-space-3);
-  font-size: var(--fg-text-md);
+  min-height: 3.25rem;
+  border: var(--fg-rule-width) solid var(--fg-rule);
+  background: var(--fg-surface);
+  font-size: var(--fg-text-lg);
+  font-weight: 700;
+
+  &:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--fg-primary-soft);
+  }
 }
 
 .panel__fine {
-  color: var(--fg-text-subtle);
+  color: var(--fg-text-muted);
   font-size: var(--fg-text-sm);
 }
 
@@ -87,6 +121,6 @@
   }
 
   .panel__inner {
-    padding: var(--fg-space-6) var(--fg-space-5);
+    padding: var(--fg-space-10) var(--fg-space-6) var(--fg-space-8);
   }
 }

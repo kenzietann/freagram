@@ -210,8 +210,10 @@ autocomplete with snippets, search), the live canvas on the right.
   same document (see [Real-time collaboration](#real-time-collaboration));
   the indicator next to the title says whether it is saved.
 - **Layout** (ELK or Dagre) for the graph-like diagram types, **direction** for
-  flowcharts, and a **theme** per diagram: Mermaid's own plus four Freagram
-  themes (Tidewater, Blueprint, Ember, Graphite).
+  flowcharts, and a **theme** per diagram: Mermaid's own plus five Freagram
+  themes (Tidewater, Blueline, Blueprint, Ember, Graphite). The canvas takes
+  the colour of the diagram's theme; where the app is dark and the diagram is
+  not, the editor offers to switch the diagram to Blueprint.
 
 | Shortcut                | Action                                      |
 | ----------------------- | ------------------------------------------- |
@@ -234,13 +236,15 @@ autocomplete with snippets, search), the live canvas on the right.
 
 ### Command palette and keyboard
 
-`Ctrl/⌘ + K` (or **Commands** in the sidebar) opens the command palette: type
+`Ctrl/⌘ + K` (or **Commands** in the top bar) opens the command palette: type
 a few letters of what you want — "zoom", "png", "dark" — and press `Enter`.
 It lists what can be done where you are: going places and changing the
 appearance everywhere; in the editor also saving, undo and redo, zoom and
 fit, showing and hiding the code, layout and direction, export, sharing,
 history, the assistant, and adding to the diagram. Shortcuts are shown next
-to the commands that have one.
+to the commands that have one. The pages of the app are numbered like the
+sheets of a drawing set (the number is in the top bar): typing "03" and
+`Enter` goes to *Shared with me*.
 
 Everything in the app can be done from the keyboard, and says what it is to a
 screen reader: every control has a name, focus is always visible and is put

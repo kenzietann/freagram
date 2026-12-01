@@ -59,6 +59,8 @@ export class FolderSidebar {
 
   /** Folders whose children are shown. */
   protected readonly expanded = signal<ReadonlySet<string>>(new Set());
+  /** On a narrow screen: whether the folder tree is unfolded. */
+  protected readonly foldersOpen = signal(false);
   /** Folder currently hovered with a dragged diagram. */
   protected readonly dropTarget = signal<string | null>(null);
 

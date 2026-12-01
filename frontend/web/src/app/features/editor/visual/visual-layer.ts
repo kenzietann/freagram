@@ -210,7 +210,6 @@ const isLine = (element: Element) =>
       box-sizing: content-box;
       margin: calc(-4px * var(--_unzoom));
       padding: calc(4px * var(--_unzoom));
-      border-radius: calc(8px * var(--_unzoom));
       outline: calc(2px * var(--_unzoom)) solid var(--_mark);
       background: color-mix(in srgb, var(--_mark) 8%, transparent);
 
@@ -231,13 +230,13 @@ const isLine = (element: Element) =>
       width: 14px;
       height: 14px;
       border: 2px solid var(--_mark);
-      border-radius: 50%;
+      border-radius: var(--fg-radius-full);
       background: var(--_panel, var(--fg-surface));
       transform: translate(-50%, -50%) scale(var(--_unzoom));
       pointer-events: auto;
       cursor: crosshair;
       touch-action: none;
-      transition: background-color 120ms ease;
+      transition: background-color var(--fg-duration-fast) var(--fg-ease);
 
       // A finger needs more than 14 pixels to land on.
       &::after {

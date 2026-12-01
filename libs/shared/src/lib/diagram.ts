@@ -20,6 +20,7 @@ export const DIAGRAM_THEMES = [
   'redux-color',
   'redux-dark-color',
   'tidewater',
+  'blueline',
   'blueprint',
   'ember',
   'graphite',

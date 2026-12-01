@@ -123,6 +123,11 @@ export class DashboardStore {
   readonly items = signal<DiagramSummaryDto[]>([]);
   readonly total = signal(0);
   readonly status = signal<'loading' | 'ready' | 'error'>('loading');
+  /**
+   * The list on screen is being asked for again, with another search or
+   * order: it stays where it is until the new one is here.
+   */
+  readonly refreshing = signal(false);
   readonly loadingMore = signal(false);
   readonly creating = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -148,13 +153,22 @@ export class DashboardStore {
         a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
       );
   });
-  readonly isSearching = computed(() => this.search().trim().length > 0);
+  /**
+   * What is searched for: the field, once typing has paused. Emptying the
+   * field counts at once, there is nothing to wait for.
+   */
+  private readonly searchTerm = computed(() =>
+    this.searchInput().trim() === '' ? '' : this.search().trim(),
+  );
+  readonly isSearching = computed(() => this.searchTerm().length > 0);
   readonly hasMore = computed(() => this.items().length < this.total());
   readonly isTrash = computed(() => this.view().kind === 'trash');
   readonly isShared = computed(() => this.view().kind === 'shared');
 
   private page = 1;
   private requestSequence = 0;
+  /** The view the list on screen belongs to. */
+  private loadedView: DashboardView | null = null;
 
   /** False until the page has said which view to show (see `show`). */
   private readonly started = signal(false);
@@ -173,6 +187,10 @@ export class DashboardStore {
 
   /** Called by the page with the view the current route asks for. */
   show(view: DashboardView): void {
+    // A search belongs to the view it was typed in.
+    if (this.started() && !sameJson(view, this.view())) {
+      this.searchInput.set('');
+    }
     this.view.set(view);
     this.started.set(true);
   }
@@ -187,7 +205,7 @@ export class DashboardStore {
       return {
         sort,
         order,
-        search: this.search().trim() || undefined,
+        search: this.searchTerm() || undefined,
         trashed: view.kind === 'trash' ? true : undefined,
         shared: view.kind === 'shared' ? true : undefined,
         favorite: view.kind === 'favorites' ? true : undefined,
@@ -200,8 +218,16 @@ export class DashboardStore {
   // --- Loading -------------------------------------------------------------------
   async reload(): Promise<void> {
     const sequence = ++this.requestSequence;
+    const view = this.view();
     this.page = 1;
-    this.status.set('loading');
+    // Another search or order in the same view: what is on screen stays
+    // until the answer is here, instead of giving way to placeholders at
+    // every keystroke. A different view starts empty.
+    if (this.status() === 'ready' && sameJson(view, this.loadedView)) {
+      this.refreshing.set(true);
+    } else {
+      this.status.set('loading');
+    }
     try {
       const result = await this.diagramsApi.list({
         ...this.query(),
@@ -211,14 +237,17 @@ export class DashboardStore {
       if (sequence !== this.requestSequence) return; // superseded
       this.items.set(result.items);
       this.total.set(result.total);
+      this.loadedView = view;
       this.status.set('ready');
       this.errorMessage.set(null);
+      this.refreshing.set(false);
     } catch (error) {
       if (sequence !== this.requestSequence) return;
       this.errorMessage.set(
         apiErrorMessage(error, 'Could not load your diagrams.'),
       );
       this.status.set('error');
+      this.refreshing.set(false);
     }
   }
 
@@ -371,20 +400,53 @@ export class DashboardStore {
     await this.run(async () => {
       await this.diagramsApi.move(diagramId, folderId);
       const destination = this.folderName(folderId) ?? 'the top level';
-      this.toasts.success(`Moved to ${destination}`);
+      // Where it came from is known only for what is on screen.
+      const back = diagram ? diagram.folderId : undefined;
+      this.toasts.success(
+        `Moved to ${destination}`,
+        back === undefined
+          ? undefined
+          : {
+              action: {
+                label: 'Undo',
+                run: () => void this.putBack(diagramId, back),
+              },
+            },
+      );
       if (this.view().kind === 'folder') this.removeLocally(diagramId);
       else this.patch(diagramId, { folderId });
       await this.loadFolders();
     }, 'Could not move the diagram.');
   }
 
+  /** Undoes a move: the diagram goes back to the folder it came from. */
+  private async putBack(
+    diagramId: string,
+    folderId: string | null,
+  ): Promise<void> {
+    await this.run(async () => {
+      await this.diagramsApi.move(diagramId, folderId);
+      await Promise.all([this.reload(), this.loadFolders()]);
+    }, 'Could not move the diagram back.');
+  }
+
   async trash(diagram: DiagramSummaryDto): Promise<void> {
     await this.run(async () => {
       await this.diagramsApi.trash(diagram.id);
       this.removeLocally(diagram.id);
-      this.toasts.success(`“${diagram.title}” moved to the trash`);
+      this.toasts.success(`“${diagram.title}” moved to the trash`, {
+        action: { label: 'Undo', run: () => void this.takeBack(diagram) },
+      });
       await this.loadFolders();
     }, 'Could not move the diagram to the trash.');
+  }
+
+  /** Undoes "Move to trash": the diagram is back where it was. */
+  private async takeBack(diagram: DiagramSummaryDto): Promise<void> {
+    await this.run(async () => {
+      await this.diagramsApi.restore(diagram.id);
+      await Promise.all([this.reload(), this.loadFolders()]);
+    }, 'Could not take the diagram back out of the trash.');
   }
 
   async restore(diagram: DiagramSummaryDto): Promise<void> {

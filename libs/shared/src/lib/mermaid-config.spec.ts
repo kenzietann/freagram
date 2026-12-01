@@ -24,6 +24,7 @@ describe('diagram themes', () => {
   it("builds Freagram's own themes on Mermaid's base theme", () => {
     for (const theme of [
       'tidewater',
+      'blueline',
       'blueprint',
       'ember',
       'graphite',
@@ -109,6 +110,21 @@ describe('buildMermaidConfig', () => {
       expect(
         buildMermaidConfig({ theme: 'default', layout: 'elk', kind }),
       ).not.toHaveProperty('layout');
+    }
+  });
+
+  it('puts the labels of edges on the surface of the theme, in every theme', () => {
+    for (const theme of DIAGRAM_THEMES) {
+      const config = buildMermaidConfig({
+        theme,
+        layout: 'elk',
+        kind: 'flowchart',
+      });
+      expect(
+        (config['themeVariables'] as Record<string, unknown>)[
+          'edgeLabelBackground'
+        ],
+      ).toBe(DIAGRAM_THEME_META[theme].background);
     }
   });
 

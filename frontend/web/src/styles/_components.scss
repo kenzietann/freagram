@@ -7,6 +7,7 @@
   --_bg-hover: var(--fg-surface-2);
   --_fg: var(--fg-text);
   --_border: var(--fg-border-strong);
+  --_border-hover: var(--fg-rule);
 
   display: inline-flex;
   align-items: center;
@@ -28,15 +29,18 @@
   transition:
     background-color var(--fg-duration-fast) var(--fg-ease),
     border-color var(--fg-duration-fast) var(--fg-ease),
-    color var(--fg-duration-fast) var(--fg-ease);
+    color var(--fg-duration-fast) var(--fg-ease),
+    transform var(--fg-duration-fast) var(--fg-ease);
 
   &:hover:not(:disabled, [aria-disabled='true']) {
+    border-color: var(--_border-hover);
     background: var(--_bg-hover);
     color: var(--_fg);
   }
 
+  // Pressed, like a stamp.
   &:active:not(:disabled, [aria-disabled='true']) {
-    transform: translateY(0.5px);
+    transform: translateY(1px);
   }
 
   &:disabled,
@@ -50,6 +54,7 @@
     --_bg-hover: var(--fg-primary-hover);
     --_fg: var(--fg-on-primary);
     --_border: transparent;
+    --_border-hover: transparent;
   }
 
   &--danger {
@@ -57,12 +62,13 @@
     --_bg-hover: var(--fg-danger-hover);
     --_fg: var(--fg-on-danger);
     --_border: transparent;
+    --_border-hover: transparent;
   }
 
   &--ghost {
     --_bg: transparent;
     --_border: transparent;
-    font-weight: 550;
+    --_border-hover: transparent;
   }
 
   &--danger-ghost {
@@ -70,6 +76,7 @@
     --_bg-hover: var(--fg-danger-soft);
     --_fg: var(--fg-danger);
     --_border: transparent;
+    --_border-hover: transparent;
   }
 
   &--lg {
@@ -123,21 +130,22 @@
   background: var(--fg-surface);
   color: var(--fg-text);
   font-size: var(--fg-text-md);
-  transition: border-color var(--fg-duration-fast) var(--fg-ease);
+  transition:
+    border-color var(--fg-duration-fast) var(--fg-ease),
+    background-color var(--fg-duration-fast) var(--fg-ease);
 
   &::placeholder {
     color: var(--fg-text-subtle);
   }
 
   &:hover:not(:disabled) {
-    border-color: var(--fg-text-muted);
+    border-color: var(--fg-rule);
   }
 
   &:focus-visible {
     outline: 2px solid var(--fg-focus-ring);
     outline-offset: 0;
     border-color: var(--fg-focus-ring);
-    border-radius: var(--fg-radius-md);
   }
 
   &:disabled {
@@ -164,17 +172,94 @@
   background: var(--fg-surface);
 }
 
+// Lettering: the small capitals a drawing labels its cells with. For the
+// labels of title-block cells, tabs and sheet marks only, never for headings.
+.fg-lettering {
+  font-family: var(--fg-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+// Drafting film: the faint grid a sheet is ruled with. Put it on the sheet,
+// and solid surfaces on top of it wherever there is something to read.
+.fg-film {
+  background-color: var(--fg-surface-2);
+  background-image:
+    linear-gradient(var(--fg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--fg-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+// The frame every sheet of a drawing set is ruled with, a little in from the
+// edge of the sheet.
+.fg-sheet {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: var(--fg-sheet-frame, var(--fg-space-4));
+    border: var(--fg-rule-width) solid var(--fg-sheet-rule, var(--fg-rule));
+    pointer-events: none;
+  }
+}
+
+// Which sheet of the set this is: a cell in the corner of the frame, where
+// the title block of a drawing has it.
+.fg-sheet__mark {
+  position: absolute;
+  right: var(--fg-sheet-frame, var(--fg-space-4));
+  bottom: var(--fg-sheet-frame, var(--fg-space-4));
+  padding: var(--fg-space-1) var(--fg-space-3);
+  border-top: var(--fg-rule-width) solid var(--fg-sheet-rule, var(--fg-rule));
+  border-left: var(--fg-rule-width) solid var(--fg-sheet-rule, var(--fg-rule));
+  background: var(--fg-sheet-mark-ground, var(--fg-surface));
+  color: var(--fg-sheet-mark-ink, var(--fg-primary));
+}
+
+// A title block: ruled cells, each a label and a value.
+.fg-title-block {
+  display: grid;
+  border: var(--fg-rule-width) solid var(--fg-rule);
+  background: var(--fg-surface);
+
+  &__cell {
+    display: grid;
+    align-content: center;
+    gap: 2px;
+    min-width: 0;
+    padding: var(--fg-space-2) var(--fg-space-3);
+    border-right: var(--fg-rule-width) solid var(--fg-rule);
+    border-bottom: var(--fg-rule-width) solid var(--fg-rule);
+  }
+
+  &__label {
+    color: var(--fg-primary);
+  }
+
+  &__value {
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 // --- Menus (cdkMenu) -------------------------------------------------------
 .fg-menu {
   display: grid;
   min-width: 13rem;
   max-width: 20rem;
   padding: var(--fg-space-1);
-  border: 1px solid var(--fg-border);
+  border: 1px solid var(--fg-border-strong);
   border-radius: var(--fg-radius-lg);
   background: var(--fg-overlay);
   box-shadow: var(--fg-shadow-overlay);
-  animation: fg-pop-in var(--fg-duration-fast) var(--fg-ease);
+  transform-origin: top left;
+  animation: fg-pop-in var(--fg-duration) var(--fg-ease);
 
   &__item {
     display: flex;
@@ -191,18 +276,19 @@
     text-align: left;
     text-decoration: none;
     cursor: pointer;
+    transition: background-color var(--fg-duration-fast) var(--fg-ease);
 
     &:hover,
     &:focus-visible,
     &[aria-expanded='true'] {
-      background: var(--fg-surface-2);
+      background: var(--fg-primary-soft);
       color: var(--fg-text);
       outline: none;
     }
 
     &[aria-checked='true'] {
       color: var(--fg-primary);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     &[aria-disabled='true'],
@@ -239,7 +325,7 @@
     padding: var(--fg-space-2) var(--fg-space-2) var(--fg-space-1);
     color: var(--fg-text-subtle);
     font-size: var(--fg-text-xs);
-    font-weight: 500;
+    font-weight: 600;
   }
 }
 
@@ -268,15 +354,18 @@
   }
 }
 
+// A dialog is a sheet laid on top of the work: ruled in ink, and it settles
+// onto its pins as it arrives.
 .fg-dialog {
   display: flex;
   flex-direction: column;
   max-height: calc(100dvh - 2rem);
-  border: 1px solid var(--fg-border);
+  border: var(--fg-rule-width) solid var(--fg-rule);
   border-radius: var(--fg-radius-xl);
   background: var(--fg-overlay);
-  box-shadow: var(--fg-shadow-overlay);
-  animation: fg-pop-in var(--fg-duration) var(--fg-ease);
+  box-shadow: var(--fg-shadow-sheet);
+  transform-origin: top left;
+  animation: fg-register var(--fg-duration-enter) var(--fg-ease);
 
   &__header {
     display: flex;
@@ -287,7 +376,8 @@
   }
 
   &__title {
-    font-size: var(--fg-text-lg);
+    font-size: var(--fg-text-xl);
+    font-weight: 700;
   }
 
   &__body {
@@ -306,6 +396,57 @@
   }
 }
 
+// --- Segmented control ----------------------------------------------------
+// Mutually exclusive options shown side by side: cells, the chosen one in
+// negative.
+.fg-segmented {
+  display: flex;
+  border: 1px solid var(--fg-border-input);
+  background: var(--fg-surface);
+}
+
+.fg-segmented__option {
+  display: grid;
+  place-items: center;
+  min-height: calc(var(--fg-control-height) - 2px);
+  padding: 0 var(--fg-space-2);
+  color: var(--fg-text-muted);
+  font-size: var(--fg-text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--fg-duration-fast) var(--fg-ease),
+    color var(--fg-duration-fast) var(--fg-ease);
+
+  &:hover:not(:disabled, [aria-pressed='true']) {
+    background: var(--fg-primary-soft);
+    color: var(--fg-text);
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--fg-primary);
+    color: var(--fg-on-primary);
+  }
+
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+
+  &[aria-pressed='true']:focus-visible {
+    outline-color: var(--fg-on-primary);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &--icon {
+    width: calc(var(--fg-control-height) - 2px);
+    padding: 0;
+  }
+}
+
 // --- Small pieces ----------------------------------------------------------
 .fg-badge {
   display: inline-flex;
@@ -313,51 +454,50 @@
   gap: var(--fg-space-1);
   padding: 0 var(--fg-space-2);
   min-height: 1.375rem;
-  border-radius: var(--fg-radius-full);
-  background: var(--fg-surface-2);
+  border: 1px solid var(--fg-border-strong);
+  border-radius: var(--fg-radius-sm);
+  background: var(--fg-surface);
   color: var(--fg-text-muted);
   font-size: var(--fg-text-xs);
   font-weight: 600;
   white-space: nowrap;
 
   &--primary {
+    border-color: var(--fg-primary);
     background: var(--fg-primary-soft);
-    color: var(--fg-primary-hover);
+    color: var(--fg-primary);
   }
 
   &--danger {
+    border-color: var(--fg-danger);
     background: var(--fg-danger-soft);
     color: var(--fg-danger);
   }
 }
 
-:root[data-theme='dark'] .fg-badge--primary {
-  color: var(--fg-primary);
-}
-
+// A note in the margin: ruled all round in the ink of what it says.
 .fg-notice {
   display: flex;
   gap: var(--fg-space-3);
   padding: var(--fg-space-3) var(--fg-space-4);
-  border: 1px solid var(--fg-border);
-  border-left-width: 3px;
+  border: 1px solid var(--fg-border-strong);
   border-radius: var(--fg-radius-md);
   background: var(--fg-surface);
   color: var(--fg-text);
   font-size: var(--fg-text-md);
 
   &--danger {
-    border-left-color: var(--fg-danger);
+    border-color: var(--fg-danger);
     background: var(--fg-danger-soft);
   }
 
   &--success {
-    border-left-color: var(--fg-success);
+    border-color: var(--fg-success);
     background: var(--fg-success-soft);
   }
 
   &--info {
-    border-left-color: var(--fg-primary);
+    border-color: var(--fg-primary);
     background: var(--fg-primary-soft);
   }
 }
@@ -377,10 +517,33 @@
   }
 }
 
+// Menus and other small things that open where they are asked for.
 @keyframes fg-pop-in {
   from {
     opacity: 0;
     transform: translateY(-4px) scale(0.98);
+  }
+}
+
+// A sheet being laid down: it arrives a little low and askew, and settles.
+@keyframes fg-register {
+  from {
+    opacity: 0;
+    transform: translateY(12px) rotate(-0.4deg);
+  }
+}
+
+// A rule drawn from its start to its end.
+@keyframes fg-draw-rule {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+// Something that has just changed is still wet, and dries.
+@keyframes fg-wet-ink {
+  from {
+    background-color: var(--fg-highlight);
   }
 }
 

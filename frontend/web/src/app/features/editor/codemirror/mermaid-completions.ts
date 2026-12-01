@@ -76,13 +76,13 @@ const BY_KIND: Partial<Record<DiagramKind, Completion[]>> = {
     snippet(
       'classDef',
       'define a style class',
-      'classDef ${1:name} fill:${2:#d7f2ee},stroke:${3:#0f766e}',
+      'classDef ${1:name} fill:${2:#dde3fb},stroke:${3:#1e33cc}',
     ),
     snippet('class', 'apply a style class', 'class ${1:nodeId} ${2:className}'),
     snippet(
       'style',
       'style one node',
-      'style ${1:nodeId} fill:${2:#ffedd5},stroke:${3:#c2410c}',
+      'style ${1:nodeId} fill:${2:#fff2bf},stroke:${3:#7a5200}',
     ),
     snippet(
       'click',

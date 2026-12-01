@@ -1,55 +1,51 @@
+// The page is a table with drawing sheets on it. The first sheet takes the
+// whole first screen: its top strip is the navigation, its title block the
+// thing to do next.
 .home {
-  --_edge: clamp(var(--fg-space-5), 5vw, var(--fg-space-16));
-  --_wide: 76rem;
+  // How far the sheets lie from the edge of the table, and their frame from
+  // the edge of the sheet.
+  --_inset: clamp(var(--fg-space-2), 1.2vw, 1.125rem);
+  --_frame: clamp(var(--fg-space-3), 1.8vw, var(--fg-space-6));
+  --_pad: clamp(var(--fg-space-5), 3.4vw, var(--fg-space-12));
+  // (The sheets below the first are padded by this, see their own styles.)
+  --fg-sheet-pad: clamp(var(--fg-space-8), 5.5vw, var(--fg-space-20));
+  --fg-sheet-frame: var(--_frame);
 
   min-height: 100dvh;
-  background: var(--fg-surface);
+  padding: var(--_inset);
+  background: var(--fg-table);
   color: var(--fg-text);
 }
 
-main > section,
-.footer {
-  width: min(100%, var(--_wide) + var(--_edge) * 2);
-  margin-inline: auto;
-  padding-inline: var(--_edge);
+main {
+  display: grid;
+  gap: var(--_inset);
 }
 
-// --- The stage ----------------------------------------------------------------
-// The first screen is a stage of its own: always dark, whatever the theme,
-// lit in the brand's teal from one corner and in its orange from the other.
-.home {
-  --_stage-ink: #f2f7f6;
-  --_stage-muted: rgb(242 247 246 / 72%);
-  --_stage-inset: clamp(var(--fg-space-2), 1.2vw, var(--fg-space-4));
-
-  position: relative;
-}
-
-// --- Navigation ---------------------------------------------------------------
+// --- Navigation: the top strip of the first sheet ---------------------------
 .nav {
-  position: absolute;
-  z-index: 1;
-  top: calc(var(--_stage-inset) + var(--fg-space-6));
-  left: 50%;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--fg-space-6);
-  width: min(100% - var(--_edge) * 2, 60rem);
-  height: var(--fg-space-16);
-  padding-inline: var(--fg-space-5) var(--fg-space-3);
-  border: 1px solid rgb(255 255 255 / 8%);
-  border-radius: var(--fg-space-5);
-  // Opaque: its text reads the same over any part of the stage.
-  background: #0a1c1b;
-  color: var(--_stage-ink);
-  transform: translateX(-50%);
+  height: calc(var(--_frame) + var(--fg-space-16));
+  padding: var(--_frame) calc(var(--_frame) + var(--fg-space-5)) 0;
+  animation: fg-sheet-in var(--fg-duration-enter) var(--fg-ease) both;
+
+  // The frame of the sheet: its top, and the rule under the strip.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: var(--_frame) var(--_frame) 0;
+    border: var(--fg-rule-width) solid var(--fg-rule);
+    pointer-events: none;
+  }
 }
 
 .nav__brand {
   display: inline-flex;
-  border-radius: var(--fg-radius-md);
-  color: inherit;
+  color: var(--fg-primary);
   text-decoration: none;
 
   fg-logo {
@@ -60,22 +56,30 @@ main > section,
 .nav__links {
   display: flex;
   align-items: center;
-  gap: var(--fg-space-6);
-  font-size: var(--fg-text-md);
+  gap: var(--fg-space-8);
+  font-size: var(--fg-text-lg);
+  font-weight: 500;
 
   a {
-    color: var(--_stage-muted);
+    position: relative;
+    color: var(--fg-text);
     text-decoration: none;
-    transition: color var(--fg-duration-fast) var(--fg-ease);
 
-    &:hover {
-      color: var(--_stage-ink);
+    // Underlined by a rule that is drawn from its start.
+    &:not(.nav__signin)::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 -0.25rem;
+      height: var(--fg-rule-width);
+      background: var(--fg-rule);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--fg-duration) var(--fg-ease);
     }
 
-    &:focus-visible {
-      outline: 2px solid var(--_stage-ink);
-      outline-offset: 4px;
-      border-radius: var(--fg-radius-sm);
+    &:hover::after,
+    &:focus-visible::after {
+      transform: scaleX(1);
     }
   }
 
@@ -83,537 +87,407 @@ main > section,
     display: inline-flex;
     align-items: center;
     height: var(--fg-space-10);
-    padding-inline: var(--fg-space-4);
-    border-radius: var(--fg-radius-lg);
-    background: #1d3230;
-    color: var(--_stage-ink);
-    font-weight: 600;
-    transition: background-color var(--fg-duration-fast) var(--fg-ease);
+    padding-inline: var(--fg-space-5);
+    border: var(--fg-rule-width) solid var(--fg-rule);
+    color: var(--fg-primary);
+    font-weight: 700;
+    transition:
+      background-color var(--fg-duration-fast) var(--fg-ease),
+      color var(--fg-duration-fast) var(--fg-ease);
 
     &:hover {
-      background: #284340;
+      background: var(--fg-primary);
+      color: var(--fg-on-primary);
     }
   }
 }
 
-// --- Hero ---------------------------------------------------------------------
-main > section.hero {
+// The zone marks in the margin of the sheet: numbers across, letters down.
+.zones {
+  position: absolute;
+  display: flex;
+  justify-content: space-around;
+  color: var(--fg-primary);
+  pointer-events: none;
+
+  i {
+    font-style: normal;
+  }
+}
+
+.zones--across {
+  inset: 0 var(--_frame) auto;
+  align-items: center;
+  height: var(--_frame);
+}
+
+.zones--down {
+  inset: 0 auto var(--_frame) 0;
+  flex-direction: column;
+  align-items: center;
+  width: var(--_frame);
+}
+
+// --- The first sheet -----------------------------------------------------------
+.hero {
   position: relative;
   display: grid;
-  justify-items: center;
-  gap: var(--fg-space-16);
-  width: 100%;
-  padding: calc(var(--_stage-inset) + 11rem) var(--_edge) 0;
-  isolation: isolate;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'title drawing'
+    'lead drawing'
+    'spec drawing'
+    'facts drawing';
+  gap: var(--fg-space-5) var(--fg-space-10);
+  min-height: calc(
+    100svh - var(--_inset) * 2 - var(--_frame) - var(--fg-space-16)
+  );
+  padding: var(--fg-space-10) var(--_frame) var(--_frame)
+    calc(var(--_frame) + var(--_pad));
+  // (The light under the drawing is wider than the drawing: it ends at the
+  // edge of the sheet instead of widening the page.)
+  overflow: clip;
+  animation: fg-sheet-in var(--fg-duration-enter) var(--fg-ease) both;
 
-  // The stage itself. It ends behind the product view, which stands half on
-  // it and half on the page.
+  // The rest of the frame.
   &::before {
     content: '';
     position: absolute;
-    z-index: -1;
-    inset: var(--_stage-inset) var(--_stage-inset) 9rem;
-    border-radius: clamp(var(--fg-space-5), 2.4vw, var(--fg-space-10));
-    background:
-      radial-gradient(70% 55% at 0% 0%, #0f8277 0%, transparent 100%),
-      radial-gradient(55% 60% at 100% 100%, #7c2d12 0%, transparent 100%),
-      radial-gradient(60% 50% at 62% 58%, #0b4a45 0%, transparent 100%), #051212;
-  }
-
-  // The drafting grid, faint, fading out towards the edges.
-  &::after {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: var(--_stage-inset) var(--_stage-inset) 9rem;
-    border-radius: inherit;
-    background-image: radial-gradient(
-      rgb(255 255 255 / 14%) 1px,
-      transparent 1px
-    );
-    background-size: 24px 24px;
-    mask-image: radial-gradient(70% 60% at 50% 40%, #000 0%, transparent 100%);
+    inset: 0 var(--_frame) var(--_frame);
+    border: var(--fg-rule-width) solid var(--fg-rule);
+    border-top: 0;
     pointer-events: none;
   }
 }
 
-.hero__text {
-  display: grid;
-  justify-items: center;
-  gap: var(--fg-space-6);
-  max-width: 62rem;
-  color: var(--_stage-ink);
-  text-align: center;
-}
-
 .hero__title {
-  font-size: clamp(2.5rem, 1.2rem + 5.4vw, 5.75rem);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1;
+  grid-area: title;
+  max-width: 8.5em;
+  color: var(--fg-primary);
+  font-family: var(--fg-font-display);
+  // (As tall as the screen allows as well as as wide: on a low window the
+  // title block still has to fit under it.)
+  font-size: clamp(3.5rem, min(7.6vw, 12.4vh), 7.5rem);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  line-height: 0.9;
 }
 
 .hero__lead {
-  max-width: 38rem;
-  color: var(--_stage-muted);
-  font-family: var(--fg-font-mono);
-  font-size: var(--fg-text-md);
-  line-height: 1.7;
+  grid-area: lead;
+  max-width: 31rem;
+  font-size: var(--fg-text-lg);
+  line-height: 1.5;
 }
 
-.hero__actions {
+// --- The spec: the code of the drawing -----------------------------------------
+.spec {
+  grid-area: spec;
+  align-self: start;
+  max-width: 34rem;
+  margin: var(--fg-space-3) 0 0;
+  border: var(--fg-rule-width) solid var(--fg-rule);
+  background: var(--fg-surface);
+}
+
+// --- The drawing ----------------------------------------------------------------
+.drawing {
+  // (How tall the title block is: the drawing ends above it.)
+  --_block: 12.75rem;
+
+  grid-area: drawing;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  // It takes the height the text beside it gives the sheet, and never makes
+  // the sheet taller: the drawing is fitted into what there is.
+  contain: size;
+  padding: 0 var(--fg-space-6) calc(var(--_block) + var(--fg-space-4)) 0;
+}
+
+.drawing__note {
+  justify-self: end;
+  padding-top: var(--fg-space-2);
+  color: var(--fg-text-muted);
+  font-size: var(--fg-text-sm);
+}
+
+// --- Price and limits, ruled ---------------------------------------------------
+.hero__facts {
+  grid-area: facts;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--fg-space-6);
-  margin-top: var(--fg-space-4);
+  align-self: end;
+  justify-self: start;
+  margin: 0 0 var(--fg-space-5);
+  border: var(--fg-rule-width) solid var(--fg-rule);
+  background: var(--fg-surface);
 
-  // On the stage the one action is the lightest thing there is.
-  .fg-btn--primary {
-    height: var(--fg-space-12);
-    padding-inline: var(--fg-space-6);
-    border-color: transparent;
-    border-radius: var(--fg-radius-xl);
-    background: var(--_stage-ink);
-    color: #062321;
-    font-size: var(--fg-text-lg);
-    font-weight: 600;
+  div {
+    padding: var(--fg-space-2) var(--fg-space-4);
 
-    &:hover {
-      background: #fff;
+    & + div {
+      border-left: var(--fg-rule-width) solid var(--fg-rule);
     }
+  }
 
-    &:focus-visible {
-      outline-color: var(--_stage-ink);
-    }
+  dt {
+    color: var(--fg-primary);
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--fg-font-display);
+    font-size: var(--fg-text-2xl);
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
   }
 }
 
-.hero__more {
-  color: var(--_stage-ink);
-  font-size: var(--fg-text-lg);
-  font-weight: 600;
-  text-decoration: none;
-  text-underline-offset: 6px;
+// --- The title block: in the corner of the frame, as on every drawing ---------
+// (It shares the right half with the drawing, which keeps clear of it. It lies
+// on top: the place the drawing leaves free under itself must not swallow
+// the click on what to do next.)
+.titleblock {
+  position: relative;
+  z-index: 1;
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: end;
+  justify-self: end;
+  width: min(100%, 36rem);
+  // Ruled all round: its right and lower rule are the frame's, which it lies
+  // on in the corner.
+  border: var(--fg-rule-width) solid var(--fg-rule);
+  background: var(--fg-surface);
+}
 
-  &:hover {
-    text-decoration: underline;
+.titleblock__cells {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 0.6fr;
+  margin: 0;
+}
+
+.cell {
+  min-width: 0;
+  padding: var(--fg-space-2) var(--fg-space-3);
+  border-bottom: var(--fg-rule-width) solid var(--fg-rule);
+
+  &:not(:nth-child(3n)) {
+    border-right: var(--fg-rule-width) solid var(--fg-rule);
+  }
+
+  dt {
+    color: var(--fg-primary);
+  }
+
+  dd {
+    margin: 0;
+    overflow: hidden;
+    font-size: var(--fg-text-lg);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.titleblock__actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+// (Class twice: these win over .fg-btn without any !important.)
+.titleblock__start.titleblock__start {
+  justify-content: space-between;
+  min-height: 5.25rem;
+  padding-inline: var(--fg-space-5);
+  border: 0;
+  font-family: var(--fg-font-display);
+  font-size: clamp(2rem, 1.4rem + 1.6vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+
+  fg-icon {
+    transition: transform var(--fg-duration) var(--fg-ease);
+  }
+
+  &:hover fg-icon {
+    transform: translateX(6px);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--_stage-ink);
-    outline-offset: 4px;
-    border-radius: var(--fg-radius-sm);
+    outline-offset: -5px;
+    outline-color: var(--fg-on-primary);
   }
 }
 
-.hero__facts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--fg-space-2) var(--fg-space-8);
-  margin: 0;
-  font-family: var(--fg-font-mono);
-  font-size: var(--fg-text-sm);
-
-  div {
-    display: flex;
-    gap: var(--fg-space-3);
-  }
-
-  dt {
-    color: var(--_stage-muted);
-  }
-
-  dd {
-    margin: 0;
-    color: var(--_stage-ink);
-  }
-}
-
-// --- The product view ---------------------------------------------------------
-.window {
-  width: min(100%, var(--_wide));
-  margin: 0;
-  border: 1px solid var(--fg-border);
-  border-radius: var(--fg-radius-xl);
-  background: var(--fg-surface);
-  box-shadow: var(--fg-shadow-overlay);
-  overflow: hidden;
-}
-
-.window__bar {
-  display: flex;
-  align-items: center;
-  gap: var(--fg-space-3);
-  height: var(--fg-space-12);
-  padding-inline: var(--fg-space-4);
-  border-bottom: 1px solid var(--fg-border);
-}
-
-.window__title {
-  font-weight: 600;
-}
-
-.window__saved {
-  color: var(--fg-text-subtle);
-  font-size: var(--fg-text-sm);
-}
-
-.window__people {
-  display: flex;
-  margin-left: auto;
-}
-
-.face {
+.titleblock__more {
   display: grid;
   place-items: center;
-  width: var(--fg-space-6);
-  height: var(--fg-space-6);
-  border: 2px solid var(--fg-surface);
-  border-radius: var(--fg-radius-full);
-  background: var(--fg-primary);
-  color: var(--fg-on-primary);
-  font-size: 0.625rem;
-  font-weight: 600;
+  padding-inline: var(--fg-space-5);
+  color: var(--fg-primary);
+  font-weight: 700;
+  text-underline-offset: 0.3em;
 
-  & + & {
-    margin-left: calc(var(--fg-space-1) * -1);
+  &:hover {
+    background: var(--fg-primary-soft);
   }
 }
 
-.face--agent {
-  background: var(--fg-accent);
-  color: var(--fg-surface);
-}
-
-.window__body {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  min-height: 22rem;
-}
-
-.code {
-  margin: 0;
-  padding: var(--fg-space-4) var(--fg-space-4) var(--fg-space-4) 0;
-  border-right: 1px solid var(--fg-border);
-  font-family: var(--fg-font-mono);
-  font-size: var(--fg-text-sm);
-  line-height: 1.75rem;
-  overflow: hidden;
-  white-space: pre;
-}
-
-.code__line {
-  display: block;
-}
-
-.code__number {
-  display: inline-block;
-  width: var(--fg-space-10);
-  padding-right: var(--fg-space-3);
-  color: var(--fg-text-subtle);
-  text-align: right;
-  user-select: none;
-}
-
-.t-keyword {
-  color: var(--fg-code-keyword);
-}
-
-.t-operator {
-  color: var(--fg-code-operator);
-}
-
-.t-string {
-  color: var(--fg-code-string);
-}
-
-.t-bracket {
-  color: var(--fg-code-bracket);
-}
-
-.t-name {
-  color: var(--fg-code-name);
-}
-
-// The signature: somebody else's cursor, with their name on a flag.
-.cursor {
-  --_ink: var(--fg-primary);
-  --_on: var(--fg-on-primary);
-
-  position: relative;
-  display: inline-block;
-  width: 2px;
-  height: 1.125rem;
-  margin-left: 1px;
-  background: var(--_ink);
-  vertical-align: text-bottom;
-}
-
-.cursor--agent {
-  --_ink: var(--fg-accent);
-  --_on: var(--fg-surface);
-}
-
-.cursor__flag {
-  position: absolute;
-  top: 1px;
-  left: 2px;
-  padding: 0 var(--fg-space-1);
-  border-radius: 0 var(--fg-radius-sm) var(--fg-radius-sm) 0;
-  background: var(--_ink);
-  color: var(--_on);
-  font-family: var(--fg-font-sans);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  line-height: 1rem;
-}
-
-.canvas {
-  display: grid;
-  place-items: center;
-  padding: var(--fg-space-6);
-  background-color: var(--fg-canvas);
-  // The same dotted grid diagrams are drawn on in the editor.
-  background-image: radial-gradient(var(--fg-canvas-dot) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
-.canvas__drawing {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  opacity: 0;
-  transform: translateY(4px);
-  transition:
-    opacity var(--fg-duration) var(--fg-ease),
-    transform var(--fg-duration) var(--fg-ease);
-
-  .is-drawn & {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-// --- Sections -----------------------------------------------------------------
-.section-title {
-  max-width: 28rem;
-  font-size: var(--fg-text-3xl);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-
-.ways {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: var(--fg-space-12);
-  padding-block: calc(var(--fg-space-16) + var(--fg-space-8));
-}
-
-.rows {
-  margin: 0;
-}
-
-.row {
-  display: grid;
-  grid-template-columns: 10rem minmax(0, 1fr);
-  gap: var(--fg-space-6);
-  padding-block: var(--fg-space-5);
-  border-top: 1px solid var(--fg-border);
-  font-size: var(--fg-text-lg);
-  line-height: 1.55;
-
-  &:last-child {
-    border-bottom: 1px solid var(--fg-border);
-  }
-
-  dt {
-    font-weight: 600;
-  }
-
-  dd {
-    margin: 0;
-    color: var(--fg-text-muted);
-  }
-}
-
-.agents {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: center;
-  gap: var(--fg-space-12);
-  padding-block: var(--fg-space-16);
-  border-top: 1px solid var(--fg-border);
-  scroll-margin-top: var(--fg-space-4);
-
-  &:focus {
-    outline: none;
-  }
-}
-
-.agents__text {
-  display: grid;
-  gap: var(--fg-space-5);
-  color: var(--fg-text-muted);
-  font-size: var(--fg-text-lg);
-  line-height: 1.55;
-
-  .section-title {
-    color: var(--fg-text);
-  }
-}
-
-.facts {
-  display: grid;
-  gap: var(--fg-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    padding-left: var(--fg-space-5);
-    background: linear-gradient(var(--fg-primary), var(--fg-primary)) 0 0.8em /
-      var(--fg-space-2) 2px no-repeat;
-  }
-}
-
-.terminal {
-  margin: 0;
-  border: 1px solid var(--fg-border);
-  border-radius: var(--fg-radius-xl);
-  background: var(--fg-surface-2);
-  overflow: hidden;
-}
-
-.terminal__caption {
-  padding: var(--fg-space-3) var(--fg-space-5);
-  border-bottom: 1px solid var(--fg-border);
-  color: var(--fg-text-muted);
-  font-size: var(--fg-text-sm);
-}
-
-.terminal__code {
-  margin: 0;
-  padding: var(--fg-space-5);
-  color: var(--fg-text);
-  font-family: var(--fg-font-mono);
-  font-size: var(--fg-text-sm);
-  line-height: 1.7;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.terminal__note {
-  padding: 0 var(--fg-space-5) var(--fg-space-5);
-  color: var(--fg-text-subtle);
-  font-size: var(--fg-text-sm);
-}
-
-.free {
-  display: grid;
-  justify-items: start;
-  gap: var(--fg-space-5);
-  padding-block: var(--fg-space-16);
-  border-top: 1px solid var(--fg-border);
-
-  p {
-    max-width: 36rem;
-    color: var(--fg-text-muted);
-    font-size: var(--fg-text-lg);
-    line-height: 1.55;
-  }
-}
-
-// --- Footer -------------------------------------------------------------------
+// --- The footer: the margin strip of the last sheet -----------------------------
 .footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--fg-space-4);
-  padding-block: var(--fg-space-6);
-  border-top: 1px solid var(--fg-border);
-  color: var(--fg-text-muted);
-  font-size: var(--fg-text-sm);
+  padding: var(--fg-space-6) var(--fg-space-4) var(--fg-space-4);
+  color: var(--fg-on-table);
+  font-size: var(--fg-text-md);
+
+  fg-logo {
+    color: inherit;
+  }
 }
 
 .footer__links {
   display: flex;
-  gap: var(--fg-space-5);
+  gap: var(--fg-space-6);
 
   a {
     color: inherit;
-    text-decoration: none;
+    text-underline-offset: 0.3em;
 
-    &:hover {
-      color: var(--fg-text);
+    &:focus-visible {
+      outline-color: var(--fg-on-table);
     }
   }
 }
 
-// --- Small screens ------------------------------------------------------------
-@media (max-width: 56rem) {
-  main > section.hero {
-    gap: var(--fg-space-10);
-    padding-top: calc(var(--_stage-inset) + 8.5rem);
-
-    &::before,
-    &::after {
-      bottom: 6rem;
-    }
-  }
-
-  .nav {
-    top: calc(var(--_stage-inset) + var(--fg-space-3));
-    height: var(--fg-space-12);
-    padding-inline: var(--fg-space-3) var(--fg-space-2);
-  }
-
-  .nav__links .nav__signin {
-    height: var(--fg-space-8);
-  }
-
-  .hero__actions {
-    gap: var(--fg-space-4);
-  }
-
-  .window__body,
-  .ways,
-  .agents {
+// --- Narrower: the sheet becomes one column, the thing to do stays high --------
+@media (max-width: 68rem) {
+  .hero {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .window__body {
+    grid-template-rows: none;
+    // What to do stays high, the demonstration comes right after it, and the
+    // particulars of the title block go below the drawing they describe.
+    grid-template-areas: 'title' 'lead' 'block' 'spec' 'drawing' 'cells' 'facts';
     min-height: 0;
+    padding: var(--fg-space-8) calc(var(--_frame) + var(--_pad))
+      calc(var(--_frame) + var(--_pad));
   }
 
-  .code {
-    border-right: 0;
-    border-bottom: 1px solid var(--fg-border);
-    font-size: var(--fg-text-xs);
-    overflow-x: auto;
+  .hero__title {
+    max-width: none;
+    font-size: clamp(3.25rem, 11vw, 6.5rem);
   }
 
-  .ways,
-  .agents {
-    gap: var(--fg-space-8);
-    padding-block: var(--fg-space-12);
+  // (The block lets go of its two parts, so that each takes its own place.)
+  .titleblock {
+    display: contents;
   }
 
-  .row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--fg-space-1);
+  .titleblock__actions {
+    grid-area: block;
+    margin-top: var(--fg-space-2);
+    border: var(--fg-rule-width) solid var(--fg-rule);
+    background: var(--fg-surface);
   }
 
-  .nav__links a:not(.nav__signin) {
+  .titleblock__cells {
+    grid-area: cells;
+    border: var(--fg-rule-width) solid var(--fg-rule);
+    border-bottom: 0;
+    background: var(--fg-surface);
+  }
+
+  .spec {
+    max-width: none;
+  }
+
+  .drawing {
+    padding: 0;
+    contain: none;
+  }
+
+  .hero__facts {
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  .zones {
     display: none;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .canvas__drawing {
-    transition: none;
+  // Everything the strip links to stays reachable: the two plain links move
+  // onto a line of their own under the brand, and "Sign in" stays up right.
+  .nav {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 0;
+    height: auto;
+    padding: var(--_frame) calc(var(--_frame) + var(--fg-space-4))
+      var(--fg-space-3);
+  }
+
+  .nav__brand {
+    margin-block: var(--fg-space-4) var(--fg-space-2);
+  }
+
+  .nav__links {
+    width: 100%;
+    gap: var(--fg-space-6);
+    font-size: var(--fg-text-md);
+
+    .nav__signin {
+      position: absolute;
+      top: calc(var(--_frame) + var(--fg-space-3));
+      right: calc(var(--_frame) + var(--fg-space-3));
+      height: var(--fg-space-8);
+      padding-inline: var(--fg-space-3);
+    }
+  }
+
+  .hero {
+    padding: var(--fg-space-6) calc(var(--_frame) + var(--fg-space-4))
+      calc(var(--_frame) + var(--fg-space-4));
+  }
+
+  .titleblock__cells {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .cell {
+    &:not(:nth-child(3n)) {
+      border-right: 0;
+    }
+
+    &:nth-child(odd) {
+      border-right: var(--fg-rule-width) solid var(--fg-rule);
+    }
+  }
+
+  .titleblock__actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .titleblock__more {
+    min-height: var(--fg-space-12);
+  }
+
+  .hero__facts {
+    flex-wrap: wrap;
+    justify-self: stretch;
+
+    div {
+      flex: 1 1 auto;
+    }
+  }
+
+  .footer {
+    flex-wrap: wrap;
   }
 }

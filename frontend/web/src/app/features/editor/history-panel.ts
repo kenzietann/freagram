@@ -105,8 +105,10 @@ const REASON_LABELS: Record<DiagramVersionSummaryDto['reason'], string> = {
       flex-direction: column;
       min-height: 0;
       height: 100%;
-      border-left: 1px solid var(--fg-border);
+      // The revision table of the sheet.
+      border-left: var(--fg-rule-width) solid var(--fg-rule);
       background: var(--fg-surface);
+      animation: fg-sheet-in var(--fg-duration-enter) var(--fg-ease) both;
     }
 
     .header {
@@ -116,12 +118,16 @@ const REASON_LABELS: Record<DiagramVersionSummaryDto['reason'], string> = {
       flex: none;
       min-height: 2.25rem;
       padding: 0 var(--fg-space-1) 0 var(--fg-space-3);
-      border-bottom: 1px solid var(--fg-border);
+      border-bottom: 1px solid var(--fg-border-strong);
     }
 
     .title {
-      font-size: var(--fg-text-sm);
-      font-weight: 600;
+      color: var(--fg-primary);
+      font-family: var(--fg-font-mono);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
 
     .list {
@@ -137,19 +143,20 @@ const REASON_LABELS: Record<DiagramVersionSummaryDto['reason'], string> = {
       gap: 2px;
       width: 100%;
       padding: var(--fg-space-2) var(--fg-space-3);
-      border-left: 2px solid transparent;
-      border-radius: var(--fg-radius-md);
+      border: 1px solid transparent;
       color: var(--fg-text);
       text-align: left;
       cursor: pointer;
+      transition: background-color var(--fg-duration-fast) var(--fg-ease);
 
       &:hover:not(:disabled) {
-        background: var(--fg-surface-2);
+        background: var(--fg-primary-soft);
       }
 
+      // The version on the canvas: ruled in ink, and marked.
       &.is-selected {
-        border-left-color: var(--fg-primary);
-        background: var(--fg-primary-soft);
+        border-color: var(--fg-rule);
+        background: var(--fg-highlight-soft);
       }
 
       &:disabled {

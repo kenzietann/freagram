@@ -1,0 +1,134 @@
+// The negative of the other sheets: where they are ink on film, this one is
+// film on ink.
+:host {
+  --_ground: var(--fg-negative);
+  --_ink: var(--fg-on-negative);
+  --_ink-muted: var(--fg-on-negative-muted);
+  --_line: var(--fg-negative-line);
+  --_cell: var(--fg-negative-cell);
+  --fg-sheet-rule: var(--fg-negative-line);
+  --fg-sheet-mark-ground: var(--fg-negative-cell);
+  --fg-sheet-mark-ink: var(--fg-on-negative);
+
+  display: block;
+  background: var(--_ground);
+  color: var(--_ink);
+}
+
+.agents {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: var(--fg-space-12);
+  padding: var(--fg-sheet-pad);
+  scroll-margin-top: var(--fg-space-4);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.text {
+  display: grid;
+  gap: var(--fg-space-5);
+  color: var(--_ink-muted);
+  font-size: var(--fg-text-lg);
+  line-height: 1.5;
+
+  p {
+    max-width: 34rem;
+  }
+}
+
+.title {
+  max-width: 26rem;
+  color: var(--_ink);
+  font-family: var(--fg-font-display);
+  font-size: clamp(2.5rem, 1.6rem + 2.6vw, 4rem);
+  font-weight: 700;
+  line-height: 0.95;
+}
+
+.facts {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--_ink);
+
+  li {
+    padding-block: var(--fg-space-3);
+    border-top: 1px solid var(--_line);
+
+    &:last-child {
+      border-bottom: 1px solid var(--_line);
+    }
+  }
+}
+
+.terminal {
+  min-width: 0;
+  margin: 0;
+  border: var(--fg-rule-width) solid var(--_ink);
+  background: var(--_cell);
+}
+
+.terminal__caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fg-space-4);
+  padding: var(--fg-space-2) var(--fg-space-2) var(--fg-space-2)
+    var(--fg-space-5);
+  border-bottom: var(--fg-rule-width) solid var(--_ink);
+  font-weight: 600;
+}
+
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fg-space-2);
+  min-height: var(--fg-control-height);
+  padding: 0 var(--fg-space-3);
+  border: 1px solid var(--_line);
+  color: var(--_ink);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--fg-duration-fast) var(--fg-ease),
+    color var(--fg-duration-fast) var(--fg-ease);
+
+  &:hover {
+    background: var(--_ink);
+    color: var(--_cell);
+  }
+
+  &:focus-visible {
+    outline-color: var(--_ink);
+  }
+}
+
+.terminal__code {
+  margin: 0;
+  padding: var(--fg-space-5);
+  color: var(--_ink);
+  font-family: var(--fg-font-mono);
+  font-size: var(--fg-text-sm);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.terminal__note {
+  padding: 0 var(--fg-space-5) var(--fg-space-5);
+  color: var(--_ink-muted);
+  font-size: var(--fg-text-sm);
+}
+
+@media (max-width: 60rem) {
+  .agents {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fg-space-8);
+  }
+}

@@ -10,3 +10,5 @@ test-results
 *.md
 # Bundled by scripts/build-render-page.mjs
 backend/renderer/src/assets/generated
+# Working files of the Impeccable design skill
+.impeccable

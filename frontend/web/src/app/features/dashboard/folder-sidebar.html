@@ -33,9 +33,20 @@
   </a>
 </nav>
 
-<section class="folders" aria-labelledby="folders-heading">
+<section class="folders" [class.is-open]="foldersOpen()" aria-labelledby="folders-heading">
   <header class="folders__header">
-    <h2 class="folders__title" id="folders-heading">Folders</h2>
+    <h2 class="folders__title fg-lettering" id="folders-heading">Folders</h2>
+    <!-- Where there is no room for the tree next to the diagrams (a phone),
+         it is folded away until it is asked for. -->
+    <button
+      type="button"
+      class="fg-btn fg-btn--ghost folders__toggle"
+      aria-controls="folder-tree"
+      [attr.aria-expanded]="foldersOpen()"
+      (click)="foldersOpen.set(!foldersOpen())"
+    >
+      {{ foldersOpen() ? 'Hide folders' : 'Show folders' }}
+    </button>
     <button
       type="button"
       class="fg-btn fg-btn--ghost fg-btn--icon"
@@ -47,13 +58,15 @@
     </button>
   </header>
 
-  @if (store.tree().length === 0) {
-    <p class="folders__empty">No folders yet. Create one to organise your diagrams.</p>
-  } @else {
-    <ul class="tree" role="list">
-      <ng-container *ngTemplateOutlet="branch; context: { $implicit: store.tree() }" />
-    </ul>
-  }
+  <div class="folders__body" id="folder-tree">
+    @if (store.tree().length === 0) {
+      <p class="folders__empty">No folders yet. Create one to organise your diagrams.</p>
+    } @else {
+      <ul class="tree" role="list">
+        <ng-container *ngTemplateOutlet="branch; context: { $implicit: store.tree() }" />
+      </ul>
+    }
+  </div>
 </section>
 
 <ng-template #branch let-nodes>

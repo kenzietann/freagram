@@ -1,3 +1,8 @@
+:host {
+  display: block;
+  background: var(--fg-table);
+}
+
 .shared {
   display: flex;
   flex-direction: column;
@@ -6,27 +11,43 @@
   background: var(--fg-bg);
 }
 
+// The title block of the sheet, ruled into cells like the editor's.
 .bar {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   flex: none;
-  gap: var(--fg-space-3);
   min-height: var(--fg-topbar-height);
-  padding: 0 var(--fg-space-3);
-  border-bottom: 1px solid var(--fg-border);
+  border-bottom: var(--fg-rule-width) solid var(--fg-rule);
   background: var(--fg-surface);
+
+  > .fg-badge {
+    align-self: center;
+    flex: none;
+    margin-left: var(--fg-space-3);
+  }
+
+  > fg-user-menu:not(:empty) {
+    display: grid;
+    place-items: center;
+    padding: 0 var(--fg-space-3);
+    border-left: var(--fg-rule-width) solid var(--fg-rule);
+  }
 }
 
 .bar__home {
   display: inline-flex;
   align-items: center;
   flex: none;
-  min-height: var(--fg-control-height);
-  padding: 0 var(--fg-space-1);
-  border-radius: var(--fg-radius-md);
+  padding: 0 var(--fg-space-3);
+  border-right: var(--fg-rule-width) solid var(--fg-rule);
+  transition: background-color var(--fg-duration-fast) var(--fg-ease);
 
   &:hover {
-    background: var(--fg-surface-2);
+    background: var(--fg-primary-soft);
+  }
+
+  &:focus-visible {
+    outline-offset: -4px;
   }
 }
 
@@ -35,17 +56,18 @@
 }
 
 .title {
+  align-self: center;
   flex: 0 1 auto;
   min-width: 3rem;
+  padding-left: var(--fg-space-3);
   overflow: hidden;
-  font-size: var(--fg-text-md);
-  font-weight: 600;
+  font-family: var(--fg-font-sans);
+  font-size: var(--fg-text-lg);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.fg-badge {
-  flex: none;
 }
 
 .actions {
@@ -53,6 +75,7 @@
   align-items: center;
   flex: none;
   gap: var(--fg-space-2);
+  padding: 0 var(--fg-space-3);
 }
 
 .banner {
@@ -61,7 +84,7 @@
   flex: none;
   gap: var(--fg-space-3);
   padding: var(--fg-space-2) var(--fg-space-4);
-  border-bottom: 1px solid var(--fg-border);
+  border-bottom: var(--fg-rule-width) solid var(--fg-rule);
   background: var(--fg-warning-soft);
   color: var(--fg-text);
 
@@ -81,23 +104,41 @@ fg-diagram-canvas {
   inset: 0;
 }
 
-// Loading, and the three ways a link can fail.
+// Loading, and the three ways a link can fail: an empty sheet on the table.
 .notice {
+  position: relative;
   display: grid;
   justify-items: center;
   align-content: center;
   gap: var(--fg-space-4);
-  min-height: 100dvh;
-  padding: var(--fg-space-6);
+  min-height: calc(100dvh - var(--fg-space-4) * 2);
+  margin: var(--fg-space-4);
+  padding: var(--fg-space-12) var(--fg-space-6);
+  background-color: var(--fg-surface-2);
+  background-image:
+    linear-gradient(var(--fg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--fg-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
   text-align: center;
 
+  &::before {
+    content: '';
+    position: absolute;
+    inset: var(--fg-space-4);
+    border: var(--fg-rule-width) solid var(--fg-rule);
+    pointer-events: none;
+  }
+
   h1 {
-    font-size: var(--fg-text-2xl);
+    color: var(--fg-primary);
+    font-size: var(--fg-text-4xl);
+    font-weight: 700;
+    line-height: 0.95;
   }
 
   p {
     max-width: 30rem;
-    color: var(--fg-text-muted);
+    font-size: var(--fg-text-lg);
   }
 }
 
@@ -106,15 +147,18 @@ fg-diagram-canvas {
   place-items: center;
   width: 4rem;
   height: 4rem;
-  border-radius: 50%;
-  background: var(--fg-surface-2);
-  color: var(--fg-text-muted);
+  border: var(--fg-rule-width) solid var(--fg-rule);
+  background: var(--fg-surface);
+  color: var(--fg-primary);
 }
 
 @media (max-width: 40rem) {
   .bar {
     flex-wrap: wrap;
-    padding-block: var(--fg-space-2);
+  }
+
+  .actions {
+    min-height: var(--fg-space-12);
   }
 
   .actions__label {
