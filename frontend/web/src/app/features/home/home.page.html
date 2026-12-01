@@ -6,7 +6,7 @@
     <nav class="nav__links" aria-label="Freagram">
       <a href="/#agents" (click)="scrollTo($event, 'agents')">For agents</a>
       <a href="/api/docs">API reference</a>
-      <a class="fg-btn" routerLink="/login">Sign in</a>
+      <a class="nav__signin" routerLink="/login">Sign in</a>
     </nav>
   </header>
 
@@ -14,22 +14,33 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero__text">
         <h1 id="hero-title" class="hero__title">Write a diagram, or let your agent draw it</h1>
-        <div class="hero__side">
-          <p class="hero__lead">
-            Freagram turns a few lines of text into a diagram on a live canvas. Change it as code or
-            by pointing at it, together with your team and your AI agents. It is free, with no limit
-            on diagrams or collaborators.
-          </p>
-          <div class="hero__actions">
-            <a class="fg-btn fg-btn--primary fg-btn--lg" routerLink="/login">
-              Start a diagram
-              <fg-icon [icon]="icons.arrow" [size]="16" />
-            </a>
-            <a class="fg-btn fg-btn--lg" href="/#agents" (click)="scrollTo($event, 'agents')">
-              Connect an agent
-            </a>
-          </div>
+        <p class="hero__lead">
+          Freagram turns a few lines of text into a diagram on a live canvas. Change it as code or
+          by pointing at it, together with your team and your AI agents.
+        </p>
+        <div class="hero__actions">
+          <a class="fg-btn fg-btn--primary fg-btn--lg" routerLink="/login">
+            Start a diagram
+            <fg-icon [icon]="icons.arrow" [size]="16" />
+          </a>
+          <a class="hero__more" href="/#agents" (click)="scrollTo($event, 'agents')">
+            Connect an agent
+          </a>
         </div>
+        <dl class="hero__facts">
+          <div>
+            <dt>Price</dt>
+            <dd>Free</dd>
+          </div>
+          <div>
+            <dt>Diagrams</dt>
+            <dd>No limit</dd>
+          </div>
+          <div>
+            <dt>Collaborators</dt>
+            <dd>No limit</dd>
+          </div>
+        </dl>
       </div>
 
       <!-- The product itself: this code, and what the app draws from it. -->

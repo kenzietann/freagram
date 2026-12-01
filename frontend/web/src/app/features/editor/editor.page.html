@@ -99,6 +99,16 @@
     @if (diagram && store.loadState() === 'ready') {
       <fg-presence [people]="store.people()" />
       <div class="actions" role="toolbar" aria-label="Diagram actions">
+        @let dark = pageTheme.resolved() === 'dark';
+        <button
+          type="button"
+          class="fg-btn fg-btn--ghost"
+          [attr.aria-label]="dark ? 'Switch to the light theme' : 'Switch to the dark theme'"
+          [title]="dark ? 'Switch to the light theme' : 'Switch to the dark theme'"
+          (click)="togglePageTheme()"
+        >
+          <fg-icon [icon]="dark ? icons.sun : icons.moon" />
+        </button>
         @if (store.canEdit() || diagram.deletedAt) {
           <button
             type="button"

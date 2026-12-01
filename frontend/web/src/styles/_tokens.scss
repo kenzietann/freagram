@@ -65,7 +65,9 @@
 }
 
 @mixin light-theme {
-  color-scheme: light;
+  // "only": the app has a dark theme of its own, so a browser that darkens
+  // pages by itself (Chrome's automatic dark mode) must leave this one alone.
+  color-scheme: only light;
 
   --fg-bg: #f4f6f6;
   --fg-surface: #ffffff;
@@ -121,7 +123,7 @@
 }
 
 @mixin dark-theme {
-  color-scheme: dark;
+  color-scheme: only dark;
 
   --fg-bg: #0a1111;
   --fg-surface: #111a1a;

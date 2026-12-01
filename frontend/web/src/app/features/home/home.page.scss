@@ -7,7 +7,6 @@
   color: var(--fg-text);
 }
 
-.nav,
 main > section,
 .footer {
   width: min(100%, var(--_wide) + var(--_edge) * 2);
@@ -15,13 +14,36 @@ main > section,
   padding-inline: var(--_edge);
 }
 
+// --- The stage ----------------------------------------------------------------
+// The first screen is a stage of its own: always dark, whatever the theme,
+// lit in the brand's teal from one corner and in its orange from the other.
+.home {
+  --_stage-ink: #f2f7f6;
+  --_stage-muted: rgb(242 247 246 / 72%);
+  --_stage-inset: clamp(var(--fg-space-2), 1.2vw, var(--fg-space-4));
+
+  position: relative;
+}
+
 // --- Navigation ---------------------------------------------------------------
 .nav {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--_stage-inset) + var(--fg-space-6));
+  left: 50%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--fg-space-4);
+  gap: var(--fg-space-6);
+  width: min(100% - var(--_edge) * 2, 60rem);
   height: var(--fg-space-16);
+  padding-inline: var(--fg-space-5) var(--fg-space-3);
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: var(--fg-space-5);
+  // Opaque: its text reads the same over any part of the stage.
+  background: #0a1c1b;
+  color: var(--_stage-ink);
+  transform: translateX(-50%);
 }
 
 .nav__brand {
@@ -29,6 +51,10 @@ main > section,
   border-radius: var(--fg-radius-md);
   color: inherit;
   text-decoration: none;
+
+  fg-logo {
+    color: inherit;
+  }
 }
 
 .nav__links {
@@ -37,59 +63,178 @@ main > section,
   gap: var(--fg-space-6);
   font-size: var(--fg-text-md);
 
-  a:not(.fg-btn) {
-    color: var(--fg-text-muted);
+  a {
+    color: var(--_stage-muted);
     text-decoration: none;
     transition: color var(--fg-duration-fast) var(--fg-ease);
 
     &:hover {
-      color: var(--fg-text);
+      color: var(--_stage-ink);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--_stage-ink);
+      outline-offset: 4px;
+      border-radius: var(--fg-radius-sm);
+    }
+  }
+
+  .nav__signin {
+    display: inline-flex;
+    align-items: center;
+    height: var(--fg-space-10);
+    padding-inline: var(--fg-space-4);
+    border-radius: var(--fg-radius-lg);
+    background: #1d3230;
+    color: var(--_stage-ink);
+    font-weight: 600;
+    transition: background-color var(--fg-duration-fast) var(--fg-ease);
+
+    &:hover {
+      background: #284340;
     }
   }
 }
 
 // --- Hero ---------------------------------------------------------------------
-.hero {
+main > section.hero {
+  position: relative;
   display: grid;
-  gap: var(--fg-space-12);
-  padding-top: var(--fg-space-12);
+  justify-items: center;
+  gap: var(--fg-space-16);
+  width: 100%;
+  padding: calc(var(--_stage-inset) + 11rem) var(--_edge) 0;
+  isolation: isolate;
+
+  // The stage itself. It ends behind the product view, which stands half on
+  // it and half on the page.
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: var(--_stage-inset) var(--_stage-inset) 9rem;
+    border-radius: clamp(var(--fg-space-5), 2.4vw, var(--fg-space-10));
+    background:
+      radial-gradient(70% 55% at 0% 0%, #0f8277 0%, transparent 100%),
+      radial-gradient(55% 60% at 100% 100%, #7c2d12 0%, transparent 100%),
+      radial-gradient(60% 50% at 62% 58%, #0b4a45 0%, transparent 100%), #051212;
+  }
+
+  // The drafting grid, faint, fading out towards the edges.
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: var(--_stage-inset) var(--_stage-inset) 9rem;
+    border-radius: inherit;
+    background-image: radial-gradient(
+      rgb(255 255 255 / 14%) 1px,
+      transparent 1px
+    );
+    background-size: 24px 24px;
+    mask-image: radial-gradient(70% 60% at 50% 40%, #000 0%, transparent 100%);
+    pointer-events: none;
+  }
 }
 
 .hero__text {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  align-items: end;
-  gap: var(--fg-space-12);
-}
-
-.hero__side {
-  display: grid;
-  gap: var(--fg-space-5);
-  // (Level with the last line of the headline.)
-  padding-bottom: var(--fg-space-2);
+  justify-items: center;
+  gap: var(--fg-space-6);
+  max-width: 62rem;
+  color: var(--_stage-ink);
+  text-align: center;
 }
 
 .hero__title {
-  font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
+  font-size: clamp(2.5rem, 1.2rem + 5.4vw, 5.75rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1;
 }
 
 .hero__lead {
-  color: var(--fg-text-muted);
-  font-size: var(--fg-text-lg);
-  line-height: 1.55;
+  max-width: 38rem;
+  color: var(--_stage-muted);
+  font-family: var(--fg-font-mono);
+  font-size: var(--fg-text-md);
+  line-height: 1.7;
 }
 
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--fg-space-3);
+  align-items: center;
+  justify-content: center;
+  gap: var(--fg-space-6);
+  margin-top: var(--fg-space-4);
+
+  // On the stage the one action is the lightest thing there is.
+  .fg-btn--primary {
+    height: var(--fg-space-12);
+    padding-inline: var(--fg-space-6);
+    border-color: transparent;
+    border-radius: var(--fg-radius-xl);
+    background: var(--_stage-ink);
+    color: #062321;
+    font-size: var(--fg-text-lg);
+    font-weight: 600;
+
+    &:hover {
+      background: #fff;
+    }
+
+    &:focus-visible {
+      outline-color: var(--_stage-ink);
+    }
+  }
+}
+
+.hero__more {
+  color: var(--_stage-ink);
+  font-size: var(--fg-text-lg);
+  font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: 6px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--_stage-ink);
+    outline-offset: 4px;
+    border-radius: var(--fg-radius-sm);
+  }
+}
+
+.hero__facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--fg-space-2) var(--fg-space-8);
+  margin: 0;
+  font-family: var(--fg-font-mono);
+  font-size: var(--fg-text-sm);
+
+  div {
+    display: flex;
+    gap: var(--fg-space-3);
+  }
+
+  dt {
+    color: var(--_stage-muted);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--_stage-ink);
+  }
 }
 
 // --- The product view ---------------------------------------------------------
 .window {
+  width: min(100%, var(--_wide));
   margin: 0;
   border: 1px solid var(--fg-border);
   border-radius: var(--fg-radius-xl);
@@ -410,18 +555,28 @@ main > section,
 
 // --- Small screens ------------------------------------------------------------
 @media (max-width: 56rem) {
-  .hero {
-    gap: var(--fg-space-8);
-    padding-top: var(--fg-space-8);
+  main > section.hero {
+    gap: var(--fg-space-10);
+    padding-top: calc(var(--_stage-inset) + 8.5rem);
+
+    &::before,
+    &::after {
+      bottom: 6rem;
+    }
   }
 
-  .hero__text {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--fg-space-5);
+  .nav {
+    top: calc(var(--_stage-inset) + var(--fg-space-3));
+    height: var(--fg-space-12);
+    padding-inline: var(--fg-space-3) var(--fg-space-2);
   }
 
-  .hero__side {
-    padding-bottom: 0;
+  .nav__links .nav__signin {
+    height: var(--fg-space-8);
+  }
+
+  .hero__actions {
+    gap: var(--fg-space-4);
   }
 
   .window__body,
@@ -452,7 +607,7 @@ main > section,
     gap: var(--fg-space-1);
   }
 
-  .nav__links a:not(.fg-btn) {
+  .nav__links a:not(.nav__signin) {
     display: none;
   }
 }
