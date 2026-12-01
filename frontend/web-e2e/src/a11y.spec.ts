@@ -23,6 +23,7 @@ import { newVisitor } from './support/people';
 
 /** The drawing itself is Mermaid's, in colours the diagram's theme chose. */
 const DRAWING = 'fg-diagram-canvas .surface';
+const HOME_DRAWING = 'fg-home-page .canvas__drawing';
 
 async function expectAccessible(page: Page, what: string): Promise<void> {
   // A dialog that is still fading in has no colours to measure yet. (What
@@ -41,6 +42,7 @@ async function expectAccessible(page: Page, what: string): Promise<void> {
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .exclude(DRAWING)
+    .exclude(HOME_DRAWING)
     .analyze();
   const found = violations.flatMap((violation) =>
     violation.nodes.map(
@@ -60,6 +62,14 @@ for (const theme of ['light', 'dark'] as const) {
       await page.addInitScript((chosen) => {
         localStorage.setItem('freagram.theme', chosen);
       }, theme);
+    });
+
+    test('the homepage', async ({ page }) => {
+      await page.goto('/');
+      await expect(
+        page.getByRole('img', { name: /The diagram the code draws/ }),
+      ).toBeVisible();
+      await expectAccessible(page, 'the homepage');
     });
 
     test('the sign-in page', async ({ page }) => {

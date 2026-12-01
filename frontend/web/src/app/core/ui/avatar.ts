@@ -69,7 +69,7 @@ export function initialsOf(name: string): string {
       background: hsl(var(--_hue) 45% 30%);
       color: #fff;
       font-size: calc(var(--_size) * 0.4);
-      font-weight: 700;
+      font-weight: 600;
       line-height: 1;
       user-select: none;
     }

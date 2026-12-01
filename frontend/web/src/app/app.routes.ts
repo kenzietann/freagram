@@ -1,5 +1,5 @@
 import type { Route } from '@angular/router';
-import { authGuard, guestGuard } from './core/auth/auth.guards';
+import { authGuard, guestGuard, signedOutMatch } from './core/auth/auth.guards';
 
 const loadDashboard = () =>
   import('./features/dashboard/dashboard.page').then((m) => m.DashboardPage);
@@ -26,6 +26,16 @@ export const appRoutes: Route[] = [
     title: 'Shared diagram — Freagram',
     loadComponent: () =>
       import('./features/shared/shared.page').then((m) => m.SharedPage),
+  },
+  {
+    // What a visitor sees before signing in. Signed in, the same address is
+    // their diagrams (the next route).
+    path: '',
+    pathMatch: 'full',
+    title: 'Freagram — diagrams you write, draw and share with your agents',
+    canMatch: [signedOutMatch],
+    loadComponent: () =>
+      import('./features/home/home.page').then((m) => m.HomePage),
   },
   {
     path: '',

@@ -1,0 +1,131 @@
+<div class="home">
+  <header class="nav">
+    <a class="nav__brand" routerLink="/" aria-label="Freagram, home">
+      <fg-logo [size]="28" [wordmark]="true" />
+    </a>
+    <nav class="nav__links" aria-label="Freagram">
+      <a href="/#agents" (click)="scrollTo($event, 'agents')">For agents</a>
+      <a href="/api/docs">API reference</a>
+      <a class="fg-btn" routerLink="/login">Sign in</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__text">
+        <h1 id="hero-title" class="hero__title">Write a diagram, or let your agent draw it</h1>
+        <div class="hero__side">
+          <p class="hero__lead">
+            Freagram turns a few lines of text into a diagram on a live canvas. Change it as code or
+            by pointing at it, together with your team and your AI agents. It is free, with no limit
+            on diagrams or collaborators.
+          </p>
+          <div class="hero__actions">
+            <a class="fg-btn fg-btn--primary fg-btn--lg" routerLink="/login">
+              Start a diagram
+              <fg-icon [icon]="icons.arrow" [size]="16" />
+            </a>
+            <a class="fg-btn fg-btn--lg" href="/#agents" (click)="scrollTo($event, 'agents')">
+              Connect an agent
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- The product itself: this code, and what the app draws from it. -->
+      <figure class="window" aria-label="A diagram in Freagram: its code and its drawing">
+        <div class="window__bar">
+          <span class="window__title">Order flow</span>
+          <span class="window__saved">Saved</span>
+          <span class="window__people" aria-hidden="true">
+            <span class="face">GH</span>
+            <span class="face face--agent">AG</span>
+          </span>
+        </div>
+        <div class="window__body">
+          <pre
+            class="code"
+            aria-label="The code of the diagram"
+          ><code>@for (line of lines; track $index) {<span class="code__line"><span class="code__number">{{ $index + 1 }}</span>@for (token of line.tokens; track $index) {<span [class]="'t-' + token.kind">{{ token.text }}</span>}@if (line.cursor; as cursor) {<span class="cursor" [class.cursor--agent]="cursor.agent"><span class="cursor__flag">{{ cursor.name }}</span></span>}
+</span>}</code></pre>
+          <div class="canvas" [class.is-drawn]="drawn()">
+            <div #drawing class="canvas__drawing"></div>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="ways" aria-labelledby="ways-title">
+      <h2 id="ways-title" class="section-title">One diagram, three ways to change it</h2>
+      <dl class="rows">
+        <div class="row">
+          <dt>As code</dt>
+          <dd>
+            A few lines of Mermaid syntax in an editor that completes what you type and marks the
+            line that is wrong. The drawing follows while you write.
+          </dd>
+        </div>
+        <div class="row">
+          <dt>On the canvas</dt>
+          <dd>
+            Click a step to rename it, drag from one step to another to connect them, delete what
+            you select. The code changes with it, and undo covers both.
+          </dd>
+        </div>
+        <div class="row">
+          <dt>Together</dt>
+          <dd>
+            Everyone who has the diagram open edits the same document and sees each other's cursor.
+            Share it with a person by email or with anybody by link.
+          </dd>
+        </div>
+        <div class="row">
+          <dt>And keep it</dt>
+          <dd>Every change is a version you can go back to. Export as SVG, PNG or PDF.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section id="agents" class="agents" aria-labelledby="agents-title" tabindex="-1">
+      <div class="agents__text">
+        <h2 id="agents-title" class="section-title">Your agent works on the same diagram</h2>
+        <p>
+          Everything a person can do here, an agent can do through the REST API and the MCP server:
+          list, read, create, change, validate and render diagrams.
+        </p>
+        <ul class="facts" role="list">
+          <li>What an agent changes appears in open editors at once</li>
+          <li>An agent never overwrites what somebody typed a moment ago</li>
+          <li>Each of its changes is a version, signed with the name of its key</li>
+        </ul>
+      </div>
+      <figure class="terminal">
+        <figcaption class="terminal__caption">Connect Claude Code, once, in a terminal</figcaption>
+        <pre class="terminal__code"><code>{{ connectCommand }}</code></pre>
+        <p class="terminal__note">
+          Cursor, VS Code and other clients are set up from the app, with a key you create there.
+        </p>
+      </figure>
+    </section>
+
+    <section class="free" aria-labelledby="free-title">
+      <h2 id="free-title" class="section-title">Free, and not a trial</h2>
+      <p>
+        No paid tier, no limit on diagrams, lines or collaborators. The only limits are there
+        against abuse: 1 MB per diagram, and rate limits.
+      </p>
+      <a class="fg-btn fg-btn--primary fg-btn--lg" routerLink="/login">
+        Start a diagram
+        <fg-icon [icon]="icons.arrow" [size]="16" />
+      </a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <fg-logo [size]="20" [wordmark]="true" />
+    <nav class="footer__links" aria-label="More">
+      <a routerLink="/login">Sign in</a>
+      <a href="/api/docs">API reference</a>
+    </nav>
+  </footer>
+</div>

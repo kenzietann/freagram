@@ -31,7 +31,7 @@
   &:has(.is-active) {
     background: var(--fg-primary-soft);
     color: var(--fg-text);
-    font-weight: 650;
+    font-weight: 600;
 
     fg-icon {
       color: var(--fg-primary);
@@ -147,9 +147,7 @@
 .folders__title {
   color: var(--fg-text-subtle);
   font-size: var(--fg-text-xs);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 500;
 }
 
 .folders__empty {

@@ -89,7 +89,7 @@ import { ToastService } from '../../core/ui/toast';
     }
 
     .identity__email {
-      font-weight: 650;
+      font-weight: 600;
       overflow-wrap: anywhere;
     }
 

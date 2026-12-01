@@ -161,7 +161,7 @@ import { Icon } from '../../core/ui/icon';
       display: flex;
       align-items: center;
       gap: var(--fg-space-2);
-      font-weight: 650;
+      font-weight: 600;
     }
 
     .theme__hint {

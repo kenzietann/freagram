@@ -1,118 +1,44 @@
 .login {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
   min-height: 100dvh;
-}
-
-// --- Left: what Freagram is ---------------------------------------------------
-.pitch {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fg-space-10);
-  padding: var(--fg-space-8) var(--fg-space-10);
-  border-right: 1px solid var(--fg-border);
   background-color: var(--fg-canvas);
   // The canvas motif: the same dotted grid diagrams are drawn on.
   background-image: radial-gradient(var(--fg-canvas-dot) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
-.pitch__body {
-  display: grid;
-  gap: var(--fg-space-6);
-  max-width: 30rem;
-  margin-block: auto;
-}
-
-.pitch__eyebrow {
-  color: var(--fg-primary);
-  font-size: var(--fg-text-sm);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.pitch__title {
-  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
-  font-weight: 750;
-  letter-spacing: -0.035em;
-  line-height: 1.1;
-}
-
-.pitch__list {
-  display: grid;
-  gap: var(--fg-space-4);
-}
-
-.pitch__item {
+.top {
   display: flex;
-  gap: var(--fg-space-3);
-  font-size: var(--fg-text-lg);
-
-  strong {
-    display: block;
-    font-weight: 650;
-  }
+  align-items: center;
+  height: var(--fg-space-16);
+  padding-inline: clamp(var(--fg-space-5), 5vw, var(--fg-space-16));
 }
 
-.pitch__text {
-  color: var(--fg-text-muted);
-  font-size: var(--fg-text-md);
-}
-
-.pitch__icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 1px solid var(--fg-border);
+.top__brand {
+  display: inline-flex;
   border-radius: var(--fg-radius-md);
-  background: var(--fg-surface);
-  color: var(--fg-primary);
+  color: inherit;
+  text-decoration: none;
 }
 
-.pitch__art {
-  width: min(100%, 26rem);
-  height: auto;
-
-  .art-edges {
-    stroke: var(--fg-border-strong);
-  }
-
-  .art-nodes > * {
-    fill: var(--fg-surface);
-    stroke: var(--fg-border-strong);
-    stroke-width: 1.5;
-
-    &.is-accent {
-      fill: var(--fg-primary);
-      stroke: var(--fg-primary);
-    }
-  }
-
-  .art-labels > * {
-    fill: var(--fg-surface-3);
-
-    &.on-accent {
-      fill: var(--fg-on-primary);
-      opacity: 0.85;
-    }
-  }
-}
-
-// --- Right: the one thing to do here ------------------------------------------
+// --- The one thing to do here -------------------------------------------------
 .panel {
   display: grid;
   place-items: center;
-  padding: var(--fg-space-8) var(--fg-space-6);
-  background: var(--fg-surface);
+  // (A little above the middle: where the eye expects the centre to be.)
+  padding: var(--fg-space-6) var(--fg-space-5) var(--fg-space-16);
 }
 
 .panel__inner {
   display: grid;
   gap: var(--fg-space-5);
-  width: min(100%, 22rem);
+  width: min(100%, 25rem);
+  padding: var(--fg-space-8);
+  border: 1px solid var(--fg-border);
+  border-radius: var(--fg-radius-xl);
+  background: var(--fg-surface);
+  box-shadow: var(--fg-shadow-raised);
 }
 
 .panel__title {
@@ -155,29 +81,12 @@
   cursor: pointer;
 }
 
-@media (max-width: 52rem) {
-  .login {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-  }
-
-  .pitch {
-    gap: var(--fg-space-5);
-    padding: var(--fg-space-5);
-    border-right: 0;
-    border-bottom: 1px solid var(--fg-border);
-  }
-
-  .pitch__list,
-  .pitch__art {
-    display: none;
-  }
-
-  .pitch__body {
-    margin-block: 0;
-  }
-
+@media (max-width: 30rem) {
   .panel {
     place-items: start center;
+  }
+
+  .panel__inner {
+    padding: var(--fg-space-6) var(--fg-space-5);
   }
 }

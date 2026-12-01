@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { type CanActivateFn, Router } from '@angular/router';
+import { type CanActivateFn, type CanMatchFn, Router } from '@angular/router';
 import { AuthService } from './auth.service';
 
 /** Signed-in area. Remembers where the visitor was heading. */
@@ -16,3 +16,7 @@ export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   return auth.isAuthenticated() ? inject(Router).createUrlTree(['/']) : true;
 };
+
+/** Routes that exist only for visitors who are not signed in (the homepage). */
+export const signedOutMatch: CanMatchFn = () =>
+  !inject(AuthService).isAuthenticated();
