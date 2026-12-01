@@ -5,7 +5,6 @@ import {
   CdkMenuItemRadio,
   CdkMenuTrigger,
 } from '@angular/cdk/menu';
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -82,6 +81,8 @@ import { AssistantStore } from './assistant/assistant.store';
 import { VisualEditor } from './visual/visual-editor';
 import { VisualLayer } from './visual/visual-layer';
 import { VisualToolbar } from './visual/visual-toolbar';
+import { I18n, msg } from '../../core/i18n/i18n.service';
+import { LocalDatePipe } from '../../core/i18n/local-date.pipe';
 
 const WIDTH_KEY = 'freagram.editor.codeWidth';
 const COLLAPSED_KEY = 'freagram.editor.codeCollapsed';
@@ -96,8 +97,8 @@ const LAYOUT_LABELS: Record<DiagramLayout, string> = {
   dagre: 'Dagre',
 };
 const LAYOUT_HINTS: Record<DiagramLayout, string> = {
-  elk: 'ELK: orthogonal routing, tidier for larger graphs',
-  dagre: 'Dagre: the classic Mermaid layout',
+  elk: msg('ELK: orthogonal routing, tidier for larger graphs'),
+  dagre: msg('Dagre: the classic Mermaid layout'),
 };
 const DIRECTION_ICONS = {
   TB: ArrowDown,
@@ -139,7 +140,7 @@ function remember(key: string, value: string): void {
     AssistantBar,
     VisualLayer,
     VisualToolbar,
-    DatePipe,
+    LocalDatePipe,
     CdkMenu,
     CdkMenuGroup,
     CdkMenuItem,
@@ -152,6 +153,7 @@ function remember(key: string, value: string): void {
   styleUrl: './editor.page.scss',
 })
 export class EditorPage {
+  protected readonly t = inject(I18n).t;
   /** From the `/d/:id` route parameter. */
   readonly id = input.required<string>();
 
@@ -160,34 +162,6 @@ export class EditorPage {
   protected readonly visual = inject(VisualEditor);
   protected readonly assistant = inject(AssistantStore);
   protected readonly pageTheme = inject(ThemeService);
-
-  /** Light or dark for the whole app, from where the diagram is. */
-  /**
-   * The app is dark and the diagram is not: its canvas stays light, because
-   * the canvas is the diagram's own (it is what collaborators and exports
-   * show). Somebody who can change the diagram is offered a dark theme for
-   * it, once, and can say no.
-   */
-  private readonly keepLightTheme = signal(false);
-  protected readonly offerDarkTheme = computed(
-    () =>
-      this.pageTheme.resolved() === 'dark' &&
-      !this.store.theme().dark &&
-      this.store.editable() &&
-      !this.keepLightTheme(),
-  );
-
-  protected useDarkTheme(): void {
-    void this.store.setTheme('blueprint');
-  }
-
-  protected dismissThemeOffer(): void {
-    this.keepLightTheme.set(true);
-  }
-
-  protected togglePageTheme(): void {
-    this.pageTheme.set(this.pageTheme.resolved() === 'dark' ? 'light' : 'dark');
-  }
   private readonly documentTitle = inject(Title);
   private readonly exportDialog = inject(ExportDialogService);
   private readonly shareDialog = inject(ShareDialogService);
@@ -224,13 +198,13 @@ export class EditorPage {
 
   protected readonly themeGroups = [
     {
-      label: 'Freagram',
+      label: msg('Freagram'),
       themes: DIAGRAM_THEMES.filter(
         (id) => DIAGRAM_THEME_META[id].themeVariables,
       ).map((id) => DIAGRAM_THEME_META[id]),
     },
     {
-      label: 'Mermaid',
+      label: msg('Mermaid'),
       themes: DIAGRAM_THEMES.filter(
         (id) => !DIAGRAM_THEME_META[id].themeVariables,
       ).map((id) => DIAGRAM_THEME_META[id]),
@@ -310,15 +284,20 @@ export class EditorPage {
 
     if (editable) {
       add(
-        'Diagram',
-        'Save now, as a version of its own',
+        msg('Diagram'),
+        msg('Save now, as a version of its own'),
         () => void this.store.save({ checkpoint: true }),
         shortcut('S'),
       );
-      add('Diagram', 'Undo', () => this.codeEditor()?.undo(), shortcut('Z'));
       add(
-        'Diagram',
-        'Redo',
+        msg('Diagram'),
+        msg('Undo'),
+        () => this.codeEditor()?.undo(),
+        shortcut('Z'),
+      );
+      add(
+        msg('Diagram'),
+        msg('Redo'),
         () => this.codeEditor()?.redo(),
         shortcut('Z', true),
       );
@@ -330,66 +309,97 @@ export class EditorPage {
       shortcut('\\'),
     );
     if (canvas) {
-      add('View', 'Zoom in', () => canvas.zoomIn(), '+');
-      add('View', 'Zoom out', () => canvas.zoomOut(), '−');
-      add('View', 'Fit the diagram to the screen', () => canvas.fit(), '0');
-      add('View', 'Show at actual size', () => canvas.actualSize(), '1');
-      add('View', 'Full screen', () => void canvas.toggleFullscreen(), 'F');
-      add('View', 'Go to the canvas', () => canvas.focus());
+      add(msg('View'), msg('Zoom in'), () => canvas.zoomIn(), '+');
+      add(msg('View'), msg('Zoom out'), () => canvas.zoomOut(), '−');
+      add(
+        msg('View'),
+        msg('Fit the diagram to the screen'),
+        () => canvas.fit(),
+        '0',
+      );
+      add(
+        msg('View'),
+        msg('Show at actual size'),
+        () => canvas.actualSize(),
+        '1',
+      );
+      add(
+        msg('View'),
+        msg('Full screen'),
+        () => void canvas.toggleFullscreen(),
+        'F',
+      );
+      add(msg('View'), msg('Go to the canvas'), () => canvas.focus());
     }
-    add('View', 'Go to the code', () => {
+    add(msg('View'), msg('Go to the code'), () => {
       if (this.collapsed()) this.toggleCode();
       setTimeout(() => this.codeEditor()?.focus());
     });
-    add('Diagram', 'Version history', () => void this.history.toggle());
+    add(
+      msg('Diagram'),
+      msg('Version history'),
+      () => void this.history.toggle(),
+    );
 
     if (this.store.rendered()) {
-      add('Export', 'Export as SVG', () => this.export('svg'));
-      add('Export', 'Export as PNG', () => this.export('png'));
-      add('Export', 'Export as PDF', () => this.export('pdf'));
+      add(msg('Export'), msg('Export as SVG'), () => this.export('svg'));
+      add(msg('Export'), msg('Export as PNG'), () => this.export('png'));
+      add(msg('Export'), msg('Export as PDF'), () => this.export('pdf'));
     }
-    add('Export', 'Copy the Mermaid code', () => void this.copyCode());
+    add(
+      msg('Export'),
+      msg('Copy the Mermaid code'),
+      () => void this.copyCode(),
+    );
     if (this.store.isOwner()) {
-      add('Diagram', 'Share…', () => this.share());
+      add(msg('Diagram'), msg('Share…'), () => this.share());
     }
 
     if (editable && this.store.supportsLayout()) {
-      add('Layout', 'Lay out with ELK', () => void this.store.setLayout('elk'));
       add(
-        'Layout',
-        'Lay out with Dagre',
+        msg('Layout'),
+        msg('Lay out with ELK'),
+        () => void this.store.setLayout('elk'),
+      );
+      add(
+        msg('Layout'),
+        msg('Lay out with Dagre'),
         () => void this.store.setLayout('dagre'),
       );
     }
     if (editable && this.store.direction() !== null) {
       const directions: Array<[FlowDirection, string]> = [
-        ['TB', 'top to bottom'],
-        ['LR', 'left to right'],
-        ['BT', 'bottom to top'],
-        ['RL', 'right to left'],
+        ['TB', msg('Flow top to bottom')],
+        ['LR', msg('Flow left to right')],
+        ['BT', msg('Flow bottom to top')],
+        ['RL', msg('Flow right to left')],
       ];
       for (const [direction, words] of directions) {
-        add('Layout', `Flow ${words}`, () => this.setDirection(direction));
+        add(msg('Layout'), words, () => this.setDirection(direction));
       }
     }
 
     if (this.assistant.available()) {
-      add('Assistant', 'Ask the assistant…', () =>
+      add(msg('Assistant'), msg('Ask the assistant…'), () =>
         this.host.nativeElement
           .querySelector<HTMLElement>('#assistant-prompt')
           ?.focus(),
       );
       if (this.store.renderError()) {
         add(
-          'Assistant',
-          'Fix the syntax error with AI',
+          msg('Assistant'),
+          msg('Fix the syntax error with AI'),
           () => void this.assistant.fix(),
         );
       }
     }
     if (this.visual.usable()) {
-      const what = this.visual.document()?.addLabel ?? 'element';
-      add('Diagram', `Add a ${what}`, () => this.visual.add());
+      const participant = this.visual.document()?.addLabel === 'participant';
+      add(
+        msg('Diagram'),
+        participant ? msg('Add a participant') : msg('Add a node'),
+        () => this.visual.add(),
+      );
     }
     return list;
   }
@@ -409,6 +419,11 @@ export class EditorPage {
     input.blur();
   }
 
+  /** Light or dark for the whole app; the canvas follows (see the store). */
+  protected togglePageTheme(): void {
+    this.pageTheme.set(this.pageTheme.resolved() === 'dark' ? 'light' : 'dark');
+  }
+
   // --- Export -----------------------------------------------------------------------------
   /** Opens the export dialog for what is on the canvas right now. */
   protected export(format: ExportFormat): void {
@@ -418,7 +433,7 @@ export class EditorPage {
     this.exportDialog.open({
       title: diagram.title,
       code: this.store.shownCode(),
-      style: { theme: diagram.theme, layout: diagram.layout },
+      style: { theme: this.store.displayTheme(), layout: diagram.layout },
       rendered,
       format,
     });
@@ -434,9 +449,11 @@ export class EditorPage {
   protected async copyCode(): Promise<void> {
     try {
       await navigator.clipboard.writeText(this.store.shownCode());
-      this.toasts.success('Mermaid code copied');
+      this.toasts.success(msg('Mermaid code copied'));
     } catch {
-      this.toasts.error('Could not copy. Select the code and copy it by hand.');
+      this.toasts.error(
+        msg('Could not copy. Select the code and copy it by hand.'),
+      );
     }
   }
 

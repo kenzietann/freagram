@@ -14,18 +14,24 @@
 :root {
   // --- Typography ---------------------------------------------------------
   // Sofia Sans descends from DIN, the lettering of technical drawings.
+  // After the Latin faces, the system's own faces for Japanese, Chinese and
+  // Korean (no web font is loaded for them: the CSP allows only our own).
+  --fg-font-cjk:
+    'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI',
+    'Noto Sans JP', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC',
+    'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR';
   --fg-font-sans:
-    'Sofia Sans Variable', 'Sofia Sans', 'DIN Alternate', system-ui,
-    -apple-system, 'Segoe UI', Roboto, sans-serif;
+    'Sofia Sans Variable', 'Sofia Sans', 'DIN Alternate', var(--fg-font-cjk),
+    system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   // Display and lettering: page titles, the homepage, title-block cells.
   --fg-font-display:
     'Sofia Sans Extra Condensed Variable', 'Sofia Sans Extra Condensed',
-    'DIN Condensed', 'Arial Narrow', sans-serif;
+    'DIN Condensed', 'Arial Narrow', var(--fg-font-cjk), sans-serif;
   // Code, measured data, and the small capital lettering of title-block
   // cells, tabs and sheet marks (see .fg-lettering).
   --fg-font-mono:
     'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo,
-    Consolas, monospace;
+    Consolas, var(--fg-font-cjk), monospace;
 
   --fg-text-xs: 0.75rem; // 12px — meta labels, never body copy
   --fg-text-sm: 0.8125rem; // 13px

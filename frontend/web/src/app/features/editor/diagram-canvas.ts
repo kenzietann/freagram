@@ -17,6 +17,7 @@ import {
 import { Maximize, Minimize, Minus, Plus, Scan } from 'lucide';
 import type { RenderedDiagram } from '../../core/mermaid/mermaid-renderer';
 import { Icon } from '../../core/ui/icon';
+import { I18n } from '../../core/i18n/i18n.service';
 
 /**
  * Small enough that a diagram of hundreds of steps in one long chain (tens
@@ -76,6 +77,7 @@ function clamp(value: number, min: number, max: number): number {
   styleUrl: './diagram-canvas.scss',
 })
 export class DiagramCanvas {
+  protected readonly t = inject(I18n).t;
   /** The last successful render. */
   readonly diagram = input<RenderedDiagram | null>(null);
   /** Whether the diagram theme is a dark one (decides the surface colours). */

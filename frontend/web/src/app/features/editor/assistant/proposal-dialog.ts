@@ -14,6 +14,7 @@ import { Icon } from '../../../core/ui/icon';
 import { EditorStore } from '../editor.store';
 import { AssistantStore } from './assistant.store';
 import { CodeDiff } from './code-diff';
+import { I18n } from '../../../core/i18n/i18n.service';
 
 const count = (value: number) => value.toLocaleString('en-US');
 
@@ -35,12 +36,12 @@ const count = (value: number) => value.toLocaleString('en-US');
       <div class="fg-dialog">
         <div class="fg-dialog__header">
           <h2 class="fg-dialog__title" id="proposal-title">
-            Review the proposed change
+            {{ t('Review the proposed change') }}
           </h2>
           <button
             type="button"
             class="fg-btn fg-btn--ghost fg-btn--icon"
-            aria-label="Close without changing the diagram"
+            [attr.aria-label]="t('Close without changing the diagram')"
             (click)="assistant.reject()"
           >
             <fg-icon [icon]="icons.close" />
@@ -57,9 +58,11 @@ const count = (value: number) => value.toLocaleString('en-US');
             <div class="fg-notice fg-notice--info" role="status">
               <fg-icon [icon]="icons.warning" />
               <span>
-                The diagram has changed since this was asked for. The comparison
-                below is with the diagram as it is now: accepting replaces those
-                newer changes too.
+                {{
+                  t(
+                    'The diagram has changed since this was asked for. The comparison below is with the diagram as it is now: accepting replaces those newer changes too.'
+                  )
+                }}
               </span>
             </div>
           }
@@ -67,8 +70,12 @@ const count = (value: number) => value.toLocaleString('en-US');
             <div class="fg-notice fg-notice--danger" role="alert">
               <fg-icon [icon]="icons.warning" />
               <span>
-                Mermaid cannot draw this proposal: {{ error.message }} You can
-                reject it, or accept it and correct the code yourself.
+                {{
+                  t(
+                    'Mermaid cannot draw this proposal: {error} You can reject it, or accept it and correct the code yourself.',
+                    { error: error.message }
+                  )
+                }}
               </span>
             </div>
           }
@@ -76,7 +83,7 @@ const count = (value: number) => value.toLocaleString('en-US');
           <div class="panes">
             <section class="pane" aria-labelledby="proposal-code-title">
               <h3 class="pane__title" id="proposal-code-title">
-                Code
+                {{ t('Code') }}
                 <span class="stats">
                   <span class="stats__added" aria-hidden="true"
                     >+{{ stats().added }}</span
@@ -95,39 +102,55 @@ const count = (value: number) => value.toLocaleString('en-US');
             </section>
 
             <section class="pane" aria-labelledby="proposal-preview-title">
-              <h3 class="pane__title" id="proposal-preview-title">Preview</h3>
+              <h3 class="pane__title" id="proposal-preview-title">
+                {{ t('Preview') }}
+              </h3>
               @if (proposal.rendered) {
                 <div
                   #preview
                   class="pane__content preview"
                   role="img"
-                  aria-label="The diagram as proposed"
+                  [attr.aria-label]="t('The diagram as proposed')"
                   [style.background]="editor.theme().background"
                 ></div>
               } @else {
                 <p class="pane__content preview preview--none">
-                  There is nothing to preview: the proposal does not draw.
+                  {{
+                    t(
+                      'There is nothing to preview: the proposal does not draw.'
+                    )
+                  }}
                 </p>
               }
             </section>
           </div>
 
           <p class="meta">
-            Written by {{ model(proposal.model) }} with your key:
-            {{ number(proposal.usage.inputTokens) }} tokens in,
-            {{ number(proposal.usage.outputTokens) }} out.
+            {{
+              t(
+                'Written by {model} with your key: {in} tokens in, {out} out.',
+                {
+                  model: model(proposal.model),
+                  in: number(proposal.usage.inputTokens),
+                  out: number(proposal.usage.outputTokens),
+                }
+              )
+            }}
           </p>
         </div>
 
         <div class="fg-dialog__footer">
           @if (!editor.editable()) {
             <p class="locked" role="status">
-              This diagram can no longer be edited here, so the proposal cannot
-              be applied.
+              {{
+                t(
+                  'This diagram can no longer be edited here, so the proposal cannot be applied.'
+                )
+              }}
             </p>
           }
           <button type="button" class="fg-btn" (click)="assistant.reject()">
-            Reject
+            {{ t('Reject') }}
           </button>
           <button
             type="button"
@@ -135,7 +158,7 @@ const count = (value: number) => value.toLocaleString('en-US');
             [disabled]="!editor.editable()"
             (click)="assistant.accept()"
           >
-            Accept
+            {{ t('Accept') }}
           </button>
         </div>
       </div>
@@ -248,6 +271,7 @@ const count = (value: number) => value.toLocaleString('en-US');
   `,
 })
 export class ProposalDialog {
+  protected readonly t = inject(I18n).t;
   protected readonly assistant = inject(AssistantStore);
   protected readonly editor = inject(EditorStore);
 

@@ -1,10 +1,12 @@
 <div class="fg-dialog">
   <div class="fg-dialog__header">
-    <h2 class="fg-dialog__title" id="share-title">Share “{{ data.title }}”</h2>
+    <h2 class="fg-dialog__title" id="share-title">
+      {{ t('Share “{title}”', { title: data.title }) }}
+    </h2>
     <button
       type="button"
       class="fg-btn fg-btn--ghost fg-btn--icon"
-      aria-label="Close"
+      [attr.aria-label]="t('Close')"
       (click)="ref.close()"
     >
       <fg-icon [icon]="icons.close" />
@@ -16,25 +18,27 @@
       @case ('loading') {
         <div class="state" role="status">
           <span class="fg-spinner" aria-hidden="true"></span>
-          <span class="fg-visually-hidden">Loading who this diagram is shared with</span>
+          <span class="fg-visually-hidden">{{ t('Loading who this diagram is shared with') }}</span>
         </div>
       }
       @case ('error') {
         <div class="fg-notice fg-notice--danger" role="alert">
           <span>
-            Could not load who this diagram is shared with.
-            <button type="button" class="link-button" (click)="load()">Try again</button>
+            {{ t('Could not load who this diagram is shared with.') }}
+            <button type="button" class="link-button" (click)="load()">{{ t('Try again') }}</button>
           </span>
         </div>
       }
       @default {
         @if (sharing(); as sharing) {
           <section class="section" aria-labelledby="share-people-title">
-            <h3 class="section__title" id="share-people-title">People</h3>
+            <h3 class="section__title" id="share-people-title">{{ t('People') }}</h3>
 
             <form class="invite" novalidate (submit)="invite($event)">
               <div class="invite__email">
-                <label class="fg-visually-hidden" for="invite-email">Email address to invite</label>
+                <label class="fg-visually-hidden" for="invite-email">{{
+                  t('Email address to invite')
+                }}</label>
                 <input
                   #emailInput
                   id="invite-email"
@@ -44,7 +48,7 @@
                   autocomplete="off"
                   autocapitalize="off"
                   spellcheck="false"
-                  placeholder="Email address"
+                  [placeholder]="t('Email address')"
                   aria-describedby="invite-hint invite-error"
                   [maxLength]="maxEmailLength"
                   [attr.aria-invalid]="inviteError() ? 'true' : null"
@@ -52,9 +56,9 @@
                   (input)="email.set(emailInput.value); inviteError.set(null)"
                 />
               </div>
-              <label class="fg-visually-hidden" for="invite-role"
-                >What the invited person can do</label
-              >
+              <label class="fg-visually-hidden" for="invite-role">{{
+                t('What the invited person can do')
+              }}</label>
               <select
                 #inviteRoleSelect
                 id="invite-role"
@@ -63,7 +67,7 @@
               >
                 @for (role of roles; track role) {
                   <option [value]="role" [selected]="inviteRole() === role">
-                    {{ roleLabels[role] }}
+                    {{ t(roleLabels[role]) }}
                   </option>
                 }
               </select>
@@ -71,19 +75,22 @@
                 @if (inviting()) {
                   <span class="fg-spinner" aria-hidden="true"></span>
                 }
-                Invite
+                {{ t('Invite') }}
               </button>
             </form>
-            <p class="fg-field__error" id="invite-error" role="alert">{{ inviteError() }}</p>
+            <p class="fg-field__error" id="invite-error" role="alert">{{ t(inviteError()) }}</p>
             <p class="hint" id="invite-hint">
-              Freagram does not send emails. People you invite find the diagram under “Shared with
-              me” — or send them
-              <button type="button" class="link-button" (click)="copyDiagramAddress()">
-                the diagram's address</button
-              >.
+              @let inviteHint =
+                i18n.parts(
+                  'Freagram does not send emails. People you invite find the diagram under “Shared with me” — or send them {*}.'
+                );
+              {{ inviteHint[0]
+              }}<button type="button" class="link-button" (click)="copyDiagramAddress()">
+                {{ t("the diagram's address") }}</button
+              >{{ inviteHint[1] }}
             </p>
 
-            <ul class="people" role="list" aria-label="People with access">
+            <ul class="people" role="list" [attr.aria-label]="t('People with access')">
               <li class="person">
                 <fg-avatar
                   [name]="sharing.owner.name"
@@ -91,10 +98,12 @@
                   [size]="32"
                 />
                 <span class="person__text">
-                  <span class="person__name">{{ sharing.owner.name }} (you)</span>
+                  <span class="person__name">{{
+                    t('{name} (you)', { name: sharing.owner.name })
+                  }}</span>
                   <span class="person__detail">{{ sharing.owner.email }}</span>
                 </span>
-                <span class="person__role">Owner</span>
+                <span class="person__role">{{ t('Owner') }}</span>
               </li>
 
               @for (person of sharing.collaborators; track person.userId) {
@@ -107,21 +116,21 @@
                   <select
                     #personRole
                     class="fg-select role-select"
-                    [attr.aria-label]="'What ' + person.name + ' can do'"
+                    [attr.aria-label]="t('What {name} can do', { name: person.name })"
                     [disabled]="busy().has(person.userId)"
                     (change)="setCollaboratorRole(person, personRole)"
                   >
                     @for (role of roles; track role) {
                       <option [value]="role" [selected]="person.role === role">
-                        {{ roleLabels[role] }}
+                        {{ t(roleLabels[role]) }}
                       </option>
                     }
                   </select>
                   <button
                     type="button"
                     class="fg-btn fg-btn--ghost fg-btn--icon"
-                    [attr.aria-label]="'Remove ' + person.name"
-                    [title]="'Remove ' + person.name"
+                    [attr.aria-label]="t('Remove {name}', { name: person.name })"
+                    [title]="t('Remove {name}', { name: person.name })"
                     [disabled]="busy().has(person.userId)"
                     (click)="removeCollaborator(person)"
                   >
@@ -138,27 +147,31 @@
                   <span class="person__text">
                     <span class="person__name">{{ invitation.email }}</span>
                     <span class="person__detail">
-                      Invited — gets access on signing in with this address
+                      {{ t('Invited — gets access on signing in with this address') }}
                     </span>
                   </span>
                   <select
                     #invitationRole
                     class="fg-select role-select"
-                    [attr.aria-label]="'What ' + invitation.email + ' will be able to do'"
+                    [attr.aria-label]="
+                      t('What {email} will be able to do', { email: invitation.email })
+                    "
                     [disabled]="busy().has(invitation.id)"
                     (change)="setInvitationRole(invitation, invitationRole)"
                   >
                     @for (role of roles; track role) {
                       <option [value]="role" [selected]="invitation.role === role">
-                        {{ roleLabels[role] }}
+                        {{ t(roleLabels[role]) }}
                       </option>
                     }
                   </select>
                   <button
                     type="button"
                     class="fg-btn fg-btn--ghost fg-btn--icon"
-                    [attr.aria-label]="'Cancel the invitation for ' + invitation.email"
-                    [title]="'Cancel invitation'"
+                    [attr.aria-label]="
+                      t('Cancel the invitation for {email}', { email: invitation.email })
+                    "
+                    [title]="t('Cancel invitation')"
                     [disabled]="busy().has(invitation.id)"
                     (click)="cancelInvitation(invitation)"
                   >
@@ -170,16 +183,19 @@
           </section>
 
           <section class="section" aria-labelledby="share-links-title">
-            <h3 class="section__title" id="share-links-title">Share links</h3>
+            <h3 class="section__title" id="share-links-title">{{ t('Share links') }}</h3>
             <p class="hint">
-              Anyone who has a link can view the diagram, without an account. Editing through a link
-              requires signing in.
+              {{
+                t(
+                  'Anyone who has a link can view the diagram, without an account. Editing through a link requires signing in.'
+                )
+              }}
             </p>
 
             <form class="new-link" novalidate (submit)="createLink($event)">
-              <label class="fg-visually-hidden" for="link-role"
-                >What people with the new link can do</label
-              >
+              <label class="fg-visually-hidden" for="link-role">{{
+                t('What people with the new link can do')
+              }}</label>
               <select
                 #linkRoleSelect
                 id="link-role"
@@ -188,12 +204,14 @@
               >
                 @for (role of roles; track role) {
                   <option [value]="role" [selected]="linkRole() === role">
-                    {{ roleLabels[role] }}
+                    {{ t(roleLabels[role]) }}
                   </option>
                 }
               </select>
 
-              <label class="fg-visually-hidden" for="link-expiry">When the new link expires</label>
+              <label class="fg-visually-hidden" for="link-expiry">{{
+                t('When the new link expires')
+              }}</label>
               <select
                 #expirySelect
                 id="link-expiry"
@@ -202,16 +220,18 @@
               >
                 @for (preset of expiryPresets; track preset.value) {
                   <option [value]="preset.value" [selected]="expiry() === preset.value">
-                    {{ preset.label }}
+                    {{ t(preset.label) }}
                   </option>
                 }
                 <option value="custom" [selected]="expiry() === 'custom'">
-                  Expires on a date…
+                  {{ t('Expires on a date…') }}
                 </option>
               </select>
 
               @if (expiry() === 'custom') {
-                <label class="fg-visually-hidden" for="link-date">Last day the link works</label>
+                <label class="fg-visually-hidden" for="link-date">{{
+                  t('Last day the link works')
+                }}</label>
                 <input
                   #dateInput
                   id="link-date"
@@ -229,28 +249,36 @@
                 } @else {
                   <fg-icon [icon]="icons.link" />
                 }
-                Create link
+                {{ t('Create link') }}
               </button>
             </form>
-            <p class="fg-field__error" role="alert">{{ linkError() }}</p>
+            <p class="fg-field__error" role="alert">{{ t(linkError()) }}</p>
 
             @if (sharing.links.length === 0) {
-              <p class="empty">No links yet. Only the people above can open this diagram.</p>
+              <p class="empty">
+                {{ t('No links yet. Only the people above can open this diagram.') }}
+              </p>
             } @else {
-              <ul class="links" role="list" aria-label="Share links">
+              <ul class="links" role="list" [attr.aria-label]="t('Share links')">
                 @for (link of sharing.links; track link.id) {
                   <li class="link" [class.is-expired]="link.expired">
                     <div class="link__head">
                       <span class="fg-badge" [class.fg-badge--primary]="link.role === 'editor'">
-                        {{ roleLabels[link.role] }}
+                        {{ t(roleLabels[link.role]) }}
                       </span>
                       <span class="link__expiry">
                         @if (link.expired) {
-                          Expired {{ link.expiresAt | date: 'MMM d, y, HH:mm' }} — no longer works
+                          {{
+                            t('Expired {when} — no longer works', {
+                              when: link.expiresAt | localDate: 'datetime',
+                            })
+                          }}
                         } @else if (link.expiresAt) {
-                          Expires {{ link.expiresAt | date: 'MMM d, y, HH:mm' }}
+                          {{
+                            t('Expires {when}', { when: link.expiresAt | localDate: 'datetime' })
+                          }}
                         } @else {
-                          Never expires
+                          {{ t('Never expires') }}
                         }
                       </span>
                     </div>
@@ -260,7 +288,9 @@
                         class="fg-input link__url"
                         type="text"
                         readonly
-                        [attr.aria-label]="roleLabels[link.role] + ' link'"
+                        [attr.aria-label]="
+                          t(link.role === 'editor' ? 'Can edit link' : 'Can view link')
+                        "
                         [value]="link.url"
                         (focus)="linkUrl.select()"
                       />
@@ -271,21 +301,27 @@
                         (click)="copyLink(link)"
                       >
                         <fg-icon [icon]="copied() === link.id ? icons.check : icons.copy" />
-                        {{ copied() === link.id ? 'Copied' : 'Copy' }}
+                        {{ t(copied() === link.id ? 'Copied' : 'Copy') }}
                       </button>
                       <button
                         type="button"
                         class="fg-btn fg-btn--danger-ghost"
-                        [attr.aria-label]="'Revoke the ' + roleLabels[link.role] + ' link'"
+                        [attr.aria-label]="
+                          t(
+                            link.role === 'editor'
+                              ? 'Revoke the Can edit link'
+                              : 'Revoke the Can view link'
+                          )
+                        "
                         [disabled]="busy().has(link.id)"
                         (click)="revokeLink(link)"
                       >
-                        Revoke
+                        {{ t('Revoke') }}
                       </button>
                     </div>
                     @if (link.members.length > 0) {
                       <p class="link__members">
-                        Opened in their account by {{ memberNames(link) }}
+                        {{ t('Opened in their account by {names}', { names: memberNames(link) }) }}
                       </p>
                     }
                   </li>
@@ -299,6 +335,8 @@
   </div>
 
   <div class="fg-dialog__footer">
-    <button type="button" class="fg-btn fg-btn--primary" (click)="ref.close()">Done</button>
+    <button type="button" class="fg-btn fg-btn--primary" (click)="ref.close()">
+      {{ t('Done') }}
+    </button>
   </div>
 </div>

@@ -1,10 +1,11 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import type { DiagramVersionSummaryDto } from '@freagram/shared';
 import { Bot, X } from 'lucide';
 import { Icon } from '../../core/ui/icon';
 import { TimeAgoPipe } from '../../core/ui/time-ago.pipe';
 import { HistoryStore } from './history.store';
+import { I18n } from '../../core/i18n/i18n.service';
+import { LocalDatePipe } from '../../core/i18n/local-date.pipe';
 
 const REASON_LABELS: Record<DiagramVersionSummaryDto['reason'], string> = {
   create: 'Created',
@@ -15,15 +16,15 @@ const REASON_LABELS: Record<DiagramVersionSummaryDto['reason'], string> = {
 /** Side panel listing the diagram's versions, newest first. */
 @Component({
   selector: 'fg-history-panel',
-  imports: [Icon, DatePipe, TimeAgoPipe],
+  imports: [Icon, LocalDatePipe, TimeAgoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="header">
-      <h2 class="title" id="history-title">Version history</h2>
+      <h2 class="title" id="history-title">{{ t('Version history') }}</h2>
       <button
         type="button"
         class="fg-btn fg-btn--ghost fg-btn--icon"
-        aria-label="Close version history"
+        [attr.aria-label]="t('Close version history')"
         (click)="history.close()"
       >
         <fg-icon [icon]="icons.close" />
@@ -34,14 +35,14 @@ const REASON_LABELS: Record<DiagramVersionSummaryDto['reason'], string> = {
       @case ('loading') {
         <div class="state" role="status">
           <span class="fg-spinner" aria-hidden="true"></span>
-          <span class="fg-visually-hidden">Loading versions</span>
+          <span class="fg-visually-hidden">{{ t('Loading versions') }}</span>
         </div>
       }
       @case ('error') {
         <div class="state" role="alert">
-          <p>Could not load the history.</p>
+          <p>{{ t('Could not load the history.') }}</p>
           <button type="button" class="fg-btn" (click)="history.reload()">
-            Try again
+            {{ t('Try again') }}
           </button>
         </div>
       }
@@ -66,9 +67,11 @@ const REASON_LABELS: Record<DiagramVersionSummaryDto['reason'], string> = {
                 (click)="history.preview(entry)"
               >
                 <span class="entry__when">
-                  {{ entry.createdAt | date: 'MMM d, y, HH:mm' }}
+                  {{ entry.createdAt | localDate: 'datetime' }}
                   @if (entry.isCurrent) {
-                    <span class="fg-badge fg-badge--primary">Current</span>
+                    <span class="fg-badge fg-badge--primary">{{
+                      t('Current')
+                    }}</span>
                   }
                 </span>
                 <span class="entry__who">
@@ -92,7 +95,7 @@ const REASON_LABELS: Record<DiagramVersionSummaryDto['reason'], string> = {
               [disabled]="history.loadingMore()"
               (click)="history.loadMore()"
             >
-              Load older versions
+              {{ t('Load older versions') }}
             </button>
           </div>
         }
@@ -205,6 +208,7 @@ const REASON_LABELS: Record<DiagramVersionSummaryDto['reason'], string> = {
   `,
 })
 export class HistoryPanel {
+  protected readonly t = inject(I18n).t;
   protected readonly history = inject(HistoryStore);
   protected readonly icons = { close: X, agent: Bot };
   protected readonly reasons = REASON_LABELS;

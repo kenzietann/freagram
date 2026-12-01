@@ -4,6 +4,7 @@ import {
   DIAGRAM_THEME_META,
   buildMermaidConfig,
   supportsLayoutChoice,
+  themeForMode,
   themeMeta,
 } from './mermaid-config';
 
@@ -138,5 +139,26 @@ describe('buildMermaidConfig', () => {
     expect(
       (config['themeVariables'] as Record<string, unknown>)['fontFamily'],
     ).toBe(config['fontFamily']);
+  });
+});
+
+describe('themeForMode', () => {
+  it('keeps a theme that already suits the page', () => {
+    expect(themeForMode('blueline', false)).toBe('blueline');
+    expect(themeForMode('blueprint', true)).toBe('blueprint');
+  });
+
+  it('turns a theme into its twin on the other kind of page', () => {
+    expect(themeForMode('blueline', true)).toBe('blueprint');
+    expect(themeForMode('blueprint', false)).toBe('blueline');
+    expect(themeForMode('default', true)).toBe('dark');
+    expect(themeForMode('neo-dark', false)).toBe('neo');
+  });
+
+  it('gives every theme a twin of the right kind', () => {
+    for (const theme of DIAGRAM_THEMES) {
+      expect(themeMeta(themeForMode(theme, true)).dark).toBe(true);
+      expect(themeMeta(themeForMode(theme, false)).dark).toBe(false);
+    }
   });
 });

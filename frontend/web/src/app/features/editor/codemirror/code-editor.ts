@@ -55,6 +55,7 @@ import { yCollab, yUndoManagerKeymap } from 'y-codemirror.next';
 import type { CollabBinding } from '../../../core/collab/collab-session';
 import { mermaidCompletions } from './mermaid-completions';
 import { mermaid } from './mermaid-language';
+import { I18n } from '../../../core/i18n/i18n.service';
 
 /** Marks the stretch of source that belongs to what is selected on the canvas. */
 const setHighlight = StateEffect.define<{ from: number; to: number } | null>();
@@ -239,7 +240,7 @@ const theme = EditorView.theme({
   template: `
     <div #host class="host"></div>
     <p class="fg-visually-hidden" id="code-editor-help">
-      Press Escape, then Tab to move focus out of the editor.
+      {{ t('Press Escape, then Tab to move focus out of the editor.') }}
     </p>
   `,
   styles: `
@@ -255,6 +256,7 @@ const theme = EditorView.theme({
   `,
 })
 export class CodeEditor {
+  protected readonly t = inject(I18n).t;
   /** The document. Changes from outside are applied as minimal edits. */
   readonly value = input.required<string>();
   readonly readOnly = input(false);

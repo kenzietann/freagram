@@ -32,6 +32,7 @@ import {
   type DashboardLayout,
   DashboardStore,
 } from './dashboard.store';
+import { I18n } from '../../core/i18n/i18n.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -59,6 +60,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
   styleUrl: './diagram-card.scss',
 })
 export class DiagramCard {
+  protected readonly t = inject(I18n).t;
   readonly diagram = input.required<DiagramSummaryDto>();
   readonly layout = input<DashboardLayout>('grid');
 

@@ -27,6 +27,7 @@ import {
 import { Icon } from '../../../core/ui/icon';
 import { DiagramCanvas } from '../diagram-canvas';
 import { VisualEditor } from './visual-editor';
+import { I18n, msg } from '../../../core/i18n/i18n.service';
 
 /**
  * The tools of the visual editor, in one fixed place above the diagram:
@@ -43,7 +44,7 @@ import { VisualEditor } from './visual-editor';
     @if (state === 'unreadable') {
       <p class="note" role="status">
         <fg-icon [icon]="icons.info" [size]="16" />
-        This diagram uses syntax that can only be edited as code.
+        {{ t('This diagram uses syntax that can only be edited as code.') }}
       </p>
     } @else if (state === 'ready' || state === 'busy') {
       <!-- One and the same bar while the drawing catches up with the code:
@@ -52,24 +53,30 @@ import { VisualEditor } from './visual-editor';
       @let one = visual.selected();
       @let many = visual.selection();
       @let idle = !visual.usable();
-      <div class="bar" role="toolbar" aria-label="Edit the diagram">
+      <div class="bar" role="toolbar" [attr.aria-label]="t('Edit the diagram')">
         <button
           type="button"
           class="tool"
           [disabled]="idle"
-          [attr.aria-label]="'Add ' + (document?.addLabel ?? 'element')"
-          [title]="'Add a ' + (document?.addLabel ?? 'element')"
+          [attr.aria-label]="t(addText())"
+          [title]="
+            t(
+              document?.addLabel === 'participant'
+                ? 'Add a participant'
+                : 'Add a node'
+            )
+          "
           (click)="add()"
         >
           <fg-icon [icon]="icons.add" />
-          <span class="tool__label">{{ addText() }}</span>
+          <span class="tool__label">{{ t(addText()) }}</span>
         </button>
 
         <button
           type="button"
           class="tool"
-          aria-label="Select"
-          title="Select something in the diagram"
+          [attr.aria-label]="t('Select')"
+          [title]="t('Select something in the diagram')"
           [disabled]="!document?.elements?.length"
           [cdkMenuTriggerFor]="selectMenu"
         >
@@ -87,8 +94,8 @@ import { VisualEditor } from './visual-editor';
             <button
               type="button"
               class="tool"
-              aria-label="Edit text"
-              title="Edit text (Enter, or double-click)"
+              [attr.aria-label]="t('Edit text')"
+              [title]="t('Edit text (Enter, or double-click)')"
               [disabled]="idle"
               (click)="visual.editText()"
             >
@@ -99,8 +106,8 @@ import { VisualEditor } from './visual-editor';
             <button
               type="button"
               class="tool"
-              [attr.aria-label]="variantText()"
-              [title]="variantText()"
+              [attr.aria-label]="t(variantText())"
+              [title]="t(variantText())"
               [disabled]="idle"
               [cdkMenuTriggerFor]="variantMenu"
             >
@@ -113,8 +120,8 @@ import { VisualEditor } from './visual-editor';
               <button
                 type="button"
                 class="tool"
-                aria-label="Add a connected node"
-                title="Add a node connected from this one"
+                [attr.aria-label]="t('Add a connected node')"
+                [title]="t('Add a node connected from this one')"
                 [disabled]="idle"
                 (click)="add(true)"
               >
@@ -124,7 +131,7 @@ import { VisualEditor } from './visual-editor';
             <button
               type="button"
               class="tool"
-              aria-label="Connect to"
+              [attr.aria-label]="t('Connect to')"
               [title]="
                 'Connect to… (or drag from a handle on the ' +
                 one.ref.type +
@@ -141,8 +148,8 @@ import { VisualEditor } from './visual-editor';
             <button
               type="button"
               class="tool"
-              aria-label="Ungroup"
-              title="Ungroup: keep what is inside"
+              [attr.aria-label]="t('Ungroup')"
+              [title]="t('Ungroup: keep what is inside')"
               [disabled]="idle"
               (click)="ungroup()"
             >
@@ -155,8 +162,8 @@ import { VisualEditor } from './visual-editor';
           <button
             type="button"
             class="tool"
-            aria-label="Group"
-            title="Put into a group"
+            [attr.aria-label]="t('Group')"
+            [title]="t('Put into a group')"
             [disabled]="idle"
             (click)="group()"
           >
@@ -168,8 +175,8 @@ import { VisualEditor } from './visual-editor';
           <button
             type="button"
             class="tool tool--danger"
-            aria-label="Delete"
-            title="Delete (Del)"
+            [attr.aria-label]="t('Delete')"
+            [title]="t('Delete (Del)')"
             [disabled]="idle"
             (click)="remove()"
           >
@@ -211,7 +218,7 @@ import { VisualEditor } from './visual-editor';
             [cdkMenuItemChecked]="visual.selected()?.variant === variant.id"
             (cdkMenuItemTriggered)="setVariant(variant.id)"
           >
-            {{ variant.label }}
+            {{ t(variant.label) }}
           </button>
         }
       </div>
@@ -344,6 +351,7 @@ import { VisualEditor } from './visual-editor';
   `,
 })
 export class VisualToolbar {
+  protected readonly t = inject(I18n).t;
   protected readonly visual = inject(VisualEditor);
   private readonly canvas = inject(DiagramCanvas);
 
@@ -362,8 +370,9 @@ export class VisualToolbar {
   };
 
   protected readonly addText = computed(() => {
-    const label = this.visual.document()?.addLabel ?? 'element';
-    return `Add ${label}`;
+    return this.visual.document()?.addLabel === 'participant'
+      ? msg('Add participant')
+      : msg('Add node');
   });
 
   /** What is selected, in words. */
@@ -377,11 +386,11 @@ export class VisualToolbar {
   protected readonly variantText = computed(() => {
     switch (this.visual.selected()?.ref.type) {
       case 'node':
-        return 'Shape';
+        return msg('Shape');
       case 'participant':
-        return 'Drawn as';
+        return msg('Drawn as');
       default:
-        return 'Line style';
+        return msg('Line style');
     }
   });
 

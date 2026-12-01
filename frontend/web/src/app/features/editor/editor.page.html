@@ -6,14 +6,19 @@
       <a
         class="bar__home"
         routerLink="/shared"
-        aria-label="Back to diagrams shared with you"
-        title="Shared with me"
+        [attr.aria-label]="t('Back to diagrams shared with you')"
+        [title]="t('Shared with me')"
       >
         <fg-icon [icon]="icons.back" />
         <fg-logo [size]="24" />
       </a>
     } @else {
-      <a class="bar__home" routerLink="/" aria-label="Back to all diagrams" title="All diagrams">
+      <a
+        class="bar__home"
+        routerLink="/"
+        [attr.aria-label]="t('Back to all diagrams')"
+        [title]="t('All diagrams')"
+      >
         <fg-icon [icon]="icons.back" />
         <fg-logo [size]="24" />
       </a>
@@ -23,13 +28,13 @@
       <!-- The title block of the sheet: what it is called, whether it is
            saved, and which revision this is. -->
       <div class="cell cell--title">
-        <label class="cell__label fg-lettering" for="diagram-title">Title</label>
+        <label class="cell__label fg-lettering" for="diagram-title">{{ t('Title') }}</label>
         <input
           #titleInput
           id="diagram-title"
           class="title"
           type="text"
-          aria-label="Diagram title"
+          [attr.aria-label]="t('Diagram title')"
           autocomplete="off"
           spellcheck="false"
           [maxLength]="maxTitleLength"
@@ -42,61 +47,66 @@
         />
       </div>
       <div class="cell cell--status">
-        <span class="cell__label fg-lettering" aria-hidden="true">Status</span>
+        <span class="cell__label fg-lettering" aria-hidden="true">{{ t('Status') }}</span>
         <fg-save-status />
       </div>
-      <div class="cell cell--rev" [attr.title]="'Revision ' + diagram.version + ' of this diagram'">
-        <span class="cell__label fg-lettering">Rev</span>
+      <div
+        class="cell cell--rev"
+        [attr.title]="t('Revision {n} of this diagram', { n: diagram.version })"
+      >
+        <span class="cell__label fg-lettering">{{ t('Rev') }}</span>
         <span class="cell__value">{{ diagram.version }}</span>
       </div>
       @if (!store.isOwner()) {
-        <span class="shared-by" [title]="'Owned by ' + diagram.ownerName">
+        <span class="shared-by" [title]="t('Owned by {name}', { name: diagram.ownerName })">
           <fg-icon [icon]="icons.people" [size]="14" />
-          <span class="shared-by__name">Shared by {{ diagram.ownerName }}</span>
+          <span class="shared-by__name">{{
+            t('Shared by {name}', { name: diagram.ownerName })
+          }}</span>
         </span>
       }
 
-      <div class="tools" role="toolbar" aria-label="Diagram appearance">
+      <div class="tools" role="toolbar" [attr.aria-label]="t('Diagram appearance')">
         <button
           type="button"
           class="fg-btn fg-btn--ghost tool"
           [cdkMenuTriggerFor]="themeMenu"
           [disabled]="!store.editable()"
-          [attr.aria-label]="'Diagram theme: ' + store.theme().label"
+          [attr.aria-label]="t('Diagram theme: {theme}', { theme: t(store.theme().label) })"
         >
           <fg-icon [icon]="icons.palette" />
-          <span class="tool__label">{{ store.theme().label }}</span>
+          <span class="tool__label">{{ t(store.theme().label) }}</span>
           <fg-icon [icon]="icons.chevron" [size]="14" />
         </button>
 
         <!-- Only graph-like diagrams can be laid out by either engine. -->
         @if (store.supportsLayout()) {
-          <div class="fg-segmented" role="group" aria-label="Layout engine">
+          <div class="fg-segmented" role="group" [attr.aria-label]="t('Layout engine')">
             @for (layout of layouts; track layout.value) {
               <button
                 type="button"
                 class="fg-segmented__option"
                 [attr.aria-pressed]="diagram.layout === layout.value"
                 [disabled]="!store.editable()"
-                [title]="layout.hint"
+                [title]="t(layout.hint)"
                 (click)="store.setLayout(layout.value)"
               >
-                {{ layout.label }}
+                {{ t(layout.label) }}
               </button>
             }
           </div>
         }
 
         @if (store.direction(); as current) {
-          <div class="fg-segmented" role="group" aria-label="Flow direction">
+          <div class="fg-segmented" role="group" [attr.aria-label]="t('Flow direction')">
             @for (direction of directions; track direction.value) {
               <button
                 type="button"
                 class="fg-segmented__option fg-segmented__option--icon"
                 [attr.aria-pressed]="current === direction.value"
-                [attr.aria-label]="direction.label"
+                [attr.aria-label]="t(direction.label)"
                 [disabled]="!store.editable()"
-                [title]="direction.label + ' (' + direction.value + ')'"
+                [title]="t(direction.label) + ' (' + direction.value + ')'"
                 (click)="setDirection(direction.value)"
               >
                 <fg-icon [icon]="direction.icon" />
@@ -111,13 +121,13 @@
 
     @if (diagram && store.loadState() === 'ready') {
       <fg-presence [people]="store.people()" />
-      <div class="actions" role="toolbar" aria-label="Diagram actions">
+      <div class="actions" role="toolbar" [attr.aria-label]="t('Diagram actions')">
         @let dark = pageTheme.resolved() === 'dark';
         <button
           type="button"
           class="fg-btn fg-btn--ghost"
-          [attr.aria-label]="dark ? 'Switch to the light theme' : 'Switch to the dark theme'"
-          [title]="dark ? 'Switch to the light theme' : 'Switch to the dark theme'"
+          [attr.aria-label]="t(dark ? 'Switch to the light theme' : 'Switch to the dark theme')"
+          [title]="t(dark ? 'Switch to the light theme' : 'Switch to the dark theme')"
           (click)="togglePageTheme()"
         >
           <fg-icon [icon]="dark ? icons.sun : icons.moon" />
@@ -126,31 +136,36 @@
           <button
             type="button"
             class="fg-btn fg-btn--ghost"
-            aria-label="Version history"
+            [attr.aria-label]="t('Version history')"
             [attr.aria-pressed]="history.open()"
             [class.is-on]="history.open()"
-            title="Version history"
+            [title]="t('Version history')"
             (click)="history.toggle()"
           >
             <fg-icon [icon]="icons.history" />
-            <span class="actions__label">History</span>
+            <span class="actions__label">{{ t('History') }}</span>
           </button>
         }
         @if (store.isOwner() && !diagram.deletedAt) {
-          <button type="button" class="fg-btn fg-btn--primary" aria-label="Share" (click)="share()">
+          <button
+            type="button"
+            class="fg-btn fg-btn--primary"
+            [attr.aria-label]="t('Share')"
+            (click)="share()"
+          >
             <fg-icon [icon]="icons.share" />
-            <span class="actions__label">Share</span>
+            <span class="actions__label">{{ t('Share') }}</span>
           </button>
         }
         <button
           type="button"
           class="fg-btn"
-          aria-label="Export"
+          [attr.aria-label]="t('Export')"
           [cdkMenuTriggerFor]="exportMenu"
           [disabled]="!store.rendered()"
         >
           <fg-icon [icon]="icons.export" />
-          <span class="actions__label">Export</span>
+          <span class="actions__label">{{ t('Export') }}</span>
           <fg-icon [icon]="icons.chevron" [size]="14" />
         </button>
       </div>
@@ -162,22 +177,22 @@
     @case ('loading') {
       <div class="state" role="status">
         <span class="fg-spinner" aria-hidden="true"></span>
-        <span>Loading diagram…</span>
+        <span>{{ t('Loading diagram…') }}</span>
       </div>
     }
     @case ('missing') {
       <div class="state">
-        <h1>Diagram not found</h1>
-        <p>This diagram does not exist, or you do not have access to it.</p>
-        <a class="fg-btn fg-btn--primary" routerLink="/">Back to your diagrams</a>
+        <h1>{{ t('Diagram not found') }}</h1>
+        <p>{{ t('This diagram does not exist, or you do not have access to it.') }}</p>
+        <a class="fg-btn fg-btn--primary" routerLink="/">{{ t('Back to your diagrams') }}</a>
       </div>
     }
     @case ('error') {
       <div class="state" role="alert">
-        <h1>Could not load the diagram</h1>
-        <p>Check your connection and try again.</p>
+        <h1>{{ t('Could not load the diagram') }}</h1>
+        <p>{{ t('Check your connection and try again.') }}</p>
         <button type="button" class="fg-btn fg-btn--primary" (click)="store.load(id())">
-          Try again
+          {{ t('Try again') }}
         </button>
       </div>
     }
@@ -186,24 +201,29 @@
         <div class="banner banner--danger" role="alert">
           <fg-icon [icon]="icons.warning" />
           <span class="banner__text">
-            This diagram was changed somewhere else — by a collaborator, another tab or an agent —
-            since you opened it. Your edits here have not been saved.
+            {{
+              t(
+                'This diagram was changed somewhere else — by a collaborator, another tab or an agent — since you opened it. Your edits here have not been saved.'
+              )
+            }}
           </span>
           <button type="button" class="fg-btn" (click)="store.takeTheirs()">
-            Load their version
+            {{ t('Load their version') }}
           </button>
           <button type="button" class="fg-btn fg-btn--danger" (click)="store.keepMine()">
-            Overwrite with mine
+            {{ t('Overwrite with mine') }}
           </button>
         </div>
       }
       @if (diagram?.deletedAt) {
         <div class="banner" role="status">
           <fg-icon [icon]="icons.warning" />
-          <span class="banner__text">This diagram is in the trash and cannot be edited.</span>
+          <span class="banner__text">{{
+            t('This diagram is in the trash and cannot be edited.')
+          }}</span>
           @if (store.isOwner()) {
             <button type="button" class="fg-btn" (click)="store.restore()">
-              <fg-icon [icon]="icons.restore" /> Restore
+              <fg-icon [icon]="icons.restore" /> {{ t('Restore') }}
             </button>
           }
         </div>
@@ -212,11 +232,15 @@
         <div class="banner banner--info" role="status">
           <fg-icon [icon]="icons.history" />
           <span class="banner__text">
-            Viewing the version from {{ version.createdAt | date: 'MMM d, y, HH:mm' }} by
-            {{ version.authorName }}. Nothing has been changed yet.
+            {{
+              t('Viewing the version from {when} by {name}. Nothing has been changed yet.', {
+                when: version.createdAt | localDate: 'datetime',
+                name: version.authorName,
+              })
+            }}
           </span>
           <button type="button" class="fg-btn" (click)="history.exitPreview()">
-            Back to current
+            {{ t('Back to current') }}
           </button>
           @if (store.canEdit()) {
             <button
@@ -225,7 +249,7 @@
               [disabled]="history.restoring()"
               (click)="history.restore()"
             >
-              Restore this version
+              {{ t('Restore this version') }}
             </button>
           }
         </div>
@@ -239,17 +263,17 @@
         [class.has-history]="history.open()"
         [style.--_code-width.px]="codeWidth()"
       >
-        <section class="code" aria-label="Mermaid source" [hidden]="collapsed()">
+        <section class="code" [attr.aria-label]="t('Mermaid source')" [hidden]="collapsed()">
           <header class="code__header">
             <span class="code__kind fg-lettering">
               <fg-icon [icon]="kindIcons[store.kind()]" [size]="14" />
-              {{ kindLabels[store.kind()] }}
+              {{ t(kindLabels[store.kind()]) }}
             </span>
             <button
               type="button"
               class="fg-btn fg-btn--ghost fg-btn--icon"
-              aria-label="Hide code panel"
-              title="Hide code (Ctrl/⌘ + \)"
+              [attr.aria-label]="t('Hide code panel')"
+              [title]="t('Hide code (Ctrl/⌘ + \\)')"
               (click)="toggleCode()"
             >
               <fg-icon [icon]="icons.hideCode" />
@@ -276,7 +300,7 @@
                 <p class="problem__message">
                   @if (error.line !== null) {
                     <button type="button" class="problem__line" (click)="goToError()">
-                      Line {{ error.line }}
+                      {{ t('Line {n}', { n: error.line }) }}
                     </button>
                   }
                   {{ error.message }}
@@ -290,7 +314,7 @@
                         [attr.aria-expanded]="errorExpanded()"
                         (click)="errorExpanded.set(!errorExpanded())"
                       >
-                        {{ errorExpanded() ? 'Hide details' : 'Show details' }}
+                        {{ t(errorExpanded() ? 'Hide details' : 'Show details') }}
                       </button>
                     }
                     @if (assistant.available()) {
@@ -301,7 +325,7 @@
                         [disabled]="assistant.working()"
                         (click)="assistant.fix()"
                       >
-                        Fix with AI
+                        {{ t('Fix with AI') }}
                       </button>
                     }
                   </div>
@@ -318,7 +342,7 @@
           class="splitter"
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize code panel"
+          [attr.aria-label]="t('Resize code panel')"
           tabindex="0"
           [hidden]="collapsed()"
           [attr.aria-valuenow]="codeWidth()"
@@ -332,38 +356,16 @@
           (keydown)="resizeWithKeyboard($event)"
         ></div>
 
-        <section class="stage" aria-label="Diagram preview">
+        <section class="stage" [attr.aria-label]="t('Diagram preview')">
           @if (collapsed()) {
             <button
               type="button"
               class="fg-btn stage__show-code"
-              title="Show code (Ctrl/⌘ + \)"
+              [title]="t('Show code (Ctrl/⌘ + \\)')"
               (click)="toggleCode()"
             >
-              <fg-icon [icon]="icons.showCode" /> Show code
+              <fg-icon [icon]="icons.showCode" /> {{ t('Show code') }}
             </button>
-          }
-          @if (offerDarkTheme()) {
-            <div class="theme-offer">
-              <span>This diagram's theme is light</span>
-              <button
-                type="button"
-                class="fg-btn"
-                title="Changes the theme of the diagram, for everyone who opens it"
-                (click)="useDarkTheme()"
-              >
-                Use Blueprint
-              </button>
-              <button
-                type="button"
-                class="fg-btn fg-btn--ghost fg-btn--icon"
-                aria-label="Keep the light theme"
-                title="Keep the light theme"
-                (click)="dismissThemeOffer()"
-              >
-                <fg-icon [icon]="icons.close" />
-              </button>
-            </div>
           }
           <fg-diagram-canvas
             [diagram]="store.rendered()"
@@ -399,7 +401,7 @@
             type="button"
             class="fg-menu__item"
             cdkMenuItemRadio
-            [cdkMenuItemChecked]="diagram?.theme === theme.id"
+            [cdkMenuItemChecked]="store.displayTheme() === theme.id"
             (cdkMenuItemTriggered)="store.setTheme(theme.id)"
           >
             <span class="swatch" [style.background]="theme.background" aria-hidden="true">
@@ -410,7 +412,7 @@
               ></span>
               <span class="swatch__line" [style.background]="theme.swatch[2]"></span>
             </span>
-            {{ theme.label }}
+            {{ t(theme.label) }}
           </button>
         }
       </div>
@@ -421,17 +423,17 @@
 <ng-template #exportMenu>
   <div class="fg-menu" cdkMenu>
     <button type="button" class="fg-menu__item" cdkMenuItem (cdkMenuItemTriggered)="export('svg')">
-      <fg-icon [icon]="icons.vector" /> SVG…
+      <fg-icon [icon]="icons.vector" /> {{ t('SVG…') }}
     </button>
     <button type="button" class="fg-menu__item" cdkMenuItem (cdkMenuItemTriggered)="export('png')">
-      <fg-icon [icon]="icons.image" /> PNG…
+      <fg-icon [icon]="icons.image" /> {{ t('PNG…') }}
     </button>
     <button type="button" class="fg-menu__item" cdkMenuItem (cdkMenuItemTriggered)="export('pdf')">
-      <fg-icon [icon]="icons.document" /> PDF…
+      <fg-icon [icon]="icons.document" /> {{ t('PDF…') }}
     </button>
     <div class="fg-menu__separator" role="separator"></div>
     <button type="button" class="fg-menu__item" cdkMenuItem (cdkMenuItemTriggered)="copyCode()">
-      <fg-icon [icon]="icons.copy" /> Copy Mermaid code
+      <fg-icon [icon]="icons.copy" /> {{ t('Copy Mermaid code') }}
     </button>
   </div>
 </ng-template>

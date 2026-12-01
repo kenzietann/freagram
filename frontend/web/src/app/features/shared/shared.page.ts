@@ -16,6 +16,7 @@ import { Router, RouterLink } from '@angular/router';
 import {
   type DiagramError,
   type SharedDiagramDto,
+  themeForMode,
   themeMeta,
 } from '@freagram/shared';
 import {
@@ -42,10 +43,12 @@ import {
 } from '../../core/mermaid/mermaid-renderer';
 import { Icon } from '../../core/ui/icon';
 import { Logo } from '../../core/ui/logo';
+import { ThemeService } from '../../core/theme/theme.service';
 import { ToastService } from '../../core/ui/toast';
 import { UserMenu } from '../../layout/user-menu';
 import { DiagramCanvas } from '../editor/diagram-canvas';
 import { ExportDialogService } from '../editor/export-dialog';
+import { I18n, msg } from '../../core/i18n/i18n.service';
 
 /**
  * - missing:     no such link (a mistyped or truncated address)
@@ -76,6 +79,7 @@ type LoadState = 'loading' | 'ready' | 'missing' | 'unavailable' | 'error';
   styleUrl: './shared.page.scss',
 })
 export class SharedPage {
+  protected readonly t = inject(I18n).t;
   /** From the `/s/:token` route parameter. */
   readonly token = input.required<string>();
   /** `?join=1`: the visitor signed in in order to edit — take them there. */
@@ -87,6 +91,7 @@ export class SharedPage {
   private readonly exportDialog = inject(ExportDialogService);
   private readonly toasts = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly page = inject(ThemeService);
   private readonly documentTitle = inject(Title);
 
   protected readonly icons = {
@@ -111,9 +116,14 @@ export class SharedPage {
   protected readonly rendering = signal(false);
   protected readonly joining = signal(false);
 
-  protected readonly theme = computed(() =>
-    themeMeta(this.shared()?.theme ?? 'default'),
+  /** Drawn to match the light or dark page around it (see themeForMode). */
+  private readonly displayTheme = computed(() =>
+    themeForMode(
+      this.shared()?.theme ?? 'default',
+      this.page.resolved() === 'dark',
+    ),
   );
+  protected readonly theme = computed(() => themeMeta(this.displayTheme()));
   /** Where signing in should bring the visitor back to. */
   protected readonly signInParams = computed(() => ({
     returnTo: `/s/${this.token()}?join=1`,
@@ -130,6 +140,18 @@ export class SharedPage {
     effect(() => {
       const token = this.token();
       untracked(() => void this.load(token));
+    });
+
+    // The page turned light or dark: draw it again in the matching theme.
+    let pageWasDark: boolean | null = null;
+    effect(() => {
+      const dark = this.page.resolved() === 'dark';
+      const changed = pageWasDark !== null && pageWasDark !== dark;
+      pageWasDark = dark;
+      const shared = untracked(() => this.shared());
+      if (changed && shared && untracked(() => this.state()) === 'ready') {
+        untracked(() => void this.render(shared, this.loadSequence));
+      }
     });
   }
 
@@ -165,7 +187,7 @@ export class SharedPage {
   ): Promise<void> {
     this.rendering.set(true);
     const outcome = await this.renderer.render(shared.code, {
-      theme: shared.theme,
+      theme: themeForMode(shared.theme, this.page.resolved() === 'dark'),
       layout: shared.layout,
     });
     if (sequence !== this.loadSequence) return;
@@ -186,7 +208,9 @@ export class SharedPage {
       if (!shared.access) await this.api.join(this.token());
       await this.router.navigate(['/d', shared.id]);
     } catch (error) {
-      this.toasts.error(apiErrorMessage(error, 'Could not open the diagram.'));
+      this.toasts.error(
+        apiErrorMessage(error, msg('Could not open the diagram.')),
+      );
       // The link may have been revoked in the meantime: show what is true.
       void this.load(this.token());
     } finally {
@@ -201,7 +225,7 @@ export class SharedPage {
     this.exportDialog.open({
       title: shared.title,
       code: shared.code,
-      style: { theme: shared.theme, layout: shared.layout },
+      style: { theme: this.displayTheme(), layout: shared.layout },
       rendered,
       format,
     });
@@ -212,9 +236,9 @@ export class SharedPage {
     if (!shared) return;
     try {
       await navigator.clipboard.writeText(shared.code);
-      this.toasts.success('Mermaid code copied');
+      this.toasts.success(msg('Mermaid code copied'));
     } catch {
-      this.toasts.error('Could not copy the code.');
+      this.toasts.error(msg('Could not copy the code.'));
     }
   }
 }

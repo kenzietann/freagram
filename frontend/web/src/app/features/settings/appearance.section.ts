@@ -5,22 +5,25 @@ import {
   ThemeService,
 } from '../../core/theme/theme.service';
 import { Icon } from '../../core/ui/icon';
+import { I18n, msg } from '../../core/i18n/i18n.service';
+import { LanguagePicker } from '../../core/i18n/language-picker';
 
 @Component({
   selector: 'fg-appearance-section',
-  imports: [Icon],
+  imports: [Icon, LanguagePicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="section__header">
-      <h2 class="section__title">Appearance</h2>
+      <h2 class="section__title">{{ t('Appearance') }}</h2>
       <p class="section__lead">
-        Choose how Freagram looks on this device. Diagram themes are set per
-        diagram.
+        {{
+          t('Choose how Freagram looks on this device. The canvas follows it.')
+        }}
       </p>
     </header>
 
     <fieldset class="themes">
-      <legend class="fg-visually-hidden">Theme</legend>
+      <legend class="fg-visually-hidden">{{ t('Theme') }}</legend>
       @for (option of options; track option.value) {
         <label
           class="theme"
@@ -45,16 +48,47 @@ import { Icon } from '../../core/ui/icon';
           </span>
           <span class="theme__label">
             <fg-icon [icon]="option.icon" />
-            {{ option.label }}
+            {{ t(option.label) }}
           </span>
-          <span class="theme__hint">{{ option.hint }}</span>
+          <span class="theme__hint">{{ t(option.hint) }}</span>
         </label>
       }
     </fieldset>
+
+    <div class="language">
+      <h3 class="language__title">{{ t('Language') }}</h3>
+      <p class="language__hint">
+        {{
+          t(
+            'The language of the interface on this device. Diagrams stay as they are written.'
+          )
+        }}
+      </p>
+      <fg-language-picker />
+    </div>
   `,
   styles: `
     @use './section';
     @include section.section;
+
+    .language {
+      display: grid;
+      justify-items: start;
+      gap: var(--fg-space-2);
+      margin-top: var(--fg-space-8);
+      padding-top: var(--fg-space-6);
+      border-top: 1px solid var(--fg-border);
+    }
+
+    .language__title {
+      font-size: var(--fg-text-lg);
+      font-weight: 700;
+    }
+
+    .language__hint {
+      color: var(--fg-text-muted);
+      font-size: var(--fg-text-sm);
+    }
 
     .themes {
       display: grid;
@@ -172,6 +206,7 @@ import { Icon } from '../../core/ui/icon';
   `,
 })
 export class AppearanceSection {
+  protected readonly t = inject(I18n).t;
   protected readonly theme = inject(ThemeService);
   protected readonly options: ReadonlyArray<{
     value: ThemePreference;
@@ -179,17 +214,22 @@ export class AppearanceSection {
     hint: string;
     icon: typeof Sun;
   }> = [
-    { value: 'light', label: 'Light', hint: 'Bright surfaces', icon: Sun },
+    {
+      value: 'light',
+      label: msg('Light'),
+      hint: msg('Bright surfaces'),
+      icon: Sun,
+    },
     {
       value: 'dark',
-      label: 'Dark',
-      hint: 'Easier on the eyes at night',
+      label: msg('Dark'),
+      hint: msg('Easier on the eyes at night'),
       icon: Moon,
     },
     {
       value: 'system',
-      label: 'System',
-      hint: 'Follow this device',
+      label: msg('System'),
+      hint: msg('Follow this device'),
       icon: Monitor,
     },
   ];

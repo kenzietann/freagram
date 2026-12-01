@@ -102,6 +102,8 @@ test.describe('editor', () => {
     await page.getByRole('button', { name: /^Diagram theme:/ }).click();
     await page.getByRole('menuitemradio', { name: 'Blueprint' }).click();
     await expect(canvas).toHaveClass(/is-dark/);
+    // A dark theme for the diagram turns the whole app dark with it.
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
     await page
       .getByRole('group', { name: 'Layout engine' })
@@ -125,6 +127,35 @@ test.describe('editor', () => {
       page.getByRole('button', { name: 'Left to right' }),
     ).toHaveAttribute('aria-pressed', 'true');
     await expect(source(page)).toContainText('flowchart LR');
+  });
+
+  test('the canvas is always as light or dark as the app around it', async ({
+    page,
+  }) => {
+    const canvas = page.locator('fg-diagram-canvas');
+    await page.getByRole('button', { name: /^Diagram theme:/ }).click();
+    await page.getByRole('menuitemradio', { name: 'Blueprint' }).click();
+    await expect(canvas).toHaveClass(/is-dark/);
+    await expectSaved(page);
+
+    // The app turns light: the diagram is shown in Blueprint's light twin.
+    await page
+      .getByRole('button', { name: 'Switch to the light theme' })
+      .click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(canvas).not.toHaveClass(/is-dark/);
+    await expect(
+      page.getByRole('button', { name: 'Diagram theme: Blueline' }),
+    ).toBeVisible();
+
+    // And back.
+    await page
+      .getByRole('button', { name: 'Switch to the dark theme' })
+      .click();
+    await expect(canvas).toHaveClass(/is-dark/);
+    await expect(
+      page.getByRole('button', { name: 'Diagram theme: Blueprint' }),
+    ).toBeVisible();
   });
 
   test('a left-to-right flowchart is wider than tall, and the other way round', async ({

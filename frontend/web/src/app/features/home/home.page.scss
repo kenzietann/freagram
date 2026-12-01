@@ -442,6 +442,10 @@ main {
     gap: var(--fg-space-6);
     font-size: var(--fg-text-md);
 
+    .nav__language {
+      margin-left: auto;
+    }
+
     .nav__signin {
       position: absolute;
       top: calc(var(--_frame) + var(--fg-space-3));

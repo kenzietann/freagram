@@ -13,6 +13,7 @@ import { EditorPage } from './editor.page';
 import { ShareDialogService } from '../share/share-dialog';
 import { ExportDialogService } from './export-dialog';
 import { FakeRenderer, aDiagram } from './testing';
+import { ThemeService } from '../../core/theme/theme.service';
 
 /** jsdom has no layout engine; CodeMirror and the canvas both need one. */
 function installLayoutStubs() {
@@ -722,6 +723,8 @@ describe('EditorPage', () => {
 
   it('opens the export dialog for what is on the canvas', async () => {
     await open(aDiagram({ theme: 'blueprint', layout: 'dagre' }));
+    // What is exported is what is shown: a dark theme, on a dark page.
+    TestBed.inject(ThemeService).preference.set('dark');
     const opened = vi
       .spyOn(TestBed.inject(ExportDialogService), 'open')
       .mockImplementation(() => undefined);

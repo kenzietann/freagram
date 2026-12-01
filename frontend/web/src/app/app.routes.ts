@@ -6,16 +6,17 @@ import {
   UrlSegment,
 } from '@angular/router';
 import { authGuard, guestGuard, signedOutMatch } from './core/auth/auth.guards';
+import { msg } from './core/i18n/i18n.service';
 
 const loadDashboard = () =>
   import('./features/dashboard/dashboard.page').then((m) => m.DashboardPage);
 
 const DASHBOARD_TITLES: Record<string, string> = {
-  all: 'Diagrams — Freagram',
-  favorites: 'Favourites — Freagram',
-  shared: 'Shared with me — Freagram',
-  trash: 'Trash — Freagram',
-  folder: 'Folder — Freagram',
+  all: msg('Diagrams — Freagram'),
+  favorites: msg('Favourites — Freagram'),
+  shared: msg('Shared with me — Freagram'),
+  trash: msg('Trash — Freagram'),
+  folder: msg('Folder — Freagram'),
 };
 
 /**
@@ -53,15 +54,23 @@ const dashboardTitle: ResolveFn<string> = (route) =>
 export const appRoutes: Route[] = [
   {
     path: 'login',
-    title: 'Sign in — Freagram',
+    title: msg('Sign in — Freagram'),
     canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/login/login.page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'signup',
+    title: msg('Create an account — Freagram'),
+    canActivate: [guestGuard],
+    data: { mode: 'signup' },
     loadComponent: () =>
       import('./features/login/login.page').then((m) => m.LoginPage),
   },
   {
     // Full-screen: the editor brings its own top bar instead of the shell's.
     path: 'd/:id',
-    title: 'Diagram — Freagram',
+    title: msg('Diagram — Freagram'),
     canActivate: [authGuard],
     loadChildren: () =>
       import('./features/editor/editor.routes').then((m) => m.editorRoutes),
@@ -69,7 +78,7 @@ export const appRoutes: Route[] = [
   {
     // What a share link opens. No sign-in needed: the link is the permission.
     path: 's/:token',
-    title: 'Shared diagram — Freagram',
+    title: msg('Shared diagram — Freagram'),
     loadComponent: () =>
       import('./features/shared/shared.page').then((m) => m.SharedPage),
   },
@@ -78,7 +87,9 @@ export const appRoutes: Route[] = [
     // their diagrams (the next route).
     path: '',
     pathMatch: 'full',
-    title: 'Freagram — diagrams you write, draw and share with your agents',
+    title: msg(
+      'Freagram — diagrams you write, draw and share with your agents',
+    ),
     canMatch: [signedOutMatch],
     loadComponent: () =>
       import('./features/home/home.page').then((m) => m.HomePage),
@@ -95,7 +106,7 @@ export const appRoutes: Route[] = [
       },
       {
         path: 'connect',
-        title: 'Connect an AI agent — Freagram',
+        title: msg('Connect an AI agent — Freagram'),
         loadComponent: () =>
           import('./features/connect/connect.page').then((m) => m.ConnectPage),
       },
@@ -109,7 +120,7 @@ export const appRoutes: Route[] = [
           { path: '', pathMatch: 'full', redirectTo: 'profile' },
           {
             path: 'profile',
-            title: 'Profile — Freagram',
+            title: msg('Profile — Freagram'),
             loadComponent: () =>
               import('./features/settings/profile.section').then(
                 (m) => m.ProfileSection,
@@ -117,7 +128,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'appearance',
-            title: 'Appearance — Freagram',
+            title: msg('Appearance — Freagram'),
             loadComponent: () =>
               import('./features/settings/appearance.section').then(
                 (m) => m.AppearanceSection,
@@ -125,7 +136,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'accounts',
-            title: 'Connected accounts — Freagram',
+            title: msg('Connected accounts — Freagram'),
             loadComponent: () =>
               import('./features/settings/accounts.section').then(
                 (m) => m.AccountsSection,
@@ -133,7 +144,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'api-keys',
-            title: 'API keys — Freagram',
+            title: msg('API keys — Freagram'),
             loadComponent: () =>
               import('./features/settings/api-keys.section').then(
                 (m) => m.ApiKeysSection,
@@ -141,13 +152,13 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'ai',
-            title: 'AI assistant — Freagram',
+            title: msg('AI assistant — Freagram'),
             loadComponent: () =>
               import('./features/settings/ai.section').then((m) => m.AiSection),
           },
           {
             path: 'danger',
-            title: 'Delete account — Freagram',
+            title: msg('Delete account — Freagram'),
             loadComponent: () =>
               import('./features/settings/danger.section').then(
                 (m) => m.DangerSection,
@@ -159,7 +170,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: '**',
-    title: 'Page not found — Freagram',
+    title: msg('Page not found — Freagram'),
     loadComponent: () =>
       import('./features/not-found/not-found.page').then((m) => m.NotFoundPage),
   },

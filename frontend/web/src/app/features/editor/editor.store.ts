@@ -22,6 +22,7 @@ import {
   setFlowchartDirection,
   supportsLayoutChoice,
   textHash,
+  themeForMode,
   themeMeta,
 } from '@freagram/shared';
 import { apiErrorCode, apiErrorMessage } from '../../core/api/api-error';
@@ -36,7 +37,9 @@ import {
   MermaidRenderer,
   type RenderedDiagram,
 } from '../../core/mermaid/mermaid-renderer';
+import { ThemeService } from '../../core/theme/theme.service';
 import { ToastService } from '../../core/ui/toast';
+import { msg } from '../../core/i18n/i18n.service';
 
 export type LoadState = 'loading' | 'ready' | 'missing' | 'error';
 
@@ -98,6 +101,7 @@ export class EditorStore {
   private readonly api = inject(DiagramsApi);
   private readonly renderer = inject(MermaidRenderer);
   private readonly toasts = inject(ToastService);
+  private readonly page = inject(ThemeService);
   private readonly connector = inject(CollabConnector, { optional: true });
 
   readonly loadState = signal<LoadState>('loading');
@@ -168,9 +172,18 @@ export class EditorStore {
   readonly supportsLayout = computed(() => supportsLayoutChoice(this.kind()));
   /** Null when the diagram is not a flowchart. */
   readonly direction = computed(() => getFlowchartDirection(this.code()));
-  readonly theme = computed(() =>
-    themeMeta(this.diagram()?.theme ?? 'default'),
+  /**
+   * The theme the diagram is shown in: its own, or its twin when that suits
+   * the page better. The canvas always matches the light or dark app around
+   * it; what is stored for the diagram stays as it is.
+   */
+  readonly displayTheme = computed(() =>
+    themeForMode(
+      this.diagram()?.theme ?? 'default',
+      this.page.resolved() === 'dark',
+    ),
   );
+  readonly theme = computed(() => themeMeta(this.displayTheme()));
   /**
    * Whether leaving now would lose something. Live, what is typed is with
    * the server within moments — unless the connection is down.
@@ -215,6 +228,18 @@ export class EditorStore {
         ended: session.ended(),
       };
       untracked(() => this.onLiveReport(session, report));
+    });
+
+    // The page turned light or dark: draw the diagram in the matching theme.
+    // (A change of the diagram's own theme draws it where it happens.)
+    let pageWasDark: boolean | null = null;
+    effect(() => {
+      const dark = this.page.resolved() === 'dark';
+      const changed = pageWasDark !== null && pageWasDark !== dark;
+      pageWasDark = dark;
+      if (changed && untracked(() => this.diagram())) {
+        untracked(() => void this.renderNow());
+      }
     });
 
     inject(DestroyRef).onDestroy(() => {
@@ -330,7 +355,9 @@ export class EditorStore {
     this.stopLive();
     if (wasLive) void this.rejoin();
     this.toasts.info(
-      'Live collaboration is not available right now. Your changes are still saved.',
+      msg(
+        'Live collaboration is not available right now. Your changes are still saved.',
+      ),
     );
   }
 
@@ -526,7 +553,7 @@ export class EditorStore {
     const code = this.shownCode();
     const started = performance.now();
     const outcome = await this.renderer.render(code, {
-      theme: diagram.theme,
+      theme: this.displayTheme(),
       layout: diagram.layout,
     });
     this.lastRenderMs = performance.now() - started;
@@ -614,14 +641,18 @@ export class EditorStore {
   private async checkpointLive(id: string): Promise<void> {
     if (!this.liveConnected()) {
       this.toasts.error(
-        'You are offline. Your changes will be saved when you are back online.',
+        msg(
+          'You are offline. Your changes will be saved when you are back online.',
+        ),
       );
       return;
     }
     try {
       await this.api.update(id, { checkpoint: true });
     } catch (error) {
-      this.toasts.error(apiErrorMessage(error, 'Could not save the diagram.'));
+      this.toasts.error(
+        apiErrorMessage(error, msg('Could not save the diagram.')),
+      );
     }
   }
 
@@ -638,7 +669,9 @@ export class EditorStore {
       return;
     }
     this.saveState.set('error');
-    this.toasts.error(apiErrorMessage(error, 'Could not save the diagram.'));
+    this.toasts.error(
+      apiErrorMessage(error, msg('Could not save the diagram.')),
+    );
   }
 
   private scheduleRetry(): void {
@@ -669,7 +702,7 @@ export class EditorStore {
       void this.renderNow();
     } catch (error) {
       this.toasts.error(
-        apiErrorMessage(error, 'Could not load the latest version.'),
+        apiErrorMessage(error, msg('Could not load the latest version.')),
       );
     }
   }
@@ -700,12 +733,17 @@ export class EditorStore {
         (current) => current && { ...current, title: diagram.title },
       );
       this.toasts.error(
-        apiErrorMessage(error, 'Could not rename the diagram.'),
+        apiErrorMessage(error, msg('Could not rename the diagram.')),
       );
     }
   }
 
+  /** Picks a theme for the diagram; the page turns light or dark with it. */
   setTheme(theme: DiagramTheme): Promise<void> {
+    const dark = themeMeta(theme).dark;
+    if ((this.page.resolved() === 'dark') !== dark) {
+      this.page.set(dark ? 'dark' : 'light');
+    }
     return this.restyle({ theme });
   }
 
@@ -729,7 +767,7 @@ export class EditorStore {
       );
       void this.renderNow();
       this.toasts.error(
-        apiErrorMessage(error, 'Could not update the diagram.'),
+        apiErrorMessage(error, msg('Could not update the diagram.')),
       );
     }
   }
@@ -740,12 +778,12 @@ export class EditorStore {
     try {
       const restored = await this.api.restore(diagram.id);
       this.adopt(restored);
-      this.toasts.success('Diagram restored');
+      this.toasts.success(msg('Diagram restored'));
       // Out of the trash, it can be edited together again.
       this.startLive(restored);
     } catch (error) {
       this.toasts.error(
-        apiErrorMessage(error, 'Could not restore the diagram.'),
+        apiErrorMessage(error, msg('Could not restore the diagram.')),
       );
     }
   }

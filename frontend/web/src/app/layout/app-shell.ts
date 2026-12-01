@@ -23,6 +23,7 @@ import {
 import { Icon } from '../core/ui/icon';
 import { Logo } from '../core/ui/logo';
 import { UserMenu } from './user-menu';
+import { I18n } from '../core/i18n/i18n.service';
 
 /** Frame for every signed-in page: top bar, account menu, main landmark. */
 @Component({
@@ -30,12 +31,16 @@ import { UserMenu } from './user-menu';
   imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Logo, UserMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <a class="fg-skip-link" href="#main">Skip to content</a>
+    <a class="fg-skip-link" href="#main">{{ t('Skip to content') }}</a>
     <header class="topbar">
-      <a class="brand" routerLink="/" aria-label="Freagram — your diagrams">
+      <a
+        class="brand"
+        routerLink="/"
+        [attr.aria-label]="t('Freagram — your diagrams')"
+      >
         <fg-logo [size]="26" [wordmark]="true" />
       </a>
-      <nav class="nav" aria-label="Main">
+      <nav class="nav" [attr.aria-label]="t('Main')">
         <a
           class="nav__link"
           routerLink="/"
@@ -43,7 +48,7 @@ import { UserMenu } from './user-menu';
           [routerLinkActiveOptions]="{ exact: true }"
           ariaCurrentWhenActive="page"
         >
-          Diagrams
+          {{ t('Diagrams') }}
         </a>
         <a
           class="nav__link"
@@ -51,14 +56,14 @@ import { UserMenu } from './user-menu';
           routerLinkActive="is-active"
           ariaCurrentWhenActive="page"
         >
-          Connect an agent
+          {{ t('Connect an agent') }}
         </a>
       </nav>
       <div class="topbar__end">
         @if (sheet(); as current) {
           <span class="sheet fg-lettering">
-            Sheet {{ current.number }}
-            <b>{{ current.name }}</b>
+            {{ t('Sheet {n}', { n: current.number }) }}
+            <b>{{ t(current.name) }}</b>
           </span>
         }
         <button
@@ -68,7 +73,7 @@ import { UserMenu } from './user-menu';
           (click)="palette.open()"
         >
           <fg-icon [icon]="icons.search" [size]="16" />
-          <span>Commands</span>
+          <span>{{ t('Commands') }}</span>
           <kbd class="commands__keys" aria-hidden="true">{{ keys.shown }}</kbd>
         </button>
         <span class="account"><fg-user-menu /></span>
@@ -277,6 +282,7 @@ import { UserMenu } from './user-menu';
   `,
 })
 export class AppShell {
+  protected readonly t = inject(I18n).t;
   private readonly router = inject(Router);
   private readonly url = toSignal(
     this.router.events.pipe(

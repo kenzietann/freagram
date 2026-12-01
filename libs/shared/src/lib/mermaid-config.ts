@@ -253,6 +253,39 @@ export function themeMeta(theme: DiagramTheme): DiagramThemeMeta {
   return DIAGRAM_THEME_META[theme] ?? DIAGRAM_THEME_META.default;
 }
 
+/** The dark theme each light theme is drawn as on a dark page, and back. */
+const DARK_TWIN: Partial<Record<DiagramTheme, DiagramTheme>> = {
+  default: 'dark',
+  neutral: 'dark',
+  forest: 'dark',
+  neo: 'neo-dark',
+  redux: 'redux-dark',
+  'redux-color': 'redux-dark-color',
+  tidewater: 'blueprint',
+  blueline: 'blueprint',
+  ember: 'graphite',
+};
+const LIGHT_TWIN: Partial<Record<DiagramTheme, DiagramTheme>> = {
+  dark: 'default',
+  'neo-dark': 'neo',
+  'redux-dark': 'redux',
+  'redux-dark-color': 'redux-color',
+  blueprint: 'blueline',
+  graphite: 'neutral',
+};
+
+/**
+ * The theme a diagram is shown in on a light or a dark page: its own when it
+ * already suits the page, otherwise its twin. So the canvas always matches
+ * the rest of the app.
+ */
+export function themeForMode(theme: DiagramTheme, dark: boolean): DiagramTheme {
+  if (themeMeta(theme).dark === dark) return theme;
+  return (
+    (dark ? DARK_TWIN[theme] : LIGHT_TWIN[theme]) ?? (dark ? 'dark' : 'default')
+  );
+}
+
 /** Font stack used for diagram text, in the browser and in the renderer. */
 export const DIAGRAM_FONT_FAMILY =
   '"Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';

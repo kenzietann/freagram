@@ -9,6 +9,8 @@
 .top {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--fg-space-4);
   height: var(--fg-space-16);
   padding-inline: clamp(var(--fg-space-5), 5vw, var(--fg-space-16));
 }
@@ -100,6 +102,42 @@
 
   &:hover:not(:disabled, [aria-disabled='true']) {
     background: var(--fg-primary-soft);
+  }
+}
+
+.top__language {
+  color: var(--fg-on-table);
+}
+
+.form {
+  display: grid;
+  gap: var(--fg-space-4);
+}
+
+// The other way: sign up instead of in, or back.
+.switch {
+  color: var(--fg-text);
+
+  a {
+    color: var(--fg-primary);
+    font-weight: 700;
+  }
+}
+
+// "or", on a rule across the sheet.
+.or {
+  display: flex;
+  align-items: center;
+  gap: var(--fg-space-3);
+  color: var(--fg-text-muted);
+  font-size: var(--fg-text-sm);
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--fg-border-strong);
   }
 }
 

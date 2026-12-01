@@ -2,7 +2,7 @@
 
 <div class="preview" aria-hidden="true">
   <pre class="preview__code">{{ item.excerpt }}</pre>
-  <span class="preview__kind fg-lettering">{{ kindLabel() }}</span>
+  <span class="preview__kind fg-lettering">{{ t(kindLabel()) }}</span>
 </div>
 
 <div class="body">
@@ -19,31 +19,31 @@
          what is cut off last where there is little room. -->
     <span class="meta">
       @if (trashed()) {
-        <span>deleted {{ item.deletedAt! | timeAgo }}</span>
-        <span class="meta__warning"
-          >{{ daysLeft() }} {{ daysLeft() === 1 ? 'day' : 'days' }} left</span
-        >
+        <span>{{ t('deleted {when}', { when: item.deletedAt! | timeAgo }) }}</span>
+        <span class="meta__warning">{{
+          t(daysLeft() === 1 ? '{n} day left' : '{n} days left', { n: daysLeft() ?? 0 })
+        }}</span>
       } @else {
-        <span>edited {{ item.updatedAt | timeAgo }}</span>
+        <span>{{ t('edited {when}', { when: item.updatedAt | timeAgo }) }}</span>
       }
       @if (shared()) {
-        <span>shared by {{ item.ownerName }}</span>
+        <span>{{ t('shared by {name}', { name: item.ownerName }) }}</span>
       }
-      <span class="meta__kind">{{ kindLabel() }}</span>
+      <span class="meta__kind">{{ t(kindLabel()) }}</span>
       @if (folderName(); as folder) {
-        <span class="meta__folder">in {{ folder }}</span>
+        <span class="meta__folder">{{ t('in {folder}', { folder }) }}</span>
       }
     </span>
   </div>
 
   @if (shared()) {
     <span class="fg-badge access" [class.fg-badge--primary]="item.role === 'editor'">
-      {{ item.role === 'editor' ? 'Can edit' : 'View only' }}
+      {{ t(item.role === 'editor' ? 'Can edit' : 'View only') }}
     </span>
   }
 
   @if (folderName(); as folder) {
-    <span class="folder" [title]="'In folder ' + folder">
+    <span class="folder" [title]="t('In folder {folder}', { folder })">
       <fg-icon [icon]="icons.folder" [size]="12" />
       <span class="folder__name">{{ folder }}</span>
     </span>
@@ -57,7 +57,9 @@
         [class.is-on]="item.isFavorite"
         [attr.aria-pressed]="item.isFavorite"
         [attr.aria-label]="
-          (item.isFavorite ? 'Remove from favourites: ' : 'Add to favourites: ') + item.title
+          t(item.isFavorite ? 'Remove from favourites: {title}' : 'Add to favourites: {title}', {
+            title: item.title,
+          })
         "
         (click)="store.toggleFavorite(item)"
       >
@@ -68,7 +70,7 @@
       type="button"
       class="fg-btn fg-btn--ghost fg-btn--icon"
       [cdkMenuTriggerFor]="menu"
-      [attr.aria-label]="'Actions for ' + item.title"
+      [attr.aria-label]="t('Actions for {title}', { title: item.title })"
     >
       <fg-icon [icon]="icons.more" />
     </button>
@@ -84,7 +86,7 @@
         cdkMenuItem
         (cdkMenuItemTriggered)="store.restore(item)"
       >
-        <fg-icon [icon]="icons.restore" /> Restore
+        <fg-icon [icon]="icons.restore" /> {{ t('Restore') }}
       </button>
       <div class="fg-menu__separator" role="separator"></div>
       <button
@@ -93,11 +95,11 @@
         cdkMenuItem
         (cdkMenuItemTriggered)="store.deletePermanently(item)"
       >
-        <fg-icon [icon]="icons.trash" /> Delete permanently…
+        <fg-icon [icon]="icons.trash" /> {{ t('Delete permanently…') }}
       </button>
     } @else if (shared()) {
       <button type="button" class="fg-menu__item" cdkMenuItem (cdkMenuItemTriggered)="open()">
-        <fg-icon [icon]="icons.open" /> Open
+        <fg-icon [icon]="icons.open" /> {{ t('Open') }}
       </button>
       <button
         type="button"
@@ -105,7 +107,7 @@
         cdkMenuItem
         (cdkMenuItemTriggered)="store.duplicate(item)"
       >
-        <fg-icon [icon]="icons.duplicate" /> Make a copy of my own
+        <fg-icon [icon]="icons.duplicate" /> {{ t('Make a copy of my own') }}
       </button>
       <div class="fg-menu__separator" role="separator"></div>
       <button
@@ -114,11 +116,11 @@
         cdkMenuItem
         (cdkMenuItemTriggered)="store.leave(item)"
       >
-        <fg-icon [icon]="icons.leave" /> Remove from my list…
+        <fg-icon [icon]="icons.leave" /> {{ t('Remove from my list…') }}
       </button>
     } @else {
       <button type="button" class="fg-menu__item" cdkMenuItem (cdkMenuItemTriggered)="open()">
-        <fg-icon [icon]="icons.open" /> Open
+        <fg-icon [icon]="icons.open" /> {{ t('Open') }}
       </button>
       <button
         type="button"
@@ -126,7 +128,7 @@
         cdkMenuItem
         (cdkMenuItemTriggered)="store.rename(item)"
       >
-        <fg-icon [icon]="icons.rename" /> Rename…
+        <fg-icon [icon]="icons.rename" /> {{ t('Rename…') }}
       </button>
       <button
         type="button"
@@ -134,7 +136,7 @@
         cdkMenuItem
         (cdkMenuItemTriggered)="store.duplicate(item)"
       >
-        <fg-icon [icon]="icons.duplicate" /> Duplicate
+        <fg-icon [icon]="icons.duplicate" /> {{ t('Duplicate') }}
       </button>
       <button
         type="button"
@@ -142,7 +144,7 @@
         cdkMenuItem
         (cdkMenuItemTriggered)="store.moveWithPicker(item)"
       >
-        <fg-icon [icon]="icons.move" /> Move to…
+        <fg-icon [icon]="icons.move" /> {{ t('Move to…') }}
       </button>
       <button
         type="button"
@@ -151,7 +153,7 @@
         (cdkMenuItemTriggered)="store.toggleFavorite(item)"
       >
         <fg-icon [icon]="icons.star" />
-        {{ item.isFavorite ? 'Remove from favourites' : 'Add to favourites' }}
+        {{ t(item.isFavorite ? 'Remove from favourites' : 'Add to favourites') }}
       </button>
       <div class="fg-menu__separator" role="separator"></div>
       <button
@@ -160,7 +162,7 @@
         cdkMenuItem
         (cdkMenuItemTriggered)="store.trash(item)"
       >
-        <fg-icon [icon]="icons.trash" /> Move to trash
+        <fg-icon [icon]="icons.trash" /> {{ t('Move to trash') }}
       </button>
     }
   </div>

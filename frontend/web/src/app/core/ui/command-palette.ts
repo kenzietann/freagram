@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { Search } from 'lucide';
 import { Icon } from './icon';
+import { I18n } from '../i18n/i18n.service';
 
 /** Something that can be done from anywhere, by name. */
 export interface Command {
@@ -48,6 +49,7 @@ export function shortcut(key: string, shift = false): string {
  */
 @Injectable({ providedIn: 'root' })
 export class CommandRegistry {
+  protected readonly t = inject(I18n).t;
   private readonly sources = signal<ReadonlyArray<() => Command[]>>([]);
 
   /**
@@ -100,8 +102,11 @@ export function matches(command: Command, query: string): boolean {
     <div class="palette">
       <div class="search">
         <fg-icon [icon]="icons.search" />
-        <label class="fg-visually-hidden" id="palette-title" for="palette-input"
-          >Command palette</label
+        <label
+          class="fg-visually-hidden"
+          id="palette-title"
+          for="palette-input"
+          >{{ t('Command palette') }}</label
         >
         <!-- A combobox whose list is always open: the arrow keys move
              through the list while the caret stays in the field. -->
@@ -117,7 +122,7 @@ export function matches(command: Command, query: string): boolean {
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
-          placeholder="Type a command…"
+          [placeholder]="t('Type a command…')"
           [attr.aria-activedescendant]="
             shown().length > 0 ? 'palette-option-' + index() : null
           "
@@ -144,12 +149,12 @@ export function matches(command: Command, query: string): boolean {
             (keydown.enter)="run(command)"
             (pointermove)="index.set(i)"
           >
-            <span class="option__group">{{ command.group }}</span>
-            <span class="option__label">{{ command.label }}</span>
+            <span class="option__group">{{ t(command.group) }}</span>
+            <span class="option__label">{{ t(command.label) }}</span>
             @if (command.sheet) {
-              <span class="option__sheet fg-lettering"
-                >Sheet {{ command.sheet }}</span
-              >
+              <span class="option__sheet fg-lettering">{{
+                t('Sheet {n}', { n: command.sheet })
+              }}</span>
             }
             @if (command.keys) {
               <kbd class="option__keys">{{ command.keys }}</kbd>
@@ -158,7 +163,9 @@ export function matches(command: Command, query: string): boolean {
         }
       </ul>
       @if (shown().length === 0) {
-        <p class="empty" role="status">No command matches “{{ query() }}”.</p>
+        <p class="empty" role="status">
+          {{ t('No command matches “{query}”.', { query: query() }) }}
+        </p>
       }
     </div>
   `,
@@ -274,6 +281,7 @@ export function matches(command: Command, query: string): boolean {
   `,
 })
 export class CommandPaletteDialog {
+  protected readonly t = inject(I18n).t;
   private readonly registry = inject(CommandRegistry);
   private readonly ref = inject<DialogRef<Command | undefined>>(DialogRef);
 

@@ -28,6 +28,7 @@ import { ToastService } from '../../core/ui/toast';
 import { FolderPickerService } from './folder-picker-dialog';
 import { buildFolderTree, folderPath, subtreeIds } from './folder-tree';
 import { TemplateGalleryService } from './template-gallery';
+import { I18n, msg } from '../../core/i18n/i18n.service';
 
 export type DashboardView =
   | { kind: 'all' }
@@ -42,11 +43,11 @@ export type DashboardLayout = 'grid' | 'list';
 
 export const SORT_OPTIONS: ReadonlyArray<{ value: SortOption; label: string }> =
   [
-    { value: 'updatedAt:desc', label: 'Last edited' },
-    { value: 'createdAt:desc', label: 'Newest first' },
-    { value: 'createdAt:asc', label: 'Oldest first' },
-    { value: 'title:asc', label: 'Title A–Z' },
-    { value: 'title:desc', label: 'Title Z–A' },
+    { value: 'updatedAt:desc', label: msg('Last edited') },
+    { value: 'createdAt:desc', label: msg('Newest first') },
+    { value: 'createdAt:asc', label: msg('Oldest first') },
+    { value: 'title:asc', label: msg('Title A–Z') },
+    { value: 'title:desc', label: msg('Title Z–A') },
   ];
 
 const PAGE_SIZE = 60;
@@ -86,6 +87,7 @@ function store(key: string, value: string): void {
  */
 @Injectable()
 export class DashboardStore {
+  private readonly t = inject(I18n).t;
   private readonly diagramsApi = inject(DiagramsApi);
   private readonly foldersApi = inject(FoldersApi);
   private readonly sharingApi = inject(SharingApi);
@@ -244,7 +246,7 @@ export class DashboardStore {
     } catch (error) {
       if (sequence !== this.requestSequence) return;
       this.errorMessage.set(
-        apiErrorMessage(error, 'Could not load your diagrams.'),
+        apiErrorMessage(error, msg('Could not load your diagrams.')),
       );
       this.status.set('error');
       this.refreshing.set(false);
@@ -271,7 +273,7 @@ export class DashboardStore {
       this.total.set(result.total);
     } catch (error) {
       this.toasts.error(
-        apiErrorMessage(error, 'Could not load more diagrams.'),
+        apiErrorMessage(error, msg('Could not load more diagrams.')),
       );
     } finally {
       this.loadingMore.set(false);
@@ -282,7 +284,9 @@ export class DashboardStore {
     try {
       this.folders.set(await this.foldersApi.list());
     } catch (error) {
-      this.toasts.error(apiErrorMessage(error, 'Could not load your folders.'));
+      this.toasts.error(
+        apiErrorMessage(error, msg('Could not load your folders.')),
+      );
     }
   }
 
@@ -317,7 +321,7 @@ export class DashboardStore {
       await this.router.navigate(['/d', diagram.id]);
     } catch (error) {
       this.toasts.error(
-        apiErrorMessage(error, 'Could not create the diagram.'),
+        apiErrorMessage(error, msg('Could not create the diagram.')),
       );
     } finally {
       this.creating.set(false);
@@ -326,10 +330,10 @@ export class DashboardStore {
 
   async rename(diagram: DiagramSummaryDto): Promise<void> {
     const title = await this.prompt.prompt({
-      title: 'Rename diagram',
-      label: 'Title',
+      title: msg('Rename diagram'),
+      label: msg('Title'),
       value: diagram.title,
-      confirmLabel: 'Rename',
+      confirmLabel: msg('Rename'),
       maxLength: MAX_TITLE_LENGTH,
     });
     if (title === null || title === diagram.title) return;
@@ -351,7 +355,9 @@ export class DashboardStore {
         this.removeLocally(diagram.id);
     } catch (error) {
       this.patch(diagram.id, { isFavorite: !isFavorite });
-      this.toasts.error(apiErrorMessage(error, 'Could not update favourites.'));
+      this.toasts.error(
+        apiErrorMessage(error, msg('Could not update favourites.')),
+      );
     }
   }
 
@@ -360,10 +366,12 @@ export class DashboardStore {
       const copy = await this.diagramsApi.duplicate(diagram.id);
       if (diagram.role !== 'owner') {
         // The copy is the user's own: it is not in the list being shown.
-        this.toasts.success(`Created “${copy.title}” in your diagrams`);
+        this.toasts.success(
+          this.t('Created “{title}” in your diagrams', { title: copy.title }),
+        );
         return;
       }
-      this.toasts.success(`Created “${copy.title}”`);
+      this.toasts.success(this.t('Created “{title}”', { title: copy.title }));
       await Promise.all([this.reload(), this.loadFolders()]);
     }, 'Could not duplicate the diagram.');
   }
@@ -371,23 +379,30 @@ export class DashboardStore {
   /** Gives up access to a diagram someone else shared. */
   async leave(diagram: DiagramSummaryDto): Promise<void> {
     const confirmed = await this.confirm.confirm({
-      title: `Remove “${diagram.title}” from your list?`,
-      message: `You will no longer be able to open it. ${diagram.ownerName} can share it with you again.`,
-      confirmLabel: 'Remove',
+      title: this.t('Remove “{title}” from your list?', {
+        title: diagram.title,
+      }),
+      message: this.t(
+        'You will no longer be able to open it. {owner} can share it with you again.',
+        { owner: diagram.ownerName },
+      ),
+      confirmLabel: msg('Remove'),
     });
     if (!confirmed) return;
     await this.run(async () => {
       await this.sharingApi.leave(diagram.id);
       this.removeLocally(diagram.id);
-      this.toasts.success(`“${diagram.title}” removed from your list`);
+      this.toasts.success(
+        this.t('“{title}” removed from your list', { title: diagram.title }),
+      );
     }, 'Could not remove the diagram from your list.');
   }
 
   /** Asks where to, then moves. */
   async moveWithPicker(diagram: DiagramSummaryDto): Promise<void> {
     const choice = await this.folderPicker.pick({
-      title: `Move “${diagram.title}”`,
-      confirmLabel: 'Move here',
+      title: this.t('Move “{title}”', { title: diagram.title }),
+      confirmLabel: msg('Move here'),
       folders: this.folders(),
       current: diagram.folderId,
     });
@@ -399,16 +414,18 @@ export class DashboardStore {
     if (diagram && diagram.folderId === folderId) return;
     await this.run(async () => {
       await this.diagramsApi.move(diagramId, folderId);
-      const destination = this.folderName(folderId) ?? 'the top level';
+      const destination = this.folderName(folderId);
       // Where it came from is known only for what is on screen.
       const back = diagram ? diagram.folderId : undefined;
       this.toasts.success(
-        `Moved to ${destination}`,
+        destination
+          ? this.t('Moved to {folder}', { folder: destination })
+          : this.t('Moved to the top level'),
         back === undefined
           ? undefined
           : {
               action: {
-                label: 'Undo',
+                label: msg('Undo'),
                 run: () => void this.putBack(diagramId, back),
               },
             },
@@ -434,9 +451,15 @@ export class DashboardStore {
     await this.run(async () => {
       await this.diagramsApi.trash(diagram.id);
       this.removeLocally(diagram.id);
-      this.toasts.success(`“${diagram.title}” moved to the trash`, {
-        action: { label: 'Undo', run: () => void this.takeBack(diagram) },
-      });
+      this.toasts.success(
+        this.t('“{title}” moved to the trash', { title: diagram.title }),
+        {
+          action: {
+            label: msg('Undo'),
+            run: () => void this.takeBack(diagram),
+          },
+        },
+      );
       await this.loadFolders();
     }, 'Could not move the diagram to the trash.');
   }
@@ -453,16 +476,21 @@ export class DashboardStore {
     await this.run(async () => {
       await this.diagramsApi.restore(diagram.id);
       this.removeLocally(diagram.id);
-      this.toasts.success(`“${diagram.title}” restored`);
+      this.toasts.success(
+        this.t('“{title}” restored', { title: diagram.title }),
+      );
       await this.loadFolders();
     }, 'Could not restore the diagram.');
   }
 
   async deletePermanently(diagram: DiagramSummaryDto): Promise<void> {
     const confirmed = await this.confirm.confirm({
-      title: 'Delete permanently?',
-      message: `“${diagram.title}” and its history will be deleted for good. This cannot be undone.`,
-      confirmLabel: 'Delete permanently',
+      title: msg('Delete permanently?'),
+      message: this.t(
+        '“{title}” and its history will be deleted for good. This cannot be undone.',
+        { title: diagram.title },
+      ),
+      confirmLabel: msg('Delete permanently'),
       danger: true,
     });
     if (!confirmed) return;
@@ -475,9 +503,14 @@ export class DashboardStore {
   async emptyTrash(): Promise<void> {
     const count = this.total();
     const confirmed = await this.confirm.confirm({
-      title: 'Empty the trash?',
-      message: `${count} ${count === 1 ? 'diagram' : 'diagrams'} will be deleted for good. This cannot be undone.`,
-      confirmLabel: 'Empty trash',
+      title: msg('Empty the trash?'),
+      message: this.t(
+        count === 1
+          ? '{n} diagram will be deleted for good. This cannot be undone.'
+          : '{n} diagrams will be deleted for good. This cannot be undone.',
+        { n: count },
+      ),
+      confirmLabel: msg('Empty trash'),
       danger: true,
     });
     if (!confirmed) return;
@@ -495,9 +528,9 @@ export class DashboardStore {
       title: parentId
         ? `New folder in “${this.folderName(parentId)}”`
         : 'New folder',
-      label: 'Name',
-      placeholder: 'Folder name',
-      confirmLabel: 'Create folder',
+      label: msg('Name'),
+      placeholder: msg('Folder name'),
+      confirmLabel: msg('Create folder'),
       maxLength: MAX_FOLDER_NAME_LENGTH,
     });
     if (name === null) return;
@@ -509,10 +542,10 @@ export class DashboardStore {
 
   async renameFolder(folder: FolderDto): Promise<void> {
     const name = await this.prompt.prompt({
-      title: 'Rename folder',
-      label: 'Name',
+      title: msg('Rename folder'),
+      label: msg('Name'),
       value: folder.name,
-      confirmLabel: 'Rename',
+      confirmLabel: msg('Rename'),
       maxLength: MAX_FOLDER_NAME_LENGTH,
     });
     if (name === null || name === folder.name) return;
@@ -524,8 +557,8 @@ export class DashboardStore {
 
   async moveFolder(folder: FolderDto): Promise<void> {
     const choice = await this.folderPicker.pick({
-      title: `Move “${folder.name}”`,
-      confirmLabel: 'Move here',
+      title: this.t('Move “{name}”', { name: folder.name }),
+      confirmLabel: msg('Move here'),
       folders: this.folders(),
       current: folder.parentId,
       // A folder cannot live inside itself.
@@ -540,10 +573,11 @@ export class DashboardStore {
 
   async deleteFolder(folder: FolderDto): Promise<void> {
     const confirmed = await this.confirm.confirm({
-      title: `Delete “${folder.name}”?`,
-      message:
+      title: this.t('Delete “{name}”?', { name: folder.name }),
+      message: msg(
         'The folder and its sub-folders will be deleted. The diagrams inside are moved to the trash, where they can be restored for 30 days.',
-      confirmLabel: 'Delete folder',
+      ),
+      confirmLabel: msg('Delete folder'),
       danger: true,
     });
     if (!confirmed) return;

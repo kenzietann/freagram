@@ -14,6 +14,7 @@ import {
 } from './core/ui/command-palette';
 import { ToastHost } from './core/ui/toast';
 import { SHEETS } from './layout/sheets';
+import { msg } from './core/i18n/i18n.service';
 
 @Component({
   selector: 'fg-root',
@@ -44,7 +45,7 @@ export class App {
   private commands(): Command[] {
     const go = (label: string, url: string, sheet?: string): Command => ({
       id: `go:${url}`,
-      group: 'Go to',
+      group: msg('Go to'),
       label,
       sheet,
       run: () => void this.router.navigateByUrl(url),
@@ -54,7 +55,7 @@ export class App {
       preference: 'light' | 'dark' | 'system',
     ): Command => ({
       id: `theme:${preference}`,
-      group: 'Appearance',
+      group: msg('Appearance'),
       label,
       run: () => this.theme.set(preference),
     });
@@ -72,8 +73,8 @@ export class App {
       ...appearance,
       {
         id: 'sign-out',
-        group: 'Account',
-        label: 'Sign out',
+        group: msg('Account'),
+        label: msg('Sign out'),
         run: () => void this.auth.signOut(),
       },
     ];

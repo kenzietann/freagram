@@ -5,10 +5,10 @@
   (click)="store.newDiagram()"
 >
   <fg-icon [icon]="icons.plus" />
-  New diagram
+  {{ t('New diagram') }}
 </button>
 
-<nav class="views" aria-label="Diagram views">
+<nav class="views" [attr.aria-label]="t('Diagram views')">
   <a
     class="row"
     routerLink="/"
@@ -17,25 +17,25 @@
     ariaCurrentWhenActive="page"
   >
     <fg-icon [icon]="icons.all" />
-    <span class="row__label">All diagrams</span>
+    <span class="row__label">{{ t('All diagrams') }}</span>
   </a>
   <a class="row" routerLink="/favorites" routerLinkActive="is-active" ariaCurrentWhenActive="page">
     <fg-icon [icon]="icons.star" />
-    <span class="row__label">Favourites</span>
+    <span class="row__label">{{ t('Favourites') }}</span>
   </a>
   <a class="row" routerLink="/shared" routerLinkActive="is-active" ariaCurrentWhenActive="page">
     <fg-icon [icon]="icons.shared" />
-    <span class="row__label">Shared with me</span>
+    <span class="row__label">{{ t('Shared with me') }}</span>
   </a>
   <a class="row" routerLink="/trash" routerLinkActive="is-active" ariaCurrentWhenActive="page">
     <fg-icon [icon]="icons.trash" />
-    <span class="row__label">Trash</span>
+    <span class="row__label">{{ t('Trash') }}</span>
   </a>
 </nav>
 
 <section class="folders" [class.is-open]="foldersOpen()" aria-labelledby="folders-heading">
   <header class="folders__header">
-    <h2 class="folders__title fg-lettering" id="folders-heading">Folders</h2>
+    <h2 class="folders__title fg-lettering" id="folders-heading">{{ t('Folders') }}</h2>
     <!-- Where there is no room for the tree next to the diagrams (a phone),
          it is folded away until it is asked for. -->
     <button
@@ -45,13 +45,13 @@
       [attr.aria-expanded]="foldersOpen()"
       (click)="foldersOpen.set(!foldersOpen())"
     >
-      {{ foldersOpen() ? 'Hide folders' : 'Show folders' }}
+      {{ t(foldersOpen() ? 'Hide folders' : 'Show folders') }}
     </button>
     <button
       type="button"
       class="fg-btn fg-btn--ghost fg-btn--icon"
-      aria-label="New folder"
-      title="New folder"
+      [attr.aria-label]="t('New folder')"
+      [title]="t('New folder')"
       (click)="store.newFolder(null)"
     >
       <fg-icon [icon]="icons.newFolder" />
@@ -60,7 +60,7 @@
 
   <div class="folders__body" id="folder-tree">
     @if (store.tree().length === 0) {
-      <p class="folders__empty">No folders yet. Create one to organise your diagrams.</p>
+      <p class="folders__empty">{{ t('No folders yet. Create one to organise your diagrams.') }}</p>
     } @else {
       <ul class="tree" role="list">
         <ng-container *ngTemplateOutlet="branch; context: { $implicit: store.tree() }" />
@@ -108,7 +108,14 @@
         </a>
 
         @if (node.folder.diagramCount > 0) {
-          <span class="row__count" [attr.aria-label]="node.folder.diagramCount + ' diagrams'">
+          <span
+            class="row__count"
+            [attr.aria-label]="
+              t(node.folder.diagramCount === 1 ? '{n} diagram' : '{n} diagrams', {
+                n: node.folder.diagramCount,
+              })
+            "
+          >
             {{ node.folder.diagramCount }}
           </span>
         }
@@ -118,7 +125,7 @@
           class="fg-btn fg-btn--ghost fg-btn--icon row__menu"
           [cdkMenuTriggerFor]="folderMenu"
           [cdkMenuTriggerData]="{ $implicit: node.folder }"
-          [attr.aria-label]="'Actions for folder ' + node.folder.name"
+          [attr.aria-label]="t('Actions for folder {name}', { name: node.folder.name })"
         >
           <fg-icon [icon]="icons.more" />
         </button>
@@ -141,7 +148,7 @@
       cdkMenuItem
       (cdkMenuItemTriggered)="newSubfolder(folder)"
     >
-      <fg-icon [icon]="icons.newFolder" /> New folder inside…
+      <fg-icon [icon]="icons.newFolder" /> {{ t('New folder inside…') }}
     </button>
     <button
       type="button"
@@ -149,7 +156,7 @@
       cdkMenuItem
       (cdkMenuItemTriggered)="store.renameFolder(folder)"
     >
-      <fg-icon [icon]="icons.rename" /> Rename…
+      <fg-icon [icon]="icons.rename" /> {{ t('Rename…') }}
     </button>
     <button
       type="button"
@@ -157,7 +164,7 @@
       cdkMenuItem
       (cdkMenuItemTriggered)="store.moveFolder(folder)"
     >
-      <fg-icon [icon]="icons.move" /> Move to…
+      <fg-icon [icon]="icons.move" /> {{ t('Move to…') }}
     </button>
     <div class="fg-menu__separator" role="separator"></div>
     <button
@@ -166,7 +173,7 @@
       cdkMenuItem
       (cdkMenuItemTriggered)="store.deleteFolder(folder)"
     >
-      <fg-icon [icon]="icons.trash" /> Delete folder…
+      <fg-icon [icon]="icons.trash" /> {{ t('Delete folder…') }}
     </button>
   </div>
 </ng-template>

@@ -20,6 +20,7 @@ import { ApiKeysApi } from '../../core/api/api-keys.api';
 import { Icon } from '../../core/ui/icon';
 import { ToastService } from '../../core/ui/toast';
 import { KEY_PLACEHOLDER, clientSetups } from './snippets';
+import { I18n, msg } from '../../core/i18n/i18n.service';
 
 type Access = 'read-write' | 'read';
 
@@ -41,6 +42,8 @@ const COPIED_FEEDBACK_MS = 2000;
   styleUrl: './connect.page.scss',
 })
 export class ConnectPage {
+  protected readonly i18n = inject(I18n);
+  protected readonly t = this.i18n.t;
   private readonly api = inject(ApiKeysApi);
   private readonly toasts = inject(ToastService);
 
@@ -63,9 +66,11 @@ export class ConnectPage {
     (tool) => tool.scope === 'diagrams:write',
   );
   protected readonly examples = [
-    'Draw a sequence diagram of our login flow in Freagram.',
-    'Find my checkout diagram in Freagram and add a refund path to it.',
-    'Render the “Architecture” diagram from Freagram and tell me what is missing.',
+    msg('Draw a sequence diagram of our login flow in Freagram.'),
+    msg('Find my checkout diagram in Freagram and add a refund path to it.'),
+    msg(
+      'Render the “Architecture” diagram from Freagram and tell me what is missing.',
+    ),
   ];
 
   // --- The key ---------------------------------------------------------------------
@@ -110,9 +115,11 @@ export class ConnectPage {
       this.key.set(
         await this.api.create({ name, scopes: ACCESS_SCOPES[this.access()] }),
       );
-      this.toasts.success('Key created and filled in below');
+      this.toasts.success(msg('Key created and filled in below'));
     } catch (error) {
-      this.createError.set(apiErrorMessage(error, 'Could not create the key.'));
+      this.createError.set(
+        apiErrorMessage(error, msg('Could not create the key.')),
+      );
     } finally {
       this.creating.set(false);
     }
@@ -132,7 +139,9 @@ export class ConnectPage {
         if (this.copied() === id) this.copied.set(null);
       }, COPIED_FEEDBACK_MS);
     } catch {
-      this.toasts.error('Could not copy. Select the text and copy it by hand.');
+      this.toasts.error(
+        msg('Could not copy. Select the text and copy it by hand.'),
+      );
     }
   }
 

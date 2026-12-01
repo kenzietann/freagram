@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Get,
   HttpCode,
@@ -29,6 +30,7 @@ import { Public, SessionOnly } from './decorators';
 import { GithubOAuthGuard, GoogleOAuthGuard } from './guards/oauth.guards';
 import { OAuthExceptionFilter } from './oauth-exception.filter';
 import { OAuthFlowError, type OAuthRequest } from './oauth.types';
+import { PasswordSignInBody, PasswordSignUpBody } from './password.dto';
 import { SessionService } from './session.service';
 import { ApiExcludeController } from '@nestjs/swagger';
 
@@ -109,6 +111,44 @@ export class AuthController {
   @UseGuards(GithubOAuthGuard)
   githubCallback(@Req() request: OAuthRequest, @Res() response: Response) {
     return this.completeOAuth('github', request, response);
+  }
+
+  // --- Username or email, and a password ------------------------------------
+
+  /** Creates an account and signs it in. */
+  @Public()
+  @Post('password/signup')
+  @HttpCode(201)
+  async passwordSignUp(
+    @Body() body: PasswordSignUpBody,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<{ ok: true }> {
+    const user = await this.auth.signUpWithPassword(body);
+    setSessionCookies(
+      response,
+      await this.sessions.create(user.id),
+      this.config,
+    );
+    return { ok: true };
+  }
+
+  @Public()
+  @Post('password/signin')
+  @HttpCode(200)
+  async passwordSignIn(
+    @Body() body: PasswordSignInBody,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<{ ok: true }> {
+    const user = await this.auth.signInWithPassword(
+      body.identifier,
+      body.password,
+    );
+    setSessionCookies(
+      response,
+      await this.sessions.create(user.id),
+      this.config,
+    );
+    return { ok: true };
   }
 
   // --- Session lifecycle ----------------------------------------------------

@@ -21,6 +21,7 @@ import type { RenderedDiagram } from '../../core/mermaid/mermaid-renderer';
 import { Icon } from '../../core/ui/icon';
 import { ToastService } from '../../core/ui/toast';
 import { focusOrigin } from '../../core/ui/dialog-focus';
+import { I18n, msg } from '../../core/i18n/i18n.service';
 
 export interface ExportDialogData {
   title: string;
@@ -35,9 +36,17 @@ const FORMATS: ReadonlyArray<{
   label: string;
   hint: string;
 }> = [
-  { value: 'svg', label: 'SVG', hint: 'Vector. Stays sharp at any size.' },
-  { value: 'png', label: 'PNG', hint: 'Image. Works everywhere.' },
-  { value: 'pdf', label: 'PDF', hint: 'One page, the size of the diagram.' },
+  {
+    value: 'svg',
+    label: msg('SVG'),
+    hint: msg('Vector. Stays sharp at any size.'),
+  },
+  { value: 'png', label: msg('PNG'), hint: msg('Image. Works everywhere.') },
+  {
+    value: 'pdf',
+    label: msg('PDF'),
+    hint: msg('One page, the size of the diagram.'),
+  },
 ];
 
 @Component({
@@ -48,6 +57,7 @@ const FORMATS: ReadonlyArray<{
   styleUrl: './export-dialog.scss',
 })
 export class ExportDialog {
+  protected readonly t = inject(I18n).t;
   protected readonly data = inject<ExportDialogData>(DIALOG_DATA);
   protected readonly ref = inject<DialogRef<void>>(DialogRef);
   private readonly exporter = inject(ExportService);

@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { focusOrigin } from './dialog-focus';
+import { I18n } from '../i18n/i18n.service';
 
 export interface ConfirmOptions {
   title: string;
@@ -27,14 +28,16 @@ export interface ConfirmOptions {
   template: `
     <div class="fg-dialog">
       <div class="fg-dialog__header">
-        <h2 class="fg-dialog__title" id="confirm-title">{{ data.title }}</h2>
+        <h2 class="fg-dialog__title" id="confirm-title">{{ t(data.title) }}</h2>
       </div>
       <div class="fg-dialog__body">
-        <p id="confirm-message">{{ data.message }}</p>
+        <p id="confirm-message">{{ t(data.message) }}</p>
         @if (data.typeToConfirm; as expected) {
           <label class="fg-field">
             <span class="fg-field__label">
-              Type <strong>{{ expected }}</strong> to confirm
+              @let confirmParts = i18n.parts('Type {*} to confirm');
+              {{ confirmParts[0] }}<strong>{{ expected }}</strong
+              >{{ confirmParts[1] }}
             </span>
             <input
               #typedField
@@ -51,7 +54,7 @@ export interface ConfirmOptions {
       </div>
       <div class="fg-dialog__footer">
         <button type="button" class="fg-btn" (click)="ref.close(false)">
-          {{ data.cancelLabel ?? 'Cancel' }}
+          {{ t(data.cancelLabel ?? 'Cancel') }}
         </button>
         <button
           type="button"
@@ -61,13 +64,15 @@ export interface ConfirmOptions {
           [disabled]="!canConfirm()"
           (click)="ref.close(true)"
         >
-          {{ data.confirmLabel }}
+          {{ t(data.confirmLabel) }}
         </button>
       </div>
     </div>
   `,
 })
 export class ConfirmDialog {
+  protected readonly i18n = inject(I18n);
+  protected readonly t = this.i18n.t;
   protected readonly data = inject<ConfirmOptions>(DIALOG_DATA);
   protected readonly ref = inject<DialogRef<boolean>>(DialogRef);
   protected readonly typed = signal('');

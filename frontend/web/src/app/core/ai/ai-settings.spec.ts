@@ -22,6 +22,8 @@ const aUser = (id: string): UserDto => ({
   id,
   email: `${id}@example.test`,
   name: id,
+  username: null,
+  hasPassword: false,
   avatarUrl: null,
   createdAt: '2026-01-01T00:00:00.000Z',
 });

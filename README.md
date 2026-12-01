@@ -104,8 +104,9 @@ node scripts/check-deployment.mjs https://freagram.example.com
 
 ## Sign-in
 
-Freagram has no passwords. People sign in with **Google** or **GitHub**; a
-provider is enabled when both its client id and secret are set.
+People sign in with a **username or email and a password** (always
+available), or with **Google** or **GitHub**; a provider is enabled when both
+its client id and secret are set.
 
 | Provider | Create an OAuth app at                                  | Authorised redirect / callback URL        |
 | -------- | ------------------------------------------------------- | ----------------------------------------- |
@@ -124,11 +125,24 @@ How it works:
   is treated as theft and revokes the whole session.
 - **CSRF**: every cookie-authenticated, state-changing request must carry the
   `X-CSRF-Token` header. The token is signed and bound to the session.
+- **Passwords** (`/signup`, `/login`) are hashed with scrypt (N = 2^15,
+  r = 8), salted per account. A wrong name and a wrong password get the same
+  answer in the same time. Usernames are 3–30 lower-case letters, digits,
+  `_` or `-`; passwords 8–128 characters. The sign-in endpoints share the
+  tight `auth` rate limit.
 - **One person, one account**: if the same email arrives from both providers
   they are linked to one user — but only when the provider says the email is
   **verified**. Unverified addresses are refused.
+- **A password account's address is not verified.** Freagram sends no email,
+  so nothing shared with that address reaches the account (it stays an
+  invitation) until Google or GitHub vouches for it. If someone then signs in
+  with a provider that verified the address, they take the account over: its
+  password, sessions and API keys are cancelled, so that whoever signed up
+  under somebody else's address keeps nothing.
 - More providers can be connected (and disconnected) under
-  *Settings → Connected accounts*; the last one cannot be removed.
+  *Settings → Connected accounts*; the last way in cannot be removed (a
+  password counts).
+- **Signing out** returns to the front page.
 
 ### Sign in without OAuth apps (development only)
 
@@ -139,6 +153,30 @@ npm run dev:mock-oauth        # a stand-in for Google and GitHub on :4010
 Then uncomment the "Development only" block in `.env` and restart the API.
 "Continue with Google/GitHub" now opens a local page where you choose who to
 sign in as. The API refuses this configuration when `NODE_ENV=production`.
+
+## Languages and themes
+
+The interface speaks **English, Japanese (日本語), Simplified Chinese
+(简体中文), Korean (한국어) and Spanish (Español)**. The language follows the
+browser on a first visit and can be changed on the front page, the sign-in
+page and under *Settings → Appearance*; it is remembered per device and
+switches at once, without a reload. Diagrams are never translated.
+
+Texts are keyed by their English wording: a template writes
+`{{ t('Sign in') }}`, code writes `this.t('Moved to {folder}', { folder })`,
+and a label kept for later is marked `msg('Undo')`. Each language is one file
+in `frontend/web/src/app/core/i18n/locales/`, fetched only when chosen.
+`node scripts/check-i18n.mjs` (part of CI) fails when a language lacks a text
+or a translation drops a `{placeholder}`; `--missing ja` lists what one
+language lacks. To add a language, add a file and a line to `locales/index.ts`.
+
+**Light and dark are one setting for the whole app, the canvas included.**
+Every diagram theme has a light and a dark twin (Blueline ↔ Blueprint,
+Default ↔ Dark, Neo ↔ Neo dark…); the canvas shows the twin that matches the
+app, so a dark diagram never sits in a light app or the other way round.
+Choosing a dark theme for a diagram turns the app dark with it. What is stored
+with the diagram does not change when someone only switches the app's theme,
+and exports use the theme that is on screen.
 
 ## Database and migrations
 

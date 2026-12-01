@@ -15,6 +15,7 @@ import {
 import { AssistantError, DiagramAssistant } from '../../core/ai/assistant';
 import { Icon } from '../../core/ui/icon';
 import { ToastService } from '../../core/ui/toast';
+import { I18n, msg } from '../../core/i18n/i18n.service';
 
 /** What checking the key with Anthropic came to. */
 type Check =
@@ -35,23 +36,27 @@ type Check =
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="section__header">
-      <h2 class="section__title">AI assistant</h2>
+      <h2 class="section__title">{{ t('AI assistant') }}</h2>
       <p class="section__lead">
-        Let Claude draft and change diagrams for you, using your own Anthropic
-        API key. The assistant is the prompt box on the canvas of every diagram
-        you can edit.
+        {{
+          t(
+            'Let Claude draft and change diagrams for you, using your own Anthropic API key. The assistant is the prompt box on the canvas of every diagram you can edit.'
+          )
+        }}
       </p>
     </header>
 
     <section class="fg-card section__card" aria-labelledby="ai-key-title">
-      <h3 class="card__title" id="ai-key-title">Your Anthropic API key</h3>
+      <h3 class="card__title" id="ai-key-title">
+        {{ t('Your Anthropic API key') }}
+      </h3>
 
       @if (settings.maskedKey(); as masked) {
         <div class="saved">
           <p class="saved__key">
             <fg-icon [icon]="icons.saved" />
             <span>
-              A key is saved in this browser:
+              {{ t('A key is saved in this browser:') }}
               <code>{{ masked }}</code>
             </span>
           </p>
@@ -65,14 +70,14 @@ type Check =
               @if (checking()) {
                 <span class="fg-spinner" aria-hidden="true"></span>
               }
-              Check key
+              {{ t('Check key') }}
             </button>
             <button
               type="button"
               class="fg-btn fg-btn--danger-ghost"
               (click)="remove()"
             >
-              Remove key
+              {{ t('Remove key') }}
             </button>
           </div>
         </div>
@@ -82,16 +87,18 @@ type Check =
       @let checked = check();
       <p class="check" role="status" [attr.data-state]="checked.state">
         @if (checked.state === 'running') {
-          Asking Anthropic…
+          {{ t('Asking Anthropic…') }}
         } @else if (checked.state === 'works' || checked.state === 'failed') {
-          {{ checked.message }}
+          {{ t(checked.message) }}
         }
       </p>
 
       <form class="form" (submit)="save($event)" novalidate>
         <div class="fg-field">
           <label class="fg-field__label" for="ai-key">
-            {{ settings.hasKey() ? 'Replace it with another key' : 'API key' }}
+            {{
+              t(settings.hasKey() ? 'Replace it with another key' : 'API key')
+            }}
           </label>
           <!-- A password field so that the key is not shown on screen; the
                attributes ask password managers not to offer to keep it. -->
@@ -116,22 +123,26 @@ type Check =
             (input)="draft.set(keyField.value); error.set(null)"
           />
           <span class="fg-field__hint" id="ai-key-hint">
-            Create a key in the
-            <a
+            @let console =
+              i18n.parts(
+                'Create a key in the {*}. What the assistant uses is billed by Anthropic to that account.'
+              );
+            {{ console[0]
+            }}<a
               href="https://platform.claude.com/settings/keys"
               target="_blank"
               rel="noopener noreferrer"
-              >Claude Console
+              >{{ t('Claude Console') }}
               <fg-icon [icon]="icons.external" [size]="14" /><span
                 class="fg-visually-hidden"
               >
-                (opens in a new tab)</span
+                {{ t('(opens in a new tab)') }}</span
               ></a
-            >. What the assistant uses is billed by Anthropic to that account.
+            >{{ console[1] }}
           </span>
           @if (error(); as message) {
             <span class="fg-field__error" id="ai-key-error" role="alert">{{
-              message
+              t(message)
             }}</span>
           }
         </div>
@@ -141,7 +152,7 @@ type Check =
             class="fg-btn fg-btn--primary"
             [disabled]="draft().trim() === ''"
           >
-            Save key
+            {{ t('Save key') }}
           </button>
         </div>
       </form>
@@ -150,27 +161,36 @@ type Check =
         <fg-icon [icon]="icons.shield" />
         <ul>
           <li>
-            The key is stored in this browser only. It is never sent to
-            Freagram's servers, and neither are your requests or Claude's
-            answers.
+            {{
+              t(
+                "The key is stored in this browser only. It is never sent to Freagram's servers, and neither are your requests or Claude's answers."
+              )
+            }}
           </li>
           <li>
-            When you use the assistant, this page sends your request and the
-            Mermaid source of the diagram you are working on straight to
-            <code>api.anthropic.com</code>, with your key.
+            @let sends =
+              i18n.parts(
+                'When you use the assistant, this page sends your request and the Mermaid source of the diagram you are working on straight to {*}, with your key.'
+              );
+            {{ sends[0] }}<code>api.anthropic.com</code>{{ sends[1] }}
           </li>
           <li>
-            Anyone who can use this browser profile can read the key. Remove it
-            when you are done on a computer that is not yours.
+            {{
+              t(
+                'Anyone who can use this browser profile can read the key. Remove it when you are done on a computer that is not yours.'
+              )
+            }}
           </li>
         </ul>
       </div>
     </section>
 
     <section class="fg-card section__card" aria-labelledby="ai-model-title">
-      <h3 class="card__title" id="ai-model-title">Model</h3>
+      <h3 class="card__title" id="ai-model-title">{{ t('Model') }}</h3>
       <fieldset class="models">
-        <legend class="fg-visually-hidden">Model the assistant uses</legend>
+        <legend class="fg-visually-hidden">
+          {{ t('Model the assistant uses') }}
+        </legend>
         @for (model of models; track model.id) {
           <label class="model" [class.is-selected]="choice() === model.id">
             <input
@@ -184,10 +204,10 @@ type Check =
             <span class="model__name">
               {{ model.label }}
               @if (model.id === defaultModel) {
-                <span class="fg-badge">Default</span>
+                <span class="fg-badge">{{ t('Default') }}</span>
               }
             </span>
-            <span class="model__hint">{{ model.hint }}</span>
+            <span class="model__hint">{{ t(model.hint) }}</span>
             <code class="model__id">{{ model.id }}</code>
           </label>
         }
@@ -200,14 +220,18 @@ type Check =
             [checked]="choice() === 'other'"
             (change)="chooseOther()"
           />
-          <span class="model__name">Another model</span>
-          <span class="model__hint">Any model id your key can use.</span>
+          <span class="model__name">{{ t('Another model') }}</span>
+          <span class="model__hint">{{
+            t('Any model id your key can use.')
+          }}</span>
         </label>
       </fieldset>
 
       @if (choice() === 'other') {
         <div class="fg-field other">
-          <label class="fg-field__label" for="ai-model-id">Model id</label>
+          <label class="fg-field__label" for="ai-model-id">{{
+            t('Model id')
+          }}</label>
           <input
             #modelField
             id="ai-model-id"
@@ -226,7 +250,7 @@ type Check =
           />
           @if (otherError(); as message) {
             <span class="fg-field__error" id="ai-model-error" role="alert">{{
-              message
+              t(message)
             }}</span>
           }
         </div>
@@ -401,6 +425,8 @@ type Check =
   `,
 })
 export class AiSection {
+  protected readonly i18n = inject(I18n);
+  protected readonly t = this.i18n.t;
   protected readonly settings = inject(AiSettings);
   private readonly assistant = inject(DiagramAssistant);
   private readonly toasts = inject(ToastService);
@@ -443,18 +469,20 @@ export class AiSection {
     const key = this.draft();
     const problem = keyProblem(key);
     if (problem) {
-      this.error.set(problem);
+      this.error.set(this.t(problem));
       return;
     }
     if (!this.settings.setKey(key)) {
       this.error.set(
-        'This browser did not keep the key. Check that it allows this site to store data.',
+        msg(
+          'This browser did not keep the key. Check that it allows this site to store data.',
+        ),
       );
       return;
     }
     this.draft.set('');
     this.error.set(null);
-    this.toasts.success('Key saved in this browser');
+    this.toasts.success(msg('Key saved in this browser'));
     // A mistyped key is best found out about now.
     void this.checkKey();
   }
@@ -462,7 +490,7 @@ export class AiSection {
   protected remove(): void {
     this.settings.removeKey();
     this.forgetCheck();
-    this.toasts.success('Key removed from this browser');
+    this.toasts.success(msg('Key removed from this browser'));
   }
 
   /** Asks Anthropic whether the key works. Nothing is written, nothing billed. */
@@ -478,7 +506,7 @@ export class AiSection {
       if (asked !== this.checks) return;
       this.check.set({
         state: 'works',
-        message: `The key works, and can use ${name}.`,
+        message: this.t('The key works, and can use {model}.', { model: name }),
       });
     } catch (error) {
       if (asked !== this.checks) return;
