@@ -15,6 +15,7 @@ import {
   provideRouter,
   withComponentInputBinding,
   withInMemoryScrolling,
+  withViewTransitions,
 } from '@angular/router';
 import { CSRF_COOKIE_NAME, CSRF_HEADER_NAME } from '@freagram/shared';
 import { appRoutes } from './app.routes';
@@ -29,6 +30,9 @@ export const appConfig: ApplicationConfig = {
       appRoutes,
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
+      // One page is laid over the other (see the ::view-transition rules in
+      // styles/_base.scss). Not on the first load: there is nothing to leave.
+      withViewTransitions({ skipInitialTransition: true }),
     ),
     provideHttpClient(
       withFetch(),

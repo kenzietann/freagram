@@ -6,16 +6,25 @@
   background: var(--fg-bg);
 }
 
-// --- Top bar -------------------------------------------------------------------
+// --- Top bar: the title block of the sheet -------------------------------------
+// Ruled into cells like the strip of the other pages; the first cells are the
+// diagram's own: its title, whether it is saved, its revision.
 .bar {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   flex: none;
-  gap: var(--fg-space-3);
   min-height: var(--fg-topbar-height);
-  padding: 0 var(--fg-space-3);
-  border-bottom: 1px solid var(--fg-border);
+  border-bottom: var(--fg-rule-width) solid var(--fg-rule);
   background: var(--fg-surface);
+  view-transition-name: fg-topbar;
+
+  // (The account menu, at the end.)
+  > fg-user-menu {
+    display: grid;
+    place-items: center;
+    padding: 0 var(--fg-space-3);
+    border-left: var(--fg-rule-width) solid var(--fg-rule);
+  }
 }
 
 .bar__home {
@@ -23,20 +32,55 @@
   align-items: center;
   flex: none;
   gap: var(--fg-space-2);
-  min-height: var(--fg-control-height);
-  padding: 0 var(--fg-space-2) 0 var(--fg-space-1);
-  border-radius: var(--fg-radius-md);
-  color: var(--fg-text-muted);
+  padding: 0 var(--fg-space-3);
+  border-right: var(--fg-rule-width) solid var(--fg-rule);
+  color: var(--fg-primary);
   text-decoration: none;
+  transition: background-color var(--fg-duration-fast) var(--fg-ease);
 
   &:hover {
-    background: var(--fg-surface-2);
-    color: var(--fg-text);
+    background: var(--fg-primary-soft);
+    color: var(--fg-primary);
+  }
+
+  &:focus-visible {
+    outline-offset: -4px;
   }
 }
 
 .bar__spacer {
   flex: 1;
+}
+
+.cell {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  padding: 0 var(--fg-space-3);
+  border-right: var(--fg-rule-width) solid var(--fg-rule);
+}
+
+.cell__label {
+  color: var(--fg-primary);
+}
+
+.cell__value {
+  font-weight: 600;
+  line-height: 1.375rem;
+}
+
+.cell--title {
+  flex: 0 1 22rem;
+  padding-right: var(--fg-space-2);
+}
+
+.cell--rev {
+  flex: none;
+}
+
+.cell--status {
+  flex: none;
+  min-width: 6.5rem;
 }
 
 // Whose diagram this is, for the people it was shared with.
@@ -46,6 +90,8 @@
   flex: 0 1 auto;
   gap: var(--fg-space-1);
   min-width: 0;
+  padding: 0 var(--fg-space-3);
+  border-right: var(--fg-rule-width) solid var(--fg-rule);
   color: var(--fg-text-muted);
   font-size: var(--fg-text-sm);
   white-space: nowrap;
@@ -58,28 +104,27 @@
 
 // Looks like text, behaves like a field.
 .title {
-  flex: 0 1 20rem;
+  width: 100%;
   min-width: 6rem;
-  min-height: var(--fg-control-height);
-  padding: 0 var(--fg-space-2);
-  border: 1px solid transparent;
-  border-radius: var(--fg-radius-md);
+  height: 1.375rem;
+  margin-left: calc(var(--fg-space-1) * -1);
+  padding: 0 var(--fg-space-1);
+  border: 0;
   background: transparent;
   color: var(--fg-text);
   font-size: var(--fg-text-lg);
-  font-weight: 600;
+  font-weight: 700;
   text-overflow: ellipsis;
+  transition: background-color var(--fg-duration-fast) var(--fg-ease);
 
   &:hover:not(:read-only) {
-    border-color: var(--fg-border-strong);
+    background: var(--fg-primary-soft);
   }
 
   &:focus-visible {
     outline: 2px solid var(--fg-focus-ring);
-    outline-offset: 0;
-    border-color: transparent;
-    background: var(--fg-surface);
-    border-radius: var(--fg-radius-md);
+    outline-offset: 1px;
+    background: var(--fg-overlay);
   }
 }
 
@@ -87,13 +132,12 @@
   display: flex;
   align-items: center;
   gap: var(--fg-space-2);
-  margin-left: var(--fg-space-2);
+  padding: 0 var(--fg-space-3);
 }
 
 .tool {
   gap: var(--fg-space-1);
   padding: 0 var(--fg-space-2);
-  border-color: var(--fg-border);
 }
 
 .tool__label {
@@ -102,54 +146,15 @@
   text-overflow: ellipsis;
 }
 
-// Mutually exclusive options shown side by side.
-.segmented {
-  display: flex;
-  padding: 2px;
-  border: 1px solid var(--fg-border);
-  border-radius: var(--fg-radius-md);
-  background: var(--fg-surface);
-}
-
-.segmented__option {
-  display: grid;
-  place-items: center;
-  min-height: calc(var(--fg-control-height) - 6px);
-  padding: 0 var(--fg-space-2);
-  border-radius: var(--fg-radius-sm);
-  color: var(--fg-text-muted);
-  font-size: var(--fg-text-sm);
-  font-weight: 600;
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    color: var(--fg-text);
-  }
-
-  &[aria-pressed='true'] {
-    background: var(--fg-primary-soft);
-    color: var(--fg-text);
-  }
-
-  &:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
-
-  &--icon {
-    width: calc(var(--fg-control-height) - 6px);
-    padding: 0;
-  }
-}
-
 .actions {
   display: flex;
   align-items: center;
   gap: var(--fg-space-2);
+  padding: 0 var(--fg-space-3);
 
   .fg-btn.is-on {
-    background: var(--fg-primary-soft);
-    color: var(--fg-text);
+    background: var(--fg-primary);
+    color: var(--fg-on-primary);
   }
 }
 
@@ -161,7 +166,7 @@
   flex: none;
   gap: var(--fg-space-3);
   padding: var(--fg-space-2) var(--fg-space-4);
-  border-bottom: 1px solid var(--fg-border);
+  border-bottom: var(--fg-rule-width) solid var(--fg-rule);
   background: var(--fg-warning-soft);
   color: var(--fg-text);
 
@@ -238,20 +243,15 @@
   flex: none;
   min-height: 2.25rem;
   padding: 0 var(--fg-space-1) 0 var(--fg-space-3);
-  border-bottom: 1px solid var(--fg-border);
+  border-bottom: 1px solid var(--fg-border-strong);
 }
 
+// The spec, and the kind of diagram it draws.
 .code__kind {
   display: inline-flex;
   align-items: center;
   gap: var(--fg-space-2);
-  color: var(--fg-text-muted);
-  font-size: var(--fg-text-sm);
-  font-weight: 600;
-
-  fg-icon {
-    color: var(--fg-primary);
-  }
+  color: var(--fg-primary);
 }
 
 .code__editor {
@@ -325,8 +325,8 @@
 
 .splitter {
   position: relative;
-  border-inline: 1px solid var(--fg-border);
-  background: var(--fg-surface-2);
+  border-inline: var(--fg-rule-width) solid var(--fg-rule);
+  background: var(--fg-surface);
   cursor: col-resize;
   touch-action: none;
   transition: background-color var(--fg-duration-fast) var(--fg-ease);
@@ -364,6 +364,27 @@
   box-shadow: var(--fg-shadow-raised);
 }
 
+// The app is dark, the diagram is light: an offer to make the diagram dark too.
+.theme-offer {
+  position: absolute;
+  // (Under the row of tools at the top of the canvas.)
+  top: calc(var(--fg-space-3) * 2 + var(--fg-control-height) + 4px);
+  left: var(--fg-space-3);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--fg-space-2);
+  max-width: calc(100% - var(--fg-space-6));
+  padding: var(--fg-space-1) var(--fg-space-1) var(--fg-space-1)
+    var(--fg-space-3);
+  border: var(--fg-rule-width) solid var(--fg-rule);
+  background: var(--fg-overlay);
+  box-shadow: var(--fg-shadow-raised);
+  color: var(--fg-text);
+  font-size: var(--fg-text-sm);
+  animation: fg-sheet-in var(--fg-duration-enter) var(--fg-ease) both;
+}
+
 // --- Loading / missing ----------------------------------------------------------
 .state {
   display: grid;
@@ -376,8 +397,9 @@
   text-align: center;
 
   h1 {
-    color: var(--fg-text);
-    font-size: var(--fg-text-xl);
+    color: var(--fg-primary);
+    font-size: var(--fg-text-3xl);
+    font-weight: 700;
   }
 }
 
@@ -404,7 +426,6 @@
   width: 12px;
   height: 8px;
   border: 1.5px solid;
-  border-radius: 2px;
 }
 
 .swatch__line {
@@ -420,24 +441,78 @@
   min-height: 0;
 }
 
-@media (max-width: 64rem) {
-  .actions__label {
+@media (max-width: 72rem) {
+  .cell--rev {
     display: none;
   }
 }
 
+@media (max-width: 64rem) {
+  .actions__label {
+    display: none;
+  }
+
+  .cell--status .cell__label {
+    display: none;
+  }
+
+  .cell--status {
+    min-width: 0;
+  }
+}
+
 // --- Narrow screens: code above, canvas below ----------------------------------
+// The title block folds into two short rows: what the diagram is, then what
+// can be done with it.
 @media (max-width: 48rem) {
   .bar {
     flex-wrap: wrap;
-    padding-block: var(--fg-space-1);
   }
 
-  .tools {
+  .bar__home,
+  .cell,
+  .bar > fg-user-menu {
+    min-height: var(--fg-space-12);
+  }
+
+  .cell--title {
+    flex: 1 1 8rem;
+  }
+
+  .cell--status {
+    border-right: 0;
+  }
+
+  .bar__spacer {
+    display: none;
+  }
+
+  .bar > fg-user-menu {
+    order: 1;
+  }
+
+  .tools,
+  .actions,
+  fg-presence {
     order: 3;
-    flex-basis: 100%;
-    margin-left: 0;
+    min-height: var(--fg-space-12);
+    border-top: var(--fg-rule-width) solid var(--fg-rule);
+  }
+
+  .actions {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+  }
+
+  // The theme, the layout and the direction have a row of their own, where
+  // all of them are in reach (and scroll sideways if a screen is narrower
+  // still).
+  .tools {
+    order: 4;
+    flex: 1 1 100%;
+    min-width: 0;
     overflow-x: auto;
+    scrollbar-width: none;
   }
 
   .workspace {
@@ -464,7 +539,7 @@
   }
 
   .code {
-    border-bottom: 1px solid var(--fg-border);
+    border-bottom: var(--fg-rule-width) solid var(--fg-rule);
   }
 
   .splitter {

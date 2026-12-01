@@ -20,22 +20,35 @@
     }
 
     @if (diagram) {
-      <input
-        #titleInput
-        class="title"
-        type="text"
-        aria-label="Diagram title"
-        autocomplete="off"
-        spellcheck="false"
-        [maxLength]="maxTitleLength"
-        [readOnly]="!store.canEdit()"
-        [value]="title()"
-        (input)="titleDraft.set(titleInput.value)"
-        (blur)="commitTitle(titleInput)"
-        (keydown.enter)="titleInput.blur()"
-        (keydown.escape)="cancelTitle(titleInput)"
-      />
-      <fg-save-status />
+      <!-- The title block of the sheet: what it is called, whether it is
+           saved, and which revision this is. -->
+      <div class="cell cell--title">
+        <label class="cell__label fg-lettering" for="diagram-title">Title</label>
+        <input
+          #titleInput
+          id="diagram-title"
+          class="title"
+          type="text"
+          aria-label="Diagram title"
+          autocomplete="off"
+          spellcheck="false"
+          [maxLength]="maxTitleLength"
+          [readOnly]="!store.canEdit()"
+          [value]="title()"
+          (input)="titleDraft.set(titleInput.value)"
+          (blur)="commitTitle(titleInput)"
+          (keydown.enter)="titleInput.blur()"
+          (keydown.escape)="cancelTitle(titleInput)"
+        />
+      </div>
+      <div class="cell cell--status">
+        <span class="cell__label fg-lettering" aria-hidden="true">Status</span>
+        <fg-save-status />
+      </div>
+      <div class="cell cell--rev" [attr.title]="'Revision ' + diagram.version + ' of this diagram'">
+        <span class="cell__label fg-lettering">Rev</span>
+        <span class="cell__value">{{ diagram.version }}</span>
+      </div>
       @if (!store.isOwner()) {
         <span class="shared-by" [title]="'Owned by ' + diagram.ownerName">
           <fg-icon [icon]="icons.people" [size]="14" />
@@ -58,11 +71,11 @@
 
         <!-- Only graph-like diagrams can be laid out by either engine. -->
         @if (store.supportsLayout()) {
-          <div class="segmented" role="group" aria-label="Layout engine">
+          <div class="fg-segmented" role="group" aria-label="Layout engine">
             @for (layout of layouts; track layout.value) {
               <button
                 type="button"
-                class="segmented__option"
+                class="fg-segmented__option"
                 [attr.aria-pressed]="diagram.layout === layout.value"
                 [disabled]="!store.editable()"
                 [title]="layout.hint"
@@ -75,11 +88,11 @@
         }
 
         @if (store.direction(); as current) {
-          <div class="segmented" role="group" aria-label="Flow direction">
+          <div class="fg-segmented" role="group" aria-label="Flow direction">
             @for (direction of directions; track direction.value) {
               <button
                 type="button"
-                class="segmented__option segmented__option--icon"
+                class="fg-segmented__option fg-segmented__option--icon"
                 [attr.aria-pressed]="current === direction.value"
                 [attr.aria-label]="direction.label"
                 [disabled]="!store.editable()"
@@ -228,8 +241,8 @@
       >
         <section class="code" aria-label="Mermaid source" [hidden]="collapsed()">
           <header class="code__header">
-            <span class="code__kind">
-              <fg-icon [icon]="kindIcons[store.kind()]" />
+            <span class="code__kind fg-lettering">
+              <fg-icon [icon]="kindIcons[store.kind()]" [size]="14" />
               {{ kindLabels[store.kind()] }}
             </span>
             <button
@@ -329,6 +342,28 @@
             >
               <fg-icon [icon]="icons.showCode" /> Show code
             </button>
+          }
+          @if (offerDarkTheme()) {
+            <div class="theme-offer">
+              <span>This diagram's theme is light</span>
+              <button
+                type="button"
+                class="fg-btn"
+                title="Changes the theme of the diagram, for everyone who opens it"
+                (click)="useDarkTheme()"
+              >
+                Use Blueprint
+              </button>
+              <button
+                type="button"
+                class="fg-btn fg-btn--ghost fg-btn--icon"
+                aria-label="Keep the light theme"
+                title="Keep the light theme"
+                (click)="dismissThemeOffer()"
+              >
+                <fg-icon [icon]="icons.close" />
+              </button>
+            </div>
           }
           <fg-diagram-canvas
             [diagram]="store.rendered()"

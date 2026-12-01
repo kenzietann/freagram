@@ -13,6 +13,7 @@ import {
   CommandRegistry,
 } from './core/ui/command-palette';
 import { ToastHost } from './core/ui/toast';
+import { SHEETS } from './layout/sheets';
 
 @Component({
   selector: 'fg-root',
@@ -41,10 +42,11 @@ export class App {
 
   /** What can be done on every page. */
   private commands(): Command[] {
-    const go = (label: string, url: string): Command => ({
+    const go = (label: string, url: string, sheet?: string): Command => ({
       id: `go:${url}`,
       group: 'Go to',
       label,
+      sheet,
       run: () => void this.router.navigateByUrl(url),
     });
     const look = (
@@ -63,12 +65,8 @@ export class App {
     ];
     if (!this.auth.isAuthenticated()) return appearance;
     return [
-      go('All diagrams', '/'),
-      go('Favorites', '/favorites'),
-      go('Shared with me', '/shared'),
-      go('Trash', '/trash'),
-      go('Connect an AI agent', '/connect'),
-      go('Settings', '/settings'),
+      // Every sheet of the set, by its name or by its number.
+      ...SHEETS.map((sheet) => go(sheet.name, sheet.url, sheet.number)),
       go('AI assistant settings', '/settings/ai'),
       go('API keys', '/settings/api-keys'),
       ...appearance,

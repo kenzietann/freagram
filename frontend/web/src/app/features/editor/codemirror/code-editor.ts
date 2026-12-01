@@ -120,12 +120,12 @@ const theme = EditorView.theme({
       backgroundColor: 'color-mix(in srgb, var(--fg-primary) 26%, transparent)',
     },
   '.cm-selectionMatch': {
-    backgroundColor: 'color-mix(in srgb, var(--fg-accent) 22%, transparent)',
+    backgroundColor: 'color-mix(in srgb, var(--fg-highlight) 45%, transparent)',
   },
   // What is selected on the canvas, where it is written.
   '.cm-fg-selected': {
     backgroundColor: 'color-mix(in srgb, var(--fg-primary) 18%, transparent)',
-    borderRadius: '3px',
+    borderRadius: '0',
     boxShadow:
       '0 0 0 1px color-mix(in srgb, var(--fg-primary) 45%, transparent)',
   },
@@ -144,7 +144,7 @@ const theme = EditorView.theme({
   '.cm-gutter-lint .cm-gutterElement': { padding: '0 0 0 4px' },
   '.cm-tooltip': {
     backgroundColor: 'var(--fg-overlay)',
-    border: '1px solid var(--fg-border)',
+    border: '1px solid var(--fg-border-strong)',
     borderRadius: 'var(--fg-radius-md)',
     boxShadow: 'var(--fg-shadow-overlay)',
     color: 'var(--fg-text)',
@@ -171,7 +171,7 @@ const theme = EditorView.theme({
     padding: '6px 10px',
     whiteSpace: 'pre-wrap',
   },
-  '.cm-diagnostic-error': { borderLeft: '3px solid var(--fg-danger)' },
+  '.cm-diagnostic-error': { border: '1px solid var(--fg-danger)' },
   '.cm-panels': {
     backgroundColor: 'var(--fg-surface-2)',
     color: 'var(--fg-text)',
@@ -179,10 +179,10 @@ const theme = EditorView.theme({
   },
   '.cm-panels input, .cm-panels button': { font: 'inherit' },
   '.cm-searchMatch': {
-    backgroundColor: 'color-mix(in srgb, var(--fg-warning) 30%, transparent)',
+    backgroundColor: 'color-mix(in srgb, var(--fg-highlight) 45%, transparent)',
   },
   '.cm-searchMatch.cm-searchMatch-selected': {
-    backgroundColor: 'color-mix(in srgb, var(--fg-accent) 45%, transparent)',
+    backgroundColor: 'var(--fg-highlight)',
   },
   // Other people's carets: a bar in their colour. Their name shows above it
   // while the caret is moving and when it is pointed at (see the
@@ -201,14 +201,14 @@ const theme = EditorView.theme({
     top: '-1.5em',
     left: '-1px',
     padding: '1px 6px',
-    borderRadius: '4px 4px 4px 0',
+    borderRadius: '0',
     color: '#fff',
     fontFamily: 'var(--fg-font-sans)',
     fontSize: '11px',
     fontWeight: '600',
     lineHeight: '1.4',
     opacity: '0',
-    animation: 'fg-caret-name 3.5s ease-out',
+    animation: 'fg-caret-name 3.5s var(--fg-ease)',
     pointerEvents: 'none',
   },
   '.cm-ySelectionCaret:hover > .cm-ySelectionInfo': {

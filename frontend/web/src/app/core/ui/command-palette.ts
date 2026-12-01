@@ -22,6 +22,8 @@ export interface Command {
   group: string;
   /** Its keyboard shortcut, if it has one, as it is shown. */
   keys?: string;
+  /** For a page of the app: its number in the set, "01", "02"… */
+  sheet?: string;
   run: () => void;
 }
 
@@ -71,9 +73,13 @@ export class CommandRegistry {
   }
 }
 
-/** Every word of the query must be in the command's name or group. */
+/**
+ * Every word of the query must be in the command's name or group, or be the
+ * number of its sheet.
+ */
 export function matches(command: Command, query: string): boolean {
-  const text = `${command.group} ${command.label}`.toLowerCase();
+  const text =
+    `${command.group} ${command.label} ${command.sheet ?? ''}`.toLowerCase();
   return query
     .toLowerCase()
     .split(/\s+/)
@@ -140,6 +146,11 @@ export function matches(command: Command, query: string): boolean {
           >
             <span class="option__group">{{ command.group }}</span>
             <span class="option__label">{{ command.label }}</span>
+            @if (command.sheet) {
+              <span class="option__sheet fg-lettering"
+                >Sheet {{ command.sheet }}</span
+              >
+            }
             @if (command.keys) {
               <kbd class="option__keys">{{ command.keys }}</kbd>
             }
@@ -152,15 +163,17 @@ export function matches(command: Command, query: string): boolean {
     </div>
   `,
   styles: `
+    // A sheet of its own, laid on top: ruled in ink like every dialog.
     .palette {
       display: grid;
       grid-template-rows: auto minmax(0, 1fr);
       max-height: min(28rem, calc(100dvh - 6rem));
-      border: 1px solid var(--fg-border);
-      border-radius: var(--fg-radius-xl);
+      border: var(--fg-rule-width) solid var(--fg-rule);
       background: var(--fg-overlay);
-      box-shadow: var(--fg-shadow-overlay);
+      box-shadow: var(--fg-shadow-sheet);
       overflow: hidden;
+      transform-origin: top left;
+      animation: fg-register var(--fg-duration-enter) var(--fg-ease);
     }
 
     .search {
@@ -168,8 +181,8 @@ export function matches(command: Command, query: string): boolean {
       align-items: center;
       gap: var(--fg-space-3);
       padding: var(--fg-space-3) var(--fg-space-4);
-      border-bottom: 1px solid var(--fg-border);
-      color: var(--fg-text-muted);
+      border-bottom: var(--fg-rule-width) solid var(--fg-rule);
+      color: var(--fg-primary);
     }
 
     .search__input {
@@ -191,10 +204,6 @@ export function matches(command: Command, query: string): boolean {
       }
     }
 
-    .palette:focus-within {
-      border-color: var(--fg-focus-ring);
-    }
-
     .list {
       margin: 0;
       padding: var(--fg-space-1);
@@ -208,13 +217,24 @@ export function matches(command: Command, query: string): boolean {
       gap: var(--fg-space-3);
       min-height: var(--fg-control-height);
       padding: var(--fg-space-1) var(--fg-space-3);
-      border-radius: var(--fg-radius-sm);
       color: var(--fg-text);
       cursor: pointer;
 
+      // What Enter would run is printed in negative.
       &[aria-selected='true'] {
-        background: var(--fg-primary-soft);
-        box-shadow: inset 2px 0 0 var(--fg-primary);
+        background: var(--fg-primary);
+        color: var(--fg-on-primary);
+
+        .option__group,
+        .option__sheet {
+          color: inherit;
+        }
+
+        .option__keys {
+          border-color: currentColor;
+          background: none;
+          color: inherit;
+        }
       }
     }
 
@@ -230,11 +250,15 @@ export function matches(command: Command, query: string): boolean {
       min-width: 0;
     }
 
+    .option__sheet {
+      flex: none;
+      color: var(--fg-primary);
+    }
+
     .option__keys {
       flex: none;
       padding: 0 var(--fg-space-2);
-      border: 1px solid var(--fg-border);
-      border-radius: var(--fg-radius-sm);
+      border: 1px solid var(--fg-border-strong);
       background: var(--fg-surface);
       color: var(--fg-text-muted);
       font-family: inherit;

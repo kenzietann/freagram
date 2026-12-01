@@ -145,6 +145,8 @@ export interface TemplateChoice {
       text-align: center;
     }
 
+    // A template is a ruled cell. The one under the pointer is printed in
+    // negative, like everything that is chosen.
     .template {
       display: grid;
       gap: var(--fg-space-1);
@@ -152,24 +154,35 @@ export interface TemplateChoice {
       width: 100%;
       height: 100%;
       padding: var(--fg-space-3);
-      border: 1px solid var(--fg-border);
-      border-radius: var(--fg-radius-lg);
+      border: 1px solid var(--fg-border-strong);
       background: var(--fg-surface);
       color: var(--fg-text);
       text-align: left;
       cursor: pointer;
       transition:
         border-color var(--fg-duration-fast) var(--fg-ease),
-        background-color var(--fg-duration-fast) var(--fg-ease);
+        background-color var(--fg-duration-fast) var(--fg-ease),
+        color var(--fg-duration-fast) var(--fg-ease);
 
       &:hover {
         border-color: var(--fg-primary);
-        background: var(--fg-primary-soft);
+        background: var(--fg-primary);
+        color: var(--fg-on-primary);
+
+        .template__icon {
+          border-color: currentColor;
+          background: none;
+          color: inherit;
+        }
+
+        .template__description {
+          color: inherit;
+        }
       }
 
       &--blank {
         border-style: dashed;
-        border-color: var(--fg-border-strong);
+        border-color: var(--fg-rule);
       }
     }
 
@@ -179,13 +192,14 @@ export interface TemplateChoice {
       width: 2.25rem;
       height: 2.25rem;
       margin-bottom: var(--fg-space-1);
-      border-radius: var(--fg-radius-md);
-      background: var(--fg-surface-2);
+      border: 1.5px solid var(--fg-rule);
+      background: var(--fg-primary-soft);
       color: var(--fg-primary);
     }
 
     .template__name {
-      font-weight: 600;
+      font-size: var(--fg-text-lg);
+      font-weight: 700;
     }
 
     .template__description {

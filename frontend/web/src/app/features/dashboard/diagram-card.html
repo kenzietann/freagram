@@ -2,7 +2,7 @@
 
 <div class="preview" aria-hidden="true">
   <pre class="preview__code">{{ item.excerpt }}</pre>
-  <span class="preview__kind"><fg-icon [icon]="kindIcon()" [size]="14" /></span>
+  <span class="preview__kind fg-lettering">{{ kindLabel() }}</span>
 </div>
 
 <div class="body">
@@ -15,18 +15,23 @@
       <!-- The link stretches over the whole card (see ::after in the styles). -->
       <a class="title title--link" [routerLink]="['/d', item.id]">{{ item.title }}</a>
     }
+    <!-- When it was last touched comes first: it is what is looked for, and
+         what is cut off last where there is little room. -->
     <span class="meta">
-      <span class="meta__kind">{{ kindLabel() }}</span>
       @if (trashed()) {
-        <span>· deleted {{ item.deletedAt! | timeAgo }}</span>
+        <span>deleted {{ item.deletedAt! | timeAgo }}</span>
         <span class="meta__warning"
-          >· {{ daysLeft() }} {{ daysLeft() === 1 ? 'day' : 'days' }} left</span
+          >{{ daysLeft() }} {{ daysLeft() === 1 ? 'day' : 'days' }} left</span
         >
       } @else {
-        <span>· edited {{ item.updatedAt | timeAgo }}</span>
+        <span>edited {{ item.updatedAt | timeAgo }}</span>
       }
       @if (shared()) {
-        <span>· shared by {{ item.ownerName }}</span>
+        <span>shared by {{ item.ownerName }}</span>
+      }
+      <span class="meta__kind">{{ kindLabel() }}</span>
+      @if (folderName(); as folder) {
+        <span class="meta__folder">in {{ folder }}</span>
       }
     </span>
   </div>

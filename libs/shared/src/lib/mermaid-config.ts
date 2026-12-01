@@ -133,6 +133,39 @@ export const DIAGRAM_THEME_META: Readonly<
     },
     swatch: ['#d7f2ee', '#0f766e', '#465a5a'],
   },
+  // The light counterpart of Blueprint: ultramarine ink on drafting film.
+  blueline: {
+    id: 'blueline',
+    label: 'Blueline',
+    dark: false,
+    background: '#f8fafe',
+    mermaidTheme: 'base',
+    themeVariables: {
+      darkMode: false,
+      background: '#f8fafe',
+      // Edge labels sit on the theme's own surface colour.
+      edgeLabelBackground: '#f8fafe',
+      primaryColor: '#ffffff',
+      primaryTextColor: '#0c1440',
+      primaryBorderColor: '#1e33cc',
+      lineColor: '#1e33cc',
+      secondaryColor: '#fff2bf',
+      secondaryBorderColor: '#7a5200',
+      secondaryTextColor: '#0c1440',
+      tertiaryColor: '#eef1f9',
+      tertiaryBorderColor: '#7885c2',
+      tertiaryTextColor: '#0c1440',
+      noteBkgColor: '#fff2bf',
+      noteBorderColor: '#7a5200',
+      noteTextColor: '#0c1440',
+      // One ink: Mermaid otherwise runs the outline of a shape from the
+      // primary to the secondary border colour, and puts a shadow under it.
+      gradientStart: '#1e33cc',
+      gradientStop: '#1e33cc',
+      dropShadow: 'none',
+    },
+    swatch: ['#ffffff', '#1e33cc', '#1e33cc'],
+  },
   blueprint: {
     id: 'blueprint',
     label: 'Blueprint',
@@ -291,7 +324,13 @@ export function buildMermaidConfig(
     darkMode: meta.dark,
     ...(supportsLayoutChoice(options.kind) && { layout: options.layout }),
     fontFamily,
-    themeVariables: { ...(meta.themeVariables ?? {}), fontFamily },
+    themeVariables: {
+      // The label of an edge lies on the surface the diagram is drawn on,
+      // not on a chip of its own: also in Mermaid's own themes.
+      edgeLabelBackground: meta.background,
+      ...(meta.themeVariables ?? {}),
+      fontFamily,
+    },
     ...(options.htmlLabels === false && {
       htmlLabels: false,
       flowchart: { htmlLabels: false },

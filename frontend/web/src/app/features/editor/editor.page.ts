@@ -54,6 +54,7 @@ import {
   Share2,
   TriangleAlert,
   Users,
+  X,
 } from 'lucide';
 import type { ExportFormat } from '../../core/export/export.service';
 import { Icon } from '../../core/ui/icon';
@@ -161,6 +162,29 @@ export class EditorPage {
   protected readonly pageTheme = inject(ThemeService);
 
   /** Light or dark for the whole app, from where the diagram is. */
+  /**
+   * The app is dark and the diagram is not: its canvas stays light, because
+   * the canvas is the diagram's own (it is what collaborators and exports
+   * show). Somebody who can change the diagram is offered a dark theme for
+   * it, once, and can say no.
+   */
+  private readonly keepLightTheme = signal(false);
+  protected readonly offerDarkTheme = computed(
+    () =>
+      this.pageTheme.resolved() === 'dark' &&
+      !this.store.theme().dark &&
+      this.store.editable() &&
+      !this.keepLightTheme(),
+  );
+
+  protected useDarkTheme(): void {
+    void this.store.setTheme('blueprint');
+  }
+
+  protected dismissThemeOffer(): void {
+    this.keepLightTheme.set(true);
+  }
+
   protected togglePageTheme(): void {
     this.pageTheme.set(this.pageTheme.resolved() === 'dark' ? 'light' : 'dark');
   }
@@ -192,6 +216,7 @@ export class EditorPage {
     image: ImageIcon,
     document: FileText,
     copy: Copy,
+    close: X,
   };
   protected readonly maxTitleLength = MAX_TITLE_LENGTH;
   protected readonly kindIcons = KIND_ICONS;

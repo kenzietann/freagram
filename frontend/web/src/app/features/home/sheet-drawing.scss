@@ -1,0 +1,254 @@
+:host {
+  // How far the pointer is from the middle of the sheet, -1 to 1 (set by the
+  // page). The overlays shift a little against each other, as loose sheets do.
+  --_px: var(--fg-pointer-x, 0);
+  --_py: var(--fg-pointer-y, 0);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 20rem;
+  // (The drawing, and the cloud round its last shape, end above the lower
+  // edge of both overlays.)
+  padding: var(--fg-space-8) var(--fg-space-6) var(--fg-space-10);
+}
+
+// The light table under the sheet.
+.glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 46rem;
+  height: 32rem;
+  margin: -16rem 0 0 -23rem;
+  background: radial-gradient(
+    closest-side,
+    var(--fg-overlay) 0%,
+    transparent 100%
+  );
+  opacity: 0.9;
+  transform: translate(calc(var(--_px) * 28px), calc(var(--_py) * 18px));
+  transition: transform 600ms var(--fg-ease);
+  pointer-events: none;
+}
+
+// --- The overlays: one translucent sheet per author ---------------------------
+.overlay {
+  --_ink: var(--fg-primary);
+  --_turn: -1.2deg;
+  --_shift: 5px;
+
+  position: absolute;
+  border: 1.5px solid color-mix(in srgb, var(--_ink) 45%, transparent);
+  background: color-mix(in srgb, var(--fg-overlay) 42%, transparent);
+  transform: translate(
+      calc(var(--_px) * var(--_shift)),
+      calc(var(--_py) * var(--_shift))
+    )
+    rotate(var(--_turn));
+  transition: transform 600ms var(--fg-ease);
+  pointer-events: none;
+  animation: overlay-register 700ms var(--fg-ease) both;
+}
+
+.overlay--person {
+  inset: var(--fg-space-10) var(--fg-space-12) var(--fg-space-1) 0;
+  animation-delay: 180ms;
+}
+
+.overlay--agent {
+  --_ink: var(--fg-accent);
+  --_turn: 0.8deg;
+  --_shift: -8px;
+
+  inset: var(--fg-space-4) 0 var(--fg-space-3) var(--fg-space-12);
+  animation-delay: 320ms;
+}
+
+// A sheet is laid on: it comes from further out, a little more askew, and
+// settles onto the pins.
+@keyframes overlay-register {
+  from {
+    opacity: 0;
+    transform: translate(28px, -22px) rotate(calc(var(--_turn) * 3));
+  }
+}
+
+.tab {
+  position: absolute;
+  top: -1.5rem;
+  left: var(--fg-space-8);
+  padding: 0 var(--fg-space-3);
+  background: var(--_ink);
+  color: var(--fg-on-primary);
+  line-height: 1.5rem;
+  white-space: nowrap;
+}
+
+.overlay--agent .tab {
+  right: var(--fg-space-10);
+  left: auto;
+  color: var(--fg-surface);
+}
+
+// The holes the pins of the table go through.
+.pins {
+  position: absolute;
+  top: -0.5rem;
+  right: 30%;
+  left: 14%;
+  display: flex;
+  justify-content: space-between;
+
+  i {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid var(--fg-border-strong);
+    border-radius: var(--fg-radius-full);
+    background: var(--fg-table);
+  }
+}
+
+// --- The drawing ---------------------------------------------------------------
+.canvas {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+.canvas__drawing {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  opacity: 0;
+  transition: opacity var(--fg-duration) var(--fg-ease);
+
+  // Never taller than its place on the sheet.
+  ::ng-deep svg {
+    max-height: 100%;
+  }
+
+  // Inked like the rest of the sheet: with a 2px pen, and with no shadow
+  // under a shape. (Mermaid styles its shapes by id; nothing less than
+  // !important wins over that.)
+  ::ng-deep :is(.node, .cluster) :is(rect, polygon, circle, ellipse, path) {
+    stroke-width: 2px !important;
+    filter: none !important;
+  }
+
+  ::ng-deep :is(.edgePaths path, .flowchart-link) {
+    stroke-width: 2px !important;
+  }
+
+  // The label of an edge takes the tone of the overlays it lies on here
+  // (in the editor it takes the canvas's).
+  ::ng-deep :is(.edgeLabel, .labelBkg, .edgeLabel p) {
+    background-color: var(--fg-overlay) !important;
+  }
+
+  ::ng-deep .edgeLabel rect {
+    fill: var(--fg-overlay) !important;
+  }
+
+  .is-drawn & {
+    opacity: 1;
+  }
+
+  // The code does not draw at the moment: this is the last drawing that did.
+  .is-stale & {
+    opacity: 0.45;
+  }
+
+  // What the reader points at in the code, marked on the drawing. (Mermaid
+  // styles its shapes by id; nothing less than !important wins over that.)
+  ::ng-deep .is-marked :is(rect, polygon, circle, ellipse, path) {
+    fill: var(--fg-highlight) !important;
+    stroke: var(--fg-text) !important;
+  }
+
+  ::ng-deep .is-marked :is(span, p, text, tspan) {
+    color: var(--fg-on-highlight) !important;
+    fill: var(--fg-on-highlight) !important;
+  }
+}
+
+// --- The revision cloud ---------------------------------------------------------
+.cloud {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cloud__line {
+  fill: none;
+  stroke: var(--fg-accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: cloud-draw var(--fg-duration-draw) var(--fg-ease) 900ms both;
+}
+
+.cloud__delta {
+  fill: var(--fg-accent);
+  animation: cloud-stamp var(--fg-duration) var(--fg-ease) 1600ms both;
+}
+
+.cloud__rev {
+  fill: var(--fg-surface);
+  font-family: var(--fg-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-anchor: middle;
+  animation: cloud-stamp var(--fg-duration) var(--fg-ease) 1600ms both;
+}
+
+@keyframes cloud-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes cloud-stamp {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  // (Wide enough beside the drawing for the cloud round a shape at its edge
+  // to stay on both overlays.)
+  :host {
+    min-height: 14rem;
+    padding: var(--fg-space-8) var(--fg-space-8) var(--fg-space-10);
+  }
+
+  .overlay--person {
+    inset: var(--fg-space-8) var(--fg-space-2) var(--fg-space-1) 0;
+  }
+
+  .overlay--agent {
+    inset: var(--fg-space-4) 0 var(--fg-space-3) var(--fg-space-2);
+  }
+
+  // (No room for the pin holes next to the two names.)
+  .pins {
+    display: none;
+  }
+
+  .canvas {
+    padding-block: var(--fg-space-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow,
+  .overlay {
+    transform: rotate(var(--_turn, 0deg));
+    transition: none;
+  }
+}

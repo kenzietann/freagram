@@ -1,5 +1,19 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
+import { filter, map } from 'rxjs';
+import { sheetOf } from './sheets';
 import { Search } from 'lucide';
 import {
   CommandPalette,
@@ -19,7 +33,7 @@ import { UserMenu } from './user-menu';
     <a class="fg-skip-link" href="#main">Skip to content</a>
     <header class="topbar">
       <a class="brand" routerLink="/" aria-label="Freagram — your diagrams">
-        <fg-logo [wordmark]="true" />
+        <fg-logo [size]="26" [wordmark]="true" />
       </a>
       <nav class="nav" aria-label="Main">
         <a
@@ -41,6 +55,12 @@ import { UserMenu } from './user-menu';
         </a>
       </nav>
       <div class="topbar__end">
+        @if (sheet(); as current) {
+          <span class="sheet fg-lettering">
+            Sheet {{ current.number }}
+            <b>{{ current.name }}</b>
+          </span>
+        }
         <button
           type="button"
           class="commands"
@@ -51,10 +71,10 @@ import { UserMenu } from './user-menu';
           <span>Commands</span>
           <kbd class="commands__keys" aria-hidden="true">{{ keys.shown }}</kbd>
         </button>
-        <fg-user-menu />
+        <span class="account"><fg-user-menu /></span>
       </div>
     </header>
-    <main id="main" class="main" tabindex="-1">
+    <main id="main" class="main fg-film" tabindex="-1">
       <router-outlet />
     </main>
   `,
@@ -65,63 +85,100 @@ import { UserMenu } from './user-menu';
       min-height: 100dvh;
     }
 
+    // The strip along the top of every sheet: ruled into cells, like a title
+    // block. The cell of the page somebody is on is printed in negative.
     .topbar {
       position: sticky;
       top: 0;
       z-index: var(--fg-z-sticky);
       display: flex;
-      align-items: center;
-      gap: var(--fg-space-6);
-      padding: 0 var(--fg-space-4);
-      border-bottom: 1px solid var(--fg-border);
+      align-items: stretch;
+      border-bottom: var(--fg-rule-width) solid var(--fg-rule);
       background: var(--fg-surface);
+      // It keeps its place while the page under it changes.
+      view-transition-name: fg-topbar;
     }
 
     .brand {
       display: inline-flex;
-      border-radius: var(--fg-radius-md);
+      align-items: center;
+      padding: 0 var(--fg-space-4);
+      border-right: var(--fg-rule-width) solid var(--fg-rule);
+      color: var(--fg-primary);
       text-decoration: none;
+
+      fg-logo {
+        color: inherit;
+      }
+
+      &:focus-visible {
+        outline-offset: -4px;
+      }
     }
 
     .nav {
       display: flex;
       align-items: stretch;
-      gap: var(--fg-space-1);
-      align-self: stretch;
+      flex: none;
+      min-width: 0;
     }
 
     .nav__link {
-      position: relative;
       display: inline-flex;
       align-items: center;
-      padding: 0 var(--fg-space-3);
-      color: var(--fg-text-muted);
+      padding: 0 var(--fg-space-5);
+      border-right: var(--fg-rule-width) solid var(--fg-rule);
+      color: var(--fg-text);
       font-weight: 600;
       text-decoration: none;
+      white-space: nowrap;
+      transition:
+        background-color var(--fg-duration-fast) var(--fg-ease),
+        color var(--fg-duration-fast) var(--fg-ease);
 
       &:hover {
+        background: var(--fg-primary-soft);
         color: var(--fg-text);
       }
 
       &.is-active {
-        color: var(--fg-text);
+        background: var(--fg-primary);
+        color: var(--fg-on-primary);
+      }
 
-        &::after {
-          content: '';
-          position: absolute;
-          inset: auto var(--fg-space-3) -1px;
-          height: 2px;
-          border-radius: 2px 2px 0 0;
-          background: var(--fg-primary);
-        }
+      &:focus-visible {
+        outline-offset: -4px;
+      }
+
+      &.is-active:focus-visible {
+        outline-color: var(--fg-on-primary);
       }
     }
 
     .topbar__end {
       display: flex;
-      align-items: center;
-      gap: var(--fg-space-2);
+      align-items: stretch;
       margin-left: auto;
+    }
+
+    // Which sheet of the set this is. The number finds it in the commands.
+    .sheet {
+      display: grid;
+      align-content: center;
+      padding: 0 var(--fg-space-4);
+      border-left: var(--fg-rule-width) solid var(--fg-rule);
+      color: var(--fg-primary);
+      white-space: nowrap;
+
+      b {
+        color: var(--fg-text);
+        font-family: var(--fg-font-sans);
+        font-size: var(--fg-text-md);
+        font-weight: 600;
+        letter-spacing: 0;
+        line-height: 1.2;
+        text-transform: none;
+      }
     }
 
     // Opens the command palette. Says its shortcut, so that the next time
@@ -130,30 +187,80 @@ import { UserMenu } from './user-menu';
       display: inline-flex;
       align-items: center;
       gap: var(--fg-space-2);
-      min-height: var(--fg-control-height);
-      padding: 0 var(--fg-space-3);
-      border: 1px solid var(--fg-border);
-      border-radius: var(--fg-radius-md);
-      background: var(--fg-surface);
+      padding: 0 var(--fg-space-4);
+      border-left: var(--fg-rule-width) solid var(--fg-rule);
       color: var(--fg-text-muted);
-      font-size: var(--fg-text-sm);
+      font-size: var(--fg-text-md);
+      font-weight: 600;
       cursor: pointer;
+      transition:
+        background-color var(--fg-duration-fast) var(--fg-ease),
+        color var(--fg-duration-fast) var(--fg-ease);
 
       &:hover {
-        border-color: var(--fg-border-strong);
+        background: var(--fg-primary-soft);
         color: var(--fg-text);
+      }
+
+      &:focus-visible {
+        outline-offset: -4px;
       }
     }
 
     .commands__keys {
       padding: 0 var(--fg-space-1);
-      border: 1px solid var(--fg-border);
-      border-radius: var(--fg-radius-sm);
       font-family: inherit;
       font-size: var(--fg-text-xs);
     }
 
-    @media (max-width: 640px) {
+    .account {
+      display: grid;
+      place-items: center;
+      padding: 0 var(--fg-space-3);
+      border-left: var(--fg-rule-width) solid var(--fg-rule);
+    }
+
+    @media (max-width: 56rem) {
+      .sheet {
+        display: none;
+      }
+    }
+
+    @media (max-width: 40rem) {
+      .brand {
+        padding: 0 var(--fg-space-3);
+
+        // (The mark alone: the name is in the title of the page.)
+        ::ng-deep .wordmark {
+          display: none;
+        }
+      }
+
+      // Should the pages ever outgrow the strip, they scroll inside it
+      // instead of widening the page.
+      .nav {
+        flex: 1 1 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      // (The rule after the last page would close a cell with nothing in it.)
+      .nav__link:last-child {
+        border-right: 0;
+      }
+
+      .account {
+        padding: 0 var(--fg-space-2);
+      }
+
+      .nav__link {
+        padding: 0 var(--fg-space-3);
+      }
+
+      .commands {
+        padding: 0 var(--fg-space-3);
+      }
+
       .commands span,
       .commands__keys {
         display: none;
@@ -170,6 +277,17 @@ import { UserMenu } from './user-menu';
   `,
 })
 export class AppShell {
+  private readonly router = inject(Router);
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+  /** The sheet of the drawing set the page on screen is. */
+  protected readonly sheet = computed(() => sheetOf(this.url()));
+
   protected readonly palette = inject(CommandPalette);
   protected readonly icons = { search: Search };
   protected readonly keys = {

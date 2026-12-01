@@ -1,9 +1,10 @@
 .connect {
   display: grid;
   gap: var(--fg-space-6);
-  max-width: 52rem;
+  max-width: 56rem;
   margin-inline: auto;
   padding: var(--fg-space-8) var(--fg-space-6) var(--fg-space-16);
+  view-transition-name: fg-page;
 }
 
 .intro {
@@ -12,12 +13,16 @@
 }
 
 .intro__title {
-  font-size: var(--fg-text-2xl);
+  color: var(--fg-primary);
+  font-size: var(--fg-text-4xl);
+  font-weight: 700;
+  line-height: 0.95;
 }
 
 .intro__lead {
   max-width: 44rem;
-  color: var(--fg-text-muted);
+  color: var(--fg-text);
+  font-size: var(--fg-text-lg);
 
   abbr {
     text-decoration: underline dotted;
@@ -33,31 +38,37 @@
   list-style: none;
 }
 
+// The steps are in the order they are done in: each is a ruled sheet with
+// its number in the corner.
 .step {
   display: grid;
   gap: var(--fg-space-3);
   min-width: 0;
   padding: var(--fg-space-5);
+  border: var(--fg-rule-width) solid var(--fg-rule);
 }
 
 .step__title {
   display: flex;
   align-items: center;
   gap: var(--fg-space-3);
-  font-size: var(--fg-text-lg);
+  font-family: var(--fg-font-display);
+  font-size: var(--fg-text-2xl);
+  font-weight: 700;
+  line-height: 1.1;
 }
 
 .step__number {
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  background: var(--fg-primary-soft);
-  color: var(--fg-text);
-  font-size: var(--fg-text-sm);
-  font-weight: 600;
+  width: 2rem;
+  height: 2rem;
+  background: var(--fg-primary);
+  color: var(--fg-on-primary);
+  font-family: var(--fg-font-mono);
+  font-size: var(--fg-text-md);
+  font-weight: 700;
 }
 
 .step__text {
@@ -101,8 +112,7 @@ code {
   flex: 1;
   min-width: 0;
   padding: var(--fg-space-2) var(--fg-space-3);
-  border: 1px solid var(--fg-border);
-  border-radius: var(--fg-radius-md);
+  border: 1px solid var(--fg-border-strong);
   background: var(--fg-surface-2);
   color: var(--fg-text);
   overflow-wrap: anywhere;
@@ -125,8 +135,8 @@ code {
   display: grid;
   gap: var(--fg-space-3);
   padding: var(--fg-space-4);
-  border: 1px solid var(--fg-primary);
-  border-radius: var(--fg-radius-lg);
+  border: var(--fg-rule-width) solid var(--fg-rule);
+  background: var(--fg-highlight-soft);
 }
 
 .created__title {
@@ -142,8 +152,8 @@ code {
   align-items: flex-start;
   gap: var(--fg-space-2);
   padding: var(--fg-space-3);
-  border-radius: var(--fg-radius-md);
-  background: var(--fg-warning-soft);
+  border: 1px solid var(--fg-warning);
+  background: var(--fg-surface);
   color: var(--fg-text);
 
   fg-icon {
@@ -154,11 +164,11 @@ code {
 }
 
 // --- Clients -------------------------------------------------------------------
+// The clients, as tabs on the edge of the sheet: the chosen one in negative.
 .tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--fg-space-1);
-  border-bottom: 1px solid var(--fg-border);
+  border-bottom: var(--fg-rule-width) solid var(--fg-rule);
 }
 
 .tab {
@@ -168,22 +178,26 @@ code {
   color: var(--fg-text-muted);
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background-color var(--fg-duration-fast) var(--fg-ease),
+    color var(--fg-duration-fast) var(--fg-ease);
 
   &:hover {
+    background: var(--fg-primary-soft);
     color: var(--fg-text);
   }
 
   &[aria-selected='true'] {
-    color: var(--fg-text);
+    background: var(--fg-primary);
+    color: var(--fg-on-primary);
+  }
 
-    &::after {
-      content: '';
-      position: absolute;
-      inset: auto var(--fg-space-2) -1px;
-      height: 2px;
-      border-radius: 2px 2px 0 0;
-      background: var(--fg-primary);
-    }
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+
+  &[aria-selected='true']:focus-visible {
+    outline-color: var(--fg-on-primary);
   }
 }
 
@@ -195,8 +209,7 @@ code {
 
 .snippet {
   min-width: 0;
-  border: 1px solid var(--fg-border);
-  border-radius: var(--fg-radius-md);
+  border: 1px solid var(--fg-border-strong);
   background: var(--fg-surface-2);
   overflow: hidden;
 }
@@ -248,7 +261,10 @@ code {
 }
 
 .tools__title {
-  font-size: var(--fg-text-lg);
+  font-family: var(--fg-font-display);
+  font-size: var(--fg-text-2xl);
+  font-weight: 700;
+  line-height: 1.1;
 }
 
 .tools__groups {

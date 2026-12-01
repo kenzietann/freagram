@@ -1,8 +1,54 @@
-import type { Route } from '@angular/router';
+import {
+  type ResolveFn,
+  type Route,
+  type UrlMatchResult,
+  type UrlMatcher,
+  UrlSegment,
+} from '@angular/router';
 import { authGuard, guestGuard, signedOutMatch } from './core/auth/auth.guards';
 
 const loadDashboard = () =>
   import('./features/dashboard/dashboard.page').then((m) => m.DashboardPage);
+
+const DASHBOARD_TITLES: Record<string, string> = {
+  all: 'Diagrams — Freagram',
+  favorites: 'Favourites — Freagram',
+  shared: 'Shared with me — Freagram',
+  trash: 'Trash — Freagram',
+  folder: 'Folder — Freagram',
+};
+
+/**
+ * `/`, `/favorites`, `/shared`, `/trash` and `/folder/:folderId` are views of
+ * one page. They are one route, so that going from one to the other keeps the
+ * page: the sidebar stays as it is, with the folders somebody has opened.
+ * Which view it is reaches the page as its `viewKind` (and `folderId`) input.
+ */
+export const dashboardMatcher: UrlMatcher = (segments) => {
+  const view = (
+    kind: string,
+    more: Record<string, UrlSegment> = {},
+  ): UrlMatchResult => ({
+    consumed: segments,
+    posParams: { viewKind: new UrlSegment(kind, {}), ...more },
+  });
+  if (segments.length === 0) return view('all');
+  const [first, second] = segments;
+  if (
+    segments.length === 1 &&
+    ['favorites', 'shared', 'trash'].includes(first.path)
+  ) {
+    return view(first.path);
+  }
+  if (segments.length === 2 && first.path === 'folder') {
+    return view('folder', { folderId: second });
+  }
+  return null;
+};
+
+const dashboardTitle: ResolveFn<string> = (route) =>
+  DASHBOARD_TITLES[route.params['viewKind'] as string] ??
+  DASHBOARD_TITLES['all'];
 
 export const appRoutes: Route[] = [
   {
@@ -43,34 +89,8 @@ export const appRoutes: Route[] = [
     loadComponent: () => import('./layout/app-shell').then((m) => m.AppShell),
     children: [
       {
-        path: '',
-        pathMatch: 'full',
-        title: 'Diagrams — Freagram',
-        data: { viewKind: 'all' },
-        loadComponent: loadDashboard,
-      },
-      {
-        path: 'favorites',
-        title: 'Favourites — Freagram',
-        data: { viewKind: 'favorites' },
-        loadComponent: loadDashboard,
-      },
-      {
-        path: 'shared',
-        title: 'Shared with me — Freagram',
-        data: { viewKind: 'shared' },
-        loadComponent: loadDashboard,
-      },
-      {
-        path: 'trash',
-        title: 'Trash — Freagram',
-        data: { viewKind: 'trash' },
-        loadComponent: loadDashboard,
-      },
-      {
-        path: 'folder/:folderId',
-        title: 'Folder — Freagram',
-        data: { viewKind: 'folder' },
+        matcher: dashboardMatcher,
+        title: dashboardTitle,
         loadComponent: loadDashboard,
       },
       {

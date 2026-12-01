@@ -104,30 +104,32 @@ import { Icon } from '../../core/ui/icon';
       cursor: pointer;
     }
 
+    // A small picture of each print: the blueline and the blueprint. (Drawn
+    // in each theme's own colours, which is why they are not tokens: a
+    // token is whatever theme the page is in.)
     .theme__preview {
-      --_bg: #f4f6f6;
-      --_surface: #ffffff;
-      --_line: #d7dede;
-      --_primary: #0f766e;
+      --_bg: #eef1f9;
+      --_surface: #f8fafe;
+      --_line: #1e33cc;
+      --_primary: #1e33cc;
 
       position: relative;
       display: block;
       height: 5.5rem;
-      border: 1px solid var(--_line);
-      border-radius: var(--fg-radius-md);
+      border: var(--fg-rule-width) solid var(--fg-rule);
       background: var(--_bg);
       overflow: hidden;
 
       &[data-preview='dark'] {
-        --_bg: #0a1111;
-        --_surface: #111a1a;
-        --_line: #263636;
-        --_primary: #2dd4bf;
+        --_bg: #06101f;
+        --_surface: #0b1b33;
+        --_line: #8fd3ff;
+        --_primary: #9dd6ff;
       }
 
       // System: half light, half dark.
       &[data-preview='system'] {
-        background: linear-gradient(105deg, #f4f6f6 50%, #0a1111 50%);
+        background: linear-gradient(105deg, #eef1f9 50%, #06101f 50%);
       }
     }
 
@@ -145,8 +147,7 @@ import { Icon } from '../../core/ui/icon';
       top: 42%;
       width: 30%;
       height: 26%;
-      border: 1px solid var(--_line);
-      border-radius: 4px;
+      border: 1.5px solid var(--_line);
       background: var(--_surface);
 
       &--accent {

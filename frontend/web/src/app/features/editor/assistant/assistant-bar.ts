@@ -326,7 +326,7 @@ const STEPS = {
       width: 100%;
       padding: 4px;
       border-radius: var(--fg-radius-lg);
-      transition: border-color 120ms ease;
+      transition: border-color var(--fg-duration-fast) var(--fg-ease);
 
       &:focus-within {
         border-color: var(--_accent, var(--fg-primary));
@@ -355,6 +355,14 @@ const STEPS = {
 
       &::placeholder {
         color: var(--_ink-muted, var(--fg-text-muted));
+      }
+
+      // Where the box is narrow, what it asks for stays on one line instead
+      // of breaking into a second one that is cut off.
+      &:placeholder-shown {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       // (The box around it shows the focus.)

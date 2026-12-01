@@ -7,6 +7,16 @@ import { MermaidRenderer } from '../../core/mermaid/mermaid-renderer';
 import { ThemeService } from '../../core/theme/theme.service';
 import { FakeRenderer } from '../editor/testing';
 import { HERO_CODE, HomePage, tokenize } from './home.page';
+import { namesIn } from './spec-tokens';
+
+/** The text area of the spec; a test without it has nothing to type in. */
+function specField(element: HTMLElement): HTMLTextAreaElement {
+  const field = element.querySelector<HTMLTextAreaElement>(
+    'fg-spec-editor textarea',
+  );
+  if (!field) throw new Error('The spec has no text area');
+  return field;
+}
 
 describe('the homepage', () => {
   let renderer: FakeRenderer;
@@ -50,7 +60,7 @@ describe('the homepage', () => {
     const { element } = await render();
     // The very code that is shown is what is drawn.
     expect(renderer.calls).toEqual([
-      { code: HERO_CODE, theme: 'tidewater', layout: 'elk' },
+      { code: HERO_CODE, theme: 'blueline', layout: 'elk' },
     ]);
     const code = element.querySelector('.code')?.textContent ?? '';
     for (const line of HERO_CODE.split('\n')) {
@@ -76,7 +86,7 @@ describe('the homepage', () => {
     theme.resolved.set('dark');
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(renderer.calls.at(-1)).toMatchObject({ theme: 'graphite' });
+    expect(renderer.calls.at(-1)).toMatchObject({ theme: 'blueprint' });
   });
 
   it('still says everything when the drawing cannot be made', async () => {
@@ -100,6 +110,67 @@ describe('the homepage', () => {
     expect(element.querySelector('.canvas')?.classList).not.toContain(
       'is-drawn',
     );
+  });
+
+  it('draws again when the visitor changes the code, as a new revision', async () => {
+    const { fixture, element } = await render();
+    const field = specField(element);
+    expect(field.value).toBe(HERO_CODE);
+    const revision = () => element.querySelector('.cell__rev')?.textContent;
+    expect(revision()).toBe('7');
+
+    const changed = `${HERO_CODE}\n  done --> thanks[Say thanks]`;
+    field.value = changed;
+    field.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    // The coloured copy follows at once; the drawing, once typing has paused.
+    expect(element.querySelector('.code')?.textContent).toContain('Say thanks');
+    expect(renderer.calls).toHaveLength(1);
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(renderer.calls.at(-1)).toMatchObject({ code: changed });
+    expect(revision()).toBe('8');
+
+    // "Reset" is offered only once something was changed, and undoes it.
+    const reset = element.querySelector<HTMLButtonElement>('.spec__reset');
+    expect(reset?.textContent).toContain('Reset');
+    reset?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(field.value).toBe(HERO_CODE);
+    expect(revision()).toBe('7');
+    expect(element.querySelector('.spec__reset')).toBeNull();
+  });
+
+  it('says which line does not draw, and keeps the last drawing', async () => {
+    const { fixture, element } = await render();
+    const field = specField(element);
+    // (The test renderer refuses any code with "oops" in it, on line 2.)
+    field.value = 'flowchart LR\n  a -> oops';
+    field.dispatchEvent(new Event('input'));
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const problem = element.querySelector('.spec__problem');
+    expect(problem?.textContent).toContain('Line 2');
+    expect(problem?.textContent).toContain('Parse error');
+    // What was drawn before is still there, marked as out of date.
+    expect(element.querySelector('.canvas__drawing svg')).not.toBeNull();
+    expect(element.querySelector('.canvas')?.classList).toContain('is-stale');
+  });
+
+  it('finds the nodes a line of the code is about', () => {
+    expect(namesIn('  pay -->|yes| pack[Pack the parcel]')).toEqual([
+      'pay',
+      'pack',
+    ]);
+    // Words inside labels are not nodes.
+    expect(namesIn('  order[Order placed] --> pay{Payment ok?}')).toEqual([
+      'order',
+      'pay',
+    ]);
   });
 
   it('gives the command that connects an agent to this very server', async () => {

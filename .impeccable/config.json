@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "frontend/web/src/app/features/editor/editor.page.scss"
+        ],
+        "createdAt": "2026-12-01T14:40:27.745Z",
+        "reason": "Agent: a 2px ink rule between the square title-block cells of the editor bar (Title, Status, Rev). Ruled cells are the system DESIGN.md records and the owner pinned, not a side accent on a card"
+      }
+    ]
+  }
+}

@@ -4,12 +4,16 @@ html {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  // The page never jumps sideways when a dialog takes the scrollbar away.
+  scrollbar-gutter: stable;
 }
 
 body {
   background: var(--fg-bg);
   color: var(--fg-text);
   font-size: var(--fg-text-md);
+  // Figures line up wherever they are stacked: counts, versions, sizes.
+  font-variant-numeric: tabular-nums;
   transition:
     background-color var(--fg-duration) var(--fg-ease),
     color var(--fg-duration) var(--fg-ease);
@@ -24,6 +28,14 @@ h4 {
   text-wrap: balance;
 }
 
+// Page titles are lettered, like the title of a drawing.
+h1 {
+  font-family: var(--fg-font-display);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1.05;
+}
+
 p {
   text-wrap: pretty;
 }
@@ -33,17 +45,17 @@ kbd,
 pre,
 samp {
   font-family: var(--fg-font-mono);
-  font-size: 0.925em;
+  font-size: 0.9em;
 }
 
+// A key, as engraved on its cap.
 kbd {
   display: inline-block;
   min-width: 1.5em;
   padding: 0 0.35em;
   border: 1px solid var(--fg-border-strong);
   border-bottom-width: 2px;
-  border-radius: var(--fg-radius-sm);
-  background: var(--fg-surface-2);
+  background: var(--fg-surface);
   color: var(--fg-text-muted);
   font-size: var(--fg-text-xs);
   line-height: 1.5;
@@ -51,7 +63,15 @@ kbd {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--fg-primary) 28%, transparent);
+  background: var(--fg-highlight);
+  color: var(--fg-on-highlight);
+}
+
+// The caret is ink, wherever something is typed.
+input,
+textarea,
+[contenteditable] {
+  caret-color: var(--fg-primary);
 }
 
 // One focus style everywhere, only for keyboard users.
@@ -62,13 +82,12 @@ kbd {
 :focus-visible {
   outline: 2px solid var(--fg-focus-ring);
   outline-offset: 2px;
-  border-radius: var(--fg-radius-sm);
 }
 
 a {
   color: var(--fg-primary);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.22em;
 
   &:hover {
     color: var(--fg-primary-hover);
@@ -106,7 +125,6 @@ hr {
   left: var(--fg-space-2);
   z-index: var(--fg-z-toast);
   padding: var(--fg-space-2) var(--fg-space-4);
-  border-radius: var(--fg-radius-md);
   background: var(--fg-primary);
   color: var(--fg-on-primary);
   font-weight: 600;
@@ -119,14 +137,69 @@ hr {
   }
 }
 
+// --- Moving between pages ---------------------------------------------------
+// The router hands the old and the new page to the browser as two pictures
+// (see withViewTransitions in app.config.ts). What stays, stays: the frame of
+// the app keeps its place while the page inside it changes. The new page is
+// laid over the old one like a sheet, and settles from a little below.
+::view-transition-old(root),
+::view-transition-old(fg-page) {
+  animation: fg-sheet-away var(--fg-duration-fast) var(--fg-ease) both;
+}
+
+::view-transition-new(root) {
+  animation: fg-sheet-fade var(--fg-duration) var(--fg-ease) both;
+}
+
+::view-transition-new(fg-page) {
+  animation: fg-sheet-in 280ms var(--fg-ease) both;
+}
+
+// The page's own geometry does not morph: one sheet replaces the other.
+::view-transition-group(fg-page) {
+  animation: none;
+}
+
+@keyframes fg-sheet-away {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fg-sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fg-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    // (No waiting either: what would come in later is simply there.)
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
+    // Off, not merely short. A transition of any length, on everything, means
+    // that a size which was just set is still on its way when it is measured:
+    // Mermaid measures its labels like that, and laid every diagram out wrong
+    // (five times as wide) for the people who had asked for less motion.
+    transition-duration: 0s !important;
     scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 
   // The name on a collaborator's caret is information, not decoration: it

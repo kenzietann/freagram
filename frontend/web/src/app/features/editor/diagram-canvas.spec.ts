@@ -2,7 +2,9 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { type CanvasPick, DiagramCanvas } from './diagram-canvas';
 import { aRender } from './testing';
 
-const VIEWPORT = { width: 1000, height: 600 };
+const DESKTOP = { width: 1000, height: 600 };
+/** The size the canvas has in a test: a desktop's, unless a test says otherwise. */
+let VIEWPORT = DESKTOP;
 
 /** jsdom has no layout: give the canvas a size and a ResizeObserver. */
 function installLayout() {
@@ -90,6 +92,33 @@ describe('DiagramCanvas', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+    VIEWPORT = DESKTOP;
+  });
+
+  it('first shows a wide diagram large enough to read on a phone', async () => {
+    VIEWPORT = { width: 390, height: 400 };
+    await render({ ...aRender(), width: 1200, height: 200 });
+    // Fitted whole it would be at 24 %: it starts at 60 %, from its start.
+    expect(transform()).toEqual({ x: 24, y: 140, scale: 0.6 });
+    expect(level()).toBe('60%');
+
+    // "Fit" still shows the whole of it, and it stays that way afterwards.
+    button('Fit to screen').click();
+    await settle();
+    expect(transform().scale).toBeCloseTo((390 - 96) / 1200, 5);
+    fixture.componentRef.setInput('diagram', {
+      ...aRender('again'),
+      width: 1200,
+      height: 200,
+    });
+    await settle();
+    expect(transform().scale).toBeCloseTo((390 - 96) / 1200, 5);
+  });
+
+  it('fits a diagram that is readable anyway, also on a phone', async () => {
+    VIEWPORT = { width: 390, height: 400 };
+    await render({ ...aRender(), width: 400, height: 200 });
+    expect(transform().scale).toBeCloseTo((390 - 96) / 400, 5);
   });
 
   it('shows the rendered diagram, fitted and centred', async () => {

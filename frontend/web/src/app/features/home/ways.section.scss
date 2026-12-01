@@ -1,0 +1,325 @@
+:host {
+  display: block;
+}
+
+.ways {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--fg-space-12);
+  padding: var(--fg-sheet-pad);
+}
+
+.title {
+  position: sticky;
+  top: var(--fg-space-8);
+  align-self: start;
+  max-width: 20rem;
+  color: var(--fg-primary);
+  font-family: var(--fg-font-display);
+  font-size: clamp(2.5rem, 1.6rem + 2.6vw, 4rem);
+  font-weight: 700;
+  line-height: 0.95;
+}
+
+.rows {
+  margin: 0;
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) 17.5rem;
+  align-items: start;
+  gap: var(--fg-space-6);
+  padding-block: var(--fg-space-6);
+  font-size: var(--fg-text-lg);
+  line-height: 1.5;
+
+  // The rule over each row, drawn from left to right as the row comes up.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--fg-rule-width);
+    background: var(--fg-rule);
+    transform-origin: left;
+  }
+
+  dt {
+    font-family: var(--fg-font-display);
+    font-size: var(--fg-text-2xl);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  dd {
+    max-width: 34rem;
+    margin: 0;
+    color: var(--fg-text-muted);
+  }
+}
+
+// --- The details ----------------------------------------------------------------
+.detail {
+  margin: 0;
+  border: var(--fg-rule-width) solid var(--fg-rule);
+  background: var(--fg-surface);
+}
+
+.detail--code {
+  padding: var(--fg-space-2) var(--fg-space-3) var(--fg-space-2) 0;
+  font-family: var(--fg-font-mono);
+  font-size: var(--fg-text-xs);
+  line-height: 1.5rem;
+  white-space: nowrap;
+  overflow: hidden;
+
+  p {
+    margin: 0;
+    color: var(--fg-code-name);
+    text-wrap: nowrap;
+  }
+
+  i {
+    display: inline-block;
+    width: 2rem;
+    padding-right: var(--fg-space-2);
+    color: var(--fg-text-subtle);
+    font-style: normal;
+    text-align: right;
+  }
+
+  b {
+    color: var(--fg-code-operator);
+    font-weight: 400;
+  }
+
+  u {
+    text-decoration: wavy underline var(--fg-danger);
+    text-underline-offset: 0.3em;
+  }
+
+  .wrong {
+    background: var(--fg-danger-soft);
+  }
+
+  .note {
+    margin: var(--fg-space-1) 0 0 2rem;
+    color: var(--fg-danger);
+    font-family: var(--fg-font-sans);
+    font-weight: 600;
+  }
+}
+
+.caret,
+.flag {
+  display: inline-block;
+  height: 1rem;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+}
+
+.caret {
+  width: 2px;
+  background: var(--fg-primary);
+}
+
+.flag {
+  padding: 0 var(--fg-space-1);
+  border-left: 2px solid var(--fg-primary);
+  background: var(--fg-primary);
+  color: var(--fg-on-primary);
+  font-family: var(--fg-font-sans);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1rem;
+
+  &--agent {
+    border-color: var(--fg-accent);
+    background: var(--fg-accent);
+    color: var(--fg-surface);
+  }
+}
+
+.faces {
+  display: flex;
+  align-items: center;
+  margin: var(--fg-space-2) 0 0 2rem !important;
+
+  span {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 2px solid var(--fg-surface);
+    border-radius: var(--fg-radius-full);
+    background: var(--fg-primary);
+    color: var(--fg-on-primary);
+    font-family: var(--fg-font-sans);
+    font-size: 0.6875rem;
+    font-weight: 700;
+
+    & + span {
+      margin-left: -0.25rem;
+    }
+  }
+
+  .agent {
+    background: var(--fg-accent);
+    color: var(--fg-surface);
+  }
+
+  em {
+    margin-left: var(--fg-space-2);
+    color: var(--fg-text-muted);
+    font-family: var(--fg-font-sans);
+    font-style: normal;
+  }
+}
+
+.detail--canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+
+  rect {
+    fill: var(--fg-overlay);
+    stroke: var(--fg-rule);
+    stroke-width: 2;
+  }
+
+  .picked {
+    fill: var(--fg-highlight);
+    stroke: var(--fg-text);
+  }
+
+  .handle {
+    fill: var(--fg-surface);
+    stroke: var(--fg-text);
+    stroke-width: 1.5;
+  }
+
+  .pull {
+    fill: none;
+    stroke: var(--fg-rule);
+    stroke-width: 2;
+    stroke-dasharray: 0.08 0.06;
+  }
+
+  .pointer {
+    fill: var(--fg-text);
+  }
+
+  .target {
+    stroke-dasharray: 5 4;
+  }
+
+  text {
+    fill: var(--fg-text);
+    font-family: var(--fg-font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+
+  .on-picked {
+    fill: var(--fg-on-highlight);
+  }
+}
+
+.detail--revs {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fg-text-sm);
+
+  caption {
+    padding: var(--fg-space-1) var(--fg-space-3);
+    border-bottom: var(--fg-rule-width) solid var(--fg-rule);
+    color: var(--fg-primary);
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: var(--fg-space-1) var(--fg-space-3);
+    border-top: 1px solid var(--fg-border);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  th {
+    border-top: 0;
+    color: var(--fg-primary);
+  }
+
+  td:first-child {
+    font-family: var(--fg-font-mono);
+    font-weight: 700;
+  }
+
+  // The newest revision is still wet.
+  .latest td {
+    background: var(--fg-highlight-soft);
+  }
+}
+
+// The rules are drawn, and the details come up, as each row scrolls into view
+// (where the browser can tie an animation to scrolling; everywhere else they
+// are simply there).
+// Only once somebody scrolls (the page says so): a page that is printed, or
+// pictured in one piece, has everything on it.
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :host-context(.is-scrolled) .row::before {
+      animation: fg-draw-rule linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+
+    :host-context(.is-scrolled) .detail {
+      animation: detail-in linear both;
+      animation-timeline: view();
+      animation-range: entry 20% entry 110%;
+    }
+  }
+}
+
+@keyframes detail-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (max-width: 68rem) {
+  .ways {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fg-space-6);
+  }
+
+  .title {
+    position: static;
+    max-width: none;
+  }
+
+  .row {
+    grid-template-columns: 8rem minmax(0, 1fr);
+
+    .detail {
+      grid-column: 2;
+      max-width: 20rem;
+    }
+  }
+}
+
+@media (max-width: 40rem) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fg-space-2);
+
+    .detail {
+      grid-column: 1;
+      margin-top: var(--fg-space-2);
+    }
+  }
+}

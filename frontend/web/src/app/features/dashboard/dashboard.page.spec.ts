@@ -7,6 +7,7 @@ import {
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { DiagramSummaryDto, FolderDto, Paginated } from '@freagram/shared';
+import { ToastService } from '../../core/ui/toast';
 import { DashboardPage, type DashboardViewKind } from './dashboard.page';
 
 function diagram(
@@ -234,6 +235,107 @@ describe('DashboardPage', () => {
       'No matches',
     );
     expect(element.querySelector('.empty p')?.textContent).toContain('cart');
+  });
+
+  it('keeps the list on screen while another search is on its way', async () => {
+    await render({ diagrams: page([diagram()]) });
+    const input = element.querySelector<HTMLInputElement>('#diagram-search');
+    if (!input) throw new Error('search input missing');
+    input.value = 'check';
+    input.dispatchEvent(new Event('input'));
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    await settle();
+
+    // Asked for, not answered yet: no placeholders, the diagram is still
+    // there, and the list says that it is busy.
+    const search = backend.expectOne((request) => isList(request));
+    expect(element.querySelector('.skeleton')).toBeNull();
+    expect(element.querySelectorAll('fg-diagram-card')).toHaveLength(1);
+    const list = element.querySelector('.items');
+    expect(list?.getAttribute('aria-busy')).toBe('true');
+    expect(list?.classList).toContain('is-refreshing');
+
+    search.flush(page([diagram({ id: 'd2', title: 'Checkout data' })]));
+    await settle();
+    expect(
+      element.querySelector('.items')?.getAttribute('aria-busy'),
+    ).toBeNull();
+    expect(
+      element.querySelector('fg-diagram-card .title')?.textContent,
+    ).toContain('Checkout data');
+  });
+
+  it('starts another view empty, and without the search of the last one', async () => {
+    await render({ diagrams: page([diagram()]) });
+    const input = element.querySelector<HTMLInputElement>('#diagram-search');
+    if (!input) throw new Error('search input missing');
+    input.value = 'check';
+    input.dispatchEvent(new Event('input'));
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    await settle();
+    backend.expectOne((request) => isList(request)).flush(page([diagram()]));
+    await settle();
+
+    // The same page, asked for the trash (as the router does it).
+    fixture.componentRef.setInput('viewKind', 'trash');
+    await settle();
+    const trash = backend.expectOne((request) => isList(request));
+    expect(trash.request.params.get('trashed')).toBe('true');
+    expect(trash.request.params.get('search')).toBeNull();
+    expect(input.value).toBe('');
+    // What was listed belongs to the other view: placeholders, not that.
+    expect(element.querySelector('.skeleton')).not.toBeNull();
+    expect(element.querySelector('fg-diagram-card')).toBeNull();
+    trash.flush(page([]));
+    await settle();
+    expect(element.querySelector('.empty h2')?.textContent).toContain(
+      'The trash is empty',
+    );
+  });
+
+  it('takes a diagram back out of the trash with "Undo"', async () => {
+    await render({ diagrams: page([diagram()]) });
+    element
+      .querySelector<HTMLButtonElement>(
+        'fg-diagram-card .actions button:last-child',
+      )
+      ?.click();
+    await settle();
+    const moveToTrash = [
+      ...document.querySelectorAll<HTMLElement>('.fg-menu__item'),
+    ].find((item) => item.textContent?.includes('Move to trash'));
+    moveToTrash?.click();
+    await settle();
+    backend
+      .expectOne(
+        (request) =>
+          request.method === 'DELETE' && request.url === '/api/v1/diagrams/d1',
+      )
+      .flush(null);
+    await settle();
+    backend.expectOne('/api/v1/folders').flush([]);
+    await settle();
+    expect(element.querySelector('fg-diagram-card')).toBeNull();
+
+    // The confirmation offers to undo it.
+    const toasts = TestBed.inject(ToastService);
+    const toast = toasts.toasts().at(-1);
+    expect(toast?.message).toContain('moved to the trash');
+    expect(toast?.action?.label).toBe('Undo');
+    if (toast) toasts.act(toast);
+    await settle();
+    backend
+      .expectOne(
+        (request) =>
+          request.method === 'POST' &&
+          request.url === '/api/v1/diagrams/d1/restore',
+      )
+      .flush(diagram());
+    await settle();
+    backend.expectOne('/api/v1/folders').flush([]);
+    backend.expectOne((request) => isList(request)).flush(page([diagram()]));
+    await settle();
+    expect(element.querySelectorAll('fg-diagram-card')).toHaveLength(1);
   });
 
   it('stars a diagram immediately and rolls back if the server refuses', async () => {

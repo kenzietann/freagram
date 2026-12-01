@@ -28,6 +28,13 @@ const MAX_SCALE = 8;
 const FIT_PADDING = 48;
 /** Fitting never blows a small diagram up beyond this. */
 const MAX_FIT_SCALE = 1.5;
+/** A canvas narrower than this is a phone's (or a very narrow panel). */
+const NARROW_CANVAS = 480;
+/**
+ * On a narrow canvas a diagram is not first shown smaller than this: a wide
+ * one fitted whole would be a strip too small to read.
+ */
+const READABLE_SCALE = 0.6;
 const BUTTON_ZOOM_STEP = 1.25;
 const KEY_PAN_STEP = 60;
 const BASE_GRID = 20;
@@ -122,6 +129,8 @@ export class DiagramCanvas {
 
   private readonly injector = inject(Injector);
   private autoFit = true;
+  /** Somebody asked for the whole diagram ("Fit"): from then on, that is it. */
+  private wholeAsked = false;
   private viewportSize = { width: 0, height: 0 };
   private readonly pointers = new Map<number, { x: number; y: number }>();
   /** The press that may turn out to be a click. */
@@ -202,6 +211,7 @@ export class DiagramCanvas {
   /** Fits the whole diagram into view and keeps it fitted. */
   fit(): void {
     this.autoFit = true;
+    this.wholeAsked = true;
     this.applyFit(true);
   }
 
@@ -436,6 +446,16 @@ export class DiagramCanvas {
       MAX_FIT_SCALE,
     );
     if (animate) this.glide();
+    // A phone: fitted whole, a wide diagram would be too small to read. Until
+    // somebody asks for the whole of it, it is shown from where it starts,
+    // large enough to read, and moved with a finger from there.
+    if (!this.wholeAsked && width < NARROW_CANVAS && scale < READABLE_SCALE) {
+      const shown = diagram.height * READABLE_SCALE;
+      this.scale.set(READABLE_SCALE);
+      this.x.set(FIT_PADDING / 2);
+      this.y.set(shown < height ? (height - shown) / 2 : FIT_PADDING / 2);
+      return;
+    }
     this.scale.set(scale);
     this.x.set((width - diagram.width * scale) / 2);
     this.y.set((height - diagram.height * scale) / 2);
