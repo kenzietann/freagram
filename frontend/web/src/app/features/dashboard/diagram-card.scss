@@ -133,6 +133,11 @@
   white-space: nowrap;
 }
 
+.access {
+  flex: none;
+  white-space: nowrap;
+}
+
 // Sits above the stretched link so the buttons stay clickable.
 .actions {
   position: relative;

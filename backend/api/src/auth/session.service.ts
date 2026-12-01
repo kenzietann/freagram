@@ -6,7 +6,13 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource, type EntityManager, IsNull, LessThan } from 'typeorm';
+import {
+  DataSource,
+  type EntityManager,
+  IsNull,
+  LessThan,
+  MoreThan,
+} from 'typeorm';
 import { randomToken, sha256Hex } from '../common/crypto';
 import { AppConfig } from '../config/app-config';
 import { RefreshToken } from '../database/entities';
@@ -68,6 +74,35 @@ export class SessionService {
     } catch {
       return null;
     }
+  }
+
+  /**
+   * Whether a browser session still exists: not signed out, not revoked, not
+   * expired. For connections that outlive an access token (WebSockets).
+   */
+  async isActive(sessionId: string): Promise<boolean> {
+    const live = await this.dataSource.getRepository(RefreshToken).count({
+      where: {
+        familyId: sessionId,
+        revokedAt: IsNull(),
+        expiresAt: MoreThan(new Date()),
+      },
+    });
+    return live > 0;
+  }
+
+  /** Which of these sessions still exist: the same test, for many at once. */
+  async activeAmong(sessionIds: readonly string[]): Promise<Set<string>> {
+    if (sessionIds.length === 0) return new Set();
+    const rows: Array<{ family_id: string }> = await this.dataSource.query(
+      `SELECT DISTINCT family_id
+         FROM refresh_tokens
+        WHERE family_id = ANY($1::uuid[])
+          AND revoked_at IS NULL
+          AND expires_at > now()`,
+      [[...sessionIds]],
+    );
+    return new Set(rows.map((row) => row.family_id));
   }
 
   /**

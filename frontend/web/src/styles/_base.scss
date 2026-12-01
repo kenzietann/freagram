@@ -129,4 +129,11 @@ hr {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  // The name on a collaborator's caret is information, not decoration: it
+  // stays up as long as ever, and then goes without fading.
+  .cm-ySelectionInfo {
+    animation-duration: 3.5s !important;
+    animation-timing-function: steps(1, end) !important;
+  }
 }

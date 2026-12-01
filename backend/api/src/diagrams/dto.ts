@@ -96,6 +96,38 @@ export class UpdateDiagramBody implements UpdateDiagramDto {
   @IsInt()
   @Min(1)
   version?: number;
+
+  /**
+   * Marks this state as a point of its own in the version history (what
+   * "Save" does), instead of letting it merge with the surrounding autosaves.
+   */
+  @IsOptional()
+  @IsBoolean()
+  checkpoint?: boolean;
+}
+
+export class RestoreVersionBody {
+  /** Optional: fail with 409 unless the diagram is still at this version. */
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  version?: number;
+}
+
+export class ListVersionsParams {
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(1_000_000)
+  page?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(MAX_PAGE_SIZE)
+  pageSize?: number;
 }
 
 export class MoveDiagramBody implements MoveDiagramDto {
@@ -127,6 +159,12 @@ export class ListDiagramsParams implements ListDiagramsQuery {
   @Transform(toBoolean)
   @IsBoolean()
   trashed?: boolean;
+
+  /** `true` lists what other people shared with the caller. */
+  @IsOptional()
+  @Transform(toBoolean)
+  @IsBoolean()
+  shared?: boolean;
 
   @IsOptional()
   @IsIn(DIAGRAM_SORT_FIELDS)

@@ -20,6 +20,7 @@ import {
   Plus,
   Star,
   Trash2,
+  Users,
 } from 'lucide';
 import { Icon } from '../../core/ui/icon';
 import { DIAGRAM_DRAG_TYPE, DashboardStore } from './dashboard.store';
@@ -46,6 +47,7 @@ export class FolderSidebar {
     plus: Plus,
     all: LayoutGrid,
     star: Star,
+    shared: Users,
     trash: Trash2,
     folder: Folder,
     chevron: ChevronRight,

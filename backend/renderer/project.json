@@ -7,23 +7,11 @@
   "targets": {
     "serve": {
       "continuous": true,
-      "executor": "@nx/js:node",
-      "defaultConfiguration": "development",
-      "dependsOn": ["build"],
-      "readyWhen": {
-        "signal": true
-      },
+      "executor": "nx:run-commands",
+      "cache": false,
       "options": {
-        "buildTarget": "renderer:build",
-        "runBuildTargetDependencies": false
-      },
-      "configurations": {
-        "development": {
-          "buildTarget": "renderer:build:development"
-        },
-        "production": {
-          "buildTarget": "renderer:build:production"
-        }
+        "command": "node scripts/dev-backend.mjs renderer",
+        "cwd": "{workspaceRoot}"
       }
     },
     "test": {
@@ -31,6 +19,46 @@
         "passWithNoTests": true,
         "env": {
           "...": true,
+          "NODE_OPTIONS": "--experimental-vm-modules --no-warnings=ExperimentalWarning"
+        }
+      },
+      "dependsOn": ["build-page"]
+    },
+    "build-page": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "{workspaceRoot}/libs/diagram-render/src/**/*",
+        "{workspaceRoot}/libs/diagram-render/tsconfig*.json",
+        "{workspaceRoot}/libs/shared/src/**/*",
+        "{workspaceRoot}/scripts/build-render-page.mjs",
+        "{workspaceRoot}/tsconfig.base.json",
+        {
+          "externalDependencies": [
+            "mermaid",
+            "dompurify",
+            "esbuild",
+            "@fontsource-variable/plus-jakarta-sans"
+          ]
+        }
+      ],
+      "outputs": ["{projectRoot}/src/assets/generated"],
+      "options": {
+        "command": "node scripts/build-render-page.mjs",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "build": {
+      "dependsOn": ["build-page", "^build"]
+    },
+    "e2e": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": ["build-page"],
+      "options": {
+        "command": "jest --config jest.e2e.config.cts --runInBand",
+        "cwd": "backend/renderer",
+        "env": {
           "NODE_OPTIONS": "--experimental-vm-modules --no-warnings=ExperimentalWarning"
         }
       }

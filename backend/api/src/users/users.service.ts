@@ -11,6 +11,7 @@ import type {
 } from '@freagram/shared';
 import { DataSource } from 'typeorm';
 import { OAuthAccount, User } from '../database/entities';
+import { LiveDocuments } from '../live/live-documents';
 
 export function toUserDto(user: User): UserDto {
   return {
@@ -24,7 +25,10 @@ export function toUserDto(user: User): UserDto {
 
 @Injectable()
 export class UsersService {
-  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
+  constructor(
+    @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly live: LiveDocuments,
+  ) {}
 
   async getById(userId: string): Promise<User> {
     const user = await this.dataSource
@@ -93,6 +97,13 @@ export class UsersService {
 
   /** Deletes the user and, through foreign keys, everything they own. */
   async deleteAccount(userId: string): Promise<void> {
+    // Their diagrams go with them: whoever has one open has to leave it.
+    const owned: Array<{ id: string }> = await this.dataSource.query(
+      `SELECT id FROM diagrams WHERE owner_id = $1`,
+      [userId],
+    );
     await this.dataSource.getRepository(User).delete({ id: userId });
+    for (const diagram of owned) this.live.closed(diagram.id);
+    this.live.userGone(userId);
   }
 }

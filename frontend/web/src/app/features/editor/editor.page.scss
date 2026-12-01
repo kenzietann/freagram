@@ -1,0 +1,474 @@
+.editor {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  background: var(--fg-bg);
+}
+
+// --- Top bar -------------------------------------------------------------------
+.bar {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--fg-space-3);
+  min-height: var(--fg-topbar-height);
+  padding: 0 var(--fg-space-3);
+  border-bottom: 1px solid var(--fg-border);
+  background: var(--fg-surface);
+}
+
+.bar__home {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: var(--fg-space-2);
+  min-height: var(--fg-control-height);
+  padding: 0 var(--fg-space-2) 0 var(--fg-space-1);
+  border-radius: var(--fg-radius-md);
+  color: var(--fg-text-muted);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--fg-surface-2);
+    color: var(--fg-text);
+  }
+}
+
+.bar__spacer {
+  flex: 1;
+}
+
+// Whose diagram this is, for the people it was shared with.
+.shared-by {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 auto;
+  gap: var(--fg-space-1);
+  min-width: 0;
+  color: var(--fg-text-muted);
+  font-size: var(--fg-text-sm);
+  white-space: nowrap;
+}
+
+.shared-by__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Looks like text, behaves like a field.
+.title {
+  flex: 0 1 20rem;
+  min-width: 6rem;
+  min-height: var(--fg-control-height);
+  padding: 0 var(--fg-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--fg-radius-md);
+  background: transparent;
+  color: var(--fg-text);
+  font-size: var(--fg-text-lg);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+
+  &:hover:not(:read-only) {
+    border-color: var(--fg-border-strong);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fg-focus-ring);
+    outline-offset: 0;
+    border-color: transparent;
+    background: var(--fg-surface);
+    border-radius: var(--fg-radius-md);
+  }
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--fg-space-2);
+  margin-left: var(--fg-space-2);
+}
+
+.tool {
+  gap: var(--fg-space-1);
+  padding: 0 var(--fg-space-2);
+  border-color: var(--fg-border);
+}
+
+.tool__label {
+  max-width: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Mutually exclusive options shown side by side.
+.segmented {
+  display: flex;
+  padding: 2px;
+  border: 1px solid var(--fg-border);
+  border-radius: var(--fg-radius-md);
+  background: var(--fg-surface);
+}
+
+.segmented__option {
+  display: grid;
+  place-items: center;
+  min-height: calc(var(--fg-control-height) - 6px);
+  padding: 0 var(--fg-space-2);
+  border-radius: var(--fg-radius-sm);
+  color: var(--fg-text-muted);
+  font-size: var(--fg-text-sm);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--fg-text);
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--fg-primary-soft);
+    color: var(--fg-text);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &--icon {
+    width: calc(var(--fg-control-height) - 6px);
+    padding: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--fg-space-2);
+
+  .fg-btn.is-on {
+    background: var(--fg-primary-soft);
+    color: var(--fg-text);
+  }
+}
+
+// --- Banners -----------------------------------------------------------------------
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex: none;
+  gap: var(--fg-space-3);
+  padding: var(--fg-space-2) var(--fg-space-4);
+  border-bottom: 1px solid var(--fg-border);
+  background: var(--fg-warning-soft);
+  color: var(--fg-text);
+
+  > fg-icon {
+    color: var(--fg-warning);
+  }
+
+  &--danger {
+    background: var(--fg-danger-soft);
+
+    > fg-icon {
+      color: var(--fg-danger);
+    }
+  }
+
+  &--info {
+    background: var(--fg-primary-soft);
+
+    > fg-icon {
+      color: var(--fg-primary);
+    }
+  }
+}
+
+.banner__text {
+  flex: 1;
+  min-width: 14rem;
+}
+
+// --- Workspace: code | splitter | canvas -------------------------------------
+.workspace {
+  display: grid;
+  grid-template-columns: var(--_code-width, 460px) 6px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+
+  &.is-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // The version history takes a fixed column on the right.
+  &.has-history {
+    grid-template-columns: var(--_code-width, 460px) 6px minmax(0, 1fr) 17rem;
+  }
+
+  &.has-history.is-collapsed {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+  }
+
+  // While dragging the splitter nothing else should react to the pointer.
+  &.is-resizing {
+    cursor: col-resize;
+    user-select: none;
+
+    .code,
+    .stage {
+      pointer-events: none;
+    }
+  }
+}
+
+.code {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--fg-surface);
+}
+
+.code__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  min-height: 2.25rem;
+  padding: 0 var(--fg-space-1) 0 var(--fg-space-3);
+  border-bottom: 1px solid var(--fg-border);
+}
+
+.code__kind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fg-space-2);
+  color: var(--fg-text-muted);
+  font-size: var(--fg-text-sm);
+  font-weight: 600;
+
+  fg-icon {
+    color: var(--fg-primary);
+  }
+}
+
+.code__editor {
+  flex: 1;
+  min-height: 0;
+}
+
+.problem {
+  display: flex;
+  flex: none;
+  gap: var(--fg-space-2);
+  max-height: 40%;
+  padding: var(--fg-space-2) var(--fg-space-3);
+  border-top: 1px solid var(--fg-border);
+  background: var(--fg-danger-soft);
+  color: var(--fg-text);
+  font-size: var(--fg-text-sm);
+  overflow-y: auto;
+
+  > fg-icon {
+    flex: none;
+    margin-top: 2px;
+    color: var(--fg-danger);
+  }
+}
+
+.problem__body {
+  display: grid;
+  gap: var(--fg-space-1);
+  min-width: 0;
+}
+
+.problem__message {
+  overflow-wrap: anywhere;
+}
+
+.problem__line {
+  margin-right: var(--fg-space-1);
+  color: var(--fg-danger);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.problem__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fg-space-1) var(--fg-space-4);
+}
+
+.problem__toggle {
+  justify-self: start;
+  color: var(--fg-text-muted);
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.problem__detail {
+  margin: 0;
+  padding: var(--fg-space-2);
+  border-radius: var(--fg-radius-sm);
+  background: var(--fg-surface);
+  font-size: var(--fg-text-xs);
+  overflow-x: auto;
+}
+
+.splitter {
+  position: relative;
+  border-inline: 1px solid var(--fg-border);
+  background: var(--fg-surface-2);
+  cursor: col-resize;
+  touch-action: none;
+  transition: background-color var(--fg-duration-fast) var(--fg-ease);
+
+  // A comfortable hit area without a fat visible bar.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 -4px;
+  }
+
+  &:hover,
+  &:focus-visible,
+  .is-resizing > & {
+    background: var(--fg-primary);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-radius: 0;
+  }
+}
+
+.stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.stage__show-code {
+  position: absolute;
+  top: var(--fg-space-3);
+  left: var(--fg-space-3);
+  z-index: 1;
+  box-shadow: var(--fg-shadow-raised);
+}
+
+// --- Loading / missing ----------------------------------------------------------
+.state {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  flex: 1;
+  gap: var(--fg-space-3);
+  padding: var(--fg-space-8);
+  color: var(--fg-text-muted);
+  text-align: center;
+
+  h1 {
+    color: var(--fg-text);
+    font-size: var(--fg-text-xl);
+  }
+}
+
+// --- Theme picker ------------------------------------------------------------------
+.theme-menu {
+  max-height: min(28rem, 70dvh);
+  overflow-y: auto;
+}
+
+.swatch {
+  position: relative;
+  flex: none;
+  width: 2rem;
+  height: 1.25rem;
+  border: 1px solid var(--fg-border-strong);
+  border-radius: var(--fg-radius-sm);
+  overflow: hidden;
+}
+
+.swatch__node {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 8px;
+  border: 1.5px solid;
+  border-radius: 2px;
+}
+
+.swatch__line {
+  position: absolute;
+  right: 3px;
+  bottom: 4px;
+  width: 10px;
+  height: 1.5px;
+}
+
+.history {
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (max-width: 64rem) {
+  .actions__label {
+    display: none;
+  }
+}
+
+// --- Narrow screens: code above, canvas below ----------------------------------
+@media (max-width: 48rem) {
+  .bar {
+    flex-wrap: wrap;
+    padding-block: var(--fg-space-1);
+  }
+
+  .tools {
+    order: 3;
+    flex-basis: 100%;
+    margin-left: 0;
+    overflow-x: auto;
+  }
+
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(10rem, 42%) minmax(0, 1fr);
+
+    &.is-collapsed {
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    // The history slides over the canvas instead of squeezing it.
+    &.has-history,
+    &.has-history.is-collapsed {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .history {
+    position: absolute;
+    inset: var(--fg-topbar-height) 0 0 auto;
+    z-index: var(--fg-z-sticky);
+    width: min(20rem, 90vw);
+    box-shadow: var(--fg-shadow-overlay);
+  }
+
+  .code {
+    border-bottom: 1px solid var(--fg-border);
+  }
+
+  .splitter {
+    display: none;
+  }
+}

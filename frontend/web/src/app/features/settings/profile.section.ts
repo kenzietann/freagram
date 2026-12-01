@@ -42,6 +42,7 @@ import { ToastService } from '../../core/ui/toast';
         <div class="fg-field">
           <label class="fg-field__label" for="profile-name">Display name</label>
           <input
+            #nameField
             id="profile-name"
             class="fg-input"
             type="text"
@@ -50,7 +51,7 @@ import { ToastService } from '../../core/ui/toast';
             [value]="name()"
             [attr.aria-invalid]="error() ? 'true' : null"
             [attr.aria-describedby]="error() ? 'profile-name-error' : null"
-            (input)="name.set($any($event.target).value); error.set(null)"
+            (input)="name.set(nameField.value); error.set(null)"
           />
           @if (error(); as message) {
             <span

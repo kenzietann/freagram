@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, QueryFailedError } from 'typeorm';
 import { OAuthAccount, User, normalizeEmail } from '../database/entities';
+import { claimInvitations } from '../sharing/claim-invitations';
 import { OAuthFlowError, type OAuthProfile } from './oauth.types';
 
 const UNIQUE_VIOLATION = '23505';
@@ -78,6 +79,8 @@ export class AuthService {
       }
       throw error;
     }
+    // assertUsable() has established that the provider verified this address.
+    await claimInvitations(this.dataSource.manager, userId, [profile.email]);
   }
 
   private assertUsable(profile: OAuthProfile, mode: 'login' | 'link'): void {
@@ -106,6 +109,10 @@ export class AuthService {
           known.user.avatarUrl = profile.avatarUrl;
           await users.save(known.user);
         }
+        await claimInvitations(manager, known.user.id, [
+          known.user.email,
+          known.email,
+        ]);
         return known.user;
       }
 
@@ -132,6 +139,9 @@ export class AuthService {
         providerUserId: profile.providerUserId,
         email,
       });
+      // Diagrams shared with this address before the person had an account
+      // (or before they connected this provider) become theirs to open now.
+      await claimInvitations(manager, user.id, [user.email, email]);
       return user;
     });
   }

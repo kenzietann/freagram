@@ -661,6 +661,11 @@ describe('Authentication configuration (e2e)', () => {
         .get('/api/auth/providers')
         .expect(429);
       expect(limited.body.code).toBe('rate_limited');
+      // When to come back, in the header clients look for: whole seconds,
+      // no longer than the minute the budget is counted over.
+      const retryAfter = Number(limited.headers['retry-after']);
+      expect(retryAfter).toBeGreaterThanOrEqual(1);
+      expect(retryAfter).toBeLessThanOrEqual(60);
       // The tight auth budget does not apply to the rest of the API.
       await request(server).get('/api/health/live').expect(200);
     } finally {

@@ -14,5 +14,6 @@
         "cwd": "frontend/web-e2e"
       }
     }
-  }
+  },
+  "tags": ["scope:web", "type:e2e"]
 }

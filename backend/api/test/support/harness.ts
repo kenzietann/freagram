@@ -25,8 +25,15 @@ export interface TestUser {
 export interface Harness {
   testApp: TestApp;
   oauth: MockOAuthServer;
-  /** Signs in a brand-new user (unique email) and returns their session. */
-  user(name?: string, provider?: OAuthProvider): Promise<TestUser>;
+  /**
+   * Signs in a brand-new user and returns their session. The email is unique
+   * unless `identity.email` says otherwise.
+   */
+  user(
+    name?: string,
+    provider?: OAuthProvider,
+    identity?: { email?: string },
+  ): Promise<TestUser>;
   close(): Promise<void>;
 }
 
@@ -47,9 +54,13 @@ export async function createHarness(
   return {
     testApp,
     oauth,
-    async user(name = 'Ada Lovelace', provider: OAuthProvider = 'google') {
+    async user(
+      name = 'Ada Lovelace',
+      provider: OAuthProvider = 'google',
+      identity: { email?: string } = {},
+    ) {
       const unique = randomUUID().slice(0, 8);
-      const email = `user-${unique}@example.com`;
+      const email = identity.email ?? `user-${unique}@example.com`;
       const { jar } = await signIn(testApp, provider, {
         sub: `${provider}-${unique}`,
         email,

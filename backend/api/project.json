@@ -7,23 +7,11 @@
   "targets": {
     "serve": {
       "continuous": true,
-      "executor": "@nx/js:node",
-      "defaultConfiguration": "development",
-      "dependsOn": ["build"],
-      "readyWhen": {
-        "signal": true
-      },
+      "executor": "nx:run-commands",
+      "cache": false,
       "options": {
-        "buildTarget": "api:build",
-        "runBuildTargetDependencies": false
-      },
-      "configurations": {
-        "development": {
-          "buildTarget": "api:build:development"
-        },
-        "production": {
-          "buildTarget": "api:build:production"
-        }
+        "command": "node scripts/dev-backend.mjs api",
+        "cwd": "{workspaceRoot}"
       }
     },
     "test": {
@@ -44,7 +32,8 @@
         "env": {
           "NODE_OPTIONS": "--experimental-vm-modules --no-warnings=ExperimentalWarning"
         }
-      }
+      },
+      "dependsOn": ["renderer:build"]
     }
   }
 }

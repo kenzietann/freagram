@@ -6,6 +6,7 @@ import {
   signal,
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { AiSettings } from '../../core/ai/ai-settings';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 import { ConfirmService } from '../../core/ui/confirm-dialog';
@@ -55,6 +56,7 @@ import { ToastService } from '../../core/ui/toast';
 })
 export class DangerSection {
   private readonly auth = inject(AuthService);
+  private readonly ai = inject(AiSettings);
   private readonly http = inject(HttpClient);
   private readonly confirm = inject(ConfirmService);
   private readonly toasts = inject(ToastService);
@@ -77,6 +79,9 @@ export class DangerSection {
     this.deleting.set(true);
     try {
       await firstValueFrom(this.http.delete('/api/v1/me'));
+      // Nothing of the account is left here either: the Anthropic key it
+      // kept in this browser goes with it.
+      this.ai.removeKey();
       await this.auth.accountDeleted();
     } catch (error) {
       this.toasts.error(apiErrorMessage(error));

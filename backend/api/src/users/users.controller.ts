@@ -3,7 +3,6 @@ import {
   Body,
   Controller,
   Delete,
-  ForbiddenException,
   Get,
   HttpCode,
   Param,
@@ -18,12 +17,25 @@ import {
 } from '@freagram/shared';
 import type { Response } from 'express';
 import { clearSessionCookies } from '../auth/cookies';
-import { CurrentPrincipal } from '../auth/decorators';
-import type { Principal } from '../auth/principal';
+import {
+  CurrentPrincipal,
+  CurrentSession,
+  RequireScope,
+  SessionOnly,
+} from '../auth/decorators';
+import type { Principal, UserPrincipal } from '../auth/principal';
 import { SessionService } from '../auth/session.service';
 import { AppConfig } from '../config/app-config';
 import { UpdateProfileBody } from './dto';
 import { UsersService, toUserDto } from './users.service';
+import {
+  ApiExcludeEndpoint,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { MeModel } from '../openapi/api.models';
+import { ApiErrors } from '../openapi/decorators';
 
 function authContext(principal: Principal): AuthContextDto {
   return principal.kind === 'apiKey'
@@ -35,18 +47,7 @@ function authContext(principal: Principal): AuthContextDto {
     : { kind: 'session' };
 }
 
-/** Account management is for people in the web app, not for API keys. */
-function requireSession(
-  principal: Principal,
-): asserts principal is Extract<Principal, { kind: 'user' }> {
-  if (principal.kind !== 'user') {
-    throw new ForbiddenException({
-      code: 'session_required',
-      message: 'This action is only available when signed in to the web app',
-    });
-  }
-}
-
+@ApiTags('Account')
 @Controller('v1/me')
 export class UsersController {
   constructor(
@@ -55,7 +56,12 @@ export class UsersController {
     private readonly config: AppConfig,
   ) {}
 
+  /** Who the caller is. Any valid API key may ask. */
   @Get()
+  @RequireScope(null)
+  @ApiOperation({ summary: 'Who am I?' })
+  @ApiErrors()
+  @ApiResponse({ status: 200, type: MeModel })
   async me(@CurrentPrincipal() principal: Principal): Promise<MeDto> {
     const [user, accounts] = await Promise.all([
       this.users.getById(principal.userId),
@@ -65,21 +71,23 @@ export class UsersController {
   }
 
   @Patch()
+  @SessionOnly()
+  @ApiExcludeEndpoint()
   async update(
     @CurrentPrincipal() principal: Principal,
     @Body() body: UpdateProfileBody,
   ): Promise<UserDto> {
-    requireSession(principal);
     return toUserDto(await this.users.updateName(principal.userId, body.name));
   }
 
   @Delete('accounts/:provider')
+  @SessionOnly()
+  @ApiExcludeEndpoint()
   @HttpCode(204)
   async disconnect(
     @CurrentPrincipal() principal: Principal,
     @Param('provider') provider: string,
   ): Promise<void> {
-    requireSession(principal);
     if (!isOAuthProvider(provider)) {
       throw new BadRequestException({
         code: 'unknown_provider',
@@ -91,12 +99,13 @@ export class UsersController {
 
   /** Deletes the account and all of its data. Irreversible. */
   @Delete()
+  @SessionOnly()
+  @ApiExcludeEndpoint()
   @HttpCode(204)
   async remove(
-    @CurrentPrincipal() principal: Principal,
+    @CurrentSession() principal: UserPrincipal,
     @Res({ passthrough: true }) response: Response,
   ): Promise<void> {
-    requireSession(principal);
     await this.sessions.revokeSession(principal.sessionId);
     await this.users.deleteAccount(principal.userId);
     clearSessionCookies(response, this.config);

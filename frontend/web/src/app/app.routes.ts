@@ -13,6 +13,21 @@ export const appRoutes: Route[] = [
       import('./features/login/login.page').then((m) => m.LoginPage),
   },
   {
+    // Full-screen: the editor brings its own top bar instead of the shell's.
+    path: 'd/:id',
+    title: 'Diagram — Freagram',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./features/editor/editor.routes').then((m) => m.editorRoutes),
+  },
+  {
+    // What a share link opens. No sign-in needed: the link is the permission.
+    path: 's/:token',
+    title: 'Shared diagram — Freagram',
+    loadComponent: () =>
+      import('./features/shared/shared.page').then((m) => m.SharedPage),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () => import('./layout/app-shell').then((m) => m.AppShell),
@@ -31,6 +46,12 @@ export const appRoutes: Route[] = [
         loadComponent: loadDashboard,
       },
       {
+        path: 'shared',
+        title: 'Shared with me — Freagram',
+        data: { viewKind: 'shared' },
+        loadComponent: loadDashboard,
+      },
+      {
         path: 'trash',
         title: 'Trash — Freagram',
         data: { viewKind: 'trash' },
@@ -43,10 +64,10 @@ export const appRoutes: Route[] = [
         loadComponent: loadDashboard,
       },
       {
-        path: 'd/:id',
-        title: 'Diagram — Freagram',
+        path: 'connect',
+        title: 'Connect an AI agent — Freagram',
         loadComponent: () =>
-          import('./features/editor/editor.page').then((m) => m.EditorPage),
+          import('./features/connect/connect.page').then((m) => m.ConnectPage),
       },
       {
         path: 'settings',
@@ -79,6 +100,20 @@ export const appRoutes: Route[] = [
               import('./features/settings/accounts.section').then(
                 (m) => m.AccountsSection,
               ),
+          },
+          {
+            path: 'api-keys',
+            title: 'API keys — Freagram',
+            loadComponent: () =>
+              import('./features/settings/api-keys.section').then(
+                (m) => m.ApiKeysSection,
+              ),
+          },
+          {
+            path: 'ai',
+            title: 'AI assistant — Freagram',
+            loadComponent: () =>
+              import('./features/settings/ai.section').then((m) => m.AiSection),
           },
           {
             path: 'danger',

@@ -1,9 +1,11 @@
-import { ValidationPipe } from '@nestjs/common';
+import { RequestMethod, ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
+import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { ApiExceptionFilter } from '../common/api-exception.filter';
 import type { AppConfig } from '../config/app-config';
+import { setupOpenApi } from './openapi';
 
 export const GLOBAL_PREFIX = 'api';
 
@@ -22,9 +24,19 @@ export function configureApp(
   app: NestExpressApplication,
   config: AppConfig,
 ): void {
-  app.setGlobalPrefix(GLOBAL_PREFIX);
+  // Everything lives under /api — except the MCP endpoint, which agents are
+  // told to find at /mcp.
+  app.setGlobalPrefix(GLOBAL_PREFIX, {
+    exclude: [{ path: 'mcp', method: RequestMethod.ALL }],
+  });
   app.set('trust proxy', config.trustProxyHops);
   app.use(helmet());
+  // Everything the API returns is somebody's data, and it changes under the
+  // reader's feet (sharing can be revoked at any moment): never cache it.
+  app.use((_request: Request, response: Response, next: NextFunction) => {
+    response.setHeader('Cache-Control', 'no-store');
+    next();
+  });
   app.use(cookieParser());
   app.useBodyParser('json', { limit: JSON_BODY_LIMIT });
   app.useGlobalPipes(
@@ -38,5 +50,6 @@ export function configureApp(
     }),
   );
   app.useGlobalFilters(new ApiExceptionFilter());
+  setupOpenApi(app);
   app.enableShutdownHooks();
 }

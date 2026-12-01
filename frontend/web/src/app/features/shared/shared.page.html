@@ -1,0 +1,149 @@
+@let diagram = shared();
+
+@switch (state()) {
+  @case ('loading') {
+    <main class="notice" role="status">
+      <span class="fg-spinner" aria-hidden="true"></span>
+      <p>Opening the shared diagram…</p>
+    </main>
+  }
+  @case ('missing') {
+    <main class="notice">
+      <span class="notice__icon"><fg-icon [icon]="icons.missing" [size]="28" /></span>
+      <h1>This link does not lead anywhere</h1>
+      <p>Check that the address is complete — share links are long and easy to cut short.</p>
+      <a class="fg-btn fg-btn--primary" routerLink="/">Go to Freagram</a>
+    </main>
+  }
+  @case ('unavailable') {
+    <main class="notice">
+      <span class="notice__icon"><fg-icon [icon]="icons.unavailable" [size]="28" /></span>
+      <h1>This link is no longer active</h1>
+      <p>
+        It has expired or was switched off by the owner of the diagram. Ask them for a new link.
+      </p>
+      <a class="fg-btn fg-btn--primary" routerLink="/">Go to Freagram</a>
+    </main>
+  }
+  @case ('error') {
+    <main class="notice" role="alert">
+      <span class="notice__icon"><fg-icon [icon]="icons.warning" [size]="28" /></span>
+      <h1>Could not open the diagram</h1>
+      <p>Check your connection and try again.</p>
+      <button type="button" class="fg-btn fg-btn--primary" (click)="load(token())">
+        Try again
+      </button>
+    </main>
+  }
+  @default {
+    @if (diagram) {
+      <div class="shared">
+        <header class="bar">
+          <a class="bar__home" routerLink="/" aria-label="Freagram home" title="Freagram">
+            <fg-logo [size]="24" />
+          </a>
+          <h1 class="title">{{ diagram.title }}</h1>
+          <span class="fg-badge" [class.fg-badge--primary]="diagram.role === 'editor'">
+            {{ diagram.role === 'editor' ? 'Shared for editing' : 'View only' }}
+          </span>
+
+          <span class="bar__spacer"></span>
+
+          <div class="actions" role="toolbar" aria-label="Diagram actions">
+            <button
+              type="button"
+              class="fg-btn"
+              aria-label="Export"
+              [cdkMenuTriggerFor]="exportMenu"
+              [disabled]="!rendered()"
+            >
+              <fg-icon [icon]="icons.export" />
+              <span class="actions__label">Export</span>
+              <fg-icon [icon]="icons.chevron" [size]="14" />
+            </button>
+
+            @if (auth.isAuthenticated()) {
+              <button
+                type="button"
+                class="fg-btn fg-btn--primary"
+                [disabled]="joining()"
+                (click)="openInWorkspace()"
+              >
+                @if (joining()) {
+                  <span class="fg-spinner" aria-hidden="true"></span>
+                } @else {
+                  <fg-icon
+                    [icon]="
+                      diagram.access === 'viewer' || (!diagram.access && diagram.role === 'viewer')
+                        ? icons.open
+                        : icons.edit
+                    "
+                  />
+                }
+                @if (diagram.access) {
+                  Open in the editor
+                } @else if (diagram.role === 'editor') {
+                  Edit this diagram
+                } @else {
+                  Keep in “Shared with me”
+                }
+              </button>
+            } @else {
+              <a
+                class="fg-btn"
+                [class.fg-btn--primary]="diagram.role === 'editor'"
+                routerLink="/login"
+                [queryParams]="signInParams()"
+              >
+                <fg-icon [icon]="icons.signIn" />
+                {{ diagram.role === 'editor' ? 'Sign in to edit' : 'Sign in' }}
+              </a>
+            }
+          </div>
+          <fg-user-menu />
+        </header>
+
+        @if (renderError(); as error) {
+          <div class="banner" role="status">
+            <fg-icon [icon]="icons.warning" />
+            <span>
+              This diagram cannot be drawn right now: its source has an error
+              @if (error.line !== null) {
+                on line {{ error.line }}
+              }
+              . It may be in the middle of being edited — try again in a moment.
+            </span>
+            <button type="button" class="fg-btn" (click)="load(token())">Reload</button>
+          </div>
+        }
+
+        <main class="stage" aria-label="Diagram">
+          <fg-diagram-canvas
+            [diagram]="rendered()"
+            [dark]="theme().dark"
+            [background]="theme().background"
+            [busy]="rendering()"
+          />
+        </main>
+      </div>
+    }
+  }
+}
+
+<ng-template #exportMenu>
+  <div class="fg-menu" cdkMenu>
+    <button type="button" class="fg-menu__item" cdkMenuItem (cdkMenuItemTriggered)="export('svg')">
+      <fg-icon [icon]="icons.vector" /> SVG…
+    </button>
+    <button type="button" class="fg-menu__item" cdkMenuItem (cdkMenuItemTriggered)="export('png')">
+      <fg-icon [icon]="icons.image" /> PNG…
+    </button>
+    <button type="button" class="fg-menu__item" cdkMenuItem (cdkMenuItemTriggered)="export('pdf')">
+      <fg-icon [icon]="icons.document" /> PDF…
+    </button>
+    <div class="fg-menu__separator" role="separator"></div>
+    <button type="button" class="fg-menu__item" cdkMenuItem (cdkMenuItemTriggered)="copyCode()">
+      <fg-icon [icon]="icons.copy" /> Copy Mermaid code
+    </button>
+  </div>
+</ng-template>

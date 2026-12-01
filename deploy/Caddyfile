@@ -1,0 +1,17 @@
+# The public face of a Freagram deployment (docker-compose.tls.yml).
+#
+# Caddy obtains and renews the certificate for SITE_ADDRESS, redirects http
+# to https, and hands every request to nginx in the web container — which
+# serves the app and passes /api, /mcp and /ws on to the API. WebSocket
+# upgrades need nothing special here.
+{$SITE_ADDRESS} {
+	# Browsers that have been here once never try plain http again.
+	header Strict-Transport-Security "max-age=31536000"
+	# Says nothing about what is serving.
+	header -Server
+
+	reverse_proxy web:8080 {
+		# Live collaboration keeps a connection open for as long as a diagram is.
+		stream_close_delay 5m
+	}
+}

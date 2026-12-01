@@ -22,6 +22,7 @@ import {
   RotateCcw,
   Star,
   Trash2,
+  UserMinus,
 } from 'lucide';
 import { Icon } from '../../core/ui/icon';
 import { KIND_ICONS } from '../../core/ui/kind-icon';
@@ -49,7 +50,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
   host: {
     '[class.is-list]': 'layout() === "list"',
     '[class.is-trashed]': 'trashed()',
-    '[attr.draggable]': 'trashed() ? null : "true"',
+    '[class.is-shared]': 'shared()',
+    // Only the owner files a diagram into folders.
+    '[attr.draggable]': 'trashed() || shared() ? null : "true"',
     '(dragstart)': 'onDragStart($event)',
   },
   templateUrl: './diagram-card.html',
@@ -72,11 +75,14 @@ export class DiagramCard {
     trash: Trash2,
     restore: RotateCcw,
     folder: Folder,
+    leave: UserMinus,
   };
 
   protected readonly trashed = computed(
     () => this.diagram().deletedAt !== null,
   );
+  /** Someone else's diagram, shared with the user. */
+  protected readonly shared = computed(() => this.diagram().role !== 'owner');
   protected readonly kindIcon = computed(() => KIND_ICONS[this.diagram().kind]);
   protected readonly kindLabel = computed(
     () => DIAGRAM_KIND_LABELS[this.diagram().kind],
@@ -98,7 +104,7 @@ export class DiagramCard {
   }
 
   protected onDragStart(event: DragEvent): void {
-    if (this.trashed() || !event.dataTransfer) return;
+    if (this.trashed() || this.shared() || !event.dataTransfer) return;
     event.dataTransfer.setData(DIAGRAM_DRAG_TYPE, this.diagram().id);
     event.dataTransfer.setData('text/plain', this.diagram().title);
     event.dataTransfer.effectAllowed = 'move';

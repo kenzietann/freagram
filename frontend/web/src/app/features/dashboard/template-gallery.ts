@@ -12,6 +12,7 @@ import { FilePlus2, Search, X } from 'lucide';
 import { firstValueFrom } from 'rxjs';
 import { Icon } from '../../core/ui/icon';
 import { KIND_ICONS } from '../../core/ui/kind-icon';
+import { focusOrigin } from '../../core/ui/dialog-focus';
 
 /** `template: null` means "start blank". */
 export interface TemplateChoice {
@@ -47,13 +48,14 @@ export interface TemplateChoice {
           >Search templates</label
         >
         <input
+          #searchField
           id="template-search"
           class="fg-input"
           type="search"
           placeholder="Search templates"
           autocomplete="off"
           [value]="query()"
-          (input)="query.set($any($event.target).value)"
+          (input)="query.set(searchField.value)"
         />
       </div>
 
@@ -226,6 +228,7 @@ export class TemplateGalleryService {
     const ref = this.dialog.open<TemplateChoice>(TemplateGallery, {
       backdropClass: 'fg-dialog-backdrop',
       panelClass: ['fg-dialog-panel', 'fg-dialog-panel--wide'],
+      restoreFocus: focusOrigin(),
       ariaLabelledBy: 'gallery-title',
       ariaDescribedBy: 'gallery-lead',
       autoFocus: '#template-search',

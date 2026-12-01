@@ -25,11 +25,12 @@ import {
   setSessionCookies,
 } from './cookies';
 import { CsrfService } from './csrf.service';
-import { Public } from './decorators';
+import { Public, SessionOnly } from './decorators';
 import { GithubOAuthGuard, GoogleOAuthGuard } from './guards/oauth.guards';
 import { OAuthExceptionFilter } from './oauth-exception.filter';
 import { OAuthFlowError, type OAuthRequest } from './oauth.types';
 import { SessionService } from './session.service';
+import { ApiExcludeController } from '@nestjs/swagger';
 
 function cookie(request: Request, name: string): string | undefined {
   const value = (request.cookies as Record<string, unknown> | undefined)?.[
@@ -38,6 +39,12 @@ function cookie(request: Request, name: string): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined;
 }
 
+/**
+ * Signing in and out is something browsers do, with cookies. API keys have
+ * no business here.
+ */
+@ApiExcludeController()
+@SessionOnly()
 @Controller('auth')
 export class AuthController {
   constructor(

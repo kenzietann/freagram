@@ -42,7 +42,9 @@ export interface DiagramSummaryDto {
   kind: DiagramKind;
   theme: DiagramTheme;
   layout: DiagramLayout;
+  /** The owner's folder; always null for diagrams shared with the caller. */
   folderId: string | null;
+  /** The owner's star; always false for diagrams shared with the caller. */
   isFavorite: boolean;
   /** Increments every time the Mermaid source changes. */
   version: number;
@@ -51,6 +53,8 @@ export interface DiagramSummaryDto {
   /** Size of the source in UTF-8 bytes. */
   sizeBytes: number;
   ownerId: string;
+  /** Who it belongs to — the caller themself unless it was shared with them. */
+  ownerName: string;
   /** The caller's access level. */
   role: AccessRole;
   createdAt: string;
@@ -85,6 +89,11 @@ export interface UpdateDiagramDto {
    * diagram has changed since, so nobody's edit is silently overwritten.
    */
   version?: number;
+  /**
+   * Mark this state as a point of its own in the version history (an
+   * explicit "Save"), rather than merging it with neighbouring autosaves.
+   */
+  checkpoint?: boolean;
 }
 
 export interface MoveDiagramDto {
@@ -100,6 +109,12 @@ export interface ListDiagramsQuery {
   search?: string;
   /** A folder id, or `root` for diagrams that are not in any folder. */
   folderId?: string;
+  /**
+   * List the diagrams other people shared with the caller instead of the
+   * caller's own. Cannot be combined with `folderId`, `favorite` or `trashed`,
+   * which describe the owner's private organisation.
+   */
+  shared?: boolean;
   favorite?: boolean;
   /** List the trash instead of the live diagrams. */
   trashed?: boolean;
@@ -159,3 +174,48 @@ export function excerptOf(code: string): string {
     ? code
     : `${code.slice(0, EXCERPT_LENGTH)}…`;
 }
+
+// --- Version history ---------------------------------------------------------------
+
+/** Why a version exists. */
+export const VERSION_REASONS = ['create', 'edit', 'restore'] as const;
+export type VersionReason = (typeof VERSION_REASONS)[number];
+
+/** How the change arrived. */
+export const VERSION_VIAS = ['web', 'api', 'mcp'] as const;
+export type VersionVia = (typeof VERSION_VIAS)[number];
+
+/** A point in a diagram's history, without the source. */
+export interface DiagramVersionSummaryDto {
+  id: string;
+  diagramId: string;
+  /** The diagram's version counter at that point. */
+  version: number;
+  title: string;
+  reason: VersionReason;
+  via: VersionVia;
+  /** "Ada Lovelace", or "<key name> (API)" for changes made with an API key. */
+  authorName: string;
+  authorUserId: string | null;
+  sizeBytes: number;
+  createdAt: string;
+  /** True for the entry that matches what the diagram contains now. */
+  isCurrent: boolean;
+}
+
+export interface DiagramVersionDto extends DiagramVersionSummaryDto {
+  code: string;
+}
+
+/**
+ * Saves by one author closer together than this belong to the same burst of
+ * editing and share one history entry…
+ */
+export const VERSION_IDLE_SECONDS = 30;
+/** …but a burst never spans more than this, so long sessions keep a trail. */
+export const VERSION_MAX_BURST_SECONDS = 5 * 60;
+/**
+ * Anti-abuse bound on stored history: beyond this the oldest entries of a
+ * diagram are dropped. (At one entry per editing burst this is years of work.)
+ */
+export const MAX_VERSIONS_PER_DIAGRAM = 1000;

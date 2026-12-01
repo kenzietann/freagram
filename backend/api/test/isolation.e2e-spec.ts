@@ -1,5 +1,13 @@
+import { COLLAB_CLOSE } from '@freagram/shared';
 import request from 'supertest';
 import { Diagram, Folder } from '../src/database/entities';
+import {
+  LiveClient,
+  browserHeaders,
+  knock,
+  liveUrl,
+  waitFor,
+} from './support/collab';
 import { type Harness, type TestUser, createHarness } from './support/harness';
 
 /**
@@ -9,6 +17,10 @@ import { type Harness, type TestUser, createHarness } from './support/harness';
  * Alice owns the data; Mallory is another, legitimately signed-in user.
  * (Sharing — the only sanctioned way across this boundary — is covered by its
  * own suite.)
+ *
+ * Every door to a diagram is tried: the REST API (which is also what the web
+ * app uses) and the live WebSocket connection here; API keys and the MCP
+ * server in api-keys.e2e-spec.ts and mcp.e2e-spec.ts.
  */
 describe('Isolation between users (e2e)', () => {
   let h: Harness;
@@ -209,6 +221,80 @@ describe('Isolation between users (e2e)', () => {
       );
       expect(response.status).toBe(401);
       expect(response.body.code).toBe('unauthenticated');
+      await expectUntouched();
+    });
+  });
+
+  describe('the live connection (WebSocket)', () => {
+    // How live editing treats people who *do* have access — and the moment
+    // they lose it — is covered in collab.e2e-spec.ts.
+    it('shows another user out without sending a byte of the diagram', async () => {
+      const url = await liveUrl(h.testApp);
+      const refused = await knock(
+        `${url}/${diagramId}`,
+        browserHeaders(mallory.jar),
+      );
+      expect(refused).toEqual({
+        kind: 'closed',
+        code: COLLAB_CLOSE.gone,
+        reason: 'Diagram not found',
+        received: 0,
+      });
+      // Indistinguishable from a diagram that does not exist.
+      expect(
+        await knock(
+          `${url}/00000000-0000-4000-8000-000000000000`,
+          browserHeaders(mallory.jar),
+        ),
+      ).toEqual(refused);
+    });
+
+    it('takes nothing from another user, and tells them nothing, while the owner is editing', async () => {
+      const url = await liveUrl(h.testApp);
+      const owner = new LiveClient(url, alice.jar, diagramId);
+      const intruder = new LiveClient(url, mallory.jar, diagramId);
+      try {
+        await owner.synced();
+        intruder.type('DEFACED\n', 0);
+        owner.type('  Sign --> Announce\n');
+        await waitFor(
+          () => intruder.closes.length > 0,
+          'the intruder to be shown out',
+        );
+        // The owner's edit is saved; nothing else happened to the diagram.
+        await alice.get(`/api/v1/diagrams/${diagramId}`).expect(200);
+
+        expect(intruder.provider.synced).toBe(false);
+        expect(intruder.code).toBe('DEFACED\n');
+        expect(intruder.meta).toBeNull();
+        expect(intruder.others).toEqual([]);
+        expect(owner.code).toBe(`${SECRET}  Sign --> Announce\n`);
+        expect(owner.others).toEqual([]);
+        expect((await diagrams().findOneByOrFail({ id: diagramId })).code).toBe(
+          `${SECRET}  Sign --> Announce\n`,
+        );
+      } finally {
+        owner.close();
+        intruder.close();
+      }
+    });
+
+    it('does not open for anonymous visitors, nor for pages of other sites', async () => {
+      const url = await liveUrl(h.testApp);
+      expect(
+        await knock(`${url}/${diagramId}`, browserHeaders(null)),
+      ).toMatchObject({
+        kind: 'closed',
+        code: COLLAB_CLOSE.unauthenticated,
+        received: 0,
+      });
+      // Even the owner's own cookies do not help a page from elsewhere.
+      expect(
+        await knock(
+          `${url}/${diagramId}`,
+          browserHeaders(alice.jar, 'https://evil.example'),
+        ),
+      ).toEqual({ kind: 'refused', status: 403 });
       await expectUntouched();
     });
   });

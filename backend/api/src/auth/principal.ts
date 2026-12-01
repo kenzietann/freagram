@@ -22,6 +22,11 @@ export interface ApiKeyPrincipal {
   apiKeyId: string;
   apiKeyName: string;
   scopes: readonly ApiScope[];
+  /**
+   * The door the key came in through: the REST API (the default) or the MCP
+   * server. Recorded with every change the key makes.
+   */
+  via?: 'api' | 'mcp';
 }
 
 export interface AuthenticatedRequest extends Request {

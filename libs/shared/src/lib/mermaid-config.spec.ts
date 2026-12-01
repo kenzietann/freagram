@@ -3,6 +3,7 @@ import { MAX_DIAGRAM_BYTES } from './limits';
 import {
   DIAGRAM_THEME_META,
   buildMermaidConfig,
+  supportsLayoutChoice,
   themeMeta,
 } from './mermaid-config';
 
@@ -42,7 +43,11 @@ describe('diagram themes', () => {
 describe('buildMermaidConfig', () => {
   it('always renders in strict mode without auto-start or error graphics', () => {
     for (const theme of DIAGRAM_THEMES) {
-      const config = buildMermaidConfig({ theme, layout: 'dagre' });
+      const config = buildMermaidConfig({
+        theme,
+        layout: 'dagre',
+        kind: 'flowchart',
+      });
       expect(config).toMatchObject({
         securityLevel: 'strict',
         startOnLoad: false,
@@ -54,7 +59,7 @@ describe('buildMermaidConfig', () => {
 
   it('passes the layout and theme through', () => {
     expect(
-      buildMermaidConfig({ theme: 'forest', layout: 'elk' }),
+      buildMermaidConfig({ theme: 'forest', layout: 'elk', kind: 'flowchart' }),
     ).toMatchObject({
       theme: 'forest',
       layout: 'elk',
@@ -63,6 +68,7 @@ describe('buildMermaidConfig', () => {
     const blueprint = buildMermaidConfig({
       theme: 'blueprint',
       layout: 'dagre',
+      kind: 'class',
     });
     expect(blueprint).toMatchObject({
       theme: 'base',
@@ -76,8 +82,42 @@ describe('buildMermaidConfig', () => {
     ).toBe('#5cc8ff');
   });
 
+  it('applies the layout engine only to graph-like diagrams', () => {
+    for (const kind of [
+      'flowchart',
+      'class',
+      'state',
+      'er',
+      'requirement',
+    ] as const) {
+      expect(supportsLayoutChoice(kind)).toBe(true);
+      expect(
+        buildMermaidConfig({ theme: 'default', layout: 'dagre', kind }),
+      ).toHaveProperty('layout', 'dagre');
+    }
+    // A mindmap, a sequence diagram or a chart has a layout of its own;
+    // Mermaid must be left to use it.
+    for (const kind of [
+      'mindmap',
+      'sequence',
+      'gantt',
+      'pie',
+      'swimlane',
+      'unknown',
+    ] as const) {
+      expect(supportsLayoutChoice(kind)).toBe(false);
+      expect(
+        buildMermaidConfig({ theme: 'default', layout: 'elk', kind }),
+      ).not.toHaveProperty('layout');
+    }
+  });
+
   it('uses the same font for every theme', () => {
-    const config = buildMermaidConfig({ theme: 'default', layout: 'elk' });
+    const config = buildMermaidConfig({
+      theme: 'default',
+      layout: 'elk',
+      kind: 'flowchart',
+    });
     expect(config['fontFamily']).toContain('Plus Jakarta Sans');
     expect(
       (config['themeVariables'] as Record<string, unknown>)['fontFamily'],

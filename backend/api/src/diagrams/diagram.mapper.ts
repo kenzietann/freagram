@@ -7,19 +7,32 @@ import {
 } from '@freagram/shared';
 import type { Diagram } from '../database/entities';
 
-export function toDiagramDto(diagram: Diagram, role: AccessRole): DiagramDto {
+/** What a mapper needs to know about the caller's standing. */
+export interface DiagramStanding {
+  role: AccessRole;
+  ownerName: string;
+}
+
+export function toDiagramDto(
+  diagram: Diagram,
+  { role, ownerName }: DiagramStanding,
+): DiagramDto {
+  // Which folder a diagram is filed in and whether it is starred are the
+  // owner's private organisation; people it is shared with do not see them.
+  const own = role === 'owner';
   return {
     id: diagram.id,
     title: diagram.title,
     kind: diagram.kind,
     theme: diagram.theme,
     layout: diagram.layout,
-    folderId: diagram.folderId,
-    isFavorite: diagram.isFavorite,
+    folderId: own ? diagram.folderId : null,
+    isFavorite: own ? diagram.isFavorite : false,
     version: diagram.version,
     excerpt: excerptOf(diagram.code),
     sizeBytes: utf8ByteLength(diagram.code),
     ownerId: diagram.ownerId,
+    ownerName,
     role,
     createdAt: diagram.createdAt.toISOString(),
     updatedAt: diagram.updatedAt.toISOString(),
@@ -41,6 +54,7 @@ export interface DiagramSummaryRow {
   excerpt: string;
   size_bytes: number | string;
   owner_id: string;
+  owner_name: string;
   created_at: Date;
   updated_at: Date;
   deleted_at: Date | null;
@@ -56,12 +70,13 @@ export function toDiagramSummaryDto(
     kind: row.kind,
     theme: row.theme,
     layout: row.layout,
-    folderId: row.folder_id,
-    isFavorite: row.is_favorite,
+    folderId: role === 'owner' ? row.folder_id : null,
+    isFavorite: role === 'owner' ? row.is_favorite : false,
     version: row.version,
     excerpt: excerptOf(row.excerpt),
     sizeBytes: Number(row.size_bytes),
     ownerId: row.owner_id,
+    ownerName: row.owner_name,
     role,
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),

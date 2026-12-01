@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { focusOrigin } from './dialog-focus';
 
 export interface ConfirmOptions {
   title: string;
@@ -36,13 +37,14 @@ export interface ConfirmOptions {
               Type <strong>{{ expected }}</strong> to confirm
             </span>
             <input
+              #typedField
               class="fg-input"
               type="text"
               autocomplete="off"
               autocapitalize="off"
               spellcheck="false"
               [value]="typed()"
-              (input)="typed.set($any($event.target).value)"
+              (input)="typed.set(typedField.value)"
             />
           </label>
         }
@@ -84,6 +86,7 @@ export class ConfirmService {
       data: options,
       backdropClass: 'fg-dialog-backdrop',
       panelClass: 'fg-dialog-panel',
+      restoreFocus: focusOrigin(),
       ariaLabelledBy: 'confirm-title',
       ariaDescribedBy: 'confirm-message',
       role: options.danger ? 'alertdialog' : 'dialog',

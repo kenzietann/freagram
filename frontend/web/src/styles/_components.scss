@@ -182,10 +182,12 @@
     gap: var(--fg-space-2);
     width: 100%;
     min-height: var(--fg-control-height);
-    padding: 0 var(--fg-space-2);
+    // (Room above and below for a label that runs over two lines.)
+    padding: var(--fg-space-1) var(--fg-space-2);
     border-radius: var(--fg-radius-sm);
     color: var(--fg-text);
     font-size: var(--fg-text-md);
+    line-height: 1.3;
     text-align: left;
     text-decoration: none;
     cursor: pointer;
@@ -252,8 +254,19 @@
   width: min(32rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
 
+  &--medium {
+    width: min(38rem, calc(100vw - 2rem));
+  }
+
   &--wide {
     width: min(56rem, calc(100vw - 2rem));
+  }
+
+  // The command palette: towards the top, where the eyes already are.
+  &--palette {
+    width: min(36rem, calc(100vw - 2rem));
+    align-self: flex-start;
+    margin-top: min(14vh, 7rem);
   }
 }
 
@@ -370,5 +383,19 @@
   from {
     opacity: 0;
     transform: translateY(-4px) scale(0.98);
+  }
+}
+
+// A collaborator's name on their caret in the code editor: there while the
+// caret moves (each move redraws it), gone a moment later so that it does not
+// cover the line above. Hovering the caret brings it back.
+@keyframes fg-caret-name {
+  0%,
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
   }
 }

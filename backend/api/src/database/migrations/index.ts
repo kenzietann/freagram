@@ -1,6 +1,10 @@
 import { CreateUsers1795996800000 } from './1795996800000-CreateUsers';
 import { CreateAuthTables1796083200000 } from './1796083200000-CreateAuthTables';
 import { CreateFoldersAndDiagrams1796169600000 } from './1796169600000-CreateFoldersAndDiagrams';
+import { CreateDiagramVersions1796256000000 } from './1796256000000-CreateDiagramVersions';
+import { CreateSharing1796342400000 } from './1796342400000-CreateSharing';
+import { CreateApiKeys1796428800000 } from './1796428800000-CreateApiKeys';
+import { CreateDiagramCollabStates1796515200000 } from './1796515200000-CreateDiagramCollabStates';
 
 /**
  * Ordered list of every migration. Add new migrations to the end.
@@ -10,4 +14,8 @@ export const MIGRATIONS = [
   CreateUsers1795996800000,
   CreateAuthTables1796083200000,
   CreateFoldersAndDiagrams1796169600000,
+  CreateDiagramVersions1796256000000,
+  CreateSharing1796342400000,
+  CreateApiKeys1796428800000,
+  CreateDiagramCollabStates1796515200000,
 ] as const;

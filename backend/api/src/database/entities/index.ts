@@ -1,13 +1,27 @@
+import { ApiKey } from './api-key.entity';
+import { Collaborator } from './collaborator.entity';
+import { DiagramCollabState } from './diagram-collab-state.entity';
+import { DiagramInvitation } from './diagram-invitation.entity';
+import { DiagramVersion } from './diagram-version.entity';
 import { Diagram } from './diagram.entity';
 import { Folder } from './folder.entity';
 import { OAuthAccount } from './oauth-account.entity';
 import { RefreshToken } from './refresh-token.entity';
+import { ShareLinkMember } from './share-link-member.entity';
+import { ShareLink } from './share-link.entity';
 import { User } from './user.entity';
 
+export * from './api-key.entity';
+export * from './collaborator.entity';
+export * from './diagram-collab-state.entity';
+export * from './diagram-invitation.entity';
+export * from './diagram-version.entity';
 export * from './diagram.entity';
 export * from './folder.entity';
 export * from './oauth-account.entity';
 export * from './refresh-token.entity';
+export * from './share-link-member.entity';
+export * from './share-link.entity';
 export * from './user.entity';
 
 /**
@@ -20,4 +34,11 @@ export const ENTITIES = [
   RefreshToken,
   Folder,
   Diagram,
+  DiagramVersion,
+  Collaborator,
+  DiagramInvitation,
+  ShareLink,
+  ShareLinkMember,
+  ApiKey,
+  DiagramCollabState,
 ] as const;

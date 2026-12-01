@@ -107,6 +107,17 @@
   --fg-shadow-overlay:
     0 12px 32px rgb(14 31 31 / 14%), 0 2px 6px rgb(14 31 31 / 8%);
   --fg-shadow-raised: 0 1px 2px rgb(14 31 31 / 8%);
+
+  // Syntax colours of the code editor (each ≥ 4.5:1 on --fg-surface).
+  --fg-code-header: #9a3412;
+  --fg-code-keyword: #0f766e;
+  --fg-code-operator: #c2410c;
+  --fg-code-string: #7e22ce;
+  --fg-code-comment: #5a6e6e;
+  --fg-code-meta: #1d4ed8;
+  --fg-code-number: #a15c07;
+  --fg-code-bracket: #465a5a;
+  --fg-code-name: #0e1f1f;
 }
 
 @mixin dark-theme {
@@ -152,6 +163,16 @@
   --fg-shadow-overlay:
     0 16px 40px rgb(0 0 0 / 55%), 0 0 0 1px rgb(255 255 255 / 4%);
   --fg-shadow-raised: 0 1px 2px rgb(0 0 0 / 40%);
+
+  --fg-code-header: #fdba74;
+  --fg-code-keyword: #5eead4;
+  --fg-code-operator: #fb923c;
+  --fg-code-string: #d8b4fe;
+  --fg-code-comment: #869a9a;
+  --fg-code-meta: #93c5fd;
+  --fg-code-number: #fcd34d;
+  --fg-code-bracket: #a3b5b5;
+  --fg-code-name: #e6eeee;
 }
 
 // `data-theme` is set before first paint by /theme-init.js and kept in sync

@@ -9,7 +9,16 @@ module.exports = {
   rootDir: '.',
   testMatch: ['<rootDir>/test/**/*.e2e-spec.ts'],
   transform: {
-    '^.+\\.[tj]s$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.spec.json' }],
+    '^.+\\.[tj]s$': [
+      'ts-jest',
+      {
+        tsconfig: '<rootDir>/tsconfig.spec.json',
+        // The same OpenAPI derivation as the real build (see the file).
+        astTransformers: {
+          before: ['<rootDir>/swagger-jest-transformer.cjs'],
+        },
+      },
+    ],
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
   globalSetup: '<rootDir>/test/support/global-setup.ts',
