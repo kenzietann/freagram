@@ -25,6 +25,7 @@ import {
 import { ToastService } from '../../../core/ui/toast';
 import type { CanvasPick } from '../diagram-canvas';
 import { EditorStore } from '../editor.store';
+import { I18n, msg } from '../../../core/i18n/i18n.service';
 
 /**
  * Whether the diagram can be edited on the canvas right now:
@@ -48,11 +49,6 @@ export const REF_ATTRIBUTE = 'data-visual-ref';
 /** …and which of that part's elements it is a copy of (a number). */
 export const PART_ATTRIBUTE = 'data-visual-part';
 
-/** “a node”, “an edge”. */
-function withArticle(noun: string): string {
-  return `${/^[aeiou]/i.test(noun) ? 'an' : 'a'} ${noun}`;
-}
-
 function refFromKey(key: string): DiagramRef | null {
   const colon = key.indexOf(':');
   if (colon <= 0) return null;
@@ -73,6 +69,7 @@ function refFromKey(key: string): DiagramRef | null {
  */
 @Injectable()
 export class VisualEditor {
+  private readonly t = inject(I18n).t;
   private readonly editor = inject(EditorStore);
   private readonly toasts = inject(ToastService);
 
@@ -300,7 +297,7 @@ export class VisualEditor {
     if (!document) {
       // (Somebody is in the middle of typing something.)
       this.toasts.error(
-        'The code is being changed right now. Try again in a moment.',
+        msg('The code is being changed right now. Try again in a moment.'),
       );
       return false;
     }
@@ -346,7 +343,10 @@ export class VisualEditor {
     const element = elementOf(document, ref);
     const typed = text.replace(/\r\n?/g, '\n').trim();
     if (!element || typed === element.text.trim()) return;
-    this.run({ type: 'setText', target: ref, text: typed }, 'Text changed');
+    this.run(
+      { type: 'setText', target: ref, text: typed },
+      this.t('Text changed'),
+    );
   }
 
   setVariant(variant: string): void {
@@ -355,7 +355,7 @@ export class VisualEditor {
     const label = element.variants.find((entry) => entry.id === variant)?.label;
     this.run(
       { type: 'setVariant', target: element.ref, variant },
-      `Changed to ${label ?? variant}`,
+      this.t('Changed to {variant}', { variant: this.t(label ?? variant) }),
     );
   }
 
@@ -365,13 +365,16 @@ export class VisualEditor {
     const what = this.document()?.addLabel ?? 'element';
     this.run(
       { type: 'add', ...(from && { from }) },
-      `Added ${withArticle(what)}`,
+      this.t(what === 'participant' ? 'Added a participant' : 'Added a node'),
     );
   }
 
   connect(from: DiagramRef, to: DiagramRef): void {
     const what = this.document()?.connectionLabel ?? 'connection';
-    this.run({ type: 'connect', from, to }, `Added ${withArticle(what)}`);
+    this.run(
+      { type: 'connect', from, to },
+      this.t(what === 'message' ? 'Added a message' : 'Added an edge'),
+    );
   }
 
   delete(): void {
@@ -379,7 +382,9 @@ export class VisualEditor {
     if (targets.length === 0) return;
     this.run(
       { type: 'delete', targets },
-      targets.length === 1 ? 'Deleted' : `Deleted ${targets.length} things`,
+      targets.length === 1
+        ? this.t('Deleted')
+        : this.t('Deleted {n} things', { n: targets.length }),
     );
   }
 
@@ -388,13 +393,13 @@ export class VisualEditor {
       .filter((element) => element.canGroup)
       .map((element) => element.ref);
     if (targets.length === 0) return;
-    this.run({ type: 'group', targets }, 'Grouped');
+    this.run({ type: 'group', targets }, this.t('Grouped'));
   }
 
   ungroup(): void {
     const element = this.selected();
     if (!element?.canUngroup) return;
-    this.run({ type: 'ungroup', target: element.ref }, 'Ungrouped');
+    this.run({ type: 'ungroup', target: element.ref }, this.t('Ungrouped'));
   }
 
   /**

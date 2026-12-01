@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import {
   KeyRound,
@@ -9,6 +9,7 @@ import {
   UserRound,
 } from 'lucide';
 import { Icon } from '../../core/ui/icon';
+import { I18n, msg } from '../../core/i18n/i18n.service';
 
 @Component({
   selector: 'fg-settings-page',
@@ -16,8 +17,8 @@ import { Icon } from '../../core/ui/icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="settings">
-      <h1 class="settings__title">Settings</h1>
-      <nav class="settings__nav" aria-label="Settings sections">
+      <h1 class="settings__title">{{ t('Settings') }}</h1>
+      <nav class="settings__nav" [attr.aria-label]="t('Settings sections')">
         @for (section of sections; track section.path) {
           <a
             class="settings__link"
@@ -26,7 +27,7 @@ import { Icon } from '../../core/ui/icon';
             ariaCurrentWhenActive="page"
           >
             <fg-icon [icon]="section.icon" />
-            {{ section.label }}
+            {{ t(section.label) }}
           </a>
         }
       </nav>
@@ -38,12 +39,13 @@ import { Icon } from '../../core/ui/icon';
   styleUrl: './settings.page.scss',
 })
 export class SettingsPage {
+  protected readonly t = inject(I18n).t;
   protected readonly sections = [
-    { path: 'profile', label: 'Profile', icon: UserRound },
-    { path: 'appearance', label: 'Appearance', icon: Palette },
-    { path: 'accounts', label: 'Connected accounts', icon: Link2 },
-    { path: 'api-keys', label: 'API keys', icon: KeyRound },
-    { path: 'ai', label: 'AI assistant', icon: Sparkles },
-    { path: 'danger', label: 'Delete account', icon: TriangleAlert },
+    { path: 'profile', label: msg('Profile'), icon: UserRound },
+    { path: 'appearance', label: msg('Appearance'), icon: Palette },
+    { path: 'accounts', label: msg('Connected accounts'), icon: Link2 },
+    { path: 'api-keys', label: msg('API keys'), icon: KeyRound },
+    { path: 'ai', label: msg('AI assistant'), icon: Sparkles },
+    { path: 'danger', label: msg('Delete account'), icon: TriangleAlert },
   ];
 }

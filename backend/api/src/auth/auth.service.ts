@@ -1,9 +1,20 @@
-import { Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource, QueryFailedError } from 'typeorm';
-import { OAuthAccount, User, normalizeEmail } from '../database/entities';
+import type { PasswordSignUpDto } from '@freagram/shared';
+import { DataSource, type EntityManager, QueryFailedError } from 'typeorm';
+import {
+  OAuthAccount,
+  User,
+  normalizeEmail,
+  normalizeUsername,
+} from '../database/entities';
 import { claimInvitations } from '../sharing/claim-invitations';
 import { OAuthFlowError, type OAuthProfile } from './oauth.types';
+import { burnPasswordCheck, hashPassword, verifyPassword } from './passwords';
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -43,6 +54,104 @@ export class AuthService {
     }
   }
 
+  /**
+   * A new account with a username and a password. Its address is not
+   * verified: nothing shared with it is claimed until Google or GitHub
+   * vouches for it (see resolveUser and linkAccount).
+   */
+  async signUpWithPassword(body: PasswordSignUpDto): Promise<User> {
+    const email = normalizeEmail(body.email);
+    const username = normalizeUsername(body.username);
+    const passwordHash = await hashPassword(body.password);
+    const users = this.dataSource.getRepository(User);
+    const taken = await users.findOne({
+      where: [{ email }, { username }],
+    });
+    if (taken) throw this.taken(taken.email === email ? 'email' : 'username');
+    try {
+      return await users.save(
+        users.create({
+          email,
+          username,
+          name: body.name.trim().slice(0, 200),
+          passwordHash,
+          emailVerified: false,
+          avatarUrl: null,
+        }),
+      );
+    } catch (error) {
+      // Two sign-ups racing for the same name or address.
+      if (isUniqueViolation(error)) {
+        const again = await users.findOne({ where: { email } });
+        throw this.taken(again ? 'email' : 'username');
+      }
+      throw error;
+    }
+  }
+
+  /** The username or the address, and the password. Same answer for every miss. */
+  async signInWithPassword(
+    identifier: string,
+    password: string,
+  ): Promise<User> {
+    const key = identifier.trim().toLowerCase();
+    const user = await this.dataSource.getRepository(User).findOne({
+      where: key.includes('@') ? { email: key } : { username: key },
+    });
+    if (!user?.passwordHash) {
+      await burnPasswordCheck(password);
+      throw this.wrongCredentials();
+    }
+    if (!(await verifyPassword(password, user.passwordHash))) {
+      throw this.wrongCredentials();
+    }
+    return user;
+  }
+
+  private wrongCredentials(): UnauthorizedException {
+    return new UnauthorizedException({
+      code: 'invalid_credentials',
+      message: 'That username or email and password do not match.',
+    });
+  }
+
+  private taken(what: 'email' | 'username'): ConflictException {
+    return what === 'email'
+      ? new ConflictException({
+          code: 'email_taken',
+          message:
+            'There is already an account with this email. Sign in instead.',
+        })
+      : new ConflictException({
+          code: 'username_taken',
+          message: 'This username is taken. Try another one.',
+        });
+  }
+
+  /**
+   * A provider has just vouched for the address of an account that signed
+   * up with a password and never proved it. Whoever owns the address owns the
+   * account: the password, every session and every API key are cancelled, so
+   * that somebody who signed up under another person's address keeps nothing.
+   */
+  private async takeOver(manager: EntityManager, user: User): Promise<void> {
+    user.emailVerified = true;
+    if (user.passwordHash) {
+      user.passwordHash = null;
+      await manager.query(
+        `UPDATE refresh_tokens SET revoked_at = now()
+          WHERE user_id = $1 AND revoked_at IS NULL`,
+        [user.id],
+      );
+      await manager.query(
+        `UPDATE api_keys SET revoked_at = now()
+          WHERE user_id = $1 AND revoked_at IS NULL`,
+        [user.id],
+      );
+    }
+    await manager.getRepository(User).save(user);
+  }
+
   /** Connects an additional provider to an already signed-in user. */
   async linkAccount(userId: string, profile: OAuthProfile): Promise<void> {
     this.assertUsable(profile, 'link');
@@ -80,7 +189,22 @@ export class AuthService {
       throw error;
     }
     // assertUsable() has established that the provider verified this address.
-    await claimInvitations(this.dataSource.manager, userId, [profile.email]);
+    const user = await this.dataSource
+      .getRepository(User)
+      .findOne({ where: { id: userId } });
+    if (
+      user &&
+      !user.emailVerified &&
+      user.email === normalizeEmail(profile.email as string)
+    ) {
+      // Signed in with the password, so the same person: keep it.
+      user.emailVerified = true;
+      await this.dataSource.getRepository(User).save(user);
+    }
+    await claimInvitations(this.dataSource.manager, userId, [
+      profile.email,
+      user?.emailVerified ? user.email : null,
+    ]);
   }
 
   private assertUsable(profile: OAuthProfile, mode: 'login' | 'link'): void {
@@ -110,7 +234,7 @@ export class AuthService {
           await users.save(known.user);
         }
         await claimInvitations(manager, known.user.id, [
-          known.user.email,
+          known.user.emailVerified ? known.user.email : null,
           known.email,
         ]);
         return known.user;
@@ -128,9 +252,12 @@ export class AuthService {
             avatarUrl: profile.avatarUrl,
           }),
         );
-      } else if (!user.avatarUrl && profile.avatarUrl) {
-        user.avatarUrl = profile.avatarUrl;
-        await users.save(user);
+      } else {
+        if (!user.emailVerified) await this.takeOver(manager, user);
+        if (!user.avatarUrl && profile.avatarUrl) {
+          user.avatarUrl = profile.avatarUrl;
+          await users.save(user);
+        }
       }
 
       await accounts.insert({

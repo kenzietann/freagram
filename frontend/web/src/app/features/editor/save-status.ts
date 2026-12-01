@@ -7,6 +7,8 @@ import {
 import { Check, CircleAlert, CloudOff, Eye, Pencil } from 'lucide';
 import { Icon } from '../../core/ui/icon';
 import { EditorStore } from './editor.store';
+import { msg } from '../../core/i18n/i18n.service';
+import { I18n } from '../../core/i18n/i18n.service';
 
 /** "Saved", "Saving…", "Unsaved changes"… next to the diagram title. */
 @Component({
@@ -26,7 +28,7 @@ import { EditorStore } from './editor.store';
       } @else {
         <fg-icon [icon]="view.icon" [size]="14" />
       }
-      <span>{{ view.label }}</span>
+      <span>{{ t(view.label) }}</span>
       @if (view.action; as action) {
         <button
           type="button"
@@ -74,6 +76,7 @@ import { EditorStore } from './editor.store';
   `,
 })
 export class SaveStatus {
+  protected readonly t = inject(I18n).t;
   protected readonly store = inject(EditorStore);
 
   protected readonly status = computed(() => {
@@ -81,7 +84,7 @@ export class SaveStatus {
     if (live === 'connecting') {
       return {
         state: 'connecting',
-        label: 'Connecting…',
+        label: msg('Connecting…'),
         icon: Check,
         action: null,
       };
@@ -92,11 +95,16 @@ export class SaveStatus {
       return reconnecting
         ? {
             state: 'offline',
-            label: 'Offline — reconnecting…',
+            label: msg('Offline — reconnecting…'),
             icon: CloudOff,
             action: null,
           }
-        : { state: 'readonly', label: 'View only', icon: Eye, action: null };
+        : {
+            state: 'readonly',
+            label: msg('View only'),
+            icon: Eye,
+            action: null,
+          };
     }
     if (live === 'on') {
       switch (this.store.saveState()) {
@@ -104,22 +112,27 @@ export class SaveStatus {
           return reconnecting
             ? {
                 state: 'offline',
-                label: 'Offline — reconnecting…',
+                label: msg('Offline — reconnecting…'),
                 icon: CloudOff,
                 action: null,
               }
-            : { state: 'saved', label: 'Saved', icon: Check, action: null };
+            : {
+                state: 'saved',
+                label: msg('Saved'),
+                icon: Check,
+                action: null,
+              };
         case 'offline':
           return {
             state: 'offline',
-            label: 'Offline — not saved yet',
+            label: msg('Offline — not saved yet'),
             icon: CloudOff,
             action: null,
           };
         default:
           return {
             state: 'saving',
-            label: 'Saving…',
+            label: msg('Saving…'),
             icon: Check,
             action: null,
           };
@@ -127,37 +140,47 @@ export class SaveStatus {
     }
     switch (this.store.saveState()) {
       case 'saving':
-        return { state: 'saving', label: 'Saving…', icon: Check, action: null };
+        return {
+          state: 'saving',
+          label: msg('Saving…'),
+          icon: Check,
+          action: null,
+        };
       case 'unsaved':
         return {
           state: 'unsaved',
-          label: 'Unsaved changes',
+          label: msg('Unsaved changes'),
           icon: Pencil,
           action: null,
         };
       case 'offline':
         return {
           state: 'offline',
-          label: 'Offline — not saved',
+          label: msg('Offline — not saved'),
           icon: CloudOff,
           action: 'Retry',
         };
       case 'conflict':
         return {
           state: 'conflict',
-          label: 'Changed elsewhere',
+          label: msg('Changed elsewhere'),
           icon: CircleAlert,
           action: null,
         };
       case 'error':
         return {
           state: 'error',
-          label: 'Not saved',
+          label: msg('Not saved'),
           icon: CircleAlert,
           action: 'Retry',
         };
       default:
-        return { state: 'saved', label: 'Saved', icon: Check, action: null };
+        return {
+          state: 'saved',
+          label: msg('Saved'),
+          icon: Check,
+          action: null,
+        };
     }
   });
 }

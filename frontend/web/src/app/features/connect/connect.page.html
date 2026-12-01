@@ -3,74 +3,88 @@
 
 <div class="connect">
   <header class="intro">
-    <h1 class="intro__title">Connect an AI agent</h1>
+    <h1 class="intro__title">{{ t('Connect an AI agent') }}</h1>
     <p class="intro__lead">
-      Freagram has an <abbr title="Model Context Protocol">MCP</abbr> server. Any agent that speaks
-      MCP — Claude Code, Cursor, VS Code and many others — can list, read, create, edit, render and
-      share your diagrams: everything you can do here, as you.
+      @let lead =
+        i18n.parts(
+          'Freagram has an {*} server. Any agent that speaks MCP — Claude Code, Cursor, VS Code and many others — can list, read, create, edit, render and share your diagrams: everything you can do here, as you.'
+        );
+      {{ lead[0] }}<abbr [title]="t('Model Context Protocol')">MCP</abbr>{{ lead[1] }}
     </p>
   </header>
 
   <ol class="steps">
     <li class="fg-card step">
-      <h2 class="step__title"><span class="step__number" aria-hidden="true">1</span> The server</h2>
+      <h2 class="step__title">
+        <span class="step__number" aria-hidden="true">1</span> {{ t('The server') }}
+      </h2>
       <div class="copy-row">
         <code class="copy-row__value" id="mcp-url">{{ mcpUrl }}</code>
         <button
           type="button"
           class="fg-btn"
-          aria-label="Copy the server address"
+          [attr.aria-label]="t('Copy the server address')"
           (click)="copy('url', mcpUrl, 'Address copied')"
         >
           <fg-icon [icon]="copied() === 'url' ? icons.check : icons.copy" />
-          {{ copied() === 'url' ? 'Copied' : 'Copy' }}
+          {{ t(copied() === 'url' ? 'Copied' : 'Copy') }}
         </button>
       </div>
       <p class="hint">
-        Streamable HTTP. It takes an API key in the <code>Authorization</code> header, the same key
-        the REST API takes.
+        @let http =
+          i18n.parts(
+            'Streamable HTTP. It takes an API key in the {*} header, the same key the REST API takes.'
+          );
+        {{ http[0] }}<code>Authorization</code>{{ http[1] }}
       </p>
     </li>
 
     <li class="fg-card step">
       <h2 class="step__title">
-        <span class="step__number" aria-hidden="true">2</span> A key for the agent
+        <span class="step__number" aria-hidden="true">2</span> {{ t('A key for the agent') }}
       </h2>
       <p class="step__text">
-        The agent acts as you, limited to what its key allows. Give each agent its own key, so you
-        can revoke one without disturbing the others.
+        {{
+          t(
+            'The agent acts as you, limited to what its key allows. Give each agent its own key, so you can revoke one without disturbing the others.'
+          )
+        }}
       </p>
 
       @if (created) {
         <div class="created" role="status">
           <p class="created__title">
-            <fg-icon [icon]="icons.key" /> “{{ created.name }}” is filled in below
+            <fg-icon [icon]="icons.key" />
+            {{ t('“{name}” is filled in below', { name: created.name }) }}
           </p>
           <p class="created__warning">
             <fg-icon [icon]="icons.warning" />
-            Copy what you need now. Freagram does not store the key and cannot show it again once
-            you leave this page.
+            {{
+              t(
+                'Copy what you need now. Freagram does not store the key and cannot show it again once you leave this page.'
+              )
+            }}
           </p>
           <div class="copy-row">
             <code class="copy-row__value">{{ created.key }}</code>
             <button
               type="button"
               class="fg-btn"
-              aria-label="Copy the key"
+              [attr.aria-label]="t('Copy the key')"
               (click)="copy('key', created.key, 'Key copied')"
             >
               <fg-icon [icon]="copied() === 'key' ? icons.check : icons.copy" />
-              {{ copied() === 'key' ? 'Copied' : 'Copy' }}
+              {{ t(copied() === 'key' ? 'Copied' : 'Copy') }}
             </button>
           </div>
           <button type="button" class="link" (click)="forgetKey()">
-            Take the key off this page
+            {{ t('Take the key off this page') }}
           </button>
         </div>
       } @else {
         <form class="new-key" novalidate (submit)="createKey($event)">
           <div class="fg-field new-key__name">
-            <label class="fg-field__label" for="connect-key-name">Name</label>
+            <label class="fg-field__label" for="connect-key-name">{{ t('Name') }}</label>
             <input
               #nameInput
               id="connect-key-name"
@@ -83,7 +97,7 @@
             />
           </div>
           <div class="fg-field">
-            <label class="fg-field__label" for="connect-key-access">The agent may</label>
+            <label class="fg-field__label" for="connect-key-access">{{ t('The agent may') }}</label>
             <select
               #accessSelect
               id="connect-key-access"
@@ -91,33 +105,36 @@
               (change)="setAccess(accessSelect.value)"
             >
               <option value="read-write" [selected]="access() === 'read-write'">
-                Read and change diagrams
+                {{ t('Read and change diagrams') }}
               </option>
-              <option value="read" [selected]="access() === 'read'">Only read diagrams</option>
+              <option value="read" [selected]="access() === 'read'">
+                {{ t('Only read diagrams') }}
+              </option>
             </select>
           </div>
           <button type="submit" class="fg-btn fg-btn--primary" [disabled]="creating()">
             @if (creating()) {
               <span class="fg-spinner" aria-hidden="true"></span>
             }
-            Create key
+            {{ t('Create key') }}
           </button>
         </form>
-        <p class="fg-field__error" role="alert">{{ createError() }}</p>
+        <p class="fg-field__error" role="alert">{{ t(createError()) }}</p>
         <p class="hint">
-          Already have a key? Put it where the snippets below say <code>{{ placeholder }}</code
-          >.
-          <a class="link" routerLink="/settings/api-keys">Manage your keys</a>
+          @let have = i18n.parts('Already have a key? Put it where the snippets below say {*}.');
+          {{ have[0] }}<code>{{ placeholder }}</code
+          >{{ have[1] }}
+          <a class="link" routerLink="/settings/api-keys">{{ t('Manage your keys') }}</a>
         </p>
       }
     </li>
 
     <li class="fg-card step">
       <h2 class="step__title">
-        <span class="step__number" aria-hidden="true">3</span> Add Freagram to your agent
+        <span class="step__number" aria-hidden="true">3</span> {{ t('Add Freagram to your agent') }}
       </h2>
 
-      <div class="tabs" role="tablist" aria-label="Agent">
+      <div class="tabs" role="tablist" [attr.aria-label]="t('Agent')">
         @for (option of setups(); track option.id) {
           <button
             type="button"
@@ -130,7 +147,7 @@
             (click)="selected.set(option.id)"
             (keydown)="onTabKey($event)"
           >
-            {{ option.label }}
+            {{ t(option.label) }}
           </button>
         }
       </div>
@@ -142,79 +159,92 @@
         [id]="'panel-' + current.id"
         [attr.aria-labelledby]="'tab-' + current.id"
       >
-        <p class="step__text">{{ current.intro }}</p>
+        <p class="step__text">{{ t(current.intro) }}</p>
         <div class="snippet">
           <div class="snippet__bar">
             <span class="snippet__label">
-              {{ current.file ?? (current.language === 'bash' ? 'Terminal' : 'JSON') }}
+              {{ current.file ?? (current.language === 'bash' ? t('Terminal') : 'JSON') }}
             </span>
             <button
               type="button"
               class="fg-btn fg-btn--ghost"
-              [attr.aria-label]="'Copy the setup for ' + current.label"
+              [attr.aria-label]="t('Copy the setup for {client}', { client: current.label })"
               (click)="copy('snippet-' + current.id, current.snippet, 'Copied')"
             >
               <fg-icon [icon]="copied() === 'snippet-' + current.id ? icons.check : icons.copy" />
-              {{ copied() === 'snippet-' + current.id ? 'Copied' : 'Copy' }}
+              {{ t(copied() === 'snippet-' + current.id ? 'Copied' : 'Copy') }}
             </button>
           </div>
           <pre class="snippet__code" tabindex="0"><code>{{ current.snippet }}</code></pre>
         </div>
-        <p class="hint">{{ current.note }}</p>
+        <p class="hint">{{ t(current.note) }}</p>
         @if (!created && current.snippet.includes(placeholder)) {
           <p class="hint">
-            Replace <code>{{ placeholder }}</code> with a key — or create one in step 2 and it is
-            filled in for you.
+            @let replace =
+              i18n.parts(
+                'Replace {*} with a key — or create one in step 2 and it is filled in for you.'
+              );
+            {{ replace[0] }}<code>{{ placeholder }}</code
+            >{{ replace[1] }}
           </p>
         }
       </div>
     </li>
 
     <li class="fg-card step">
-      <h2 class="step__title"><span class="step__number" aria-hidden="true">4</span> Try it</h2>
-      <p class="step__text">Ask your agent something like:</p>
+      <h2 class="step__title">
+        <span class="step__number" aria-hidden="true">4</span> {{ t('Try it') }}
+      </h2>
+      <p class="step__text">{{ t('Ask your agent something like:') }}</p>
       <ul class="examples">
         @for (example of examples; track example) {
-          <li>{{ example }}</li>
+          <li>{{ t(example) }}</li>
         }
       </ul>
       <p class="hint">
-        What the agent creates and changes appears among your diagrams, and each change is in the
-        diagram's history under the name of its key.
+        {{
+          t(
+            "What the agent creates and changes appears among your diagrams, and each change is in the diagram's history under the name of its key."
+          )
+        }}
       </p>
     </li>
   </ol>
 
   <section class="tools" aria-labelledby="tools-title">
-    <h2 class="tools__title" id="tools-title">What the agent can do</h2>
+    <h2 class="tools__title" id="tools-title">{{ t('What the agent can do') }}</h2>
     <div class="tools__groups">
       <div>
-        <h3 class="tools__group">Read <span class="fg-badge">diagrams:read</span></h3>
+        <h3 class="tools__group">{{ t('Read') }} <span class="fg-badge">diagrams:read</span></h3>
         <ul class="tool-list">
           @for (tool of readTools; track tool.name) {
             <li>
               <code>{{ tool.name }}</code>
-              <span>{{ tool.summary }}</span>
+              <span>{{ t(tool.summary) }}</span>
             </li>
           }
         </ul>
       </div>
       <div>
-        <h3 class="tools__group">Change <span class="fg-badge">diagrams:write</span></h3>
+        <h3 class="tools__group">{{ t('Change') }} <span class="fg-badge">diagrams:write</span></h3>
         <ul class="tool-list">
           @for (tool of writeTools; track tool.name) {
             <li>
               <code>{{ tool.name }}</code>
-              <span>{{ tool.summary }}</span>
+              <span>{{ t(tool.summary) }}</span>
             </li>
           }
         </ul>
       </div>
     </div>
     <p class="hint">
-      Diagrams are also available as MCP resources (<code>{{ resourceTemplate }}</code
-      >), for clients that attach resources to a conversation. The same things are possible without
-      MCP through the <a class="link" href="/api/docs" target="_blank" rel="noopener">REST API</a>.
+      @let resources =
+        i18n.parts(
+          'Diagrams are also available as MCP resources ({*}), for clients that attach resources to a conversation. The same things are possible without MCP through the REST API.'
+        );
+      {{ resources[0] }}<code>{{ resourceTemplate }}</code
+      >{{ resources[1] }}
+      <a class="link" href="/api/docs" target="_blank" rel="noopener">{{ t('API reference') }}</a>
     </p>
   </section>
 </div>

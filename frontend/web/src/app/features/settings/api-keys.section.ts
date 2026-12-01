@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -26,6 +25,8 @@ import { ConfirmService } from '../../core/ui/confirm-dialog';
 import { Icon } from '../../core/ui/icon';
 import { TimeAgoPipe } from '../../core/ui/time-ago.pipe';
 import { ToastService } from '../../core/ui/toast';
+import { I18n, msg } from '../../core/i18n/i18n.service';
+import { LocalDatePipe } from '../../core/i18n/local-date.pipe';
 
 const COPIED_FEEDBACK_MS = 2000;
 
@@ -35,19 +36,22 @@ const COPIED_FEEDBACK_MS = 2000;
  */
 @Component({
   selector: 'fg-api-keys-section',
-  imports: [Icon, DatePipe, TimeAgoPipe, RouterLink],
+  imports: [Icon, LocalDatePipe, TimeAgoPipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="section__header">
-      <h2 class="section__title">API keys</h2>
+      <h2 class="section__title">{{ t('API keys') }}</h2>
       <p class="section__lead">
-        Keys let AI agents and scripts work with your diagrams through the REST
-        API and the MCP server, as you. Give each agent its own key, so you can
-        revoke one without disturbing the others.
-        <a class="link" routerLink="/connect">Connect an AI agent</a> ·
-        <a class="link" href="/api/docs" target="_blank" rel="noopener"
-          >API reference</a
-        >
+        {{
+          t(
+            'Keys let AI agents and scripts work with your diagrams through the REST API and the MCP server, as you. Give each agent its own key, so you can revoke one without disturbing the others.'
+          )
+        }}
+        <a class="link" routerLink="/connect">{{ t('Connect an AI agent') }}</a>
+        ·
+        <a class="link" href="/api/docs" target="_blank" rel="noopener">{{
+          t('API reference')
+        }}</a>
       </p>
     </header>
 
@@ -58,12 +62,16 @@ const COPIED_FEEDBACK_MS = 2000;
         role="status"
       >
         <h3 class="created__title" id="created-key-title">
-          <fg-icon [icon]="icons.key" /> Your new key “{{ key.name }}”
+          <fg-icon [icon]="icons.key" />
+          {{ t('Your new key “{name}”', { name: key.name }) }}
         </h3>
         <p class="created__warning">
           <fg-icon [icon]="icons.warning" />
-          Copy it now. This is the only time it is shown — Freagram does not
-          store the key and cannot show it again.
+          {{
+            t(
+              'Copy it now. This is the only time it is shown — Freagram does not store the key and cannot show it again.'
+            )
+          }}
         </p>
         <div class="created__row">
           <input
@@ -71,7 +79,7 @@ const COPIED_FEEDBACK_MS = 2000;
             class="fg-input created__key"
             type="text"
             readonly
-            aria-label="Your new API key"
+            [attr.aria-label]="t('Your new API key')"
             [value]="key.key"
             (focus)="keyField.select()"
           />
@@ -81,41 +89,46 @@ const COPIED_FEEDBACK_MS = 2000;
             (click)="copy(key)"
           >
             <fg-icon [icon]="copied() ? icons.check : icons.copy" />
-            {{ copied() ? 'Copied' : 'Copy' }}
+            {{ t(copied() ? 'Copied' : 'Copy') }}
           </button>
         </div>
         <div class="section__actions">
           <button type="button" class="fg-btn" (click)="dismissCreated()">
-            I have stored it
+            {{ t('I have stored it') }}
           </button>
         </div>
       </section>
     }
 
     <form class="fg-card section__card" novalidate (submit)="create($event)">
-      <h3 class="card__title">Create a key</h3>
+      <h3 class="card__title">{{ t('Create a key') }}</h3>
       <div class="fg-field">
-        <label class="fg-field__label" for="api-key-name">Name</label>
+        <label class="fg-field__label" for="api-key-name">{{
+          t('Name')
+        }}</label>
         <input
           #nameInput
           id="api-key-name"
           class="fg-input"
           type="text"
           autocomplete="off"
-          placeholder="e.g. Claude Code on my laptop"
+          [placeholder]="t('e.g. Claude Code on my laptop')"
           aria-describedby="api-key-name-hint"
           [maxLength]="maxNameLength"
           [value]="name()"
           (input)="name.set(nameInput.value); createError.set(null)"
         />
         <span class="fg-field__hint" id="api-key-name-hint">
-          What will use this key. Changes it makes show up in version history as
-          “name (API)”.
+          {{
+            t(
+              'What will use this key. Changes it makes show up in version history as “name (API)”.'
+            )
+          }}
         </span>
       </div>
 
       <fieldset class="scopes">
-        <legend class="fg-field__label">What the key may do</legend>
+        <legend class="fg-field__label">{{ t('What the key may do') }}</legend>
         @for (scope of scopes; track scope) {
           <label class="scope">
             <input
@@ -125,15 +138,15 @@ const COPIED_FEEDBACK_MS = 2000;
               (change)="toggle(scope, box.checked)"
             />
             <span>
-              <strong>{{ labels[scope] }}</strong>
+              <strong>{{ t(labels[scope]) }}</strong>
               <code class="scope__id">{{ scope }}</code>
-              <span class="scope__hint">{{ hints[scope] }}</span>
+              <span class="scope__hint">{{ t(hints[scope]) }}</span>
             </span>
           </label>
         }
       </fieldset>
 
-      <p class="fg-field__error" role="alert">{{ createError() }}</p>
+      <p class="fg-field__error" role="alert">{{ t(createError()) }}</p>
       <div class="section__actions">
         <button
           type="submit"
@@ -143,26 +156,30 @@ const COPIED_FEEDBACK_MS = 2000;
           @if (creating()) {
             <span class="fg-spinner" aria-hidden="true"></span>
           }
-          Create key
+          {{ t('Create key') }}
         </button>
       </div>
     </form>
 
     <section aria-labelledby="api-keys-list-title">
-      <h3 class="card__title list-title" id="api-keys-list-title">Your keys</h3>
+      <h3 class="card__title list-title" id="api-keys-list-title">
+        {{ t('Your keys') }}
+      </h3>
       @switch (status()) {
         @case ('loading') {
           <div class="fg-card state" role="status">
             <span class="fg-spinner" aria-hidden="true"></span>
-            <span class="fg-visually-hidden">Loading your API keys</span>
+            <span class="fg-visually-hidden">{{
+              t('Loading your API keys')
+            }}</span>
           </div>
         }
         @case ('error') {
           <div class="fg-notice fg-notice--danger" role="alert">
             <span>
-              Could not load your API keys.
+              {{ t('Could not load your API keys.') }}
               <button type="button" class="link" (click)="load()">
-                Try again
+                {{ t('Try again') }}
               </button>
             </span>
           </div>
@@ -170,8 +187,11 @@ const COPIED_FEEDBACK_MS = 2000;
         @default {
           @if (keys().length === 0) {
             <p class="fg-card state">
-              No keys yet. Without a key, nothing but you in this browser can
-              reach your diagrams.
+              {{
+                t(
+                  'No keys yet. Without a key, nothing but you in this browser can reach your diagrams.'
+                )
+              }}
             </p>
           } @else {
             <ul class="fg-card keys" role="list">
@@ -181,27 +201,37 @@ const COPIED_FEEDBACK_MS = 2000;
                     <span class="key__name">{{ key.name }}</span>
                     <span class="key__meta">
                       <code>{{ key.prefix }}_…</code>
-                      · created {{ key.createdAt | date: 'mediumDate' }} ·
+                      ·
+                      {{
+                        t('created {when}', { when: key.createdAt | localDate })
+                      }}
+                      ·
                       @if (key.lastUsedAt) {
-                        last used {{ key.lastUsedAt | timeAgo }}
+                        {{
+                          t('last used {when}', {
+                            when: key.lastUsedAt | timeAgo,
+                          })
+                        }}
                       } @else {
-                        never used
+                        {{ t('never used') }}
                       }
                     </span>
                     <span class="key__scopes">
                       @for (scope of key.scopes; track scope) {
-                        <span class="fg-badge">{{ labels[scope] }}</span>
+                        <span class="fg-badge">{{ t(labels[scope]) }}</span>
                       }
                     </span>
                   </div>
                   <button
                     type="button"
                     class="fg-btn fg-btn--danger-ghost"
-                    [attr.aria-label]="'Revoke the key ' + key.name"
+                    [attr.aria-label]="
+                      t('Revoke the key {name}', { name: key.name })
+                    "
                     [disabled]="revoking() === key.id"
                     (click)="revoke(key)"
                   >
-                    Revoke
+                    {{ t('Revoke') }}
                   </button>
                 </li>
               }
@@ -384,6 +414,7 @@ const COPIED_FEEDBACK_MS = 2000;
   `,
 })
 export class ApiKeysSection {
+  protected readonly t = inject(I18n).t;
   private readonly api = inject(ApiKeysApi);
   private readonly toasts = inject(ToastService);
   private readonly confirm = inject(ConfirmService);
@@ -461,7 +492,7 @@ export class ApiKeysSection {
     const name = this.name().trim();
     if (!name) {
       this.createError.set(
-        'Give the key a name, so you can recognise it later.',
+        msg('Give the key a name, so you can recognise it later.'),
       );
       this.nameInput()?.nativeElement.focus();
       return;
@@ -482,7 +513,9 @@ export class ApiKeysSection {
       this.keys.update((keys) => [listed, ...keys]);
       this.name.set('');
     } catch (error) {
-      this.createError.set(apiErrorMessage(error, 'Could not create the key.'));
+      this.createError.set(
+        apiErrorMessage(error, msg('Could not create the key.')),
+      );
     } finally {
       this.creating.set(false);
     }
@@ -492,10 +525,12 @@ export class ApiKeysSection {
     try {
       await navigator.clipboard.writeText(key.key);
       this.copied.set(true);
-      this.toasts.success('Key copied');
+      this.toasts.success(msg('Key copied'));
       setTimeout(() => this.copied.set(false), COPIED_FEEDBACK_MS);
     } catch {
-      this.toasts.error('Could not copy. Select the key and copy it by hand.');
+      this.toasts.error(
+        msg('Could not copy. Select the key and copy it by hand.'),
+      );
     }
   }
 
@@ -506,10 +541,11 @@ export class ApiKeysSection {
 
   protected async revoke(key: ApiKeyDto): Promise<void> {
     const confirmed = await this.confirm.confirm({
-      title: `Revoke “${key.name}”?`,
-      message:
+      title: this.t('Revoke “{name}”?', { name: key.name }),
+      message: msg(
         'Whatever uses this key stops working immediately. This cannot be undone — you would have to create a new key and set it up again.',
-      confirmLabel: 'Revoke key',
+      ),
+      confirmLabel: msg('Revoke key'),
       danger: true,
     });
     if (!confirmed) return;
@@ -518,10 +554,12 @@ export class ApiKeysSection {
       await this.api.revoke(key.id);
       this.keys.update((keys) => keys.filter((item) => item.id !== key.id));
       if (this.created()?.id === key.id) this.created.set(null);
-      this.toasts.success(`“${key.name}” revoked`);
+      this.toasts.success(this.t('“{name}” revoked', { name: key.name }));
       this.nameInput()?.nativeElement.focus();
     } catch (error) {
-      this.toasts.error(apiErrorMessage(error, 'Could not revoke the key.'));
+      this.toasts.error(
+        apiErrorMessage(error, msg('Could not revoke the key.')),
+      );
     } finally {
       this.revoking.set(null);
     }

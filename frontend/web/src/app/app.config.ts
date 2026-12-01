@@ -12,6 +12,7 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import {
+  TitleStrategy,
   provideRouter,
   withComponentInputBinding,
   withInMemoryScrolling,
@@ -21,6 +22,8 @@ import { CSRF_COOKIE_NAME, CSRF_HEADER_NAME } from '@freagram/shared';
 import { appRoutes } from './app.routes';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { AuthService } from './core/auth/auth.service';
+import { I18n } from './core/i18n/i18n.service';
+import { TranslatedTitleStrategy } from './core/i18n/title-strategy';
 import { ThemeService } from './core/theme/theme.service';
 
 export const appConfig: ApplicationConfig = {
@@ -34,6 +37,7 @@ export const appConfig: ApplicationConfig = {
       // styles/_base.scss). Not on the first load: there is nothing to leave.
       withViewTransitions({ skipInitialTransition: true }),
     ),
+    { provide: TitleStrategy, useExisting: TranslatedTitleStrategy },
     provideHttpClient(
       withFetch(),
       // The API's double-submit CSRF token: read from the cookie, echoed in
@@ -48,10 +52,11 @@ export const appConfig: ApplicationConfig = {
     // layer: anything in the top layer covers the whole page, including the
     // notifications (toasts) that confirm what a dialog just did.
     { provide: OVERLAY_DEFAULT_CONFIG, useValue: { usePopover: false } },
-    // Know who is signed in before the first route guard runs.
+    // Know who is signed in before the first route guard runs, and have the
+    // words of the chosen language before the first page is drawn.
     provideAppInitializer(() => {
       inject(ThemeService);
-      return inject(AuthService).load();
+      return Promise.all([inject(AuthService).load(), inject(I18n).load()]);
     }),
   ],
 };

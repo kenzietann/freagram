@@ -127,7 +127,10 @@ test.describe('signing in', () => {
       .getByRole('button', { name: `Account menu for ${ada.name}` })
       .click();
     await page.getByRole('menuitem', { name: 'Sign out' }).click();
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(page).toHaveURL(/\/$/);
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Write a diagram/ }),
+    ).toBeVisible();
 
     await signIn(page, { ...ada, sub: `${ada.sub}-github` }, 'github');
     await page.goto('/settings/accounts');
@@ -151,7 +154,10 @@ test.describe('signed in', () => {
       .getByRole('button', { name: `Account menu for ${ada.name}` })
       .click();
     await page.getByRole('menuitem', { name: 'Sign out' }).click();
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(page).toHaveURL(/\/$/);
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Write a diagram/ }),
+    ).toBeVisible();
 
     await page.goto('/settings');
     await expect(page).toHaveURL(/\/login/);

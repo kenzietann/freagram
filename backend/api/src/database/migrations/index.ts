@@ -5,6 +5,7 @@ import { CreateDiagramVersions1796256000000 } from './1796256000000-CreateDiagra
 import { CreateSharing1796342400000 } from './1796342400000-CreateSharing';
 import { CreateApiKeys1796428800000 } from './1796428800000-CreateApiKeys';
 import { CreateDiagramCollabStates1796515200000 } from './1796515200000-CreateDiagramCollabStates';
+import { AddPasswordSignIn1796601600000 } from './1796601600000-AddPasswordSignIn';
 
 /**
  * Ordered list of every migration. Add new migrations to the end.
@@ -18,4 +19,5 @@ export const MIGRATIONS = [
   CreateSharing1796342400000,
   CreateApiKeys1796428800000,
   CreateDiagramCollabStates1796515200000,
+  AddPasswordSignIn1796601600000,
 ] as const;

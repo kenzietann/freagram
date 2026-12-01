@@ -34,8 +34,30 @@ export interface UserDto {
   id: string;
   email: string;
   name: string;
+  /** Set for people who signed up with a password. */
+  username: string | null;
+  /** Whether they can sign in with a password. */
+  hasPassword: boolean;
   avatarUrl: string | null;
   createdAt: string;
+}
+
+/** Lower-case letters, digits, `_` and `-`; 3 to 30 of them. */
+export const USERNAME_PATTERN = /^[a-z0-9_-]{3,30}$/;
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_LENGTH = 128;
+
+export interface PasswordSignUpDto {
+  name: string;
+  username: string;
+  email: string;
+  password: string;
+}
+
+export interface PasswordSignInDto {
+  /** The username or the email address. */
+  identifier: string;
+  password: string;
 }
 
 export interface ConnectedAccountDto {

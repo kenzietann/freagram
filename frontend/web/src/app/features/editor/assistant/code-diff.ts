@@ -6,6 +6,7 @@ import {
   input,
   signal,
   viewChild,
+  inject,
 } from '@angular/core';
 import {
   type DiffLine,
@@ -13,6 +14,7 @@ import {
   diffStats,
   foldUnchanged,
 } from '@freagram/shared';
+import { I18n } from '../../../core/i18n/i18n.service';
 
 /** One row of the comparison as it is shown. */
 type Row =
@@ -42,7 +44,7 @@ const idOf = (line: DiffLine) => `${line.before ?? ''}:${line.after ?? ''}`;
       [attr.aria-label]="label()"
     >
       @if (rows().length === 0) {
-        <p class="empty">Both are empty.</p>
+        <p class="empty">{{ t('Both are empty.') }}</p>
       }
       <ol class="rows">
         @for (row of rows(); track row.id) {
@@ -59,7 +61,7 @@ const idOf = (line: DiffLine) => `${line.before ?? ''}:${line.after ?? ''}`;
               }}</span>
               @if (row.line.type !== 'same') {
                 <span class="fg-visually-hidden"
-                  >{{ row.line.type === 'added' ? 'Added' : 'Removed' }}:
+                  >{{ t(row.line.type === 'added' ? 'Added' : 'Removed') }}:
                 </span>
               }
               <code class="text">{{ row.line.text || ' ' }}</code>
@@ -71,7 +73,7 @@ const idOf = (line: DiffLine) => `${line.before ?? ''}:${line.after ?? ''}`;
                 class="fold__button"
                 (click)="unfold(row.id)"
               >
-                Show {{ row.lines.length }} unchanged lines
+                {{ t('Show {n} unchanged lines', { n: row.lines.length }) }}
               </button>
             </li>
           }
@@ -187,6 +189,7 @@ const idOf = (line: DiffLine) => `${line.before ?? ''}:${line.after ?? ''}`;
   `,
 })
 export class CodeDiff {
+  protected readonly t = inject(I18n).t;
   /** The source as it is, and as it would become. */
   readonly before = input.required<string>();
   readonly after = input.required<string>();
@@ -224,9 +227,10 @@ export class CodeDiff {
 
   protected readonly label = computed(() => {
     const { added, removed } = this.stats();
-    const count = (n: number, what: string) =>
-      `${n} ${what}${n === 1 ? '' : 's'}`;
-    return `Changes to the code: ${count(added, 'line')} added, ${count(removed, 'line')} removed`;
+    return this.t('Changes to the code: {added} added, {removed} removed', {
+      added: this.t(added === 1 ? '{n} line' : '{n} lines', { n: added }),
+      removed: this.t(removed === 1 ? '{n} line' : '{n} lines', { n: removed }),
+    });
   });
 
   protected unfold(id: string): void {

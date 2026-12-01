@@ -519,11 +519,15 @@ export class SharingService {
   /**
    * The account an address belongs to: the one that signed up with it, or
    * else the single account that has a sign-in provider with that address.
-   * (Every stored address was verified by a provider.)
+   * Only addresses a provider has verified count: anybody can sign up with a
+   * password under somebody else's address, and must not receive what is
+   * shared with it (it stays an invitation instead).
    */
   private async findUserByEmail(email: string): Promise<User | null> {
     const users = this.dataSource.getRepository(User);
-    const primary = await users.findOne({ where: { email } });
+    const primary = await users.findOne({
+      where: { email, emailVerified: true },
+    });
     if (primary) return primary;
     const linked: Array<{ user_id: string }> = await this.dataSource.query(
       `SELECT DISTINCT user_id FROM oauth_accounts WHERE email = $1 LIMIT 2`,

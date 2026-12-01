@@ -10,6 +10,7 @@ import {
   readReply,
   userMessage,
 } from './assistant';
+import { msg } from '../i18n/i18n.service';
 
 /** The one place the key is ever sent to. (The page's CSP allows no other.) */
 export const ANTHROPIC_API = 'https://api.anthropic.com';
@@ -43,13 +44,17 @@ function explain(error: unknown, model: string): AssistantError {
   if (error instanceof Anthropic.AuthenticationError) {
     return new AssistantError(
       'key',
-      'Anthropic did not accept this API key. Check that it is complete and still active.',
+      msg(
+        'Anthropic did not accept this API key. Check that it is complete and still active.',
+      ),
     );
   }
   if (error instanceof Anthropic.PaymentRequiredError) {
     return new AssistantError(
       'billing',
-      'Anthropic reports a billing problem for this key. Check the plan and the credit of its account.',
+      msg(
+        'Anthropic reports a billing problem for this key. Check the plan and the credit of its account.',
+      ),
     );
   }
   if (error instanceof Anthropic.PermissionDeniedError) {
@@ -69,32 +74,36 @@ function explain(error: unknown, model: string): AssistantError {
   if (error instanceof Anthropic.ContentTooLargeError) {
     return new AssistantError(
       'too-large',
-      'This diagram is too large to send to the assistant.',
+      msg('This diagram is too large to send to the assistant.'),
     );
   }
   if (error instanceof Anthropic.RateLimitError) {
     return new AssistantError(
       'busy',
-      'Anthropic is turning requests for this key away for now (a rate or spending limit). Try again later.',
+      msg(
+        'Anthropic is turning requests for this key away for now (a rate or spending limit). Try again later.',
+      ),
     );
   }
   if (error instanceof Anthropic.InternalServerError) {
     // (Includes "overloaded".)
     return new AssistantError(
       'busy',
-      'Anthropic is having trouble at the moment. Try again shortly.',
+      msg('Anthropic is having trouble at the moment. Try again shortly.'),
     );
   }
   if (error instanceof Anthropic.APIConnectionTimeoutError) {
     return new AssistantError(
       'network',
-      'Anthropic took too long to answer. Try again.',
+      msg('Anthropic took too long to answer. Try again.'),
     );
   }
   if (error instanceof Anthropic.APIConnectionError) {
     return new AssistantError(
       'network',
-      'Could not reach Anthropic. Check your connection; a browser extension or a company network may be blocking api.anthropic.com.',
+      msg(
+        'Could not reach Anthropic. Check your connection; a browser extension or a company network may be blocking api.anthropic.com.',
+      ),
     );
   }
   if (error instanceof Anthropic.APIError) {
@@ -108,7 +117,7 @@ function explain(error: unknown, model: string): AssistantError {
   }
   return new AssistantError(
     'other',
-    'The assistant failed unexpectedly. Try again.',
+    msg('The assistant failed unexpectedly. Try again.'),
   );
 }
 
@@ -177,7 +186,7 @@ export class AnthropicAssistant extends DiagramAssistant {
     if (message.stop_reason === 'model_context_window_exceeded') {
       throw new AssistantError(
         'too-large',
-        'This diagram is too large for the model to work on.',
+        msg('This diagram is too large for the model to work on.'),
       );
     }
 
@@ -189,7 +198,9 @@ export class AnthropicAssistant extends DiagramAssistant {
     if (read.kind === 'cut-off' || (ranOut && read.kind !== 'diagram')) {
       throw new AssistantError(
         'cut-off',
-        'The answer was cut off: this diagram is too long for the assistant to write out in one go.',
+        msg(
+          'The answer was cut off: this diagram is too long for the assistant to write out in one go.',
+        ),
       );
     }
     if (read.kind === 'message' && read.text === '') {

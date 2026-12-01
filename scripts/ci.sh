@@ -29,6 +29,9 @@ npm run --silent format:check
 step "Content Security Policy consistency"
 node scripts/check-csp.mjs
 
+echo "--- every language has every text"
+node scripts/check-i18n.mjs
+
 step "Lint"
 npx nx run-many -t lint
 

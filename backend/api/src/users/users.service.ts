@@ -18,6 +18,8 @@ export function toUserDto(user: User): UserDto {
     id: user.id,
     email: user.email,
     name: user.name,
+    username: user.username,
+    hasPassword: user.passwordHash != null,
     avatarUrl: user.avatarUrl,
     createdAt: user.createdAt.toISOString(),
   };
@@ -62,8 +64,8 @@ export class UsersService {
   }
 
   /**
-   * Disconnects a sign-in provider. The last remaining provider cannot be
-   * removed: there are no passwords, so it is the only way back in.
+   * Disconnects a sign-in provider. The last way in cannot be removed: a
+   * provider stays connected unless the person has a password.
    */
   async disconnectAccount(
     userId: string,
@@ -84,7 +86,10 @@ export class UsersService {
           message: `No ${provider} account is connected`,
         });
       }
-      if (all.length <= 1) {
+      const user = await manager
+        .getRepository(User)
+        .findOne({ where: { id: userId } });
+      if (all.length <= 1 && !user?.passwordHash) {
         throw new ConflictException({
           code: 'last_sign_in_method',
           message:

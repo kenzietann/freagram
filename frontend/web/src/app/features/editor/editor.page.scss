@@ -365,26 +365,6 @@
 }
 
 // The app is dark, the diagram is light: an offer to make the diagram dark too.
-.theme-offer {
-  position: absolute;
-  // (Under the row of tools at the top of the canvas.)
-  top: calc(var(--fg-space-3) * 2 + var(--fg-control-height) + 4px);
-  left: var(--fg-space-3);
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: var(--fg-space-2);
-  max-width: calc(100% - var(--fg-space-6));
-  padding: var(--fg-space-1) var(--fg-space-1) var(--fg-space-1)
-    var(--fg-space-3);
-  border: var(--fg-rule-width) solid var(--fg-rule);
-  background: var(--fg-overlay);
-  box-shadow: var(--fg-shadow-raised);
-  color: var(--fg-text);
-  font-size: var(--fg-text-sm);
-  animation: fg-sheet-in var(--fg-duration-enter) var(--fg-ease) both;
-}
-
 // --- Loading / missing ----------------------------------------------------------
 .state {
   display: grid;

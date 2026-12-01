@@ -102,11 +102,12 @@ describe('LoginPage', () => {
     );
   });
 
-  it('explains how to enable sign-in when nothing is configured', async () => {
+  it('still offers a password when no provider is configured', async () => {
     const { fixture, backend } = await render();
     const element = await respond(fixture, backend, []);
     expect(element.querySelector('a.provider')).toBeNull();
-    expect(element.textContent).toContain('GOOGLE_CLIENT_ID');
+    expect(element.querySelector('input[name="identifier"]')).not.toBeNull();
+    expect(element.querySelector('input[type="password"]')).not.toBeNull();
   });
 
   it('offers a retry when the API cannot be reached', async () => {

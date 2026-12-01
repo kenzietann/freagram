@@ -17,6 +17,7 @@ import {
 import type { DiagramIndex, LocatedElement } from '@freagram/diagram-render';
 import { DiagramCanvas } from '../diagram-canvas';
 import { VisualEditor } from './visual-editor';
+import { I18n } from '../../../core/i18n/i18n.service';
 
 /** A rectangle in the diagram's own pixels (before zooming). */
 interface Box {
@@ -120,7 +121,7 @@ const isLine = (element: Element) =>
           class="handle"
           data-canvas-ui
           aria-hidden="true"
-          title="Drag to connect"
+          [title]="t('Drag to connect')"
           [style.left.px]="handle.x"
           [style.top.px]="handle.y"
           (pointerdown)="startDrag($event)"
@@ -137,7 +138,7 @@ const isLine = (element: Element) =>
           data-canvas-ui
           spellcheck="false"
           autocomplete="off"
-          [attr.aria-label]="'Text of ' + field.name"
+          [attr.aria-label]="t('Text of {name}', { name: field.name })"
           [style.left.px]="field.x"
           [style.top.px]="field.y"
           [rows]="rows()"
@@ -280,6 +281,7 @@ const isLine = (element: Element) =>
   `,
 })
 export class VisualLayer {
+  protected readonly t = inject(I18n).t;
   protected readonly visual = inject(VisualEditor);
   private readonly canvas = inject(DiagramCanvas);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

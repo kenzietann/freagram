@@ -13,6 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import { Icon } from '../../core/ui/icon';
 import { buildFolderTree, flattenTree } from './folder-tree';
 import { focusOrigin } from '../../core/ui/dialog-focus';
+import { I18n } from '../../core/i18n/i18n.service';
 
 export interface FolderPickerOptions {
   title: string;
@@ -34,11 +35,11 @@ export type FolderChoice = { folderId: string | null };
   template: `
     <form class="fg-dialog" (submit)="submit($event)">
       <div class="fg-dialog__header">
-        <h2 class="fg-dialog__title" id="picker-title">{{ data.title }}</h2>
+        <h2 class="fg-dialog__title" id="picker-title">{{ t(data.title) }}</h2>
       </div>
       <div class="fg-dialog__body">
         <fieldset class="options">
-          <legend class="fg-visually-hidden">Destination</legend>
+          <legend class="fg-visually-hidden">{{ t('Destination') }}</legend>
           <label class="option" [class.is-selected]="selected() === null">
             <input
               type="radio"
@@ -48,7 +49,7 @@ export type FolderChoice = { folderId: string | null };
               (change)="selected.set(null)"
             />
             <fg-icon [icon]="icons.home" />
-            <span>Top level</span>
+            <span>{{ t('Top level') }}</span>
           </label>
           @for (node of nodes; track node.folder.id) {
             <label
@@ -73,14 +74,14 @@ export type FolderChoice = { folderId: string | null };
       </div>
       <div class="fg-dialog__footer">
         <button type="button" class="fg-btn" (click)="ref.close()">
-          Cancel
+          {{ t('Cancel') }}
         </button>
         <button
           type="submit"
           class="fg-btn fg-btn--primary"
           [disabled]="!changed()"
         >
-          {{ data.confirmLabel }}
+          {{ t(data.confirmLabel) }}
         </button>
       </div>
     </form>
@@ -145,6 +146,7 @@ export type FolderChoice = { folderId: string | null };
   `,
 })
 export class FolderPickerDialog {
+  protected readonly t = inject(I18n).t;
   protected readonly data = inject<FolderPickerOptions>(DIALOG_DATA);
   protected readonly ref = inject<DialogRef<FolderChoice>>(DialogRef);
   protected readonly icons = { home: House, folder: Folder };

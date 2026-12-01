@@ -1,5 +1,4 @@
 import { HttpClient } from '@angular/common/http';
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -23,25 +22,32 @@ import { ConfirmService } from '../../core/ui/confirm-dialog';
 import { ToastService } from '../../core/ui/toast';
 import { oauthErrorMessage } from '../login/oauth-messages';
 import { ProviderIcon } from '../login/provider-icon';
+import { I18n, msg } from '../../core/i18n/i18n.service';
+import { LocalDatePipe } from '../../core/i18n/local-date.pipe';
 
 @Component({
   selector: 'fg-accounts-section',
-  imports: [DatePipe, ProviderIcon],
+  imports: [LocalDatePipe, ProviderIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="section__header">
-      <h2 class="section__title">Connected accounts</h2>
+      <h2 class="section__title">{{ t('Connected accounts') }}</h2>
       <p class="section__lead">
-        The accounts you can sign in with. There are no passwords, so at least
-        one must stay connected.
+        {{
+          t(
+            'The accounts you can sign in with. Keep at least one connected, unless you can sign in with a password.'
+          )
+        }}
       </p>
     </header>
 
     @if (flowError(); as message) {
-      <div class="fg-notice fg-notice--danger" role="alert">{{ message }}</div>
+      <div class="fg-notice fg-notice--danger" role="alert">
+        {{ t(message) }}
+      </div>
     } @else if (justConnected(); as provider) {
       <div class="fg-notice fg-notice--success" role="status">
-        {{ labels[provider] }} is now connected.
+        {{ t('{provider} is now connected.', { provider: labels[provider] }) }}
       </div>
     }
 
@@ -55,13 +61,17 @@ import { ProviderIcon } from '../login/provider-icon';
             <span class="account__name">{{ labels[row.provider] }}</span>
             @if (row.account; as account) {
               <span class="account__meta">
-                {{ account.email ?? 'Connected' }} · since
-                {{ account.connectedAt | date: 'mediumDate' }}
+                {{ account.email ?? t('Connected') }} ·
+                {{
+                  t('since {when}', { when: account.connectedAt | localDate })
+                }}
               </span>
             } @else if (!row.enabled) {
-              <span class="account__meta">Not enabled on this server</span>
+              <span class="account__meta">{{
+                t('Not enabled on this server')
+              }}</span>
             } @else {
-              <span class="account__meta">Not connected</span>
+              <span class="account__meta">{{ t('Not connected') }}</span>
             }
           </div>
           @if (row.account) {
@@ -69,7 +79,9 @@ import { ProviderIcon } from '../login/provider-icon';
               type="button"
               class="fg-btn"
               [disabled]="!canDisconnect() || busy() === row.provider"
-              [attr.aria-label]="'Disconnect ' + labels[row.provider]"
+              [attr.aria-label]="
+                t('Disconnect {provider}', { provider: labels[row.provider] })
+              "
               [title]="
                 canDisconnect()
                   ? ''
@@ -77,15 +89,17 @@ import { ProviderIcon } from '../login/provider-icon';
               "
               (click)="disconnect(row.provider)"
             >
-              Disconnect
+              {{ t('Disconnect') }}
             </button>
           } @else if (row.enabled) {
             <a
               class="fg-btn fg-btn--primary"
               [href]="'/api/auth/' + row.provider + '/link'"
-              [attr.aria-label]="'Connect ' + labels[row.provider]"
+              [attr.aria-label]="
+                t('Connect {provider}', { provider: labels[row.provider] })
+              "
             >
-              Connect
+              {{ t('Connect') }}
             </a>
           }
         </li>
@@ -140,6 +154,7 @@ import { ProviderIcon } from '../login/provider-icon';
   `,
 })
 export class AccountsSection {
+  protected readonly t = inject(I18n).t;
   private readonly auth = inject(AuthService);
   private readonly http = inject(HttpClient);
   private readonly toasts = inject(ToastService);
@@ -174,9 +189,12 @@ export class AccountsSection {
   protected async disconnect(provider: OAuthProvider): Promise<void> {
     const label = this.labels[provider];
     const confirmed = await this.confirm.confirm({
-      title: `Disconnect ${label}?`,
-      message: `You will no longer be able to sign in to Freagram with ${label}. You can connect it again later.`,
-      confirmLabel: 'Disconnect',
+      title: this.t('Disconnect {provider}?', { provider: label }),
+      message: this.t(
+        'You will no longer be able to sign in to Freagram with {provider}. You can connect it again later.',
+        { provider: label },
+      ),
+      confirmLabel: msg('Disconnect'),
       danger: true,
     });
     if (!confirmed) return;
@@ -185,7 +203,9 @@ export class AccountsSection {
     try {
       await firstValueFrom(this.http.delete(`/api/v1/me/accounts/${provider}`));
       await this.auth.load();
-      this.toasts.success(`${label} disconnected`);
+      this.toasts.success(
+        this.t('{provider} disconnected', { provider: label }),
+      );
     } catch (error) {
       this.toasts.error(apiErrorMessage(error));
     } finally {

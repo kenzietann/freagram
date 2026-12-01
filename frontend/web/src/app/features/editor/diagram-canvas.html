@@ -7,7 +7,7 @@
   [style.--_grid.px]="grid()"
   tabindex="0"
   role="group"
-  aria-label="Diagram canvas"
+  [attr.aria-label]="t('Diagram canvas')"
   aria-describedby="canvas-help"
   [attr.aria-busy]="busy()"
   (pointerdown)="onPointerDown($event)"
@@ -35,28 +35,33 @@
     <div class="placeholder">
       @if (busy()) {
         <span class="fg-spinner" aria-hidden="true"></span>
-        <span>Rendering…</span>
+        <span>{{ t('Rendering…') }}</span>
       } @else {
-        <span>Nothing to show yet. The diagram appears here as soon as the source is valid.</span>
+        <span>{{
+          t('Nothing to show yet. The diagram appears here as soon as the source is valid.')
+        }}</span>
       }
     </div>
   }
 </div>
 
 <p class="fg-visually-hidden" id="canvas-help">
-  Drag to pan and scroll to zoom. With the keyboard: arrow keys pan, plus and minus zoom, 0 fits the
-  diagram, 1 shows it at actual size, F toggles full screen.
+  {{
+    t(
+      'Drag to pan and scroll to zoom. With the keyboard: arrow keys pan, plus and minus zoom, 0 fits the diagram, 1 shows it at actual size, F toggles full screen.'
+    )
+  }}
 </p>
 
 <!-- Tools that stay where they are while the diagram moves. -->
 <ng-content select="[canvasChrome]" />
 
-<div class="controls" role="toolbar" aria-label="Canvas view">
+<div class="controls" role="toolbar" [attr.aria-label]="t('Canvas view')">
   <button
     type="button"
     class="control"
-    aria-label="Zoom out"
-    title="Zoom out (−)"
+    [attr.aria-label]="t('Zoom out')"
+    [title]="t('Zoom out (−)')"
     (click)="zoomOut()"
   >
     <fg-icon [icon]="icons.zoomOut" />
@@ -64,21 +69,27 @@
   <button
     type="button"
     class="control control--level"
-    [attr.aria-label]="'Zoom ' + percent() + '%. Show at actual size'"
-    title="Actual size (1)"
+    [attr.aria-label]="t('Zoom {percent}%. Show at actual size', { percent: percent() })"
+    [title]="t('Actual size (1)')"
     (click)="actualSize()"
   >
     {{ percent() }}%
   </button>
-  <button type="button" class="control" aria-label="Zoom in" title="Zoom in (+)" (click)="zoomIn()">
+  <button
+    type="button"
+    class="control"
+    [attr.aria-label]="t('Zoom in')"
+    [title]="t('Zoom in (+)')"
+    (click)="zoomIn()"
+  >
     <fg-icon [icon]="icons.zoomIn" />
   </button>
   <span class="controls__divider" aria-hidden="true"></span>
   <button
     type="button"
     class="control"
-    aria-label="Fit to screen"
-    title="Fit to screen (0)"
+    [attr.aria-label]="t('Fit to screen')"
+    [title]="t('Fit to screen (0)')"
     (click)="fit()"
   >
     <fg-icon [icon]="icons.fit" />
@@ -86,8 +97,8 @@
   <button
     type="button"
     class="control control--text"
-    aria-label="Actual size, 1:1"
-    title="Actual size (1)"
+    [attr.aria-label]="t('Actual size, 1:1')"
+    [title]="t('Actual size (1)')"
     (click)="actualSize()"
   >
     1:1
@@ -95,9 +106,9 @@
   <button
     type="button"
     class="control"
-    [attr.aria-label]="fullscreen() ? 'Exit full screen' : 'Full screen'"
+    [attr.aria-label]="t(fullscreen() ? 'Exit full screen' : 'Full screen')"
     [attr.aria-pressed]="fullscreen()"
-    [title]="fullscreen() ? 'Exit full screen (F)' : 'Full screen (F)'"
+    [title]="t(fullscreen() ? 'Exit full screen (F)' : 'Full screen (F)')"
     (click)="toggleFullscreen()"
   >
     <fg-icon [icon]="fullscreen() ? icons.exitFullscreen : icons.enterFullscreen" />

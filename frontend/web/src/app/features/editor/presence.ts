@@ -6,9 +6,11 @@ import {
   computed,
   input,
   signal,
+  inject,
 } from '@angular/core';
 import type { CollabUser } from '@freagram/shared';
 import { Avatar } from '../../core/ui/avatar';
+import { I18n } from '../../core/i18n/i18n.service';
 
 /** How many faces fit in the header before the rest become "+N". */
 const MAX_FACES = 3;
@@ -61,9 +63,9 @@ const MAX_FACES = 3;
           id="presence-list"
           class="fg-menu list"
           role="group"
-          aria-label="Also in this diagram"
+          [attr.aria-label]="t('Also in this diagram')"
         >
-          <div class="fg-menu__label">Also in this diagram</div>
+          <div class="fg-menu__label">{{ t('Also in this diagram') }}</div>
           <ul>
             @for (person of people(); track person.id) {
               <li class="list__person">
@@ -76,7 +78,7 @@ const MAX_FACES = 3;
                 />
                 <span class="list__name">{{ person.name }}</span>
                 <span class="list__role">{{
-                  person.canEdit ? 'Editing' : 'Viewing'
+                  t(person.canEdit ? 'Editing' : 'Viewing')
                 }}</span>
               </li>
             }
@@ -173,6 +175,7 @@ const MAX_FACES = 3;
   `,
 })
 export class Presence {
+  protected readonly t = inject(I18n).t;
   /** Everybody else in the diagram, one entry per person. */
   readonly people = input.required<CollabUser[]>();
 
@@ -183,9 +186,13 @@ export class Presence {
   );
   protected readonly summary = computed(() => {
     const names = this.people().map((person) => person.name);
-    if (names.length === 1) return `${names[0]} is also here`;
-    if (names.length === 2) return `${names[0]} and ${names[1]} are also here`;
-    return `${names.length} other people are here`;
+    if (names.length === 1) {
+      return this.t('{name} is also here', { name: names[0] });
+    }
+    if (names.length === 2) {
+      return this.t('{a} and {b} are also here', { a: names[0], b: names[1] });
+    }
+    return this.t('{n} other people are here', { n: names.length });
   });
 
   protected readonly positions: ConnectedPosition[] = [

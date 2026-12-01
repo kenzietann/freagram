@@ -25,6 +25,7 @@ import { Icon } from '../../../core/ui/icon';
 import { EditorStore } from '../editor.store';
 import { AssistantStore } from './assistant.store';
 import { ProposalDialog } from './proposal-dialog';
+import { I18n } from '../../../core/i18n/i18n.service';
 
 /** What is said while an answer is on its way. */
 const STEPS = {
@@ -56,7 +57,7 @@ const STEPS = {
   template: `
     @if (assistant.available()) {
       @let phase = assistant.phase();
-      <section class="assistant" aria-label="Diagram assistant">
+      <section class="assistant" [attr.aria-label]="t('Diagram assistant')">
         <!-- What the assistant has to say: how far it is, an answer in
              words, or what went wrong. Read out as it changes. -->
         <div class="status" role="status">
@@ -66,18 +67,18 @@ const STEPS = {
               <span>{{ steps[phase.step] }}</span>
               @if (phase.written > 0) {
                 <!-- (Counting is for the eyes; read out, it would never stop.) -->
-                <span class="note__count" aria-hidden="true"
-                  >{{ phase.written.toLocaleString('en-US') }} characters</span
-                >
+                <span class="note__count" aria-hidden="true">{{
+                  t('{n} characters', { n: phase.written.toLocaleString() })
+                }}</span>
               }
             </p>
           } @else if (phase.name === 'said') {
             <div class="note note--said">
-              <p class="note__text">{{ phase.text }}</p>
+              <p class="note__text">{{ t(phase.text) }}</p>
               <button
                 type="button"
                 class="note__close"
-                aria-label="Dismiss"
+                [attr.aria-label]="t('Dismiss')"
                 (click)="assistant.dismiss()"
               >
                 <fg-icon [icon]="icons.close" [size]="16" />
@@ -86,17 +87,17 @@ const STEPS = {
           } @else if (phase.name === 'failed') {
             <div class="note note--failed">
               <p class="note__text">
-                {{ phase.message }}
+                {{ t(phase.message) }}
                 @if (inSettings(phase.kind)) {
-                  <a class="note__link" routerLink="/settings/ai"
-                    >Open AI settings</a
-                  >
+                  <a class="note__link" routerLink="/settings/ai">{{
+                    t('Open AI settings')
+                  }}</a>
                 }
               </p>
               <button
                 type="button"
                 class="note__close"
-                aria-label="Dismiss"
+                [attr.aria-label]="t('Dismiss')"
                 (click)="assistant.dismiss()"
               >
                 <fg-icon [icon]="icons.close" [size]="16" />
@@ -108,21 +109,21 @@ const STEPS = {
         @if (editor.renderError() && !assistant.working()) {
           <button type="button" class="fix" (click)="fix()">
             <fg-icon [icon]="icons.fix" [size]="16" />
-            Fix the error with AI
+            {{ t('Fix the error with AI') }}
           </button>
         }
 
         <form class="box" (submit)="send($event)">
           <fg-icon class="box__icon" [icon]="icons.assistant" />
-          <label class="fg-visually-hidden" for="assistant-prompt"
-            >Describe a diagram or a change</label
-          >
+          <label class="fg-visually-hidden" for="assistant-prompt">{{
+            t('Describe a diagram or a change')
+          }}</label>
           <textarea
             #prompt
             id="assistant-prompt"
             class="box__prompt"
             rows="1"
-            placeholder="Describe a diagram or a change…"
+            [placeholder]="t('Describe a diagram or a change…')"
             autocomplete="off"
             aria-describedby="assistant-hint"
             [readOnly]="assistant.working()"
@@ -132,8 +133,10 @@ const STEPS = {
           <button
             type="button"
             class="box__model"
-            [attr.aria-label]="'Model: ' + settings.modelLabel()"
-            [title]="'Model: ' + settings.modelLabel()"
+            [attr.aria-label]="
+              t('Model: {model}', { model: settings.modelLabel() })
+            "
+            [title]="t('Model: {model}', { model: settings.modelLabel() })"
             [cdkMenuTriggerFor]="models"
           >
             <span class="box__model-name">{{ modelName() }}</span>
@@ -147,7 +150,7 @@ const STEPS = {
             [attr.aria-label]="
               assistant.working() ? 'Stop' : 'Ask the assistant'
             "
-            [title]="assistant.working() ? 'Stop (Esc)' : 'Ask (Enter)'"
+            [title]="t(assistant.working() ? 'Stop (Esc)' : 'Ask (Enter)')"
             [attr.aria-disabled]="
               !assistant.working() && empty() ? 'true' : null
             "
@@ -164,13 +167,16 @@ const STEPS = {
              technology, as the description of the field. -->
         <p class="hint" id="assistant-hint">
           @if (settings.hasKey()) {
-            Your request and this diagram's code go straight to Anthropic, with
-            your key. Enter sends; Shift + Enter starts a new line.
+            {{
+              t(
+                "Your request and this diagram's code go straight to Anthropic, with your key. Enter sends; Shift + Enter starts a new line."
+              )
+            }}
           } @else {
             The assistant uses your own Anthropic API key.
-            <a class="hint__link" routerLink="/settings/ai"
-              >Add it in Settings</a
-            >
+            <a class="hint__link" routerLink="/settings/ai">{{
+              t('Add it in Settings')
+            }}</a>
           }
         </p>
       </section>
@@ -178,7 +184,7 @@ const STEPS = {
 
     <ng-template #models>
       <div class="fg-menu" cdkMenu>
-        <div class="fg-menu__label" id="assistant-models">Model</div>
+        <div class="fg-menu__label" id="assistant-models">{{ t('Model') }}</div>
         @for (model of offered(); track model.id) {
           <button
             type="button"
@@ -190,9 +196,9 @@ const STEPS = {
             {{ model.label }}
           </button>
         }
-        <a class="fg-menu__item" cdkMenuItem routerLink="/settings/ai"
-          >AI settings…</a
-        >
+        <a class="fg-menu__item" cdkMenuItem routerLink="/settings/ai">{{
+          t('AI settings…')
+        }}</a>
       </div>
     </ng-template>
   `,
@@ -466,6 +472,7 @@ const STEPS = {
   `,
 })
 export class AssistantBar {
+  protected readonly t = inject(I18n).t;
   protected readonly assistant = inject(AssistantStore);
   protected readonly editor = inject(EditorStore);
   protected readonly settings = inject(AiSettings);

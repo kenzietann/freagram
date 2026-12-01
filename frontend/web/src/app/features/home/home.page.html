@@ -6,13 +6,14 @@
         <i>{{ zone }}</i>
       }
     </span>
-    <a class="nav__brand" routerLink="/" aria-label="Freagram, home">
+    <a class="nav__brand" routerLink="/" [attr.aria-label]="t('Freagram, home')">
       <fg-logo [size]="30" [wordmark]="true" />
     </a>
     <nav class="nav__links" aria-label="Freagram">
-      <a href="/#agents" (click)="scrollTo($event, 'agents')">For agents</a>
-      <a href="/api/docs">API reference</a>
-      <a class="nav__signin" routerLink="/login">Sign in</a>
+      <a href="/#agents" (click)="scrollTo($event, 'agents')">{{ t('For agents') }}</a>
+      <a href="/api/docs">{{ t('API reference') }}</a>
+      <fg-language-picker class="nav__language" />
+      <a class="nav__signin" routerLink="/login">{{ t('Sign in') }}</a>
     </nav>
   </header>
 
@@ -24,47 +25,52 @@
         }
       </span>
 
-      <h1 id="hero-title" class="hero__title">Write a diagram, or let your agent draw it</h1>
+      <h1 id="hero-title" class="hero__title">
+        {{ t('Write a diagram, or let your agent draw it') }}
+      </h1>
       <p class="hero__lead">
-        Freagram turns a few lines of text into a diagram on a live canvas. Change it as code or by
-        pointing at it, together with your team and your AI agents.
+        {{
+          t(
+            'Freagram turns a few lines of text into a diagram on a live canvas. Change it as code or by pointing at it, together with your team and your AI agents.'
+          )
+        }}
       </p>
 
       <!-- The title block of the sheet. Its largest cell is what to do next. -->
       <div class="titleblock">
         <dl class="titleblock__cells">
           <div class="cell">
-            <dt class="fg-lettering">Title</dt>
-            <dd>Order flow</dd>
+            <dt class="fg-lettering">{{ t('Title') }}</dt>
+            <dd>{{ t('Order flow') }}</dd>
           </div>
           <div class="cell">
-            <dt class="fg-lettering">Drawn by</dt>
-            <dd>Grace, Agent</dd>
+            <dt class="fg-lettering">{{ t('Drawn by') }}</dt>
+            <dd>{{ t('Grace, Agent') }}</dd>
           </div>
           <div class="cell">
-            <dt class="fg-lettering">Rev</dt>
+            <dt class="fg-lettering">{{ t('Rev') }}</dt>
             <dd class="cell__rev">{{ rev() }}</dd>
           </div>
           <div class="cell">
-            <dt class="fg-lettering">Status</dt>
+            <dt class="fg-lettering">{{ t('Status') }}</dt>
             <dd>{{ status() }}</dd>
           </div>
           <div class="cell">
-            <dt class="fg-lettering">Scale</dt>
-            <dd>Fit</dd>
+            <dt class="fg-lettering">{{ t('Scale') }}</dt>
+            <dd>{{ t('Fit') }}</dd>
           </div>
           <div class="cell">
-            <dt class="fg-lettering">Sheet</dt>
+            <dt class="fg-lettering">{{ t('Sheet') }}</dt>
             <dd>01 / 04</dd>
           </div>
         </dl>
         <div class="titleblock__actions hero__actions">
           <a class="fg-btn fg-btn--primary titleblock__start" routerLink="/login">
-            Start a diagram
+            {{ t('Start a diagram') }}
             <fg-icon [icon]="icons.arrow" [size]="24" />
           </a>
           <a class="titleblock__more" href="/#agents" (click)="scrollTo($event, 'agents')">
-            Connect an agent
+            {{ t('Connect an agent') }}
           </a>
         </div>
       </div>
@@ -72,7 +78,7 @@
       <!-- The product itself: this code, and what the app draws from it. -->
       <figure class="spec">
         <fg-spec-editor
-          label="Spec · order-flow.mmd"
+          [label]="t('Spec · order-flow.mmd')"
           [code]="code()"
           [cursors]="cursors"
           [edited]="edited()"
@@ -82,7 +88,10 @@
         />
       </figure>
 
-      <figure class="drawing" aria-label="A diagram in Freagram: its code and its drawing">
+      <figure
+        class="drawing"
+        [attr.aria-label]="t('A diagram in Freagram: its code and its drawing')"
+      >
         <fg-sheet-drawing
           [code]="drawnCode()"
           [marked]="marked()"
@@ -91,22 +100,22 @@
           (outcome)="onOutcome($event)"
         />
         <figcaption class="drawing__note">
-          A sample sheet. The red cloud is what the agent changed.
+          {{ t('A sample sheet. The red cloud is what the agent changed.') }}
         </figcaption>
       </figure>
 
       <dl class="hero__facts">
         <div>
-          <dt class="fg-lettering">Price</dt>
-          <dd>Free</dd>
+          <dt class="fg-lettering">{{ t('Price') }}</dt>
+          <dd>{{ t('Free') }}</dd>
         </div>
         <div>
-          <dt class="fg-lettering">Diagrams</dt>
-          <dd>No limit</dd>
+          <dt class="fg-lettering">{{ t('Diagrams') }}</dt>
+          <dd>{{ t('No limit') }}</dd>
         </div>
         <div>
-          <dt class="fg-lettering">Collaborators</dt>
-          <dd>No limit</dd>
+          <dt class="fg-lettering">{{ t('Collaborators') }}</dt>
+          <dd>{{ t('No limit') }}</dd>
         </div>
       </dl>
     </section>
@@ -118,9 +127,9 @@
 
   <footer class="footer">
     <fg-logo [size]="22" [wordmark]="true" />
-    <nav class="footer__links" aria-label="More">
-      <a routerLink="/login">Sign in</a>
-      <a href="/api/docs">API reference</a>
+    <nav class="footer__links" [attr.aria-label]="t('More')">
+      <a routerLink="/login">{{ t('Sign in') }}</a>
+      <a href="/api/docs">{{ t('API reference') }}</a>
     </nav>
   </footer>
 </div>

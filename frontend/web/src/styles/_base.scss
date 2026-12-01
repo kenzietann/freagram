@@ -209,3 +209,25 @@ hr {
     animation-timing-function: steps(1, end) !important;
   }
 }
+
+// Japanese, Chinese and Korean have no spaces to break at: keep words and
+// phrases whole in headings (where the browser can find them), and do not
+// letter-space or upper-case them.
+:lang(ja),
+:lang(zh),
+:lang(ko) {
+  h1,
+  h2,
+  h3 {
+    word-break: auto-phrase;
+    line-break: strict;
+  }
+
+  .fg-lettering {
+    letter-spacing: 0.02em;
+  }
+}
+
+:lang(ko) {
+  word-break: keep-all;
+}

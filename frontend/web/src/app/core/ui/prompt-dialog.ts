@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { focusOrigin } from './dialog-focus';
+import { I18n } from '../i18n/i18n.service';
 
 export interface PromptOptions {
   title: string;
@@ -25,7 +26,7 @@ export interface PromptOptions {
   template: `
     <form class="fg-dialog" (submit)="submit($event)" novalidate>
       <div class="fg-dialog__header">
-        <h2 class="fg-dialog__title" id="prompt-title">{{ data.title }}</h2>
+        <h2 class="fg-dialog__title" id="prompt-title">{{ t(data.title) }}</h2>
       </div>
       <div class="fg-dialog__body">
         <div class="fg-field">
@@ -39,7 +40,7 @@ export interface PromptOptions {
             type="text"
             autocomplete="off"
             cdkFocusInitial
-            [placeholder]="data.placeholder ?? ''"
+            [placeholder]="t(data.placeholder)"
             [maxLength]="data.maxLength"
             [value]="value()"
             (input)="value.set(field.value)"
@@ -49,20 +50,21 @@ export interface PromptOptions {
       </div>
       <div class="fg-dialog__footer">
         <button type="button" class="fg-btn" (click)="ref.close()">
-          Cancel
+          {{ t('Cancel') }}
         </button>
         <button
           type="submit"
           class="fg-btn fg-btn--primary"
           [disabled]="!valid()"
         >
-          {{ data.confirmLabel }}
+          {{ t(data.confirmLabel) }}
         </button>
       </div>
     </form>
   `,
 })
 export class PromptDialog {
+  protected readonly t = inject(I18n).t;
   protected readonly data = inject<PromptOptions>(DIALOG_DATA);
   protected readonly ref = inject<DialogRef<string>>(DialogRef);
   protected readonly value = signal(this.data.value ?? '');

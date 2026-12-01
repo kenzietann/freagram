@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Logo } from '../../core/ui/logo';
+import { I18n } from '../../core/i18n/i18n.service';
 
 @Component({
   selector: 'fg-not-found-page',
@@ -9,16 +10,20 @@ import { Logo } from '../../core/ui/logo';
   template: `
     <main class="not-found">
       <fg-logo [size]="40" />
-      <h1>Page not found</h1>
+      <h1>{{ t('Page not found') }}</h1>
       <p>
-        That address does not lead anywhere. It may have been moved or deleted.
+        {{
+          t(
+            'That address does not lead anywhere. It may have been moved or deleted.'
+          )
+        }}
       </p>
-      <a class="fg-btn fg-btn--primary fg-btn--lg" routerLink="/"
-        >Go to your diagrams</a
-      >
-      <span class="fg-sheet__mark fg-lettering" aria-hidden="true"
-        >Not in the set</span
-      >
+      <a class="fg-btn fg-btn--primary fg-btn--lg" routerLink="/">{{
+        t('Go to your diagrams')
+      }}</a>
+      <span class="fg-sheet__mark fg-lettering" aria-hidden="true">{{
+        t('Not in the set')
+      }}</span>
     </main>
   `,
   styles: `
@@ -68,4 +73,6 @@ import { Logo } from '../../core/ui/logo';
     }
   `,
 })
-export class NotFoundPage {}
+export class NotFoundPage {
+  protected readonly t = inject(I18n).t;
+}

@@ -15,6 +15,7 @@ import {
 } from '../core/theme/theme.service';
 import { Avatar } from '../core/ui/avatar';
 import { Icon } from '../core/ui/icon';
+import { I18n, msg } from '../core/i18n/i18n.service';
 
 @Component({
   selector: 'fg-user-menu',
@@ -34,7 +35,7 @@ import { Icon } from '../core/ui/icon';
         type="button"
         class="trigger"
         [cdkMenuTriggerFor]="menu"
-        [attr.aria-label]="'Account menu for ' + user.name"
+        [attr.aria-label]="t('Account menu for {name}', { name: user.name })"
       >
         <fg-avatar [name]="user.name" [src]="user.avatarUrl" [size]="28" />
       </button>
@@ -57,11 +58,13 @@ import { Icon } from '../core/ui/icon';
             (cdkMenuItemTriggered)="openSettings()"
           >
             <fg-icon [icon]="icons.settings" />
-            Settings
+            {{ t('Settings') }}
           </button>
 
           <div class="fg-menu__separator" role="separator"></div>
-          <div class="fg-menu__label" id="user-menu-theme">Theme</div>
+          <div class="fg-menu__label" id="user-menu-theme">
+            {{ t('Theme') }}
+          </div>
           <div cdkMenuGroup aria-labelledby="user-menu-theme">
             @for (option of themeOptions; track option.value) {
               <button
@@ -72,7 +75,7 @@ import { Icon } from '../core/ui/icon';
                 (cdkMenuItemTriggered)="theme.set(option.value)"
               >
                 <fg-icon [icon]="option.icon" />
-                {{ option.label }}
+                {{ t(option.label) }}
               </button>
             }
           </div>
@@ -85,7 +88,7 @@ import { Icon } from '../core/ui/icon';
             (cdkMenuItemTriggered)="auth.signOut()"
           >
             <fg-icon [icon]="icons.signOut" />
-            Sign out
+            {{ t('Sign out') }}
           </button>
         </div>
       </ng-template>
@@ -143,6 +146,7 @@ import { Icon } from '../core/ui/icon';
   `,
 })
 export class UserMenu {
+  protected readonly t = inject(I18n).t;
   protected readonly auth = inject(AuthService);
   protected readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
@@ -153,9 +157,9 @@ export class UserMenu {
     label: string;
     icon: typeof Sun;
   }> = [
-    { value: 'light', label: 'Light', icon: Sun },
-    { value: 'dark', label: 'Dark', icon: Moon },
-    { value: 'system', label: 'System', icon: Monitor },
+    { value: 'light', label: msg('Light'), icon: Sun },
+    { value: 'dark', label: msg('Dark'), icon: Moon },
+    { value: 'system', label: msg('System'), icon: Monitor },
   ];
 
   protected openSettings(): void {

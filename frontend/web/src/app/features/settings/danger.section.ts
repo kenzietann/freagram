@@ -11,24 +11,27 @@ import { apiErrorMessage } from '../../core/api/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 import { ConfirmService } from '../../core/ui/confirm-dialog';
 import { ToastService } from '../../core/ui/toast';
+import { I18n, msg } from '../../core/i18n/i18n.service';
 
 @Component({
   selector: 'fg-danger-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="section__header">
-      <h2 class="section__title">Delete account</h2>
+      <h2 class="section__title">{{ t('Delete account') }}</h2>
       <p class="section__lead">
-        Permanently remove your account and everything in it.
+        {{ t('Permanently remove your account and everything in it.') }}
       </p>
     </header>
 
     <div class="fg-card section__card danger">
       <p>
-        Deleting your account removes your profile, every diagram and folder you
-        own, their version history, share links and API keys. People you
-        collaborate with lose access to your diagrams.
-        <strong>This cannot be undone.</strong>
+        {{
+          t(
+            'Deleting your account removes your profile, every diagram and folder you own, their version history, share links and API keys. People you collaborate with lose access to your diagrams.'
+          )
+        }}
+        <strong>{{ t('This cannot be undone.') }}</strong>
       </p>
       <div class="section__actions">
         <button
@@ -40,7 +43,7 @@ import { ToastService } from '../../core/ui/toast';
           @if (deleting()) {
             <span class="fg-spinner" aria-hidden="true"></span>
           }
-          Delete my account…
+          {{ t('Delete my account…') }}
         </button>
       </div>
     </div>
@@ -55,6 +58,7 @@ import { ToastService } from '../../core/ui/toast';
   `,
 })
 export class DangerSection {
+  protected readonly t = inject(I18n).t;
   private readonly auth = inject(AuthService);
   private readonly ai = inject(AiSettings);
   private readonly http = inject(HttpClient);
@@ -67,10 +71,11 @@ export class DangerSection {
     const email = this.auth.user()?.email;
     if (!email) return;
     const confirmed = await this.confirm.confirm({
-      title: 'Delete your account?',
-      message:
+      title: msg('Delete your account?'),
+      message: msg(
         'Your account and all of its data will be deleted immediately. This cannot be undone.',
-      confirmLabel: 'Delete account',
+      ),
+      confirmLabel: msg('Delete account'),
       danger: true,
       typeToConfirm: email,
     });

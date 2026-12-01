@@ -307,6 +307,10 @@ export class UserModel implements UserDto {
   id!: string;
   email!: string;
   name!: string;
+  /** Set for people who signed up with a password. */
+  username!: string | null;
+  /** Whether the person can sign in with a password. */
+  hasPassword!: boolean;
   avatarUrl!: string | null;
   createdAt!: string;
 }

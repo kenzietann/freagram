@@ -29,14 +29,15 @@ import {
 } from './dashboard.store';
 import { DiagramCard } from './diagram-card';
 import { FolderSidebar } from './folder-sidebar';
+import { I18n, msg } from '../../core/i18n/i18n.service';
 
 export type DashboardViewKind = DashboardView['kind'];
 
 const VIEW_TITLES: Record<Exclude<DashboardViewKind, 'folder'>, string> = {
-  all: 'All diagrams',
-  favorites: 'Favourites',
-  shared: 'Shared with me',
-  trash: 'Trash',
+  all: msg('All diagrams'),
+  favorites: msg('Favourites'),
+  shared: msg('Shared with me'),
+  trash: msg('Trash'),
 };
 
 /** The home of a signed-in user: their diagrams, folders, favourites, trash. */
@@ -49,6 +50,7 @@ const VIEW_TITLES: Record<Exclude<DashboardViewKind, 'folder'>, string> = {
   styleUrl: './dashboard.page.scss',
 })
 export class DashboardPage {
+  protected readonly t = inject(I18n).t;
   /** From the route's `data`. */
   readonly viewKind = input<DashboardViewKind>('all');
   /** From the `/folder/:folderId` route parameter. */
@@ -74,12 +76,12 @@ export class DashboardPage {
   protected readonly title = computed(() => {
     const view = this.store.view();
     if (view.kind !== 'folder') return VIEW_TITLES[view.kind];
-    return this.store.breadcrumbs().at(-1)?.name ?? 'Folder';
+    return this.store.breadcrumbs().at(-1)?.name ?? msg('Folder');
   });
 
   protected readonly countLabel = computed(() => {
     const total = this.store.total();
-    return `${total} ${total === 1 ? 'diagram' : 'diagrams'}`;
+    return this.t(total === 1 ? '{n} diagram' : '{n} diagrams', { n: total });
   });
 
   /** The folder in the URL no longer exists (deleted, or a stale link). */

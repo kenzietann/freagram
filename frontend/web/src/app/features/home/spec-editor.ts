@@ -7,10 +7,12 @@ import {
   output,
   signal,
   viewChild,
+  inject,
 } from '@angular/core';
 import { RotateCcw } from 'lucide';
 import { Icon } from '../../core/ui/icon';
 import { type Token, tokenize } from './spec-tokens';
+import { I18n } from '../../core/i18n/i18n.service';
 
 /** Somebody's cursor at the end of a line. */
 export interface SpecCursor {
@@ -41,10 +43,10 @@ interface SpecLine {
           (click)="resetRequested.emit()"
         >
           <fg-icon [icon]="icons.reset" [size]="12" />
-          Reset
+          {{ t('Reset') }}
         </button>
       } @else {
-        <span class="hint fg-lettering">Type here</span>
+        <span class="hint fg-lettering">{{ t('Type here') }}</span>
       }
     </div>
     <div class="editor">
@@ -57,7 +59,9 @@ interface SpecLine {
       <textarea
         #field
         class="field"
-        aria-label="The code of the diagram. Change it and the drawing follows."
+        [attr.aria-label]="
+          t('The code of the diagram. Change it and the drawing follows.')
+        "
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"
@@ -76,7 +80,7 @@ interface SpecLine {
     @if (problem(); as issue) {
       <p class="spec__problem" role="status">
         @if (issue.line !== null) {
-          <strong>Line {{ issue.line }}</strong>
+          <strong>{{ t('Line {n}', { n: issue.line }) }}</strong>
         }
         {{ issue.message }}
       </p>
@@ -271,6 +275,7 @@ interface SpecLine {
   `,
 })
 export class SpecEditor {
+  protected readonly t = inject(I18n).t;
   readonly code = input.required<string>();
   /** Who is typing where, by line (counted from 0). */
   readonly cursors = input<Readonly<Record<number, SpecCursor>>>({});

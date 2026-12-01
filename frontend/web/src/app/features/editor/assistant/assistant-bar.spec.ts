@@ -24,6 +24,8 @@ const user: UserDto = {
   id: 'u1',
   email: 'ada@example.test',
   name: 'Ada',
+  username: null,
+  hasPassword: false,
   avatarUrl: null,
   createdAt: '2026-01-01T00:00:00.000Z',
 };

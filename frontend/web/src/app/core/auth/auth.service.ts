@@ -6,6 +6,7 @@ import {
   CSRF_COOKIE_NAME,
   type MeDto,
   type OAuthProvider,
+  type PasswordSignUpDto,
   type UserDto,
 } from '@freagram/shared';
 import { firstValueFrom } from 'rxjs';
@@ -79,6 +80,23 @@ export class AuthService {
     return this.refreshInFlight;
   }
 
+  /** Username or email and password. Throws the API's error when they do not match. */
+  async signInWithPassword(
+    identifier: string,
+    password: string,
+  ): Promise<void> {
+    await firstValueFrom(
+      this.http.post('/api/auth/password/signin', { identifier, password }),
+    );
+    await this.load();
+  }
+
+  /** Creates the account and signs it in. */
+  async signUpWithPassword(body: PasswordSignUpDto): Promise<void> {
+    await firstValueFrom(this.http.post('/api/auth/password/signup', body));
+    await this.load();
+  }
+
   async signOut(): Promise<void> {
     try {
       await firstValueFrom(this.http.post('/api/auth/logout', null));
@@ -86,7 +104,9 @@ export class AuthService {
       // Signing out locally must always work, even offline.
     }
     this.state.set({ status: 'anonymous' });
-    await this.router.navigate(['/login']);
+    // Back to the front page: signing out is not a request to sign in again.
+    // A full load, so nothing of the last person's diagrams stays in memory.
+    window.location.assign('/');
   }
 
   /** The session could not be renewed: forget it and ask to sign in again. */

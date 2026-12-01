@@ -20,6 +20,8 @@ function me(accounts: ConnectedAccountDto[]): MeDto {
       id: 'u1',
       email: 'ada@example.com',
       name: 'Ada',
+      username: null,
+      hasPassword: false,
       avatarUrl: null,
       createdAt: '2026-01-01T00:00:00.000Z',
     },

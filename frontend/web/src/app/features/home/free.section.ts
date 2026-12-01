@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ArrowRight } from 'lucide';
 import { Icon } from '../../core/ui/icon';
+import { I18n } from '../../core/i18n/i18n.service';
 
 /**
  * The last sheet of the homepage: what Freagram costs and where its limits
@@ -15,57 +16,66 @@ import { Icon } from '../../core/ui/icon';
   template: `
     <section class="free" aria-labelledby="free-title">
       <div class="text">
-        <h2 id="free-title" class="title">Free, and not a trial</h2>
+        <h2 id="free-title" class="title">{{ t('Free, and not a trial') }}</h2>
         <p>
-          No paid tier, no limit on diagrams, lines or collaborators. The only
-          limits are there against abuse: 1 MB per diagram, and rate limits.
+          {{
+            t(
+              'No paid tier, no limit on diagrams, lines or collaborators. The only limits are there against abuse: 1 MB per diagram, and rate limits.'
+            )
+          }}
         </p>
         <a class="fg-btn fg-btn--primary fg-btn--lg start" routerLink="/login">
-          Start a diagram
+          {{ t('Start a diagram') }}
           <fg-icon [icon]="icons.arrow" [size]="18" />
         </a>
       </div>
       <table class="schedule">
         <caption class="fg-visually-hidden">
-          What Freagram costs, and its limits
+          {{
+            t('What Freagram costs, and its limits')
+          }}
         </caption>
         <thead>
           <tr>
-            <th scope="col" class="fg-lettering">Item</th>
-            <th scope="col" class="fg-lettering">Limit</th>
+            <th scope="col" class="fg-lettering">{{ t('Item') }}</th>
+            <th scope="col" class="fg-lettering">{{ t('Limit') }}</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <th scope="row">Price</th>
-            <td>Free</td>
+            <th scope="row">{{ t('Price') }}</th>
+            <td>{{ t('Free') }}</td>
           </tr>
           <tr>
-            <th scope="row">Diagrams</th>
-            <td>No limit</td>
+            <th scope="row">{{ t('Diagrams') }}</th>
+            <td>{{ t('No limit') }}</td>
           </tr>
           <tr>
-            <th scope="row">Lines in a diagram</th>
-            <td>No limit</td>
+            <th scope="row">{{ t('Lines in a diagram') }}</th>
+            <td>{{ t('No limit') }}</td>
           </tr>
           <tr>
-            <th scope="row">Collaborators</th>
-            <td>No limit</td>
+            <th scope="row">{{ t('Collaborators') }}</th>
+            <td>{{ t('No limit') }}</td>
           </tr>
           <tr class="bound">
-            <th scope="row">Size of one diagram</th>
-            <td>1 MB <span>against abuse</span></td>
+            <th scope="row">{{ t('Size of one diagram') }}</th>
+            <td>
+              {{ t('1 MB') }} <span>{{ t('against abuse') }}</span>
+            </td>
           </tr>
           <tr class="bound">
-            <th scope="row">Requests</th>
-            <td>Rate limited <span>against abuse</span></td>
+            <th scope="row">{{ t('Requests') }}</th>
+            <td>
+              {{ t('Rate limited') }} <span>{{ t('against abuse') }}</span>
+            </td>
           </tr>
         </tbody>
       </table>
     </section>
-    <span class="fg-sheet__mark fg-lettering" aria-hidden="true"
-      >Sheet 04 / 04</span
-    >
+    <span class="fg-sheet__mark fg-lettering" aria-hidden="true">{{
+      t('Sheet 04 / 04')
+    }}</span>
   `,
   styles: `
     :host {
@@ -187,5 +197,6 @@ import { Icon } from '../../core/ui/icon';
   `,
 })
 export class HomeFree {
+  protected readonly t = inject(I18n).t;
   protected readonly icons = { arrow: ArrowRight };
 }

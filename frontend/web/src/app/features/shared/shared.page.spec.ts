@@ -14,6 +14,7 @@ import { ToastService } from '../../core/ui/toast';
 import { ExportDialogService } from '../editor/export-dialog';
 import { FakeRenderer } from '../editor/testing';
 import { SharedPage } from './shared.page';
+import { ThemeService } from '../../core/theme/theme.service';
 
 const CODE = 'flowchart TD\n  Draft --> Publish\n';
 
@@ -38,6 +39,8 @@ const ada: UserDto = {
   id: 'u1',
   email: 'ada@example.com',
   name: 'Ada Lovelace',
+  username: null,
+  hasPassword: false,
   avatarUrl: null,
   createdAt: '2026-01-01T00:00:00.000Z',
 };
@@ -69,6 +72,7 @@ function installLayoutStubs() {
 }
 
 describe('SharedPage', () => {
+  afterEach(() => localStorage.removeItem('freagram.theme'));
   let fixture: ComponentFixture<SharedPage>;
   let element: HTMLElement;
   let renderer: FakeRenderer;
@@ -152,6 +156,8 @@ describe('SharedPage', () => {
     ].find((item) => item.textContent?.trim() === label);
 
   it('shows the diagram read-only, drawn in its own theme', async () => {
+    // (A dark theme on a dark page: drawn as it is.)
+    localStorage.setItem('freagram.theme', 'dark');
     await open();
     expect(api.open).toHaveBeenCalledWith('tok-123');
     expect(heading()).toBe('Launch plan');
@@ -256,7 +262,19 @@ describe('SharedPage', () => {
     expect(heading()).toBe('This link is no longer active');
   });
 
+  it('draws a dark diagram in its light twin on a light page', async () => {
+    localStorage.setItem('freagram.theme', 'light');
+    await open();
+    expect(renderer.calls.at(-1)?.theme).toBe('blueline');
+
+    TestBed.inject(ThemeService).preference.set('dark');
+    fixture.detectChanges();
+    await settle();
+    expect(renderer.calls.at(-1)?.theme).toBe('blueprint');
+  });
+
   it('exports and copies like the editor does', async () => {
+    localStorage.setItem('freagram.theme', 'dark');
     await open();
     const opened = vi
       .spyOn(TestBed.inject(ExportDialogService), 'open')

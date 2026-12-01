@@ -11,6 +11,7 @@ import { apiErrorMessage } from '../../core/api/api-error';
 import { DiagramsApi } from '../../core/api/diagrams.api';
 import { ToastService } from '../../core/ui/toast';
 import { EditorStore } from './editor.store';
+import { msg } from '../../core/i18n/i18n.service';
 
 const PAGE_SIZE = 30;
 
@@ -120,7 +121,7 @@ export class HistoryStore {
       this.total.set(result.total);
     } catch (error) {
       this.toasts.error(
-        apiErrorMessage(error, 'Could not load older versions.'),
+        apiErrorMessage(error, msg('Could not load older versions.')),
       );
     } finally {
       this.loadingMore.set(false);
@@ -140,7 +141,9 @@ export class HistoryStore {
     try {
       this.editor.showPreview(await this.api.getVersion(id, entry.id));
     } catch (error) {
-      this.toasts.error(apiErrorMessage(error, 'Could not open that version.'));
+      this.toasts.error(
+        apiErrorMessage(error, msg('Could not open that version.')),
+      );
     } finally {
       this.opening.set(null);
     }
@@ -160,11 +163,11 @@ export class HistoryStore {
       this.editor.adoptServerState(
         await this.api.restoreVersion(id, version.id),
       );
-      this.toasts.success('Version restored');
+      this.toasts.success(msg('Version restored'));
       await this.reload();
     } catch (error) {
       this.toasts.error(
-        apiErrorMessage(error, 'Could not restore that version.'),
+        apiErrorMessage(error, msg('Could not restore that version.')),
       );
     } finally {
       this.restoring.set(false);

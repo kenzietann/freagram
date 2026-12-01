@@ -50,8 +50,12 @@ be shared, versioned and exported.
 - Sharing with people by email (view or edit) and by link, with optional expiry.
 - AI assistant that uses the person's own Anthropic key; every answer is a proposal shown as a
   diff and applied only when accepted.
-- Sign-in with Google or GitHub only. Freagram has no passwords and sends no email.
-- Light and dark themes, plus following the device.
+- Sign-in with a username or email and a password, or with Google or GitHub. Freagram sends no
+  email, so a password account's address counts as unverified until a provider vouches for it.
+- Light and dark themes, plus following the device; the canvas always matches the app (each
+  diagram theme has a light and a dark twin).
+- Interface in English, Japanese, Simplified Chinese, Korean and Spanish; diagrams are never
+  translated.
 - Strict Content Security Policy: scripts, fonts and images are self-hosted. No third-party
   script, font or image host may be added.
 - Stack: Angular (standalone components, signals, SCSS), NestJS API, PostgreSQL, Nx workspace.

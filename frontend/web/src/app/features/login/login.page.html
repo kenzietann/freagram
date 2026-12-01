@@ -1,60 +1,174 @@
 <div class="login">
   <header class="top">
-    <a class="top__brand" routerLink="/" aria-label="Freagram, home">
+    <a class="top__brand" routerLink="/" [attr.aria-label]="t('Freagram, home')">
       <fg-logo [size]="28" [wordmark]="true" />
     </a>
+    <fg-language-picker class="top__language" [quiet]="true" />
   </header>
 
   <main class="panel">
     <div class="panel__inner">
-      <h1 class="panel__title">Sign in</h1>
+      <h1 class="panel__title">{{ signingUp() ? t('Create an account') : t('Sign in') }}</h1>
       <p class="panel__lead">
-        Use an account you already have. Freagram never sees or stores a password.
+        @if (signingUp()) {
+          {{ t('Free, with no limit on diagrams or collaborators.') }}
+        } @else {
+          {{ t('With your username or email, or an account you already have.') }}
+        }
       </p>
 
-      @if (error(); as message) {
-        <div class="fg-notice fg-notice--danger" role="alert">{{ message }}</div>
+      @if (oauthError(); as message) {
+        <div class="fg-notice fg-notice--danger" role="alert">{{ t(message) }}</div>
       } @else if (notice(); as message) {
-        <div class="fg-notice fg-notice--info" role="status">{{ message }}</div>
+        <div class="fg-notice fg-notice--info" role="status">{{ t(message) }}</div>
       }
+
+      <form class="form" novalidate (submit)="submit($event)">
+        @if (signingUp()) {
+          <div class="fg-field">
+            <label class="fg-field__label" for="signup-name">{{ t('Name') }}</label>
+            <input
+              class="fg-input"
+              id="signup-name"
+              name="name"
+              autocomplete="name"
+              required
+              maxlength="200"
+            />
+          </div>
+          <div class="fg-field">
+            <label class="fg-field__label" for="signup-username">{{ t('Username') }}</label>
+            <input
+              class="fg-input"
+              id="signup-username"
+              name="username"
+              autocomplete="username"
+              autocapitalize="off"
+              spellcheck="false"
+              required
+              minlength="3"
+              maxlength="30"
+              pattern="[A-Za-z0-9_\-]{3,30}"
+              aria-describedby="username-hint"
+            />
+            <span class="fg-field__hint" id="username-hint">
+              {{ t('3 to 30 letters, digits, "_" or "-".') }}
+            </span>
+          </div>
+          <div class="fg-field">
+            <label class="fg-field__label" for="signup-email">{{ t('Email') }}</label>
+            <input
+              class="fg-input"
+              id="signup-email"
+              type="email"
+              name="email"
+              autocomplete="email"
+              required
+              maxlength="320"
+            />
+          </div>
+        } @else {
+          <div class="fg-field">
+            <label class="fg-field__label" for="signin-identifier">{{
+              t('Username or email')
+            }}</label>
+            <input
+              class="fg-input"
+              id="signin-identifier"
+              name="identifier"
+              autocomplete="username"
+              autocapitalize="off"
+              spellcheck="false"
+              required
+              maxlength="320"
+            />
+          </div>
+        }
+        <div class="fg-field">
+          <label class="fg-field__label" for="password">{{ t('Password') }}</label>
+          <input
+            class="fg-input"
+            id="password"
+            type="password"
+            name="password"
+            [attr.autocomplete]="signingUp() ? 'new-password' : 'current-password'"
+            required
+            [attr.minlength]="signingUp() ? minPassword : null"
+            [attr.maxlength]="maxPassword"
+            [attr.aria-describedby]="signingUp() ? 'password-hint' : null"
+          />
+          @if (signingUp()) {
+            <span class="fg-field__hint" id="password-hint">
+              {{ t('At least {n} characters.', { n: minPassword }) }}
+            </span>
+          }
+        </div>
+
+        @if (formError(); as message) {
+          <div class="fg-notice fg-notice--danger" role="alert">{{ t(message) }}</div>
+        }
+
+        <button
+          type="submit"
+          class="fg-btn fg-btn--primary fg-btn--lg fg-btn--block"
+          [disabled]="busy()"
+        >
+          @if (busy()) {
+            <span class="fg-spinner" aria-hidden="true"></span>
+          }
+          {{ signingUp() ? t('Create account') : t('Sign in') }}
+        </button>
+      </form>
+
+      <p class="switch">
+        @if (signingUp()) {
+          {{ t('Already have an account?') }}
+          <a routerLink="/login" [queryParams]="carry()">{{ t('Sign in') }}</a>
+        } @else {
+          {{ t('New to Freagram?') }}
+          <a routerLink="/signup" [queryParams]="carry()">{{ t('Create an account') }}</a>
+        }
+      </p>
+
+      <div class="or" role="separator">
+        <span>{{ t('or') }}</span>
+      </div>
 
       <div class="panel__actions">
         @if (providers.isLoading()) {
           <div class="panel__loading" role="status">
             <span class="fg-spinner" aria-hidden="true"></span>
-            <span class="fg-visually-hidden">Loading sign-in options</span>
+            <span class="fg-visually-hidden">{{ t('Loading sign-in options') }}</span>
           </div>
         } @else if (providers.error()) {
+          @let down =
+            i18n.parts('Cannot reach the Freagram API. Check that it is running, then {*}.');
           <div class="fg-notice fg-notice--danger" role="alert">
             <span
-              >Cannot reach the Freagram API. Check that it is running, then
-              <button type="button" class="link-button" (click)="retry()">try again</button>.
-            </span>
+              >{{ down[0]
+              }}<button type="button" class="link-button" (click)="retry()">
+                {{ t('try again') }}</button
+              >{{ down[1] }}</span
+            >
           </div>
         } @else {
           @for (provider of providers.value(); track provider) {
             <a class="fg-btn fg-btn--lg fg-btn--block provider" [href]="signInUrl(provider)">
               <fg-provider-icon [provider]="provider" />
-              Continue with {{ labels[provider] }}
+              {{ t('Continue with {provider}', { provider: labels[provider] }) }}
             </a>
-          } @empty {
-            <div class="fg-notice fg-notice--info" role="status">
-              <span>
-                No sign-in provider is configured on this server. Set
-                <code>GOOGLE_CLIENT_ID</code> / <code>GOOGLE_CLIENT_SECRET</code> or
-                <code>GITHUB_CLIENT_ID</code> / <code>GITHUB_CLIENT_SECRET</code> and restart the
-                API.
-              </span>
-            </div>
           }
         }
       </div>
 
       <p class="panel__fine">
-        If the same verified email is used with both providers, they sign in to the same Freagram
-        account.
+        {{
+          t(
+            'If the same verified email is used with Google, GitHub and a password, they sign in to the same Freagram account.'
+          )
+        }}
       </p>
-      <span class="fg-sheet__mark fg-lettering" aria-hidden="true">Sheet 00</span>
+      <span class="fg-sheet__mark fg-lettering" aria-hidden="true">{{ t('Sheet 00') }}</span>
     </div>
   </main>
 </div>

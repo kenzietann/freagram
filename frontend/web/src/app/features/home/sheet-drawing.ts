@@ -19,6 +19,7 @@ import {
   type RenderedDiagram,
 } from '../../core/mermaid/mermaid-renderer';
 import { ThemeService } from '../../core/theme/theme.service';
+import { I18n } from '../../core/i18n/i18n.service';
 
 /** What became of the last attempt to draw the code. */
 export type DrawingOutcome =
@@ -72,10 +73,10 @@ export function cloudPath(width: number, height: number): string {
   template: `
     <span class="glow" aria-hidden="true"></span>
     <div class="overlay overlay--person" aria-hidden="true">
-      <span class="tab fg-lettering">Grace · layer 2</span>
+      <span class="tab fg-lettering">{{ t('Grace · layer 2') }}</span>
     </div>
     <div class="overlay overlay--agent" aria-hidden="true">
-      <span class="tab fg-lettering">Agent · layer 3</span>
+      <span class="tab fg-lettering">{{ t('Agent · layer 3') }}</span>
       <span class="pins"><i></i><i></i><i></i><i></i></span>
     </div>
     <div class="canvas" [class.is-drawn]="drawn()" [class.is-stale]="stale()">
@@ -103,6 +104,7 @@ export function cloudPath(width: number, height: number): string {
   styleUrl: './sheet-drawing.scss',
 })
 export class SheetDrawing {
+  protected readonly t = inject(I18n).t;
   /** The Mermaid code to draw. */
   readonly code = input.required<string>();
   /** Names of the nodes to mark: what the reader points at in the code. */

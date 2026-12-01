@@ -1,5 +1,4 @@
 import { HttpClient } from '@angular/common/http';
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,16 +12,18 @@ import { apiErrorMessage } from '../../core/api/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 import { Avatar } from '../../core/ui/avatar';
 import { ToastService } from '../../core/ui/toast';
+import { I18n, msg } from '../../core/i18n/i18n.service';
+import { LocalDatePipe } from '../../core/i18n/local-date.pipe';
 
 @Component({
   selector: 'fg-profile-section',
-  imports: [Avatar, DatePipe],
+  imports: [Avatar, LocalDatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="section__header">
-      <h2 class="section__title">Profile</h2>
+      <h2 class="section__title">{{ t('Profile') }}</h2>
       <p class="section__lead">
-        How you appear to people you share diagrams with.
+        {{ t('How you appear to people you share diagrams with.') }}
       </p>
     </header>
 
@@ -33,14 +34,26 @@ import { ToastService } from '../../core/ui/toast';
           <div>
             <div class="identity__email">{{ user.email }}</div>
             <div class="identity__meta">
-              Member since {{ user.createdAt | date: 'longDate' }}. Your picture
-              and email come from your sign-in provider.
+              {{
+                user.hasPassword
+                  ? t('Member since {when}.', {
+                      when: user.createdAt | localDate: 'long',
+                    })
+                  : t(
+                      'Member since {when}. Your picture and email come from your sign-in provider.',
+                      {
+                        when: user.createdAt | localDate: 'long',
+                      }
+                    )
+              }}
             </div>
           </div>
         </div>
 
         <div class="fg-field">
-          <label class="fg-field__label" for="profile-name">Display name</label>
+          <label class="fg-field__label" for="profile-name">{{
+            t('Display name')
+          }}</label>
           <input
             #nameField
             id="profile-name"
@@ -58,7 +71,7 @@ import { ToastService } from '../../core/ui/toast';
               class="fg-field__error"
               id="profile-name-error"
               role="alert"
-              >{{ message }}</span
+              >{{ t(message) }}</span
             >
           }
         </div>
@@ -72,7 +85,7 @@ import { ToastService } from '../../core/ui/toast';
             @if (saving()) {
               <span class="fg-spinner" aria-hidden="true"></span>
             }
-            Save changes
+            {{ t('Save changes') }}
           </button>
         </div>
       </form>
@@ -104,6 +117,7 @@ import { ToastService } from '../../core/ui/toast';
   `,
 })
 export class ProfileSection {
+  protected readonly t = inject(I18n).t;
   protected readonly auth = inject(AuthService);
   private readonly http = inject(HttpClient);
   private readonly toasts = inject(ToastService);
@@ -129,7 +143,7 @@ export class ProfileSection {
       );
       this.auth.setUser(user);
       this.name.set(user.name);
-      this.toasts.success('Profile updated');
+      this.toasts.success(msg('Profile updated'));
     } catch (error) {
       this.error.set(apiErrorMessage(error));
     } finally {

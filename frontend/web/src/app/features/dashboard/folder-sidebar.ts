@@ -24,6 +24,7 @@ import {
 } from 'lucide';
 import { Icon } from '../../core/ui/icon';
 import { DIAGRAM_DRAG_TYPE, DashboardStore } from './dashboard.store';
+import { I18n } from '../../core/i18n/i18n.service';
 
 @Component({
   selector: 'fg-folder-sidebar',
@@ -41,6 +42,7 @@ import { DIAGRAM_DRAG_TYPE, DashboardStore } from './dashboard.store';
   styleUrl: './folder-sidebar.scss',
 })
 export class FolderSidebar {
+  protected readonly t = inject(I18n).t;
   protected readonly store = inject(DashboardStore);
 
   protected readonly icons = {

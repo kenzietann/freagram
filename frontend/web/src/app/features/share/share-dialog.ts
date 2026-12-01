@@ -1,5 +1,4 @@
 import { DIALOG_DATA, Dialog, DialogRef } from '@angular/cdk/dialog';
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -31,6 +30,8 @@ import { ConfirmService } from '../../core/ui/confirm-dialog';
 import { focusOrigin } from '../../core/ui/dialog-focus';
 import { Icon } from '../../core/ui/icon';
 import { ToastService } from '../../core/ui/toast';
+import { I18n, msg } from '../../core/i18n/i18n.service';
+import { LocalDatePipe } from '../../core/i18n/local-date.pipe';
 
 export interface ShareDialogData {
   diagramId: string;
@@ -56,12 +57,14 @@ function toDateInputValue(date: Date): string {
  */
 @Component({
   selector: 'fg-share-dialog',
-  imports: [Icon, Avatar, DatePipe],
+  imports: [Icon, Avatar, LocalDatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './share-dialog.html',
   styleUrl: './share-dialog.scss',
 })
 export class ShareDialog {
+  protected readonly i18n = inject(I18n);
+  protected readonly t = this.i18n.t;
   protected readonly data = inject<ShareDialogData>(DIALOG_DATA);
   protected readonly ref = inject<DialogRef<void>>(DialogRef);
   private readonly api = inject(SharingApi);
@@ -178,7 +181,12 @@ export class ShareDialog {
           ),
         }));
         this.toasts.success(
-          `${added.name} ${added.role === 'editor' ? 'can now edit' : 'can now view'} this diagram`,
+          this.t(
+            added.role === 'editor'
+              ? '{name} can now edit this diagram'
+              : '{name} can now view this diagram',
+            { name: added.name },
+          ),
         );
       } else {
         const saved = result.invitation;
@@ -192,13 +200,15 @@ export class ShareDialog {
           ],
         }));
         this.toasts.success(
-          `Invitation saved. ${saved.email} gets access when they sign in.`,
+          this.t('Invitation saved. {email} gets access when they sign in.', {
+            email: saved.email,
+          }),
         );
       }
       this.email.set('');
     } catch (error) {
       this.inviteError.set(
-        apiErrorMessage(error, 'Could not invite that person.'),
+        apiErrorMessage(error, msg('Could not invite that person.')),
       );
     } finally {
       this.inviting.set(false);
@@ -227,7 +237,7 @@ export class ShareDialog {
           ),
         }));
       },
-      `Could not change what ${person.name} can do.`,
+      this.t('Could not change what {name} can do.', { name: person.name }),
       // The control must not keep showing a choice that was not applied.
       () => (select.value = person.role),
     );
@@ -251,10 +261,12 @@ export class ShareDialog {
             ),
           })),
         }));
-        this.toasts.success(`${person.name} no longer has access`);
+        this.toasts.success(
+          this.t('{name} no longer has access', { name: person.name }),
+        );
         this.emailInput()?.nativeElement.focus();
       },
-      `Could not remove ${person.name}.`,
+      this.t('Could not remove {name}.', { name: person.name }),
     );
   }
 
@@ -295,7 +307,11 @@ export class ShareDialog {
             (current) => current.id !== invitation.id,
           ),
         }));
-        this.toasts.success(`Invitation for ${invitation.email} cancelled`);
+        this.toasts.success(
+          this.t('Invitation for {email} cancelled', {
+            email: invitation.email,
+          }),
+        );
         this.emailInput()?.nativeElement.focus();
       },
       'Could not cancel the invitation.',
@@ -336,7 +352,9 @@ export class ShareDialog {
           : 'Link created. Anyone who has it can view.',
       );
     } catch (error) {
-      this.linkError.set(apiErrorMessage(error, 'Could not create the link.'));
+      this.linkError.set(
+        apiErrorMessage(error, msg('Could not create the link.')),
+      );
     } finally {
       this.creatingLink.set(false);
     }
@@ -353,14 +371,14 @@ export class ShareDialog {
   protected async revokeLink(link: ShareLinkDto): Promise<void> {
     const joined = link.members.length;
     const confirmed = await this.confirm.confirm({
-      title: 'Revoke this link?',
+      title: msg('Revoke this link?'),
       message:
-        'It stops working immediately for everyone who has it' +
+        msg('It stops working immediately for everyone who has it') +
         (joined > 0
           ? `, including the ${joined === 1 ? 'person' : `${joined} people`} who opened the diagram in their account with it.`
           : '.') +
         ' You can create a new link at any time.',
-      confirmLabel: 'Revoke link',
+      confirmLabel: msg('Revoke link'),
       danger: true,
     });
     if (!confirmed) return;
@@ -372,7 +390,7 @@ export class ShareDialog {
           ...sharing,
           links: sharing.links.filter((current) => current.id !== link.id),
         }));
-        this.toasts.success('Link revoked');
+        this.toasts.success(msg('Link revoked'));
         // The row (and the button that had focus) is gone.
         this.createLinkButton()?.nativeElement.focus();
       },
@@ -450,7 +468,9 @@ export class ShareDialog {
       await navigator.clipboard.writeText(text);
       this.toasts.success(done);
     } catch {
-      this.toasts.error('Could not copy. Select the text and copy it by hand.');
+      this.toasts.error(
+        msg('Could not copy. Select the text and copy it by hand.'),
+      );
     }
   }
 }

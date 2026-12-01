@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { CircleAlert, CircleCheck, Info, X } from 'lucide';
 import { Icon } from './icon';
+import { I18n } from '../i18n/i18n.service';
 
 export type ToastKind = 'info' | 'success' | 'error';
 
@@ -46,6 +47,7 @@ interface Countdown {
 /** Short, non-blocking confirmations and errors. */
 @Injectable({ providedIn: 'root' })
 export class ToastService {
+  protected readonly t = inject(I18n).t;
   private nextId = 1;
   private readonly items = signal<Toast[]>([]);
   private readonly countdowns = new Map<number, Countdown>();
@@ -154,20 +156,20 @@ export class ToastService {
             animate.leave="toast-out"
           >
             <fg-icon [icon]="toast.kind === 'success' ? check : info" />
-            <span class="toast__message">{{ toast.message }}</span>
+            <span class="toast__message">{{ t(toast.message) }}</span>
             @if (toast.action; as action) {
               <button
                 type="button"
                 class="toast__action"
                 (click)="service.act(toast)"
               >
-                {{ action.label }}
+                {{ t(action.label) }}
               </button>
             }
             <button
               type="button"
               class="toast__close"
-              aria-label="Dismiss notification"
+              [attr.aria-label]="t('Dismiss notification')"
               (click)="service.dismiss(toast.id)"
             >
               <fg-icon [icon]="close" [size]="14" />
@@ -186,20 +188,20 @@ export class ToastService {
             animate.leave="toast-out"
           >
             <fg-icon [icon]="alert" />
-            <span class="toast__message">{{ toast.message }}</span>
+            <span class="toast__message">{{ t(toast.message) }}</span>
             @if (toast.action; as action) {
               <button
                 type="button"
                 class="toast__action"
                 (click)="service.act(toast)"
               >
-                {{ action.label }}
+                {{ t(action.label) }}
               </button>
             }
             <button
               type="button"
               class="toast__close"
-              aria-label="Dismiss notification"
+              [attr.aria-label]="t('Dismiss notification')"
               (click)="service.dismiss(toast.id)"
             >
               <fg-icon [icon]="close" [size]="14" />
@@ -316,6 +318,7 @@ export class ToastService {
   `,
 })
 export class ToastHost {
+  protected readonly t = inject(I18n).t;
   protected readonly service = inject(ToastService);
   protected readonly check = CircleCheck;
   protected readonly info = Info;

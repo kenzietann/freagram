@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { AuthService } from '../auth/auth.service';
+import { msg } from '../i18n/i18n.service';
 
 /** A model the assistant can be asked to use. */
 export interface AiModel {
@@ -17,27 +18,27 @@ export interface AiModel {
 export const AI_MODELS: readonly AiModel[] = [
   {
     id: 'claude-sonnet-5-5',
-    label: 'Claude Sonnet 5.5',
+    label: msg('Claude Sonnet 5.5'),
     short: 'Sonnet 5.5',
-    hint: 'Balanced. A good default for diagrams.',
+    hint: msg('Balanced. A good default for diagrams.'),
   },
   {
     id: 'claude-opus-5-5',
-    label: 'Claude Opus 5.5',
+    label: msg('Claude Opus 5.5'),
     short: 'Opus 5.5',
-    hint: 'For large or intricate diagrams.',
+    hint: msg('For large or intricate diagrams.'),
   },
   {
     id: 'claude-haiku-5-5',
-    label: 'Claude Haiku 5.5',
+    label: msg('Claude Haiku 5.5'),
     short: 'Haiku 5.5',
-    hint: 'The fastest and cheapest.',
+    hint: msg('The fastest and cheapest.'),
   },
   {
     id: 'claude-fable-5-2',
-    label: 'Claude Fable 5.2',
+    label: msg('Claude Fable 5.2'),
     short: 'Fable 5.2',
-    hint: 'The most capable, and the most expensive.',
+    hint: msg('The most capable, and the most expensive.'),
   },
 ];
 
@@ -62,10 +63,11 @@ function read(name: string): string | null {
 /** Why a text cannot be an API key, or null if it can. */
 export function keyProblem(candidate: string): string | null {
   const key = candidate.trim();
-  if (key === '') return 'Paste your Anthropic API key.';
-  if (/\s/.test(key)) return 'An API key has no spaces or line breaks in it.';
+  if (key === '') return msg('Paste your Anthropic API key.');
+  if (/\s/.test(key))
+    return msg('An API key has no spaces or line breaks in it.');
   if (key.length < 20 || key.length > 400) {
-    return 'That does not look like an API key.';
+    return msg('That does not look like an API key.');
   }
   return null;
 }

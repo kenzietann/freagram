@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import type { ApiErrorBody } from '@freagram/shared';
+import { msg } from '../i18n/i18n.service';
 
 function isApiErrorBody(value: unknown): value is ApiErrorBody {
   return (
@@ -20,14 +21,14 @@ export function apiErrorCode(error: unknown): string | null {
 /** A sentence that is safe and useful to show to the person. */
 export function apiErrorMessage(
   error: unknown,
-  fallback = 'Something went wrong. Please try again.',
+  fallback = msg('Something went wrong. Please try again.'),
 ): string {
   if (error instanceof HttpErrorResponse) {
     if (error.status === 0) {
-      return 'Cannot reach Freagram. Check your connection and try again.';
+      return msg('Cannot reach Freagram. Check your connection and try again.');
     }
     if (error.status === 429) {
-      return 'Too many requests. Wait a moment and try again.';
+      return msg('Too many requests. Wait a moment and try again.');
     }
     if (isApiErrorBody(error.error)) {
       return error.error.details?.length

@@ -13,6 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import { Icon } from '../../core/ui/icon';
 import { KIND_ICONS } from '../../core/ui/kind-icon';
 import { focusOrigin } from '../../core/ui/dialog-focus';
+import { I18n } from '../../core/i18n/i18n.service';
 
 /** `template: null` means "start blank". */
 export interface TemplateChoice {
@@ -27,15 +28,21 @@ export interface TemplateChoice {
     <div class="fg-dialog gallery">
       <div class="fg-dialog__header">
         <div>
-          <h2 class="fg-dialog__title" id="gallery-title">New diagram</h2>
+          <h2 class="fg-dialog__title" id="gallery-title">
+            {{ t('New diagram') }}
+          </h2>
           <p class="gallery__lead" id="gallery-lead">
-            Start blank or from a template — one for every Mermaid diagram type.
+            {{
+              t(
+                'Start blank or from a template — one for every Mermaid diagram type.'
+              )
+            }}
           </p>
         </div>
         <button
           type="button"
           class="fg-btn fg-btn--ghost fg-btn--icon"
-          aria-label="Close"
+          [attr.aria-label]="t('Close')"
           (click)="ref.close()"
         >
           <fg-icon [icon]="icons.close" />
@@ -44,15 +51,15 @@ export interface TemplateChoice {
 
       <div class="gallery__search">
         <fg-icon [icon]="icons.search" />
-        <label class="fg-visually-hidden" for="template-search"
-          >Search templates</label
-        >
+        <label class="fg-visually-hidden" for="template-search">{{
+          t('Search templates')
+        }}</label>
         <input
           #searchField
           id="template-search"
           class="fg-input"
           type="search"
-          placeholder="Search templates"
+          [placeholder]="t('Search templates')"
           autocomplete="off"
           [value]="query()"
           (input)="query.set(searchField.value)"
@@ -71,10 +78,10 @@ export interface TemplateChoice {
                 <span class="template__icon"
                   ><fg-icon [icon]="icons.blank" [size]="20"
                 /></span>
-                <span class="template__name">Blank diagram</span>
-                <span class="template__description"
-                  >A small flowchart to start from.</span
-                >
+                <span class="template__name">{{ t('Blank diagram') }}</span>
+                <span class="template__description">{{
+                  t('A small flowchart to start from.')
+                }}</span>
               </button>
             </li>
           }
@@ -91,7 +98,9 @@ export interface TemplateChoice {
               </button>
             </li>
           } @empty {
-            <li class="gallery__empty">No template matches “{{ query() }}”.</li>
+            <li class="gallery__empty">
+              {{ t('No template matches “{query}”.', { query: query() }) }}
+            </li>
           }
         </ul>
       </div>
@@ -209,6 +218,7 @@ export interface TemplateChoice {
   `,
 })
 export class TemplateGallery {
+  protected readonly t = inject(I18n).t;
   protected readonly ref = inject<DialogRef<TemplateChoice>>(DialogRef);
   protected readonly templates =
     inject<readonly DiagramTemplate[] | null>(DIALOG_DATA, {

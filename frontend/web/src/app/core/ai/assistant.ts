@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { detectDiagramKind } from '@freagram/shared';
+import { msg } from '../i18n/i18n.service';
 
 /**
  * The diagram assistant: what it is asked, and what it answers.
@@ -202,7 +203,9 @@ class LazyAssistant extends DiagramAssistant {
         this.loaded = null;
         throw new AssistantError(
           'network',
-          'The assistant could not be loaded. Check your connection and try again.',
+          msg(
+            'The assistant could not be loaded. Check your connection and try again.',
+          ),
         );
       },
     );

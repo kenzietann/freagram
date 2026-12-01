@@ -21,6 +21,8 @@ import { type DrawingOutcome, SheetDrawing } from './sheet-drawing';
 import { type SpecCursor, SpecEditor } from './spec-editor';
 import { namesIn } from './spec-tokens';
 import { HomeWays } from './ways.section';
+import { I18n } from '../../core/i18n/i18n.service';
+import { LanguagePicker } from '../../core/i18n/language-picker';
 
 export { tokenize } from './spec-tokens';
 
@@ -52,6 +54,7 @@ const DRAW_AFTER_MS = 280;
   selector: 'fg-home-page',
   imports: [
     Icon,
+    LanguagePicker,
     Logo,
     RouterLink,
     SpecEditor,
@@ -65,6 +68,7 @@ const DRAW_AFTER_MS = 280;
   styleUrl: './home.page.scss',
 })
 export class HomePage {
+  protected readonly t = inject(I18n).t;
   private readonly hero = viewChild.required<ElementRef<HTMLElement>>('hero');
   private readonly spec = viewChild(SpecEditor);
 
