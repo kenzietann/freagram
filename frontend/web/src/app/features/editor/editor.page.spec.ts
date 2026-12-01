@@ -146,6 +146,31 @@ describe('EditorPage', () => {
     expect(document.title).toBe('Checkout flow — Freagram');
   });
 
+  it('switches the whole app between light and dark from its own bar', async () => {
+    await open();
+    const root = document.documentElement;
+    const toggle = () =>
+      element.querySelector<HTMLButtonElement>(
+        '[aria-label^="Switch to the"]',
+      ) as HTMLButtonElement;
+    const before = root.getAttribute('data-theme');
+    const other = before === 'dark' ? 'light' : 'dark';
+    // The button says where it leads, not where one is.
+    expect(toggle().getAttribute('aria-label')).toBe(
+      `Switch to the ${other} theme`,
+    );
+    toggle().click();
+    await settle();
+    expect(root.getAttribute('data-theme')).toBe(other);
+    expect(localStorage.getItem('freagram.theme')).toBe(other);
+    expect(toggle().getAttribute('aria-label')).toBe(
+      `Switch to the ${before} theme`,
+    );
+    toggle().click();
+    await settle();
+    expect(root.getAttribute('data-theme')).toBe(before);
+  });
+
   it('reflects the layout, theme and direction in the toolbar', async () => {
     await open(
       aDiagram({

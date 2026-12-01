@@ -44,8 +44,10 @@ import {
   FileText,
   History,
   Image as ImageIcon,
+  Moon,
   Palette,
   Spline,
+  Sun,
   PanelLeftClose,
   PanelLeftOpen,
   RotateCcw,
@@ -57,6 +59,7 @@ import type { ExportFormat } from '../../core/export/export.service';
 import { Icon } from '../../core/ui/icon';
 import { KIND_ICONS } from '../../core/ui/kind-icon';
 import { Logo } from '../../core/ui/logo';
+import { ThemeService } from '../../core/theme/theme.service';
 import { ToastService } from '../../core/ui/toast';
 import { UserMenu } from '../../layout/user-menu';
 import { CodeEditor } from './codemirror/code-editor';
@@ -155,6 +158,12 @@ export class EditorPage {
   protected readonly history = inject(HistoryStore);
   protected readonly visual = inject(VisualEditor);
   protected readonly assistant = inject(AssistantStore);
+  protected readonly pageTheme = inject(ThemeService);
+
+  /** Light or dark for the whole app, from where the diagram is. */
+  protected togglePageTheme(): void {
+    this.pageTheme.set(this.pageTheme.resolved() === 'dark' ? 'light' : 'dark');
+  }
   private readonly documentTitle = inject(Title);
   private readonly exportDialog = inject(ExportDialogService);
   private readonly shareDialog = inject(ShareDialogService);
@@ -176,6 +185,8 @@ export class EditorPage {
     warning: TriangleAlert,
     restore: RotateCcw,
     history: History,
+    sun: Sun,
+    moon: Moon,
     export: Download,
     vector: Spline,
     image: ImageIcon,
