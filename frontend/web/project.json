@@ -26,7 +26,16 @@
           "node_modules/@fontsource-variable/jetbrains-mono/index.css",
           "node_modules/@angular/cdk/overlay-prebuilt.css",
           "frontend/web/src/styles.scss"
-        ]
+        ],
+        "allowedCommonJsDependencies": [
+          "@braintree/sanitize-url",
+          "cytoscape-cose-bilkent",
+          "cytoscape-fcose",
+          "dayjs",
+          "elkjs",
+          "standardwebhooks"
+        ],
+        "externalDependencies": ["html2canvas", "canvg"]
       },
       "configurations": {
         "production": {
@@ -42,7 +51,15 @@
               "maximumError": "16kb"
             }
           ],
-          "outputHashing": "all"
+          "outputHashing": "all",
+          "optimization": {
+            "scripts": true,
+            "styles": {
+              "minify": true,
+              "inlineCritical": false
+            },
+            "fonts": true
+          }
         },
         "development": {
           "optimization": false,
@@ -73,7 +90,12 @@
       },
       "options": {
         "proxyConfig": "frontend/web/proxy.conf.json",
-        "port": 4200
+        "port": 4200,
+        "headers": {
+          "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://avatars.githubusercontent.com; font-src 'self' data:; connect-src 'self' https://api.anthropic.com; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+          "X-Content-Type-Options": "nosniff",
+          "Referrer-Policy": "strict-origin-when-cross-origin"
+        }
       }
     },
     "test": {

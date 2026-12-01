@@ -6,51 +6,58 @@
 </div>
 
 <div class="body">
-  <span class="kind-icon" aria-hidden="true"
-    ><fg-icon [icon]="kindIcon()"
-  /></span>
+  <span class="kind-icon" aria-hidden="true"><fg-icon [icon]="kindIcon()" /></span>
 
   <div class="text">
     @if (trashed()) {
-    <span class="title">{{ item.title }}</span>
+      <span class="title">{{ item.title }}</span>
     } @else {
-    <!-- The link stretches over the whole card (see ::after in the styles). -->
-    <a class="title title--link" [routerLink]="['/d', item.id]"
-      >{{ item.title }}</a
-    >
+      <!-- The link stretches over the whole card (see ::after in the styles). -->
+      <a class="title title--link" [routerLink]="['/d', item.id]">{{ item.title }}</a>
     }
     <span class="meta">
       <span class="meta__kind">{{ kindLabel() }}</span>
       @if (trashed()) {
-      <span>· deleted {{ item.deletedAt! | timeAgo }}</span>
-      <span class="meta__warning"
-        >· {{ daysLeft() }} {{ daysLeft() === 1 ? 'day' : 'days' }} left</span
-      >
+        <span>· deleted {{ item.deletedAt! | timeAgo }}</span>
+        <span class="meta__warning"
+          >· {{ daysLeft() }} {{ daysLeft() === 1 ? 'day' : 'days' }} left</span
+        >
       } @else {
-      <span>· edited {{ item.updatedAt | timeAgo }}</span>
+        <span>· edited {{ item.updatedAt | timeAgo }}</span>
+      }
+      @if (shared()) {
+        <span>· shared by {{ item.ownerName }}</span>
       }
     </span>
   </div>
 
+  @if (shared()) {
+    <span class="fg-badge access" [class.fg-badge--primary]="item.role === 'editor'">
+      {{ item.role === 'editor' ? 'Can edit' : 'View only' }}
+    </span>
+  }
+
   @if (folderName(); as folder) {
-  <span class="folder" [title]="'In folder ' + folder">
-    <fg-icon [icon]="icons.folder" [size]="12" />
-    <span class="folder__name">{{ folder }}</span>
-  </span>
+    <span class="folder" [title]="'In folder ' + folder">
+      <fg-icon [icon]="icons.folder" [size]="12" />
+      <span class="folder__name">{{ folder }}</span>
+    </span>
   }
 
   <div class="actions">
-    @if (!trashed()) {
-    <button
-      type="button"
-      class="fg-btn fg-btn--ghost fg-btn--icon star"
-      [class.is-on]="item.isFavorite"
-      [attr.aria-pressed]="item.isFavorite"
-      [attr.aria-label]="(item.isFavorite ? 'Remove from favourites: ' : 'Add to favourites: ') + item.title"
-      (click)="store.toggleFavorite(item)"
-    >
-      <fg-icon [icon]="icons.star" />
-    </button>
+    @if (!trashed() && !shared()) {
+      <button
+        type="button"
+        class="fg-btn fg-btn--ghost fg-btn--icon star"
+        [class.is-on]="item.isFavorite"
+        [attr.aria-pressed]="item.isFavorite"
+        [attr.aria-label]="
+          (item.isFavorite ? 'Remove from favourites: ' : 'Add to favourites: ') + item.title
+        "
+        (click)="store.toggleFavorite(item)"
+      >
+        <fg-icon [icon]="icons.star" />
+      </button>
     }
     <button
       type="button"
@@ -66,74 +73,90 @@
 <ng-template #menu>
   <div class="fg-menu" cdkMenu>
     @if (trashed()) {
-    <button
-      type="button"
-      class="fg-menu__item"
-      cdkMenuItem
-      (cdkMenuItemTriggered)="store.restore(item)"
-    >
-      <fg-icon [icon]="icons.restore" /> Restore
-    </button>
-    <div class="fg-menu__separator" role="separator"></div>
-    <button
-      type="button"
-      class="fg-menu__item fg-menu__item--danger"
-      cdkMenuItem
-      (cdkMenuItemTriggered)="store.deletePermanently(item)"
-    >
-      <fg-icon [icon]="icons.trash" /> Delete permanently…
-    </button>
+      <button
+        type="button"
+        class="fg-menu__item"
+        cdkMenuItem
+        (cdkMenuItemTriggered)="store.restore(item)"
+      >
+        <fg-icon [icon]="icons.restore" /> Restore
+      </button>
+      <div class="fg-menu__separator" role="separator"></div>
+      <button
+        type="button"
+        class="fg-menu__item fg-menu__item--danger"
+        cdkMenuItem
+        (cdkMenuItemTriggered)="store.deletePermanently(item)"
+      >
+        <fg-icon [icon]="icons.trash" /> Delete permanently…
+      </button>
+    } @else if (shared()) {
+      <button type="button" class="fg-menu__item" cdkMenuItem (cdkMenuItemTriggered)="open()">
+        <fg-icon [icon]="icons.open" /> Open
+      </button>
+      <button
+        type="button"
+        class="fg-menu__item"
+        cdkMenuItem
+        (cdkMenuItemTriggered)="store.duplicate(item)"
+      >
+        <fg-icon [icon]="icons.duplicate" /> Make a copy of my own
+      </button>
+      <div class="fg-menu__separator" role="separator"></div>
+      <button
+        type="button"
+        class="fg-menu__item"
+        cdkMenuItem
+        (cdkMenuItemTriggered)="store.leave(item)"
+      >
+        <fg-icon [icon]="icons.leave" /> Remove from my list…
+      </button>
     } @else {
-    <button
-      type="button"
-      class="fg-menu__item"
-      cdkMenuItem
-      (cdkMenuItemTriggered)="open()"
-    >
-      <fg-icon [icon]="icons.open" /> Open
-    </button>
-    <button
-      type="button"
-      class="fg-menu__item"
-      cdkMenuItem
-      (cdkMenuItemTriggered)="store.rename(item)"
-    >
-      <fg-icon [icon]="icons.rename" /> Rename…
-    </button>
-    <button
-      type="button"
-      class="fg-menu__item"
-      cdkMenuItem
-      (cdkMenuItemTriggered)="store.duplicate(item)"
-    >
-      <fg-icon [icon]="icons.duplicate" /> Duplicate
-    </button>
-    <button
-      type="button"
-      class="fg-menu__item"
-      cdkMenuItem
-      (cdkMenuItemTriggered)="store.moveWithPicker(item)"
-    >
-      <fg-icon [icon]="icons.move" /> Move to…
-    </button>
-    <button
-      type="button"
-      class="fg-menu__item"
-      cdkMenuItem
-      (cdkMenuItemTriggered)="store.toggleFavorite(item)"
-    >
-      <fg-icon [icon]="icons.star" />
-      {{ item.isFavorite ? 'Remove from favourites' : 'Add to favourites' }}
-    </button>
-    <div class="fg-menu__separator" role="separator"></div>
-    <button
-      type="button"
-      class="fg-menu__item fg-menu__item--danger"
-      cdkMenuItem
-      (cdkMenuItemTriggered)="store.trash(item)"
-    >
-      <fg-icon [icon]="icons.trash" /> Move to trash
-    </button>
+      <button type="button" class="fg-menu__item" cdkMenuItem (cdkMenuItemTriggered)="open()">
+        <fg-icon [icon]="icons.open" /> Open
+      </button>
+      <button
+        type="button"
+        class="fg-menu__item"
+        cdkMenuItem
+        (cdkMenuItemTriggered)="store.rename(item)"
+      >
+        <fg-icon [icon]="icons.rename" /> Rename…
+      </button>
+      <button
+        type="button"
+        class="fg-menu__item"
+        cdkMenuItem
+        (cdkMenuItemTriggered)="store.duplicate(item)"
+      >
+        <fg-icon [icon]="icons.duplicate" /> Duplicate
+      </button>
+      <button
+        type="button"
+        class="fg-menu__item"
+        cdkMenuItem
+        (cdkMenuItemTriggered)="store.moveWithPicker(item)"
+      >
+        <fg-icon [icon]="icons.move" /> Move to…
+      </button>
+      <button
+        type="button"
+        class="fg-menu__item"
+        cdkMenuItem
+        (cdkMenuItemTriggered)="store.toggleFavorite(item)"
+      >
+        <fg-icon [icon]="icons.star" />
+        {{ item.isFavorite ? 'Remove from favourites' : 'Add to favourites' }}
+      </button>
+      <div class="fg-menu__separator" role="separator"></div>
+      <button
+        type="button"
+        class="fg-menu__item fg-menu__item--danger"
+        cdkMenuItem
+        (cdkMenuItemTriggered)="store.trash(item)"
+      >
+        <fg-icon [icon]="icons.trash" /> Move to trash
+      </button>
     }
   </div>
 </ng-template>

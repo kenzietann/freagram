@@ -1,0 +1,123 @@
+.shared {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  background: var(--fg-bg);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--fg-space-3);
+  min-height: var(--fg-topbar-height);
+  padding: 0 var(--fg-space-3);
+  border-bottom: 1px solid var(--fg-border);
+  background: var(--fg-surface);
+}
+
+.bar__home {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: var(--fg-control-height);
+  padding: 0 var(--fg-space-1);
+  border-radius: var(--fg-radius-md);
+
+  &:hover {
+    background: var(--fg-surface-2);
+  }
+}
+
+.bar__spacer {
+  flex: 1;
+}
+
+.title {
+  flex: 0 1 auto;
+  min-width: 3rem;
+  overflow: hidden;
+  font-size: var(--fg-text-md);
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fg-badge {
+  flex: none;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--fg-space-2);
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--fg-space-3);
+  padding: var(--fg-space-2) var(--fg-space-4);
+  border-bottom: 1px solid var(--fg-border);
+  background: var(--fg-warning-soft);
+  color: var(--fg-text);
+
+  span {
+    flex: 1;
+  }
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+fg-diagram-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+// Loading, and the three ways a link can fail.
+.notice {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--fg-space-4);
+  min-height: 100dvh;
+  padding: var(--fg-space-6);
+  text-align: center;
+
+  h1 {
+    font-size: var(--fg-text-2xl);
+  }
+
+  p {
+    max-width: 30rem;
+    color: var(--fg-text-muted);
+  }
+}
+
+.notice__icon {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--fg-surface-2);
+  color: var(--fg-text-muted);
+}
+
+@media (max-width: 40rem) {
+  .bar {
+    flex-wrap: wrap;
+    padding-block: var(--fg-space-2);
+  }
+
+  .actions__label {
+    display: none;
+  }
+}

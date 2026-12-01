@@ -1,22 +1,13 @@
 import { type Page, expect, test } from '@playwright/test';
 import { newIdentity, signIn } from './support/auth';
-
-/** Opens the gallery and creates a diagram; ends on the editor page. */
-async function createFromTemplate(page: Page, template: string): Promise<void> {
-  await page.getByRole('button', { name: 'New diagram' }).first().click();
-  const gallery = page.getByRole('dialog', { name: 'New diagram' });
-  await gallery
-    .getByRole('button', { name: new RegExp(`^${template}`) })
-    .click();
-  await expect(page).toHaveURL(/\/d\/[0-9a-f-]{36}$/);
-}
-
-async function backToDashboard(page: Page): Promise<void> {
-  await page.getByRole('link', { name: 'All diagrams' }).first().click();
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'All diagrams' }),
-  ).toBeVisible();
-}
+import {
+  backToDashboard,
+  createFromTemplate,
+  drawing,
+  expectSaved,
+  setSource,
+  source,
+} from './support/editor';
 
 async function createFolder(page: Page, name: string): Promise<void> {
   await page.getByRole('button', { name: 'New folder', exact: true }).click();
@@ -43,7 +34,7 @@ test.describe('dashboard', () => {
     await signIn(page, newIdentity());
   });
 
-  test('create from a template, edit, save and find it again', async ({
+  test('create from a template, edit and find it again by its content', async ({
     page,
   }) => {
     await expect(
@@ -51,20 +42,17 @@ test.describe('dashboard', () => {
     ).toBeVisible();
 
     await createFromTemplate(page, 'Sequence diagram');
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Saving a diagram' }),
-    ).toBeVisible();
+    await expect(page.getByLabel('Diagram title')).toHaveValue(
+      'Saving a diagram',
+    );
+    await expect(source(page)).toContainText('sequenceDiagram');
 
-    const source = page.getByLabel('Mermaid source');
-    await expect(source).toHaveValue(/^sequenceDiagram/);
-    await source.fill(
+    await setSource(
+      page,
       'sequenceDiagram\n    Zebra->>Yak: unmistakable marker\n',
     );
-    await page.getByRole('button', { name: 'Save' }).click();
-    await expect(
-      page.getByRole('status').filter({ hasText: 'Saved' }),
-    ).toBeVisible();
-    await expect(page.getByText('Version 2')).toBeVisible();
+    await expect(drawing(page)).toContainText('unmistakable marker');
+    await expectSaved(page);
 
     await backToDashboard(page);
     await expect(card(page, 'Saving a diagram')).toBeVisible();
@@ -73,24 +61,19 @@ test.describe('dashboard', () => {
     );
 
     // Search looks inside the Mermaid source, not just at titles.
-    await page
-      .getByLabel('Search diagrams by title or content')
-      .fill('unmistakable marker');
+    const search = page.getByLabel('Search diagrams by title or content');
+    await search.fill('unmistakable marker');
     await expect(card(page, 'Saving a diagram')).toBeVisible();
-    await page
-      .getByLabel('Search diagrams by title or content')
-      .fill('no such thing anywhere');
+    await search.fill('no such thing anywhere');
     await expect(
       page.getByRole('heading', { name: 'No matches' }),
     ).toBeVisible();
     await page.getByRole('button', { name: 'Clear search' }).click();
     await expect(card(page, 'Saving a diagram')).toBeVisible();
 
-    // The edit survived a reload.
+    // The edit is still there when the diagram is opened again.
     await card(page, 'Saving a diagram').getByRole('link').click();
-    await expect(page.getByLabel('Mermaid source')).toHaveValue(
-      /unmistakable marker/,
-    );
+    await expect(source(page)).toContainText('unmistakable marker');
   });
 
   test('a blank diagram and every template category can be created', async ({
@@ -107,12 +90,11 @@ test.describe('dashboard', () => {
     await gallery.getByRole('button', { name: /^Blank diagram/ }).click();
 
     await expect(page).toHaveURL(/\/d\//);
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Untitled diagram' }),
-    ).toBeVisible();
-    await expect(page.getByLabel('Mermaid source')).toHaveValue(
-      /^flowchart TD/,
+    await expect(page.getByLabel('Diagram title')).toHaveValue(
+      'Untitled diagram',
     );
+    await expect(source(page)).toContainText('flowchart TD');
+    await expect(drawing(page)).toContainText('Decision');
   });
 
   test('rename, favourite and duplicate from the card menu', async ({
@@ -350,11 +332,10 @@ test.describe('isolation in the UI', () => {
     // Even with the exact address, there is nothing to see.
     await mallory.goto(secretUrl);
     await expect(
-      mallory
-        .getByRole('alert')
-        .filter({ hasText: 'does not exist, or you do not have access' }),
+      mallory.getByRole('heading', { name: 'Diagram not found' }),
     ).toBeVisible();
-    await expect(mallory.getByLabel('Mermaid source')).toHaveCount(0);
+    await expect(source(mallory)).toHaveCount(0);
+    await expect(drawing(mallory)).toHaveCount(0);
 
     await aliceContext.close();
     await malloryContext.close();

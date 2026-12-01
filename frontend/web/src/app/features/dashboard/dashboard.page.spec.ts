@@ -24,6 +24,7 @@ function diagram(
     excerpt: 'flowchart TD\n  A --> B',
     sizeBytes: 24,
     ownerId: 'u1',
+    ownerName: 'Ada Lovelace',
     role: 'owner',
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-02T00:00:00.000Z',
@@ -332,5 +333,146 @@ describe('DashboardPage', () => {
     expect(element.querySelector('.footer')?.textContent).not.toContain(
       'Load more',
     );
+  });
+
+  // --- Shared with me ----------------------------------------------------------------
+  const sharedDiagram = (overrides: Partial<DiagramSummaryDto> = {}) =>
+    diagram({
+      id: 's1',
+      title: 'Launch plan',
+      ownerId: 'u2',
+      ownerName: 'Grace Hopper',
+      role: 'editor',
+      ...overrides,
+    });
+  const menuItems = () =>
+    [
+      ...document.querySelectorAll<HTMLButtonElement>(
+        '.cdk-overlay-container [role="menuitem"]',
+      ),
+    ].map((item) => item.textContent?.trim());
+  const clickMenuItem = (label: string) =>
+    [
+      ...document.querySelectorAll<HTMLButtonElement>(
+        '.cdk-overlay-container [role="menuitem"]',
+      ),
+    ]
+      .find((item) => item.textContent?.trim() === label)
+      ?.click();
+
+  it('lists what other people shared, with whose it is and what is allowed', async () => {
+    const request = await render({
+      view: 'shared',
+      diagrams: page([
+        sharedDiagram(),
+        sharedDiagram({ id: 's2', title: 'Org chart', role: 'viewer' }),
+      ]),
+    });
+    expect(request.params.get('shared')).toBe('true');
+    expect(request.params.get('folderId')).toBeNull();
+    expect(element.querySelector('h1')?.textContent).toContain(
+      'Shared with me',
+    );
+
+    const cards = [...element.querySelectorAll('fg-diagram-card')];
+    expect(
+      cards.map((card) => card.querySelector('.meta')?.textContent),
+    ).toEqual([
+      expect.stringContaining('shared by Grace Hopper'),
+      expect.stringContaining('shared by Grace Hopper'),
+    ]);
+    expect(
+      cards.map((card) => card.querySelector('.access')?.textContent?.trim()),
+    ).toEqual(['Can edit', 'View only']);
+    // Starring and filing are the owner's: not offered here.
+    expect(element.querySelector('fg-diagram-card .star')).toBeNull();
+    expect(cards[0].getAttribute('draggable')).toBeNull();
+  });
+
+  it("offers only what makes sense for someone else's diagram", async () => {
+    await render({ view: 'shared', diagrams: page([sharedDiagram()]) });
+    element
+      .querySelector<HTMLButtonElement>(
+        '[aria-label="Actions for Launch plan"]',
+      )
+      ?.click();
+    await settle();
+    expect(menuItems()).toEqual([
+      'Open',
+      'Make a copy of my own',
+      'Remove from my list…',
+    ]);
+  });
+
+  it('removes a shared diagram from the list after confirmation', async () => {
+    await render({ view: 'shared', diagrams: page([sharedDiagram()]) });
+    element
+      .querySelector<HTMLButtonElement>(
+        '[aria-label="Actions for Launch plan"]',
+      )
+      ?.click();
+    await settle();
+    clickMenuItem('Remove from my list…');
+    await settle();
+
+    const dialog = document.querySelector('.cdk-overlay-container .fg-dialog');
+    expect(dialog?.textContent).toContain(
+      'Remove “Launch plan” from your list?',
+    );
+    expect(dialog?.textContent).toContain(
+      'Grace Hopper can share it with you again',
+    );
+    [...(dialog?.querySelectorAll('button') ?? [])]
+      .find((button) => button.textContent?.trim() === 'Remove')
+      ?.click();
+    await settle();
+
+    const leave = backend.expectOne('/api/v1/diagrams/s1/collaborators/me');
+    expect(leave.request.method).toBe('DELETE');
+    leave.flush(null, { status: 204, statusText: 'No Content' });
+    await settle();
+    expect(element.querySelectorAll('fg-diagram-card')).toHaveLength(0);
+    expect(element.querySelector('.empty h2')?.textContent).toContain(
+      'Nothing has been shared with you yet',
+    );
+  });
+
+  it("copies a shared diagram into the user's own diagrams", async () => {
+    await render({ view: 'shared', diagrams: page([sharedDiagram()]) });
+    element
+      .querySelector<HTMLButtonElement>(
+        '[aria-label="Actions for Launch plan"]',
+      )
+      ?.click();
+    await settle();
+    clickMenuItem('Make a copy of my own');
+    await settle();
+
+    const copy = backend.expectOne('/api/v1/diagrams/s1/duplicate');
+    copy.flush(
+      diagram({
+        id: 'c1',
+        title: 'Launch plan (copy)',
+        ownerName: 'Ada Lovelace',
+      }),
+    );
+    await settle();
+    // The shared list itself did not change: nothing is reloaded.
+    expect(element.querySelectorAll('fg-diagram-card')).toHaveLength(1);
+  });
+
+  it('links to the shared view from the sidebar', async () => {
+    await render();
+    const links = [
+      ...element.querySelectorAll<HTMLAnchorElement>(
+        'fg-folder-sidebar .views a',
+      ),
+    ].map((link) => [link.textContent?.trim(), link.getAttribute('href')]);
+    expect(links).toEqual([
+      ['All diagrams', '/'],
+      ['Favourites', '/favorites'],
+      ['Shared with me', '/shared'],
+      ['Trash', '/trash'],
+    ]);
   });
 });

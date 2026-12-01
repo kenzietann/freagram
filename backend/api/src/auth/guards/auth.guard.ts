@@ -2,25 +2,55 @@ import {
   type CanActivate,
   type ExecutionContext,
   ForbiddenException,
+  HttpException,
+  HttpStatus,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { CSRF_HEADER_NAME } from '@freagram/shared';
+import {
+  InjectThrottlerStorage,
+  type ThrottlerStorage,
+} from '@nestjs/throttler';
+import { type ApiScope, CSRF_HEADER_NAME } from '@freagram/shared';
+import type { Response } from 'express';
+import { AppConfig } from '../../config/app-config';
+import { ApiKeysService } from '../api-keys.service';
 import { ACCESS_COOKIE, CSRF_COOKIE } from '../cookies';
 import { CsrfService } from '../csrf.service';
-import { IS_PUBLIC_KEY } from '../decorators';
+import {
+  IS_PUBLIC_KEY,
+  REQUIRED_SCOPE_KEY,
+  SESSION_ONLY_KEY,
+} from '../decorators';
 import type { AuthenticatedRequest, Principal } from '../principal';
 import { SessionService } from '../session.service';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+const ONE_MINUTE_MS = 60_000;
+
+/** The token of an `Authorization: Bearer …` header, or null without one. */
+function bearerToken(header: string | undefined): string | null {
+  if (!header) return null;
+  const match = /^Bearer[ ]+(\S+)[ ]*$/i.exec(header);
+  // "Bearer" with nothing usable after it is a broken credential, not an
+  // absent one: it must fail rather than fall back to cookies.
+  return match ? match[1] : /^Bearer\b/i.test(header) ? '' : null;
+}
 
 /**
  * Global guard: every route requires a principal unless marked `@Public()`.
  *
- * Cookie-authenticated requests that change state must also carry a valid
- * CSRF token. (API keys, added later, are sent in a header the browser never
- * attaches by itself, so they are exempt.)
+ * There are two ways to authenticate:
+ *
+ *  - the web app's session cookies. Requests that change state must then
+ *    also carry a valid CSRF token;
+ *  - an API key in `Authorization: Bearer <key>`. Browsers never attach that
+ *    header by themselves, so no CSRF token is needed — but the key's scopes
+ *    limit what it may do, and some routes refuse keys altogether.
+ *
+ * A request that presents a key is judged by the key alone: a bad key is an
+ * error even if valid cookies came along.
  */
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -28,16 +58,21 @@ export class AuthGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly sessions: SessionService,
     private readonly csrf: CsrfService,
+    private readonly apiKeys: ApiKeysService,
+    private readonly config: AppConfig,
+    @InjectThrottlerStorage() private readonly throttling: ThrottlerStorage,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     if (context.getType() !== 'http') return true;
 
-    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+    const http = context.switchToHttp();
+    const request = http.getRequest<AuthenticatedRequest>();
+    const targets = [context.getHandler(), context.getClass()];
+    const isPublic = this.reflector.getAllAndOverride<boolean>(
+      IS_PUBLIC_KEY,
+      targets,
+    );
 
     const principal = await this.authenticate(request);
     request.principal = principal ?? undefined;
@@ -50,19 +85,52 @@ export class AuthGuard implements CanActivate {
       });
     }
 
-    if (principal.kind === 'user' && !SAFE_METHODS.has(request.method)) {
-      const cookies = request.cookies as Record<string, string> | undefined;
-      const valid = this.csrf.verify(
-        request.get(CSRF_HEADER_NAME),
-        cookies?.[CSRF_COOKIE],
-        principal.sessionId,
-      );
-      if (!valid) {
-        throw new ForbiddenException({
-          code: 'csrf_failed',
-          message: 'Missing or invalid CSRF token',
-        });
+    await this.limit(principal, http.getResponse<Response>());
+
+    if (principal.kind === 'user') {
+      if (!SAFE_METHODS.has(request.method)) {
+        const cookies = request.cookies as Record<string, string> | undefined;
+        const valid = this.csrf.verify(
+          request.get(CSRF_HEADER_NAME),
+          cookies?.[CSRF_COOKIE],
+          principal.sessionId,
+        );
+        if (!valid) {
+          throw new ForbiddenException({
+            code: 'csrf_failed',
+            message: 'Missing or invalid CSRF token',
+          });
+        }
       }
+      return true;
+    }
+
+    // --- API key ---------------------------------------------------------------
+    if (this.reflector.getAllAndOverride<boolean>(SESSION_ONLY_KEY, targets)) {
+      throw new ForbiddenException({
+        code: 'session_required',
+        message:
+          'This action is only available when signed in to the web app, not with an API key',
+      });
+    }
+    // What a public route shows needs no permission at all.
+    if (isPublic) return true;
+
+    const declared = this.reflector.getAllAndOverride<
+      ApiScope | null | undefined
+    >(REQUIRED_SCOPE_KEY, targets);
+    const needed: ApiScope | null =
+      declared !== undefined
+        ? declared
+        : SAFE_METHODS.has(request.method)
+          ? 'diagrams:read'
+          : 'diagrams:write';
+    if (needed && !principal.scopes.includes(needed)) {
+      throw new ForbiddenException({
+        code: 'insufficient_scope',
+        message: `This API key does not have the "${needed}" scope`,
+        requiredScope: needed,
+      });
     }
     return true;
   }
@@ -70,6 +138,18 @@ export class AuthGuard implements CanActivate {
   private async authenticate(
     request: AuthenticatedRequest,
   ): Promise<Principal | null> {
+    const presented = bearerToken(request.get('authorization'));
+    if (presented !== null) {
+      const principal = await this.apiKeys.authenticate(presented);
+      if (!principal) {
+        throw new UnauthorizedException({
+          code: 'invalid_api_key',
+          message: 'The API key is invalid or has been revoked',
+        });
+      }
+      return principal;
+    }
+
     const cookies = request.cookies as Record<string, string> | undefined;
     const accessToken = cookies?.[ACCESS_COOKIE];
     if (!accessToken) return null;
@@ -80,5 +160,39 @@ export class AuthGuard implements CanActivate {
       userId: session.userId,
       sessionId: session.sessionId,
     };
+  }
+
+  /**
+   * The per-client budget, counted per person and per API key. (The limit
+   * per IP address is applied before authentication, by the throttler
+   * guard.) A key that leaks cannot be hammered from many addresses, and one
+   * busy script does not use up its owner's own budget in the web app.
+   */
+  private async limit(principal: Principal, response: Response): Promise<void> {
+    const limit = this.config.rateLimit.perMinute;
+    const tracker =
+      principal.kind === 'apiKey'
+        ? `key:${principal.apiKeyId}`
+        : `user:${principal.userId}`;
+    const usage = await this.throttling.increment(
+      tracker,
+      ONE_MINUTE_MS,
+      limit,
+      0,
+      'principal',
+    );
+    if (usage.totalHits <= limit) return;
+
+    response.setHeader(
+      'Retry-After',
+      String(Math.max(1, Math.ceil(usage.timeToExpire))),
+    );
+    throw new HttpException(
+      {
+        code: 'rate_limited',
+        message: 'Too many requests. Wait a moment and try again.',
+      },
+      HttpStatus.TOO_MANY_REQUESTS,
+    );
   }
 }

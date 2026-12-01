@@ -1,3 +1,4 @@
+import { OVERLAY_DEFAULT_CONFIG } from '@angular/cdk/overlay';
 import {
   provideHttpClient,
   withFetch,
@@ -39,6 +40,10 @@ export const appConfig: ApplicationConfig = {
       }),
       withInterceptors([authInterceptor]),
     ),
+    // Dialogs and menus are layered with z-index, not in the browser's top
+    // layer: anything in the top layer covers the whole page, including the
+    // notifications (toasts) that confirm what a dialog just did.
+    { provide: OVERLAY_DEFAULT_CONFIG, useValue: { usePopover: false } },
     // Know who is signed in before the first route guard runs.
     provideAppInitializer(() => {
       inject(ThemeService);

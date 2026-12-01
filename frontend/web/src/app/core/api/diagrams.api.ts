@@ -4,6 +4,8 @@ import type {
   CreateDiagramDto,
   DiagramDto,
   DiagramSummaryDto,
+  DiagramVersionDto,
+  DiagramVersionSummaryDto,
   ListDiagramsQuery,
   Paginated,
   UpdateDiagramDto,
@@ -70,6 +72,38 @@ export class DiagramsApi {
       this.http.delete<void>(`${this.base}/${id}`, {
         params: { permanent: 'true' },
       }),
+    );
+  }
+
+  // --- Version history ---------------------------------------------------------------
+  listVersions(
+    id: string,
+    page = 1,
+    pageSize = 30,
+  ): Promise<Paginated<DiagramVersionSummaryDto>> {
+    return firstValueFrom(
+      this.http.get<Paginated<DiagramVersionSummaryDto>>(
+        `${this.base}/${id}/versions`,
+        { params: { page, pageSize } },
+      ),
+    );
+  }
+
+  getVersion(id: string, versionId: string): Promise<DiagramVersionDto> {
+    return firstValueFrom(
+      this.http.get<DiagramVersionDto>(
+        `${this.base}/${id}/versions/${versionId}`,
+      ),
+    );
+  }
+
+  /** Makes a past version current again (as a new history entry). */
+  restoreVersion(id: string, versionId: string): Promise<DiagramDto> {
+    return firstValueFrom(
+      this.http.post<DiagramDto>(
+        `${this.base}/${id}/versions/${versionId}/restore`,
+        {},
+      ),
     );
   }
 

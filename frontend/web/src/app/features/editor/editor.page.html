@@ -1,0 +1,392 @@
+@let diagram = store.diagram();
+
+<div class="editor">
+  <header class="bar">
+    @if (diagram && !store.isOwner()) {
+      <a
+        class="bar__home"
+        routerLink="/shared"
+        aria-label="Back to diagrams shared with you"
+        title="Shared with me"
+      >
+        <fg-icon [icon]="icons.back" />
+        <fg-logo [size]="24" />
+      </a>
+    } @else {
+      <a class="bar__home" routerLink="/" aria-label="Back to all diagrams" title="All diagrams">
+        <fg-icon [icon]="icons.back" />
+        <fg-logo [size]="24" />
+      </a>
+    }
+
+    @if (diagram) {
+      <input
+        #titleInput
+        class="title"
+        type="text"
+        aria-label="Diagram title"
+        autocomplete="off"
+        spellcheck="false"
+        [maxLength]="maxTitleLength"
+        [readOnly]="!store.canEdit()"
+        [value]="title()"
+        (input)="titleDraft.set(titleInput.value)"
+        (blur)="commitTitle(titleInput)"
+        (keydown.enter)="titleInput.blur()"
+        (keydown.escape)="cancelTitle(titleInput)"
+      />
+      <fg-save-status />
+      @if (!store.isOwner()) {
+        <span class="shared-by" [title]="'Owned by ' + diagram.ownerName">
+          <fg-icon [icon]="icons.people" [size]="14" />
+          <span class="shared-by__name">Shared by {{ diagram.ownerName }}</span>
+        </span>
+      }
+
+      <div class="tools" role="toolbar" aria-label="Diagram appearance">
+        <button
+          type="button"
+          class="fg-btn fg-btn--ghost tool"
+          [cdkMenuTriggerFor]="themeMenu"
+          [disabled]="!store.editable()"
+          [attr.aria-label]="'Diagram theme: ' + store.theme().label"
+        >
+          <fg-icon [icon]="icons.palette" />
+          <span class="tool__label">{{ store.theme().label }}</span>
+          <fg-icon [icon]="icons.chevron" [size]="14" />
+        </button>
+
+        <!-- Only graph-like diagrams can be laid out by either engine. -->
+        @if (store.supportsLayout()) {
+          <div class="segmented" role="group" aria-label="Layout engine">
+            @for (layout of layouts; track layout.value) {
+              <button
+                type="button"
+                class="segmented__option"
+                [attr.aria-pressed]="diagram.layout === layout.value"
+                [disabled]="!store.editable()"
+                [title]="layout.hint"
+                (click)="store.setLayout(layout.value)"
+              >
+                {{ layout.label }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (store.direction(); as current) {
+          <div class="segmented" role="group" aria-label="Flow direction">
+            @for (direction of directions; track direction.value) {
+              <button
+                type="button"
+                class="segmented__option segmented__option--icon"
+                [attr.aria-pressed]="current === direction.value"
+                [attr.aria-label]="direction.label"
+                [disabled]="!store.editable()"
+                [title]="direction.label + ' (' + direction.value + ')'"
+                (click)="setDirection(direction.value)"
+              >
+                <fg-icon [icon]="direction.icon" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <span class="bar__spacer"></span>
+
+    @if (diagram && store.loadState() === 'ready') {
+      <fg-presence [people]="store.people()" />
+      <div class="actions" role="toolbar" aria-label="Diagram actions">
+        @if (store.canEdit() || diagram.deletedAt) {
+          <button
+            type="button"
+            class="fg-btn fg-btn--ghost"
+            aria-label="Version history"
+            [attr.aria-pressed]="history.open()"
+            [class.is-on]="history.open()"
+            title="Version history"
+            (click)="history.toggle()"
+          >
+            <fg-icon [icon]="icons.history" />
+            <span class="actions__label">History</span>
+          </button>
+        }
+        @if (store.isOwner() && !diagram.deletedAt) {
+          <button type="button" class="fg-btn fg-btn--primary" aria-label="Share" (click)="share()">
+            <fg-icon [icon]="icons.share" />
+            <span class="actions__label">Share</span>
+          </button>
+        }
+        <button
+          type="button"
+          class="fg-btn"
+          aria-label="Export"
+          [cdkMenuTriggerFor]="exportMenu"
+          [disabled]="!store.rendered()"
+        >
+          <fg-icon [icon]="icons.export" />
+          <span class="actions__label">Export</span>
+          <fg-icon [icon]="icons.chevron" [size]="14" />
+        </button>
+      </div>
+    }
+    <fg-user-menu />
+  </header>
+
+  @switch (store.loadState()) {
+    @case ('loading') {
+      <div class="state" role="status">
+        <span class="fg-spinner" aria-hidden="true"></span>
+        <span>Loading diagram…</span>
+      </div>
+    }
+    @case ('missing') {
+      <div class="state">
+        <h1>Diagram not found</h1>
+        <p>This diagram does not exist, or you do not have access to it.</p>
+        <a class="fg-btn fg-btn--primary" routerLink="/">Back to your diagrams</a>
+      </div>
+    }
+    @case ('error') {
+      <div class="state" role="alert">
+        <h1>Could not load the diagram</h1>
+        <p>Check your connection and try again.</p>
+        <button type="button" class="fg-btn fg-btn--primary" (click)="store.load(id())">
+          Try again
+        </button>
+      </div>
+    }
+    @default {
+      @if (store.saveState() === 'conflict') {
+        <div class="banner banner--danger" role="alert">
+          <fg-icon [icon]="icons.warning" />
+          <span class="banner__text">
+            This diagram was changed somewhere else — by a collaborator, another tab or an agent —
+            since you opened it. Your edits here have not been saved.
+          </span>
+          <button type="button" class="fg-btn" (click)="store.takeTheirs()">
+            Load their version
+          </button>
+          <button type="button" class="fg-btn fg-btn--danger" (click)="store.keepMine()">
+            Overwrite with mine
+          </button>
+        </div>
+      }
+      @if (diagram?.deletedAt) {
+        <div class="banner" role="status">
+          <fg-icon [icon]="icons.warning" />
+          <span class="banner__text">This diagram is in the trash and cannot be edited.</span>
+          @if (store.isOwner()) {
+            <button type="button" class="fg-btn" (click)="store.restore()">
+              <fg-icon [icon]="icons.restore" /> Restore
+            </button>
+          }
+        </div>
+      }
+      @if (store.preview(); as version) {
+        <div class="banner banner--info" role="status">
+          <fg-icon [icon]="icons.history" />
+          <span class="banner__text">
+            Viewing the version from {{ version.createdAt | date: 'MMM d, y, HH:mm' }} by
+            {{ version.authorName }}. Nothing has been changed yet.
+          </span>
+          <button type="button" class="fg-btn" (click)="history.exitPreview()">
+            Back to current
+          </button>
+          @if (store.canEdit()) {
+            <button
+              type="button"
+              class="fg-btn fg-btn--primary"
+              [disabled]="history.restoring()"
+              (click)="history.restore()"
+            >
+              Restore this version
+            </button>
+          }
+        </div>
+      }
+
+      <div
+        #workspace
+        class="workspace"
+        [class.is-collapsed]="collapsed()"
+        [class.is-resizing]="resizing()"
+        [class.has-history]="history.open()"
+        [style.--_code-width.px]="codeWidth()"
+      >
+        <section class="code" aria-label="Mermaid source" [hidden]="collapsed()">
+          <header class="code__header">
+            <span class="code__kind">
+              <fg-icon [icon]="kindIcons[store.kind()]" />
+              {{ kindLabels[store.kind()] }}
+            </span>
+            <button
+              type="button"
+              class="fg-btn fg-btn--ghost fg-btn--icon"
+              aria-label="Hide code panel"
+              title="Hide code (Ctrl/⌘ + \)"
+              (click)="toggleCode()"
+            >
+              <fg-icon [icon]="icons.hideCode" />
+            </button>
+          </header>
+
+          <fg-code-editor
+            class="code__editor"
+            [value]="store.shownCode()"
+            [collab]="store.collab()"
+            [readOnly]="!store.editable()"
+            [error]="store.renderError()"
+            [highlight]="visual.selectedSource()"
+            (caretMoved)="visual.hintAt($event)"
+            (valueChange)="store.edit($event)"
+            (saveRequested)="store.save({ checkpoint: true })"
+            (togglePanelRequested)="toggleCode()"
+          />
+
+          @if (store.renderError(); as error) {
+            <div class="problem" role="status" aria-live="polite">
+              <fg-icon [icon]="icons.warning" />
+              <div class="problem__body">
+                <p class="problem__message">
+                  @if (error.line !== null) {
+                    <button type="button" class="problem__line" (click)="goToError()">
+                      Line {{ error.line }}
+                    </button>
+                  }
+                  {{ error.message }}
+                </p>
+                @if (error.detail || assistant.available()) {
+                  <div class="problem__actions">
+                    @if (error.detail) {
+                      <button
+                        type="button"
+                        class="problem__toggle"
+                        [attr.aria-expanded]="errorExpanded()"
+                        (click)="errorExpanded.set(!errorExpanded())"
+                      >
+                        {{ errorExpanded() ? 'Hide details' : 'Show details' }}
+                      </button>
+                    }
+                    @if (assistant.available()) {
+                      <!-- (What comes back is a proposal to look at first.) -->
+                      <button
+                        type="button"
+                        class="problem__toggle"
+                        [disabled]="assistant.working()"
+                        (click)="assistant.fix()"
+                      >
+                        Fix with AI
+                      </button>
+                    }
+                  </div>
+                }
+                @if (error.detail && errorExpanded()) {
+                  <pre class="problem__detail">{{ error.detail }}</pre>
+                }
+              </div>
+            </div>
+          }
+        </section>
+
+        <div
+          class="splitter"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize code panel"
+          tabindex="0"
+          [hidden]="collapsed()"
+          [attr.aria-valuenow]="codeWidth()"
+          [attr.aria-valuemin]="260"
+          [attr.aria-valuemax]="maxCodeWidth()"
+          (pointerdown)="startResize($event)"
+          (pointermove)="resize($event)"
+          (pointerup)="endResize($event)"
+          (pointercancel)="endResize($event)"
+          (dblclick)="resetWidth()"
+          (keydown)="resizeWithKeyboard($event)"
+        ></div>
+
+        <section class="stage" aria-label="Diagram preview">
+          @if (collapsed()) {
+            <button
+              type="button"
+              class="fg-btn stage__show-code"
+              title="Show code (Ctrl/⌘ + \)"
+              (click)="toggleCode()"
+            >
+              <fg-icon [icon]="icons.showCode" /> Show code
+            </button>
+          }
+          <fg-diagram-canvas
+            [diagram]="store.rendered()"
+            [dark]="store.theme().dark"
+            [background]="store.theme().background"
+            [stale]="store.renderError() !== null"
+            [busy]="store.rendering()"
+            (picked)="visual.pick($event)"
+            (opened)="visual.open($event)"
+            (keydown)="onCanvasKey($event)"
+          >
+            <fg-visual-layer canvasOverlay />
+            <fg-visual-toolbar canvasChrome />
+            <fg-assistant-bar canvasChrome />
+          </fg-diagram-canvas>
+        </section>
+
+        @if (history.open()) {
+          <fg-history-panel class="history" />
+        }
+      </div>
+    }
+  }
+</div>
+
+<ng-template #themeMenu>
+  <div class="fg-menu theme-menu" cdkMenu>
+    @for (group of themeGroups; track group.label) {
+      <div class="fg-menu__label" [id]="'theme-group-' + group.label">{{ group.label }}</div>
+      <div cdkMenuGroup [attr.aria-labelledby]="'theme-group-' + group.label">
+        @for (theme of group.themes; track theme.id) {
+          <button
+            type="button"
+            class="fg-menu__item"
+            cdkMenuItemRadio
+            [cdkMenuItemChecked]="diagram?.theme === theme.id"
+            (cdkMenuItemTriggered)="store.setTheme(theme.id)"
+          >
+            <span class="swatch" [style.background]="theme.background" aria-hidden="true">
+              <span
+                class="swatch__node"
+                [style.background]="theme.swatch[0]"
+                [style.border-color]="theme.swatch[1]"
+              ></span>
+              <span class="swatch__line" [style.background]="theme.swatch[2]"></span>
+            </span>
+            {{ theme.label }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+</ng-template>
+
+<ng-template #exportMenu>
+  <div class="fg-menu" cdkMenu>
+    <button type="button" class="fg-menu__item" cdkMenuItem (cdkMenuItemTriggered)="export('svg')">
+      <fg-icon [icon]="icons.vector" /> SVG…
+    </button>
+    <button type="button" class="fg-menu__item" cdkMenuItem (cdkMenuItemTriggered)="export('png')">
+      <fg-icon [icon]="icons.image" /> PNG…
+    </button>
+    <button type="button" class="fg-menu__item" cdkMenuItem (cdkMenuItemTriggered)="export('pdf')">
+      <fg-icon [icon]="icons.document" /> PDF…
+    </button>
+    <div class="fg-menu__separator" role="separator"></div>
+    <button type="button" class="fg-menu__item" cdkMenuItem (cdkMenuItemTriggered)="copyCode()">
+      <fg-icon [icon]="icons.copy" /> Copy Mermaid code
+    </button>
+  </div>
+</ng-template>

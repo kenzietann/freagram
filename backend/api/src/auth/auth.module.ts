@@ -4,6 +4,8 @@ import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { deriveKey } from '../common/crypto';
 import { AppConfig } from '../config/app-config';
+import { ApiKeysController } from './api-keys.controller';
+import { ApiKeysService } from './api-keys.service';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { CsrfService } from './csrf.service';
@@ -38,9 +40,10 @@ const JWT_AUDIENCE = 'freagram:web';
       }),
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, ApiKeysController],
   providers: [
     AuthService,
+    ApiKeysService,
     SessionService,
     CsrfService,
     OAuthStateStore,
@@ -65,6 +68,6 @@ const JWT_AUDIENCE = 'freagram:web';
     },
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
-  exports: [SessionService, CsrfService],
+  exports: [SessionService, CsrfService, ApiKeysService],
 })
 export class AuthModule {}

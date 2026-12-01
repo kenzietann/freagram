@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   HttpException,
@@ -26,11 +27,13 @@ import { DataSource } from 'typeorm';
 import type { QueryDeepPartialEntity } from 'typeorm';
 import type { Principal } from '../auth/principal';
 import { escapeLike } from '../common/http';
-import { Diagram } from '../database/entities';
+import { Diagram, User } from '../database/entities';
+import { LiveDocuments } from '../live/live-documents';
 import { FoldersService } from '../folders/folders.service';
 import {
   DiagramAccessService,
   diagramNotFound,
+  grantsSql,
 } from './diagram-access.service';
 import {
   type DiagramSummaryRow,
@@ -42,6 +45,7 @@ import type {
   ListDiagramsParams,
   UpdateDiagramBody,
 } from './dto';
+import { type VersionAuthor, VersionsService } from './versions.service';
 
 const SORT_COLUMNS: Record<DiagramSortField, string> = {
   updatedAt: 'd.updatedAt',
@@ -68,17 +72,25 @@ export class DiagramsService {
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly access: DiagramAccessService,
     private readonly folders: FoldersService,
+    private readonly versions: VersionsService,
+    private readonly live: LiveDocuments,
   ) {}
 
   private get diagrams() {
     return this.dataSource.getRepository(Diagram);
   }
 
-  /** The principal's own diagrams (or their trash), newest edits first. */
+  /**
+   * The principal's own diagrams (or their trash) — or, with `shared`, the
+   * diagrams other people shared with them. Newest edits first by default.
+   */
   async list(
     principal: Principal,
     query: ListDiagramsParams,
   ): Promise<Paginated<DiagramSummaryDto>> {
+    // Lists and search look at many diagrams at once: save whatever people
+    // editing live typed a moment ago, wherever that is.
+    await this.live.flushAll();
     const page = query.page ?? 1;
     const pageSize = query.pageSize ?? DEFAULT_PAGE_SIZE;
     const sort = query.sort ?? 'updatedAt';
@@ -87,9 +99,33 @@ export class DiagramsService {
         ? 'ASC'
         : 'DESC';
 
+    if (
+      query.shared &&
+      (query.folderId !== undefined ||
+        query.favorite !== undefined ||
+        query.trashed)
+    ) {
+      throw new BadRequestException({
+        code: 'invalid_query',
+        message:
+          'Diagrams shared with you have no folder, favourite or trash state: ' +
+          '"shared" cannot be combined with "folderId", "favorite" or "trashed".',
+      });
+    }
+
     const builder = this.diagrams
       .createQueryBuilder('d')
-      .where('d.ownerId = :userId', { userId: principal.userId });
+      .innerJoin(User, 'o', 'o.id = d.ownerId')
+      .setParameter('userId', principal.userId);
+    if (query.shared) {
+      builder
+        .where('d.ownerId <> :userId')
+        .andWhere(
+          `d.id IN (SELECT g.diagram_id FROM (${grantsSql(':userId')}) g)`,
+        );
+    } else {
+      builder.where('d.ownerId = :userId');
+    }
 
     if (query.trashed) {
       builder.withDeleted().andWhere('d.deletedAt IS NOT NULL');
@@ -127,6 +163,16 @@ export class DiagramsService {
       .addSelect(`LEFT(d.code, ${EXCERPT_LENGTH + 1})`, 'excerpt')
       .addSelect('octet_length(d.code)', 'size_bytes')
       .addSelect('d.ownerId', 'owner_id')
+      .addSelect('o.name', 'owner_name')
+      // 2 = editor, 1 = viewer; null for the caller's own diagrams.
+      .addSelect(
+        query.shared
+          ? `(SELECT MAX(CASE g.role WHEN 'editor' THEN 2 ELSE 1 END)
+                FROM (${grantsSql(':userId')}) g
+               WHERE g.diagram_id = d.id)`
+          : 'NULL',
+        'access_rank',
+      )
       .addSelect('d.createdAt', 'created_at')
       .addSelect('d.updatedAt', 'updated_at')
       .addSelect('d.deletedAt', 'deleted_at')
@@ -135,10 +181,19 @@ export class DiagramsService {
       .addOrderBy('d.id', 'ASC')
       .offset((page - 1) * pageSize)
       .limit(pageSize)
-      .getRawMany<DiagramSummaryRow>();
+      .getRawMany<DiagramSummaryRow & { access_rank: number | null }>();
 
     return {
-      items: rows.map((row) => toDiagramSummaryDto(row, 'owner')),
+      items: rows.map((row) =>
+        toDiagramSummaryDto(
+          row,
+          row.access_rank === null
+            ? 'owner'
+            : Number(row.access_rank) >= 2
+              ? 'editor'
+              : 'viewer',
+        ),
+      ),
       total,
       page,
       pageSize,
@@ -146,13 +201,10 @@ export class DiagramsService {
   }
 
   async get(principal: Principal, id: string): Promise<DiagramDto> {
-    const { diagram, role } = await this.access.require(
-      principal,
-      id,
-      'viewer',
-      { includeTrashed: true },
-    );
-    return toDiagramDto(diagram, role);
+    const access = await this.access.require(principal, id, 'viewer', {
+      includeTrashed: true,
+    });
+    return toDiagramDto(access.diagram, access);
   }
 
   async create(
@@ -163,7 +215,8 @@ export class DiagramsService {
     if (folderId) await this.folders.requireOwned(principal.userId, folderId);
 
     const code = body.code ?? DEFAULT_DIAGRAM_CODE;
-    const saved = await this.diagrams.save({
+    const author = await this.versions.authorOf(principal);
+    const id = await this.insertWithHistory(author, {
       ownerId: principal.userId,
       folderId,
       title: body.title ?? DEFAULT_DIAGRAM_TITLE,
@@ -172,7 +225,25 @@ export class DiagramsService {
       theme: body.theme ?? DEFAULT_DIAGRAM_THEME,
       layout: body.layout ?? DEFAULT_DIAGRAM_LAYOUT,
     });
-    return this.get(principal, saved.id);
+    return this.get(principal, id);
+  }
+
+  /** Inserts a diagram together with the first entry of its history. */
+  private insertWithHistory(
+    author: VersionAuthor,
+    values: Pick<
+      Diagram,
+      'ownerId' | 'folderId' | 'title' | 'code' | 'kind' | 'theme' | 'layout'
+    >,
+  ): Promise<string> {
+    return this.dataSource.transaction(async (manager) => {
+      const saved = await manager.getRepository(Diagram).save(values);
+      await this.versions.record(manager, saved, author, {
+        reason: 'create',
+        seal: true,
+      });
+      return saved.id;
+    });
   }
 
   /**
@@ -189,11 +260,8 @@ export class DiagramsService {
     ifMatchVersion?: number,
   ): Promise<DiagramDto> {
     const expectedVersion = body.version ?? ifMatchVersion;
-    const { diagram, role } = await this.access.require(
-      principal,
-      id,
-      'editor',
-    );
+    const access = await this.access.require(principal, id, 'editor');
+    const { diagram, role } = access;
 
     // Where a diagram is filed and whether it is starred are the owner's
     // private organisation, not something collaborators change.
@@ -243,23 +311,102 @@ export class DiagramsService {
     if (body.folderId !== undefined) changes.folderId = body.folderId;
     if (contentChanged) changes.updatedAt = () => 'now()';
 
-    if (Object.keys(changes).length === 0) return toDiagramDto(diagram, role);
+    const codeChanged = changes.code !== undefined;
+    // Explicit saves and API calls are always their own point in history.
+    const seal = body.checkpoint === true || principal.kind === 'apiKey';
 
-    const update = this.diagrams
-      .createQueryBuilder()
-      .update(Diagram)
-      .set(changes)
-      .where('id = :id', { id })
-      .andWhere('deleted_at IS NULL');
-    if (expectedVersion !== undefined) {
-      update.andWhere('version = :expectedVersion', { expectedVersion });
+    if (Object.keys(changes).length === 0) {
+      if (body.checkpoint) {
+        await this.versions.seal(this.dataSource.manager, id);
+      }
+      return toDiagramDto(diagram, access);
     }
-    const result = await update.execute();
 
-    const current = await this.diagrams.findOne({ where: { id } });
-    if (!current) throw diagramNotFound();
-    if (!result.affected) throw versionConflict(current.version);
-    return toDiagramDto(current, role);
+    const author = codeChanged ? await this.versions.authorOf(principal) : null;
+
+    const current = await this.dataSource.transaction(async (manager) => {
+      const update = manager
+        .getRepository(Diagram)
+        .createQueryBuilder()
+        .update(Diagram)
+        .set(changes)
+        .where('id = :id', { id })
+        .andWhere('deleted_at IS NULL');
+      if (expectedVersion !== undefined) {
+        update.andWhere('version = :expectedVersion', { expectedVersion });
+      }
+      const result = await update.execute();
+
+      const row = await manager
+        .getRepository(Diagram)
+        .findOne({ where: { id } });
+      if (!row) throw diagramNotFound();
+      // Someone else's write got in first: nothing was changed.
+      if (!result.affected) throw versionConflict(row.version);
+
+      if (author) {
+        await this.versions.record(manager, row, author, {
+          reason: 'edit',
+          seal,
+        });
+      } else if (body.checkpoint) {
+        await this.versions.seal(manager, id);
+      }
+      return row;
+    });
+    // Whoever has the diagram open sees the change as it happens.
+    await this.live.changed(id);
+    return toDiagramDto(current, access);
+  }
+
+  /**
+   * Makes a past version the current one. History is never rewritten: the
+   * restored state becomes a new entry on top.
+   */
+  async restoreVersion(
+    principal: Principal,
+    id: string,
+    versionId: string,
+    expectedVersion?: number,
+  ): Promise<DiagramDto> {
+    const access = await this.access.require(principal, id, 'editor');
+    const { diagram } = access;
+    if (expectedVersion !== undefined && expectedVersion !== diagram.version) {
+      throw versionConflict(diagram.version);
+    }
+    const author = await this.versions.authorOf(principal);
+
+    const current = await this.dataSource.transaction(async (manager) => {
+      const version = await this.versions.find(manager, id, versionId);
+      const update = manager
+        .getRepository(Diagram)
+        .createQueryBuilder()
+        .update(Diagram)
+        .set({
+          code: version.code,
+          kind: detectDiagramKind(version.code),
+          version: () => '"version" + 1',
+          updatedAt: () => 'now()',
+        })
+        .where('id = :id', { id })
+        .andWhere('deleted_at IS NULL')
+        .andWhere('version = :base', { base: diagram.version });
+      const result = await update.execute();
+
+      const row = await manager
+        .getRepository(Diagram)
+        .findOne({ where: { id } });
+      if (!row) throw diagramNotFound();
+      if (!result.affected) throw versionConflict(row.version);
+
+      await this.versions.record(manager, row, author, {
+        reason: 'restore',
+        seal: true,
+      });
+      return row;
+    });
+    await this.live.changed(id);
+    return toDiagramDto(current, access);
   }
 
   /** Moves the diagram to the trash. Restorable for 30 days. */
@@ -273,6 +420,7 @@ export class DiagramsService {
       .where('id = :id', { id })
       .andWhere('deleted_at IS NULL')
       .execute();
+    this.live.closed(id);
   }
 
   async restore(principal: Principal, id: string): Promise<DiagramDto> {
@@ -296,6 +444,7 @@ export class DiagramsService {
       });
     }
     await this.diagrams.delete({ id });
+    this.live.closed(id);
   }
 
   async emptyTrash(principal: Principal): Promise<{ deleted: number }> {
@@ -317,7 +466,8 @@ export class DiagramsService {
       'viewer',
     );
     const suffix = ' (copy)';
-    const saved = await this.diagrams.save({
+    const author = await this.versions.authorOf(principal);
+    const copyId = await this.insertWithHistory(author, {
       ownerId: principal.userId,
       // A copy of someone else's diagram starts at the top level.
       folderId: role === 'owner' ? diagram.folderId : null,
@@ -327,7 +477,7 @@ export class DiagramsService {
       theme: diagram.theme,
       layout: diagram.layout,
     });
-    return this.get(principal, saved.id);
+    return this.get(principal, copyId);
   }
 
   /**

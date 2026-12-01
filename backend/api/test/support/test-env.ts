@@ -21,4 +21,9 @@ export function applyTestEnv(): void {
   // interfere with a suite that fires hundreds of requests from one address.
   process.env.RATE_LIMIT_PER_MINUTE = '1000000';
   process.env.RATE_LIMIT_AUTH_PER_MINUTE = '1000000';
+  process.env.RATE_LIMIT_RENDER_PER_MINUTE = '1000000';
+  // Nothing listens here: suites that render point the API at a renderer of
+  // their own (see support/renderer.ts).
+  process.env.RENDERER_URL = 'http://127.0.0.1:9';
+  process.env.RENDERER_TOKEN = 'e2e-renderer-token-0123456789';
 }

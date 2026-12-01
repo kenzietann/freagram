@@ -21,6 +21,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { DiagramsApi } from '../../core/api/diagrams.api';
 import { FoldersApi } from '../../core/api/folders.api';
+import { SharingApi } from '../../core/api/sharing.api';
 import { ConfirmService } from '../../core/ui/confirm-dialog';
 import { PromptService } from '../../core/ui/prompt-dialog';
 import { ToastService } from '../../core/ui/toast';
@@ -31,6 +32,8 @@ import { TemplateGalleryService } from './template-gallery';
 export type DashboardView =
   | { kind: 'all' }
   | { kind: 'favorites' }
+  /** What other people shared with the user. */
+  | { kind: 'shared' }
   | { kind: 'trash' }
   | { kind: 'folder'; folderId: string };
 
@@ -85,6 +88,7 @@ function store(key: string, value: string): void {
 export class DashboardStore {
   private readonly diagramsApi = inject(DiagramsApi);
   private readonly foldersApi = inject(FoldersApi);
+  private readonly sharingApi = inject(SharingApi);
   private readonly router = inject(Router);
   private readonly toasts = inject(ToastService);
   private readonly confirm = inject(ConfirmService);
@@ -147,6 +151,7 @@ export class DashboardStore {
   readonly isSearching = computed(() => this.search().trim().length > 0);
   readonly hasMore = computed(() => this.items().length < this.total());
   readonly isTrash = computed(() => this.view().kind === 'trash');
+  readonly isShared = computed(() => this.view().kind === 'shared');
 
   private page = 1;
   private requestSequence = 0;
@@ -184,6 +189,7 @@ export class DashboardStore {
         order,
         search: this.search().trim() || undefined,
         trashed: view.kind === 'trash' ? true : undefined,
+        shared: view.kind === 'shared' ? true : undefined,
         favorite: view.kind === 'favorites' ? true : undefined,
         folderId: view.kind === 'folder' ? view.folderId : undefined,
       };
@@ -323,9 +329,29 @@ export class DashboardStore {
   async duplicate(diagram: DiagramSummaryDto): Promise<void> {
     await this.run(async () => {
       const copy = await this.diagramsApi.duplicate(diagram.id);
+      if (diagram.role !== 'owner') {
+        // The copy is the user's own: it is not in the list being shown.
+        this.toasts.success(`Created “${copy.title}” in your diagrams`);
+        return;
+      }
       this.toasts.success(`Created “${copy.title}”`);
       await Promise.all([this.reload(), this.loadFolders()]);
     }, 'Could not duplicate the diagram.');
+  }
+
+  /** Gives up access to a diagram someone else shared. */
+  async leave(diagram: DiagramSummaryDto): Promise<void> {
+    const confirmed = await this.confirm.confirm({
+      title: `Remove “${diagram.title}” from your list?`,
+      message: `You will no longer be able to open it. ${diagram.ownerName} can share it with you again.`,
+      confirmLabel: 'Remove',
+    });
+    if (!confirmed) return;
+    await this.run(async () => {
+      await this.sharingApi.leave(diagram.id);
+      this.removeLocally(diagram.id);
+      this.toasts.success(`“${diagram.title}” removed from your list`);
+    }, 'Could not remove the diagram from your list.');
   }
 
   /** Asks where to, then moves. */

@@ -70,6 +70,14 @@ export class LoginPage {
     },
   ];
 
+  /**
+   * The API was unreachable. If it is back, the visitor may well still be
+   * signed in — a reload lets the app find that out before showing buttons.
+   */
+  protected retry(): void {
+    window.location.reload();
+  }
+
   /** A full-page navigation: the API redirects to the provider. */
   protected signInUrl(provider: OAuthProvider): string {
     const returnTo = this.returnTo();

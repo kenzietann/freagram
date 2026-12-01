@@ -1,0 +1,173 @@
+.state {
+  display: grid;
+  place-items: center;
+  min-height: 8rem;
+}
+
+.section {
+  display: grid;
+  gap: var(--fg-space-2);
+
+  & + & {
+    padding-top: var(--fg-space-4);
+    border-top: 1px solid var(--fg-border);
+  }
+}
+
+.section__title {
+  color: var(--fg-text);
+  font-size: var(--fg-text-md);
+  font-weight: 650;
+}
+
+.hint,
+.empty {
+  color: var(--fg-text-muted);
+  font-size: var(--fg-text-sm);
+}
+
+// An empty error paragraph takes no room; it exists so that the live region
+// is in the page before a message is put in it.
+.fg-field__error:empty {
+  display: none;
+}
+
+.invite,
+.new-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fg-space-2);
+}
+
+.invite__email {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.role-select {
+  flex: none;
+  width: auto;
+  min-width: 7.5rem;
+}
+
+.new-link__expiry {
+  flex: 1 1 10rem;
+  width: auto;
+}
+
+.new-link__date {
+  flex: 1 1 9rem;
+  width: auto;
+}
+
+.people,
+.links {
+  display: grid;
+  gap: var(--fg-space-1);
+  margin: var(--fg-space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--fg-space-3);
+  min-height: 3rem;
+  padding: var(--fg-space-1) 0;
+}
+
+.person__placeholder {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px dashed var(--fg-border-strong);
+  border-radius: 50%;
+  color: var(--fg-text-muted);
+}
+
+.person__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.person__name {
+  overflow: hidden;
+  color: var(--fg-text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.person__detail {
+  overflow: hidden;
+  color: var(--fg-text-muted);
+  font-size: var(--fg-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.person__role {
+  flex: none;
+  // Lines up with the role selects of the other rows.
+  padding-inline-end: calc(var(--fg-control-height) + var(--fg-space-3));
+  color: var(--fg-text-muted);
+  font-size: var(--fg-text-sm);
+}
+
+.links {
+  gap: var(--fg-space-3);
+}
+
+.link {
+  display: grid;
+  gap: var(--fg-space-2);
+  padding: var(--fg-space-3);
+  border: 1px solid var(--fg-border);
+  border-radius: var(--fg-radius-lg);
+  background: var(--fg-surface);
+
+  &.is-expired {
+    background: var(--fg-surface-2);
+  }
+}
+
+.link__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fg-space-2);
+}
+
+.link__expiry,
+.link__members {
+  color: var(--fg-text-muted);
+  font-size: var(--fg-text-sm);
+}
+
+.link__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fg-space-2);
+}
+
+.link__url {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-family: var(--fg-font-mono);
+  font-size: var(--fg-text-sm);
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-primary);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}

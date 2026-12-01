@@ -1,152 +1,549 @@
 import {
+  CdkMenu,
+  CdkMenuGroup,
+  CdkMenuItem,
+  CdkMenuItemRadio,
+  CdkMenuTrigger,
+} from '@angular/cdk/menu';
+import { DatePipe } from '@angular/common';
+import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
+  HostListener,
   computed,
+  effect,
   inject,
   input,
-  resource,
   signal,
+  untracked,
+  viewChild,
 } from '@angular/core';
+import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import type { DiagramDto } from '@freagram/shared';
-import { ArrowLeft } from 'lucide';
-import { apiErrorCode, apiErrorMessage } from '../../core/api/api-error';
-import { DiagramsApi } from '../../core/api/diagrams.api';
+import {
+  DIAGRAM_KIND_LABELS,
+  DIAGRAM_LAYOUTS,
+  DIAGRAM_THEMES,
+  DIAGRAM_THEME_META,
+  type DiagramLayout,
+  FLOW_DIRECTIONS,
+  FLOW_DIRECTION_LABELS,
+  type FlowDirection,
+  MAX_TITLE_LENGTH,
+} from '@freagram/shared';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  ChevronDown,
+  Copy,
+  Download,
+  FileText,
+  History,
+  Image as ImageIcon,
+  Palette,
+  Spline,
+  PanelLeftClose,
+  PanelLeftOpen,
+  RotateCcw,
+  Share2,
+  TriangleAlert,
+  Users,
+} from 'lucide';
+import type { ExportFormat } from '../../core/export/export.service';
 import { Icon } from '../../core/ui/icon';
+import { KIND_ICONS } from '../../core/ui/kind-icon';
+import { Logo } from '../../core/ui/logo';
 import { ToastService } from '../../core/ui/toast';
+import { UserMenu } from '../../layout/user-menu';
+import { CodeEditor } from './codemirror/code-editor';
+import { DiagramCanvas } from './diagram-canvas';
+import { EditorStore } from './editor.store';
+import { ShareDialogService } from '../share/share-dialog';
+import { ExportDialogService } from './export-dialog';
+import { HistoryPanel } from './history-panel';
+import { HistoryStore } from './history.store';
+import { Presence } from './presence';
+import { SaveStatus } from './save-status';
+import {
+  type Command,
+  CommandRegistry,
+  shortcut,
+} from '../../core/ui/command-palette';
+import { AssistantBar } from './assistant/assistant-bar';
+import { AssistantStore } from './assistant/assistant.store';
+import { VisualEditor } from './visual/visual-editor';
+import { VisualLayer } from './visual/visual-layer';
+import { VisualToolbar } from './visual/visual-toolbar';
 
-/**
- * Temporary plain-text editor so diagrams can be opened and saved end to end.
- * Milestone 4 replaces it with CodeMirror and the live canvas.
- */
+const WIDTH_KEY = 'freagram.editor.codeWidth';
+const COLLAPSED_KEY = 'freagram.editor.codeCollapsed';
+const DEFAULT_CODE_WIDTH = 460;
+const MIN_CODE_WIDTH = 260;
+/** The canvas always keeps at least this much room. */
+const MIN_CANVAS_WIDTH = 320;
+const KEYBOARD_RESIZE_STEP = 24;
+
+const LAYOUT_LABELS: Record<DiagramLayout, string> = {
+  elk: 'ELK',
+  dagre: 'Dagre',
+};
+const LAYOUT_HINTS: Record<DiagramLayout, string> = {
+  elk: 'ELK: orthogonal routing, tidier for larger graphs',
+  dagre: 'Dagre: the classic Mermaid layout',
+};
+const DIRECTION_ICONS = {
+  TB: ArrowDown,
+  LR: ArrowRight,
+  BT: ArrowUp,
+  RL: ArrowLeft,
+};
+
+function readNumber(key: string, fallback: number): number {
+  try {
+    const value = Number(localStorage.getItem(key));
+    return Number.isFinite(value) && value > 0 ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function remember(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // The layout just will not be remembered.
+  }
+}
+
+/** The diagram editor: Mermaid source on the left, live canvas on the right. */
 @Component({
   selector: 'fg-editor-page',
-  imports: [RouterLink, Icon],
+  imports: [
+    RouterLink,
+    Icon,
+    Logo,
+    UserMenu,
+    CodeEditor,
+    DiagramCanvas,
+    SaveStatus,
+    HistoryPanel,
+    Presence,
+    AssistantBar,
+    VisualLayer,
+    VisualToolbar,
+    DatePipe,
+    CdkMenu,
+    CdkMenuGroup,
+    CdkMenuItem,
+    CdkMenuItemRadio,
+    CdkMenuTrigger,
+  ],
+  providers: [EditorStore, HistoryStore, VisualEditor, AssistantStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="editor">
-      <a class="fg-btn fg-btn--ghost back" routerLink="/">
-        <fg-icon [icon]="icons.back" /> All diagrams
-      </a>
-
-      @if (diagram.isLoading()) {
-        <div class="state" role="status">
-          <span class="fg-spinner" aria-hidden="true"></span>
-          <span class="fg-visually-hidden">Loading diagram</span>
-        </div>
-      } @else if (diagram.error()) {
-        <div class="fg-notice fg-notice--danger" role="alert">
-          This diagram does not exist, or you do not have access to it.
-        </div>
-      } @else if (diagram.value(); as current) {
-        <h1 class="title">{{ current.title }}</h1>
-        <label class="fg-field">
-          <span class="fg-field__label">Mermaid source</span>
-          <textarea
-            class="fg-textarea code"
-            spellcheck="false"
-            rows="18"
-            [value]="code() ?? current.code"
-            [disabled]="current.deletedAt !== null"
-            (input)="code.set($any($event.target).value)"
-          ></textarea>
-        </label>
-        <div class="actions">
-          <button
-            type="button"
-            class="fg-btn fg-btn--primary"
-            [disabled]="!dirty() || saving()"
-            (click)="save(current)"
-          >
-            Save
-          </button>
-          <span class="version">Version {{ current.version }}</span>
-        </div>
-      }
-    </div>
-  `,
-  styles: `
-    .editor {
-      display: grid;
-      gap: var(--fg-space-4);
-      max-width: 56rem;
-      margin-inline: auto;
-      padding: var(--fg-space-6);
-    }
-
-    .back {
-      justify-self: start;
-    }
-
-    .title {
-      font-size: var(--fg-text-2xl);
-      overflow-wrap: anywhere;
-    }
-
-    .code {
-      font-family: var(--fg-font-mono);
-      font-size: var(--fg-text-sm);
-    }
-
-    .actions {
-      display: flex;
-      align-items: center;
-      gap: var(--fg-space-3);
-    }
-
-    .version {
-      color: var(--fg-text-muted);
-      font-size: var(--fg-text-sm);
-    }
-
-    .state {
-      display: grid;
-      place-items: center;
-      min-height: 12rem;
-      color: var(--fg-text-muted);
-    }
-  `,
+  templateUrl: './editor.page.html',
+  styleUrl: './editor.page.scss',
 })
 export class EditorPage {
   /** From the `/d/:id` route parameter. */
   readonly id = input.required<string>();
 
-  private readonly api = inject(DiagramsApi);
+  protected readonly store = inject(EditorStore);
+  protected readonly history = inject(HistoryStore);
+  protected readonly visual = inject(VisualEditor);
+  protected readonly assistant = inject(AssistantStore);
+  private readonly documentTitle = inject(Title);
+  private readonly exportDialog = inject(ExportDialogService);
+  private readonly shareDialog = inject(ShareDialogService);
   private readonly toasts = inject(ToastService);
-  protected readonly icons = { back: ArrowLeft };
 
-  protected readonly diagram = resource({
-    params: () => this.id(),
-    loader: ({ params }) => this.api.get(params),
-  });
-  /** Unsaved text; null while it matches what was loaded. */
-  protected readonly code = signal<string | null>(null);
-  protected readonly saving = signal(false);
-  protected readonly dirty = computed(() => {
-    const code = this.code();
-    return code !== null && code !== this.diagram.value()?.code;
-  });
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly workspace = viewChild<ElementRef<HTMLElement>>('workspace');
+  private readonly codeEditor = viewChild(CodeEditor);
+  private readonly canvas = viewChild(DiagramCanvas);
 
-  protected async save(current: DiagramDto): Promise<void> {
-    const code = this.code();
-    if (code === null) return;
-    this.saving.set(true);
-    try {
-      const updated = await this.api.update(current.id, {
-        code,
-        version: current.version,
+  protected readonly icons = {
+    share: Share2,
+    people: Users,
+    back: ArrowLeft,
+    palette: Palette,
+    chevron: ChevronDown,
+    hideCode: PanelLeftClose,
+    showCode: PanelLeftOpen,
+    warning: TriangleAlert,
+    restore: RotateCcw,
+    history: History,
+    export: Download,
+    vector: Spline,
+    image: ImageIcon,
+    document: FileText,
+    copy: Copy,
+  };
+  protected readonly maxTitleLength = MAX_TITLE_LENGTH;
+  protected readonly kindIcons = KIND_ICONS;
+  protected readonly kindLabels = DIAGRAM_KIND_LABELS;
+
+  protected readonly themeGroups = [
+    {
+      label: 'Freagram',
+      themes: DIAGRAM_THEMES.filter(
+        (id) => DIAGRAM_THEME_META[id].themeVariables,
+      ).map((id) => DIAGRAM_THEME_META[id]),
+    },
+    {
+      label: 'Mermaid',
+      themes: DIAGRAM_THEMES.filter(
+        (id) => !DIAGRAM_THEME_META[id].themeVariables,
+      ).map((id) => DIAGRAM_THEME_META[id]),
+    },
+  ];
+  protected readonly layouts = DIAGRAM_LAYOUTS.map((value) => ({
+    value,
+    label: LAYOUT_LABELS[value],
+    hint: LAYOUT_HINTS[value],
+  })).sort((a, b) => (a.value === 'elk' ? -1 : b.value === 'elk' ? 1 : 0));
+  protected readonly directions = FLOW_DIRECTIONS.map((value) => ({
+    value,
+    label: FLOW_DIRECTION_LABELS[value],
+    icon: DIRECTION_ICONS[value],
+  }));
+
+  // --- Code panel: width and visibility ------------------------------------------
+  protected readonly codeWidth = signal(
+    readNumber(WIDTH_KEY, DEFAULT_CODE_WIDTH),
+  );
+  protected readonly collapsed = signal(
+    (() => {
+      try {
+        return localStorage.getItem(COLLAPSED_KEY) === 'true';
+      } catch {
+        return false;
+      }
+    })(),
+  );
+  protected readonly resizing = signal(false);
+  protected readonly maxCodeWidth = signal(1200);
+
+  /** Draft of the title while it is being typed. */
+  protected readonly titleDraft = signal<string | null>(null);
+  protected readonly title = computed(
+    () => this.titleDraft() ?? this.store.diagram()?.title ?? '',
+  );
+  protected readonly errorExpanded = signal(false);
+
+  constructor() {
+    effect(() => {
+      const id = this.id();
+      // Only the id is a reason to load again — not what loading touches.
+      untracked(() => void this.store.load(id));
+    });
+    effect(() => {
+      const title = this.store.diagram()?.title;
+      if (title) this.documentTitle.setTitle(`${title} — Freagram`);
+    });
+    // What this page can do is on offer in the command palette while the
+    // page is there.
+    inject(DestroyRef).onDestroy(
+      inject(CommandRegistry).provide(() => this.commands()),
+    );
+  }
+
+  /** Everything the editor can do by name (Ctrl/⌘ + K). */
+  private commands(): Command[] {
+    const diagram = this.store.diagram();
+    if (!diagram) return [];
+    const canvas = this.canvas();
+    const editable = this.store.editable();
+    const list: Command[] = [];
+    const add = (
+      group: string,
+      label: string,
+      run: () => void,
+      keys?: string,
+    ) =>
+      list.push({
+        id: `editor:${group}:${label}`,
+        group,
+        label,
+        run,
+        ...(keys && { keys }),
       });
-      this.diagram.set(updated);
-      this.code.set(null);
-      this.toasts.success('Saved');
-    } catch (error) {
-      this.toasts.error(
-        apiErrorCode(error) === 'version_conflict'
-          ? 'Someone else changed this diagram. Reload to see their version.'
-          : apiErrorMessage(error, 'Could not save the diagram.'),
+
+    if (editable) {
+      add(
+        'Diagram',
+        'Save now, as a version of its own',
+        () => void this.store.save({ checkpoint: true }),
+        shortcut('S'),
       );
-    } finally {
-      this.saving.set(false);
+      add('Diagram', 'Undo', () => this.codeEditor()?.undo(), shortcut('Z'));
+      add(
+        'Diagram',
+        'Redo',
+        () => this.codeEditor()?.redo(),
+        shortcut('Z', true),
+      );
     }
+    add(
+      'View',
+      this.collapsed() ? 'Show the code panel' : 'Hide the code panel',
+      () => this.toggleCode(),
+      shortcut('\\'),
+    );
+    if (canvas) {
+      add('View', 'Zoom in', () => canvas.zoomIn(), '+');
+      add('View', 'Zoom out', () => canvas.zoomOut(), '−');
+      add('View', 'Fit the diagram to the screen', () => canvas.fit(), '0');
+      add('View', 'Show at actual size', () => canvas.actualSize(), '1');
+      add('View', 'Full screen', () => void canvas.toggleFullscreen(), 'F');
+      add('View', 'Go to the canvas', () => canvas.focus());
+    }
+    add('View', 'Go to the code', () => {
+      if (this.collapsed()) this.toggleCode();
+      setTimeout(() => this.codeEditor()?.focus());
+    });
+    add('Diagram', 'Version history', () => void this.history.toggle());
+
+    if (this.store.rendered()) {
+      add('Export', 'Export as SVG', () => this.export('svg'));
+      add('Export', 'Export as PNG', () => this.export('png'));
+      add('Export', 'Export as PDF', () => this.export('pdf'));
+    }
+    add('Export', 'Copy the Mermaid code', () => void this.copyCode());
+    if (this.store.isOwner()) {
+      add('Diagram', 'Share…', () => this.share());
+    }
+
+    if (editable && this.store.supportsLayout()) {
+      add('Layout', 'Lay out with ELK', () => void this.store.setLayout('elk'));
+      add(
+        'Layout',
+        'Lay out with Dagre',
+        () => void this.store.setLayout('dagre'),
+      );
+    }
+    if (editable && this.store.direction() !== null) {
+      const directions: Array<[FlowDirection, string]> = [
+        ['TB', 'top to bottom'],
+        ['LR', 'left to right'],
+        ['BT', 'bottom to top'],
+        ['RL', 'right to left'],
+      ];
+      for (const [direction, words] of directions) {
+        add('Layout', `Flow ${words}`, () => this.setDirection(direction));
+      }
+    }
+
+    if (this.assistant.available()) {
+      add('Assistant', 'Ask the assistant…', () =>
+        this.host.nativeElement
+          .querySelector<HTMLElement>('#assistant-prompt')
+          ?.focus(),
+      );
+      if (this.store.renderError()) {
+        add(
+          'Assistant',
+          'Fix the syntax error with AI',
+          () => void this.assistant.fix(),
+        );
+      }
+    }
+    if (this.visual.usable()) {
+      const what = this.visual.document()?.addLabel ?? 'element';
+      add('Diagram', `Add a ${what}`, () => this.visual.add());
+    }
+    return list;
+  }
+
+  // --- Title ---------------------------------------------------------------------------
+  protected commitTitle(input: HTMLInputElement): void {
+    const draft = this.titleDraft();
+    this.titleDraft.set(null);
+    if (draft === null) return;
+    if (draft.trim()) void this.store.rename(draft);
+    else input.value = this.store.diagram()?.title ?? '';
+  }
+
+  protected cancelTitle(input: HTMLInputElement): void {
+    this.titleDraft.set(null);
+    input.value = this.store.diagram()?.title ?? '';
+    input.blur();
+  }
+
+  // --- Export -----------------------------------------------------------------------------
+  /** Opens the export dialog for what is on the canvas right now. */
+  protected export(format: ExportFormat): void {
+    const diagram = this.store.diagram();
+    const rendered = this.store.rendered();
+    if (!diagram || !rendered) return;
+    this.exportDialog.open({
+      title: diagram.title,
+      code: this.store.shownCode(),
+      style: { theme: diagram.theme, layout: diagram.layout },
+      rendered,
+      format,
+    });
+  }
+
+  /** Opens the dialog that manages who can open the diagram (owner only). */
+  protected share(): void {
+    const diagram = this.store.diagram();
+    if (!diagram || !this.store.isOwner()) return;
+    this.shareDialog.open({ diagramId: diagram.id, title: diagram.title });
+  }
+
+  protected async copyCode(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.store.shownCode());
+      this.toasts.success('Mermaid code copied');
+    } catch {
+      this.toasts.error('Could not copy. Select the code and copy it by hand.');
+    }
+  }
+
+  protected setDirection(direction: FlowDirection): void {
+    this.store.setDirection(direction);
+  }
+
+  protected goToError(): void {
+    const error = this.store.renderError();
+    if (!error || error.line === null) return;
+    if (this.collapsed()) this.toggleCode();
+    // Wait for the panel to be visible before focusing inside it.
+    setTimeout(() =>
+      this.codeEditor()?.goToLine(error.line ?? 1, error.column ?? 0),
+    );
+  }
+
+  // --- Editing on the canvas ---------------------------------------------------------------
+  /**
+   * Keys pressed while the canvas has the focus — or one of the tools
+   * above it, for the keys that mean nothing to a button.
+   */
+  protected onCanvasKey(event: KeyboardEvent): void {
+    const target = event.target as Element;
+    const onTool = !!target.closest('fg-visual-toolbar');
+    if (!onTool && !target.classList.contains('viewport')) return;
+    // Enter, Space and Escape are a button's own.
+    if (
+      onTool &&
+      !['Delete', 'Backspace', 'F2', 'z', 'Z', 'y', 'Y'].includes(event.key)
+    ) {
+      return;
+    }
+    const mod = event.metaKey || event.ctrlKey;
+    const letter = mod && !event.altKey ? event.key.toLowerCase() : '';
+    if (letter === 'z' || letter === 'y') {
+      // What was done on the canvas is undone where all edits are kept:
+      // in the code editor's history.
+      if (letter === 'y' || event.shiftKey) this.codeEditor()?.redo();
+      else this.codeEditor()?.undo();
+      // Somebody looking at the canvas sees the result there at once, not
+      // after the pause that typing gets.
+      void this.store.renderNow();
+    } else if (!this.visual.onKey(event)) {
+      return;
+    }
+    event.preventDefault();
+    // (The tool that had the focus may have gone with what was selected.)
+    if (onTool) this.canvas()?.keepFocus();
+  }
+
+  // --- Code panel ------------------------------------------------------------------------
+  protected toggleCode(): void {
+    this.collapsed.update((collapsed) => !collapsed);
+    remember(COLLAPSED_KEY, String(this.collapsed()));
+  }
+
+  private limitWidth(width: number): number {
+    const total = this.workspace()?.nativeElement.clientWidth ?? 1200;
+    const max = Math.max(MIN_CODE_WIDTH, total - MIN_CANVAS_WIDTH);
+    this.maxCodeWidth.set(max);
+    return Math.round(Math.min(max, Math.max(MIN_CODE_WIDTH, width)));
+  }
+
+  private setWidth(width: number): void {
+    this.codeWidth.set(this.limitWidth(width));
+    remember(WIDTH_KEY, String(this.codeWidth()));
+  }
+
+  protected startResize(event: PointerEvent): void {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    (event.target as HTMLElement).setPointerCapture(event.pointerId);
+    this.resizing.set(true);
+  }
+
+  protected resize(event: PointerEvent): void {
+    if (!this.resizing()) return;
+    const left =
+      this.workspace()?.nativeElement.getBoundingClientRect().left ?? 0;
+    this.setWidth(event.clientX - left);
+  }
+
+  protected endResize(event: PointerEvent): void {
+    if (!this.resizing()) return;
+    (event.target as HTMLElement).releasePointerCapture(event.pointerId);
+    this.resizing.set(false);
+  }
+
+  protected resizeWithKeyboard(event: KeyboardEvent): void {
+    switch (event.key) {
+      case 'ArrowLeft':
+        this.setWidth(this.codeWidth() - KEYBOARD_RESIZE_STEP);
+        break;
+      case 'ArrowRight':
+        this.setWidth(this.codeWidth() + KEYBOARD_RESIZE_STEP);
+        break;
+      case 'Home':
+        this.setWidth(MIN_CODE_WIDTH);
+        break;
+      case 'End':
+        this.setWidth(Number.MAX_SAFE_INTEGER);
+        break;
+      case 'Enter':
+        this.toggleCode();
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+  }
+
+  protected resetWidth(): void {
+    this.setWidth(DEFAULT_CODE_WIDTH);
+  }
+
+  // --- Page-wide shortcuts (the code editor handles them itself when focused) ---
+  @HostListener('document:keydown', ['$event'])
+  protected onKeyDown(event: KeyboardEvent): void {
+    if (
+      event.defaultPrevented ||
+      !(event.metaKey || event.ctrlKey) ||
+      event.altKey
+    )
+      return;
+    if (event.key.toLowerCase() === 's') {
+      event.preventDefault();
+      void this.store.save({ checkpoint: true });
+    } else if (event.key === '\\') {
+      event.preventDefault();
+      this.toggleCode();
+    }
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    // Edits that have not reached the server yet would be lost.
+    if (this.store.canEdit() && this.store.hasUnsavedChanges())
+      event.preventDefault();
+  }
+
+  @HostListener('window:resize')
+  protected onWindowResize(): void {
+    this.codeWidth.set(this.limitWidth(this.codeWidth()));
   }
 }

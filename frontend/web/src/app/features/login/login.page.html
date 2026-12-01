@@ -8,32 +8,20 @@
 
       <ul class="pitch__list" role="list">
         @for (item of highlights; track item.title) {
-        <li class="pitch__item">
-          <span class="pitch__icon"
-            ><fg-icon [icon]="item.icon" [size]="18"
-          /></span>
-          <span>
-            <strong>{{ item.title }}</strong>
-            <span class="pitch__text">{{ item.text }}</span>
-          </span>
-        </li>
+          <li class="pitch__item">
+            <span class="pitch__icon"><fg-icon [icon]="item.icon" [size]="18" /></span>
+            <span>
+              <strong>{{ item.title }}</strong>
+              <span class="pitch__text">{{ item.text }}</span>
+            </span>
+          </li>
         }
       </ul>
     </div>
 
     <!-- Decorative: a small flow drawn in the app's own canvas style. -->
-    <svg
-      class="pitch__art"
-      viewBox="0 0 420 150"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <g
-        class="art-edges"
-        fill="none"
-        stroke-width="1.5"
-        stroke-linecap="round"
-      >
+    <svg class="pitch__art" viewBox="0 0 420 150" aria-hidden="true" focusable="false">
+      <g class="art-edges" fill="none" stroke-width="1.5" stroke-linecap="round">
         <path d="M108 40h44" />
         <path d="M240 40h30a12 12 0 0 1 12 12v8" />
         <path d="M196 62v26a12 12 0 0 1-12 12h-20" />
@@ -59,58 +47,50 @@
     <div class="panel__inner">
       <h2 class="panel__title">Sign in</h2>
       <p class="panel__lead">
-        Use an account you already have. Freagram never sees or stores a
-        password.
+        Use an account you already have. Freagram never sees or stores a password.
       </p>
 
       @if (error(); as message) {
-      <div class="fg-notice fg-notice--danger" role="alert">{{ message }}</div>
+        <div class="fg-notice fg-notice--danger" role="alert">{{ message }}</div>
       } @else if (notice(); as message) {
-      <div class="fg-notice fg-notice--info" role="status">{{ message }}</div>
+        <div class="fg-notice fg-notice--info" role="status">{{ message }}</div>
       }
 
       <div class="panel__actions">
         @if (providers.isLoading()) {
-        <div class="panel__loading" role="status">
-          <span class="fg-spinner" aria-hidden="true"></span>
-          <span class="fg-visually-hidden">Loading sign-in options</span>
-        </div>
+          <div class="panel__loading" role="status">
+            <span class="fg-spinner" aria-hidden="true"></span>
+            <span class="fg-visually-hidden">Loading sign-in options</span>
+          </div>
         } @else if (providers.error()) {
-        <div class="fg-notice fg-notice--danger" role="alert">
-          <span
-            >Cannot reach the Freagram API. Check that it is running, then
-            <button
-              type="button"
-              class="link-button"
-              (click)="providers.reload()"
-            >
-              try again</button
-            >.
-          </span>
-        </div>
-        } @else { @for (provider of providers.value(); track provider) {
-        <a
-          class="fg-btn fg-btn--lg fg-btn--block provider"
-          [href]="signInUrl(provider)"
-        >
-          <fg-provider-icon [provider]="provider" />
-          Continue with {{ labels[provider] }}
-        </a>
-        } @empty {
-        <div class="fg-notice fg-notice--info" role="status">
-          <span>
-            No sign-in provider is configured on this server. Set
-            <code>GOOGLE_CLIENT_ID</code> / <code>GOOGLE_CLIENT_SECRET</code> or
-            <code>GITHUB_CLIENT_ID</code> /
-            <code>GITHUB_CLIENT_SECRET</code> and restart the API.
-          </span>
-        </div>
-        } }
+          <div class="fg-notice fg-notice--danger" role="alert">
+            <span
+              >Cannot reach the Freagram API. Check that it is running, then
+              <button type="button" class="link-button" (click)="retry()">try again</button>.
+            </span>
+          </div>
+        } @else {
+          @for (provider of providers.value(); track provider) {
+            <a class="fg-btn fg-btn--lg fg-btn--block provider" [href]="signInUrl(provider)">
+              <fg-provider-icon [provider]="provider" />
+              Continue with {{ labels[provider] }}
+            </a>
+          } @empty {
+            <div class="fg-notice fg-notice--info" role="status">
+              <span>
+                No sign-in provider is configured on this server. Set
+                <code>GOOGLE_CLIENT_ID</code> / <code>GOOGLE_CLIENT_SECRET</code> or
+                <code>GITHUB_CLIENT_ID</code> / <code>GITHUB_CLIENT_SECRET</code> and restart the
+                API.
+              </span>
+            </div>
+          }
+        }
       </div>
 
       <p class="panel__fine">
-        If the same verified email is used with both providers, they sign in to
-        the same Freagram account.
+        If the same verified email is used with both providers, they sign in to the same Freagram
+        account.
       </p>
     </div>
   </main>

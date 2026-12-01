@@ -9,6 +9,17 @@ import {
 import type { ApiErrorBody } from '@freagram/shared';
 import type { Request, Response } from 'express';
 
+/**
+ * The route a request was for, as it is declared (`/api/v1/shared/:token`),
+ * not as it was called: what stands in for `:token` is the secret of a share
+ * link, and ids say whose data it was. Neither belongs in a log.
+ */
+export function routeOf(request: Request): string {
+  const route: unknown = (request as { route?: { path?: unknown } }).route
+    ?.path;
+  return typeof route === 'string' ? route : '(no route)';
+}
+
 const DEFAULT_CODES: Record<number, string> = {
   400: 'bad_request',
   401: 'unauthenticated',
@@ -44,6 +55,10 @@ export class ApiExceptionFilter implements ExceptionFilter {
     if (response.headersSent) return;
 
     const body = this.toBody(exception, request);
+    if (body.statusCode === 401) {
+      // How to authenticate. (`Bearer` never makes a browser show a prompt.)
+      response.setHeader('WWW-Authenticate', 'Bearer realm="Freagram"');
+    }
     response.status(body.statusCode).json(body);
   }
 
@@ -103,7 +118,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
 
     const error = exception instanceof Error ? exception : undefined;
     this.logger.error(
-      `${request.method} ${request.path} failed: ${error?.message ?? 'unknown error'}`,
+      `${request.method} ${routeOf(request)} failed: ${error?.message ?? 'unknown error'}`,
       error?.stack,
     );
     return {

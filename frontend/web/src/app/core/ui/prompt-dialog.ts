@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { focusOrigin } from './dialog-focus';
 
 export interface PromptOptions {
   title: string;
@@ -32,6 +33,7 @@ export interface PromptOptions {
             data.label
           }}</label>
           <input
+            #field
             id="prompt-input"
             class="fg-input"
             type="text"
@@ -40,8 +42,8 @@ export interface PromptOptions {
             [placeholder]="data.placeholder ?? ''"
             [maxLength]="data.maxLength"
             [value]="value()"
-            (input)="value.set($any($event.target).value)"
-            (focus)="$any($event.target).select()"
+            (input)="value.set(field.value)"
+            (focus)="field.select()"
           />
         </div>
       </div>
@@ -82,6 +84,7 @@ export class PromptService {
       data: options,
       backdropClass: 'fg-dialog-backdrop',
       panelClass: 'fg-dialog-panel',
+      restoreFocus: focusOrigin(),
       ariaLabelledBy: 'prompt-title',
       autoFocus: '#prompt-input',
     });

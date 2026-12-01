@@ -1,0 +1,128 @@
+import type { DiagramKind } from '@freagram/shared';
+import type { Range } from './text';
+
+/**
+ * What an editable thing in a diagram is. Flowcharts have nodes, edges and
+ * groups (subgraphs); sequence diagrams have participants, messages and
+ * notes. Other diagram types add their own.
+ */
+export type ElementType =
+  | 'node'
+  | 'edge'
+  | 'group'
+  | 'participant'
+  | 'message'
+  | 'note';
+
+/**
+ * Identifies one editable thing. The id is the one Mermaid itself uses for
+ * the thing wherever it has one (a node's id, an edge's `L_a_b_0`), so that
+ * it can be found again in the drawn diagram.
+ */
+export interface ElementRef {
+  type: ElementType;
+  id: string;
+}
+
+export function refKey(ref: ElementRef): string {
+  return `${ref.type}:${ref.id}`;
+}
+
+export function sameRef(a: ElementRef | null, b: ElementRef | null): boolean {
+  return !!a && !!b && a.type === b.type && a.id === b.id;
+}
+
+/** A way an element can look: a node's shape, an arrow's style… */
+export interface Variant {
+  id: string;
+  label: string;
+}
+
+/** One editable thing, as the visual editor sees it. */
+export interface VisualElement {
+  ref: ElementRef;
+  /** What it says on the canvas (a node's label, a message's text…). */
+  text: string;
+  /** How to call it in menus and to screen readers: `Node “Start”`. */
+  name: string;
+  /** Where it is written in the source, if in one place. */
+  source: Range | null;
+  /** Its current look, if `variants` offers a choice. */
+  variant: string | null;
+  /** The looks it could have instead. Empty if there is no choice. */
+  variants: readonly Variant[];
+  canEditText: boolean;
+  /** Can be one end of a new connection (an edge, a message). */
+  canConnect: boolean;
+  /** Can be put into a group together with others. */
+  canGroup: boolean;
+  /** Is a group that can be dissolved, keeping what is in it. */
+  canUngroup: boolean;
+  /** For a connection: what it connects. */
+  from?: ElementRef;
+  to?: ElementRef;
+}
+
+/** A change to the diagram, made on the canvas. */
+export type VisualAction =
+  | { type: 'setText'; target: ElementRef; text: string }
+  | { type: 'setVariant'; target: ElementRef; variant: string }
+  /** A new node or participant — connected from `from`, if given. */
+  | { type: 'add'; from?: ElementRef }
+  | { type: 'connect'; from: ElementRef; to: ElementRef }
+  | { type: 'delete'; targets: readonly ElementRef[] }
+  | { type: 'group'; targets: readonly ElementRef[] }
+  | { type: 'ungroup'; target: ElementRef };
+
+export type EditResult =
+  | {
+      ok: true;
+      /** The whole source, with the change written into it. */
+      code: string;
+      /** What should be selected afterwards. */
+      select: ElementRef[];
+      /** Something new whose text the person will want to type next. */
+      editText?: ElementRef;
+    }
+  | { ok: false; reason: string };
+
+export function failed(reason: string): EditResult {
+  return { ok: false, reason };
+}
+
+/** A diagram's source, read for visual editing. Never changes. */
+export interface VisualDocument {
+  readonly kind: DiagramKind;
+  readonly code: string;
+  readonly elements: readonly VisualElement[];
+  /** What "Add" adds in this kind of diagram: "node", "participant". */
+  readonly addLabel: string;
+  /** What a connection is called here: "edge", "message". */
+  readonly connectionLabel: string;
+  /** Whether elements can be put into groups at all. */
+  readonly supportsGroups: boolean;
+  /** Carries out an action. The document itself stays as it is. */
+  apply(action: VisualAction): EditResult;
+}
+
+/**
+ * Visual editing for one kind of diagram: reads the source into a document
+ * whose parts know where they are written, and writes changes back as small
+ * edits to that source.
+ */
+export interface VisualAdapter {
+  readonly kind: DiagramKind;
+  /**
+   * Reads the source. Null if it is not this kind of diagram, or uses
+   * syntax the adapter cannot edit safely. Never throws.
+   */
+  open(code: string): VisualDocument | null;
+}
+
+/** Finds an element of a document by its reference. */
+export function elementOf(
+  document: VisualDocument,
+  ref: ElementRef,
+): VisualElement | undefined {
+  return document.elements.find((element) => sameRef(element.ref, ref));
+}

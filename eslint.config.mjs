@@ -12,6 +12,8 @@ const eslintConfig = [
       '**/.angular',
       '**/playwright-report',
       '**/test-results',
+      // Bundled by scripts/build-render-page.mjs.
+      '**/src/assets/generated',
     ],
   },
   {
@@ -22,11 +24,14 @@ const eslintConfig = [
         {
           enforceBuildableLibDependency: true,
           allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
-          // The three apps never import each other; they only share libs/shared.
+          // The three apps never import each other; they only share the
+          // libraries. `scope:shared` runs anywhere; `scope:browser` needs a
+          // DOM (the web app, and the page the renderer drives), so the API
+          // must not depend on it.
           depConstraints: [
             {
               sourceTag: 'scope:web',
-              onlyDependOnLibsWithTags: ['scope:shared'],
+              onlyDependOnLibsWithTags: ['scope:shared', 'scope:browser'],
             },
             {
               sourceTag: 'scope:api',
@@ -34,7 +39,11 @@ const eslintConfig = [
             },
             {
               sourceTag: 'scope:renderer',
-              onlyDependOnLibsWithTags: ['scope:shared'],
+              onlyDependOnLibsWithTags: ['scope:shared', 'scope:browser'],
+            },
+            {
+              sourceTag: 'scope:browser',
+              onlyDependOnLibsWithTags: ['scope:shared', 'scope:browser'],
             },
             {
               sourceTag: 'scope:shared',

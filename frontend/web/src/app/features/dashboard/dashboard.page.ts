@@ -19,13 +19,13 @@ import {
   SearchX,
   Star,
   Trash2,
+  Users,
 } from 'lucide';
 import { Icon } from '../../core/ui/icon';
 import {
   type DashboardView,
   DashboardStore,
   SORT_OPTIONS,
-  type SortOption,
 } from './dashboard.store';
 import { DiagramCard } from './diagram-card';
 import { FolderSidebar } from './folder-sidebar';
@@ -35,6 +35,7 @@ export type DashboardViewKind = DashboardView['kind'];
 const VIEW_TITLES: Record<Exclude<DashboardViewKind, 'folder'>, string> = {
   all: 'All diagrams',
   favorites: 'Favourites',
+  shared: 'Shared with me',
   trash: 'Trash',
 };
 
@@ -66,6 +67,7 @@ export class DashboardPage {
     noResults: SearchX,
     star: Star,
     trash: Trash2,
+    shared: Users,
   };
   protected readonly skeletons = Array.from({ length: 8 }, (_, index) => index);
 
@@ -110,6 +112,7 @@ export class DashboardPage {
   }
 
   protected setSort(value: string): void {
-    this.store.setSort(value as SortOption);
+    const option = SORT_OPTIONS.find((known) => known.value === value);
+    if (option) this.store.setSort(option.value);
   }
 }

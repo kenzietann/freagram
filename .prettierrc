@@ -1,3 +1,9 @@
 {
-  "singleQuote": true
+  "singleQuote": true,
+  "overrides": [
+    {
+      "files": "frontend/web/src/app/**/*.html",
+      "options": { "parser": "angular", "printWidth": 100 }
+    }
+  ]
 }

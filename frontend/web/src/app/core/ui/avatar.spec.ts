@@ -20,7 +20,9 @@ describe('Avatar', () => {
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('img')).toBeNull();
-    expect(element.textContent?.trim()).toBe('AL');
+    expect(element.querySelector('span')?.getAttribute('data-initials')).toBe(
+      'AL',
+    );
     expect(element.getAttribute('aria-hidden')).toBe('true');
   });
 
@@ -38,6 +40,8 @@ describe('Avatar', () => {
     image?.dispatchEvent(new Event('error'));
     await fixture.whenStable();
     expect(element.querySelector('img')).toBeNull();
-    expect(element.textContent?.trim()).toBe('AL');
+    expect(element.querySelector('span')?.getAttribute('data-initials')).toBe(
+      'AL',
+    );
   });
 });

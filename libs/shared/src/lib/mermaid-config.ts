@@ -1,4 +1,5 @@
 import type { DiagramLayout, DiagramTheme } from './diagram';
+import type { DiagramKind } from './diagram-type';
 import { MAX_DIAGRAM_BYTES } from './limits';
 
 /** What the UI and the renderer need to know about a diagram theme. */
@@ -114,6 +115,8 @@ export const DIAGRAM_THEME_META: Readonly<
     themeVariables: {
       darkMode: false,
       background: LIGHT,
+      // Edge labels sit on the theme's own surface colour.
+      edgeLabelBackground: LIGHT,
       primaryColor: '#d7f2ee',
       primaryTextColor: '#0e1f1f',
       primaryBorderColor: '#0f766e',
@@ -139,6 +142,8 @@ export const DIAGRAM_THEME_META: Readonly<
     themeVariables: {
       darkMode: true,
       background: '#0b1b33',
+      // Edge labels sit on the theme's own surface colour.
+      edgeLabelBackground: '#0b1b33',
       primaryColor: '#12305a',
       primaryTextColor: '#e6f0ff',
       primaryBorderColor: '#5cc8ff',
@@ -164,6 +169,8 @@ export const DIAGRAM_THEME_META: Readonly<
     themeVariables: {
       darkMode: false,
       background: '#fffaf5',
+      // Edge labels sit on the theme's own surface colour.
+      edgeLabelBackground: '#fffaf5',
       primaryColor: '#ffe8d6',
       primaryTextColor: '#3b1d0f',
       primaryBorderColor: '#c2410c',
@@ -189,6 +196,8 @@ export const DIAGRAM_THEME_META: Readonly<
     themeVariables: {
       darkMode: true,
       background: '#17191c',
+      // Edge labels sit on the theme's own surface colour.
+      edgeLabelBackground: '#17191c',
       primaryColor: '#2a2e33',
       primaryTextColor: '#f1f3f5',
       primaryBorderColor: '#8b949e',
@@ -221,10 +230,40 @@ export const DIAGRAM_FONT_FAMILY =
  */
 export const MAX_DIAGRAM_EDGES = 10_000;
 
-export interface MermaidRenderOptions {
+/**
+ * Diagram families drawn as a node-and-edge graph that either engine can lay
+ * out. Every other family has a layout of its own (a mindmap radiates, a
+ * sequence diagram is a timeline…); forcing Dagre or ELK on those breaks
+ * them, so the setting is simply not applied there.
+ */
+const LAYOUT_CHOICE_KINDS: ReadonlySet<DiagramKind> = new Set<DiagramKind>([
+  'flowchart',
+  'class',
+  'state',
+  'er',
+  'requirement',
+  'usecase',
+]);
+
+export function supportsLayoutChoice(kind: DiagramKind): boolean {
+  return LAYOUT_CHOICE_KINDS.has(kind);
+}
+
+/** How a diagram is styled: stored with the diagram, chosen in the toolbar. */
+export interface DiagramStyle {
   theme: DiagramTheme;
   layout: DiagramLayout;
+}
+
+export interface MermaidRenderOptions extends DiagramStyle {
+  /** The family of the diagram being rendered (see detectDiagramKind). */
+  kind: DiagramKind;
   fontFamily?: string;
+  /**
+   * Draw labels as embedded HTML (Mermaid's default, best on screen) or as
+   * plain SVG text (portable: also understood by design and office tools).
+   */
+  htmlLabels?: boolean;
 }
 
 /**
@@ -250,8 +289,12 @@ export function buildMermaidConfig(
     maxEdges: MAX_DIAGRAM_EDGES,
     theme: meta.mermaidTheme,
     darkMode: meta.dark,
-    layout: options.layout,
+    ...(supportsLayoutChoice(options.kind) && { layout: options.layout }),
     fontFamily,
     themeVariables: { ...(meta.themeVariables ?? {}), fontFamily },
+    ...(options.htmlLabels === false && {
+      htmlLabels: false,
+      flowchart: { htmlLabels: false },
+    }),
   };
 }

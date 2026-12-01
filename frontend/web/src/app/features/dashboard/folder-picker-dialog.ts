@@ -12,6 +12,7 @@ import { Folder, House } from 'lucide';
 import { firstValueFrom } from 'rxjs';
 import { Icon } from '../../core/ui/icon';
 import { buildFolderTree, flattenTree } from './folder-tree';
+import { focusOrigin } from '../../core/ui/dialog-focus';
 
 export interface FolderPickerOptions {
   title: string;
@@ -174,6 +175,7 @@ export class FolderPickerService {
       data: options,
       backdropClass: 'fg-dialog-backdrop',
       panelClass: 'fg-dialog-panel',
+      restoreFocus: focusOrigin(),
       ariaLabelledBy: 'picker-title',
     });
     return firstValueFrom(ref.closed);

@@ -1,0 +1,439 @@
+import {
+  CdkMenu,
+  CdkMenuItem,
+  CdkMenuItemRadio,
+  CdkMenuTrigger,
+} from '@angular/cdk/menu';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
+import type { ElementRef as DiagramRef } from '@freagram/diagram-edit';
+import {
+  Cable,
+  ChevronDown,
+  Group,
+  Info,
+  MousePointer2,
+  Pencil,
+  Plus,
+  Shapes,
+  SquarePlus,
+  Trash2,
+  Ungroup,
+} from 'lucide';
+import { Icon } from '../../../core/ui/icon';
+import { DiagramCanvas } from '../diagram-canvas';
+import { VisualEditor } from './visual-editor';
+
+/**
+ * The tools of the visual editor, in one fixed place above the diagram:
+ * what can be added, and what can be done to what is selected. Everything
+ * the pointer can do on the canvas itself (select, connect by dragging,
+ * double-click to rename) can also be done from here, with the keyboard.
+ */
+@Component({
+  selector: 'fg-visual-toolbar',
+  imports: [Icon, CdkMenu, CdkMenuItem, CdkMenuItemRadio, CdkMenuTrigger],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    @let state = visual.state();
+    @if (state === 'unreadable') {
+      <p class="note" role="status">
+        <fg-icon [icon]="icons.info" [size]="16" />
+        This diagram uses syntax that can only be edited as code.
+      </p>
+    } @else if (state === 'ready' || state === 'busy') {
+      <!-- One and the same bar while the drawing catches up with the code:
+           a tool that has the focus keeps it. -->
+      @let document = visual.document();
+      @let one = visual.selected();
+      @let many = visual.selection();
+      @let idle = !visual.usable();
+      <div class="bar" role="toolbar" aria-label="Edit the diagram">
+        <button
+          type="button"
+          class="tool"
+          [disabled]="idle"
+          [attr.aria-label]="'Add ' + (document?.addLabel ?? 'element')"
+          [title]="'Add a ' + (document?.addLabel ?? 'element')"
+          (click)="add()"
+        >
+          <fg-icon [icon]="icons.add" />
+          <span class="tool__label">{{ addText() }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="tool"
+          aria-label="Select"
+          title="Select something in the diagram"
+          [disabled]="!document?.elements?.length"
+          [cdkMenuTriggerFor]="selectMenu"
+        >
+          <fg-icon [icon]="icons.select" />
+          <fg-icon [icon]="icons.chevron" [size]="12" />
+        </button>
+
+        @if (many.length > 0) {
+          <span class="divider" aria-hidden="true"></span>
+          <span class="what" [title]="summary()">{{ summary() }}</span>
+        }
+
+        @if (one) {
+          @if (one.canEditText) {
+            <button
+              type="button"
+              class="tool"
+              aria-label="Edit text"
+              title="Edit text (Enter, or double-click)"
+              [disabled]="idle"
+              (click)="visual.editText()"
+            >
+              <fg-icon [icon]="icons.text" />
+            </button>
+          }
+          @if (one.variants.length > 0) {
+            <button
+              type="button"
+              class="tool"
+              [attr.aria-label]="variantText()"
+              [title]="variantText()"
+              [disabled]="idle"
+              [cdkMenuTriggerFor]="variantMenu"
+            >
+              <fg-icon [icon]="icons.shape" />
+              <fg-icon [icon]="icons.chevron" [size]="12" />
+            </button>
+          }
+          @if (one.canConnect) {
+            @if (one.ref.type === 'node') {
+              <button
+                type="button"
+                class="tool"
+                aria-label="Add a connected node"
+                title="Add a node connected from this one"
+                [disabled]="idle"
+                (click)="add(true)"
+              >
+                <fg-icon [icon]="icons.addConnected" />
+              </button>
+            }
+            <button
+              type="button"
+              class="tool"
+              aria-label="Connect to"
+              [title]="
+                'Connect to… (or drag from a handle on the ' +
+                one.ref.type +
+                ')'
+              "
+              [disabled]="idle"
+              [cdkMenuTriggerFor]="connectMenu"
+            >
+              <fg-icon [icon]="icons.connect" />
+              <fg-icon [icon]="icons.chevron" [size]="12" />
+            </button>
+          }
+          @if (one.canUngroup) {
+            <button
+              type="button"
+              class="tool"
+              aria-label="Ungroup"
+              title="Ungroup: keep what is inside"
+              [disabled]="idle"
+              (click)="ungroup()"
+            >
+              <fg-icon [icon]="icons.ungroup" />
+            </button>
+          }
+        }
+
+        @if (canGroup()) {
+          <button
+            type="button"
+            class="tool"
+            aria-label="Group"
+            title="Put into a group"
+            [disabled]="idle"
+            (click)="group()"
+          >
+            <fg-icon [icon]="icons.group" />
+          </button>
+        }
+
+        @if (many.length > 0) {
+          <button
+            type="button"
+            class="tool tool--danger"
+            aria-label="Delete"
+            title="Delete (Del)"
+            [disabled]="idle"
+            (click)="remove()"
+          >
+            <fg-icon [icon]="icons.delete" />
+          </button>
+        }
+      </div>
+    }
+
+    <span class="fg-visually-hidden" role="status" aria-live="polite">{{
+      visual.announcement()
+    }}</span>
+
+    <ng-template #selectMenu>
+      <div class="fg-menu list" cdkMenu>
+        @for (
+          element of visual.document()?.elements ?? [];
+          track element.ref.type + element.ref.id
+        ) {
+          <button
+            type="button"
+            class="fg-menu__item"
+            cdkMenuItem
+            (cdkMenuItemTriggered)="visual.select([element.ref])"
+          >
+            {{ element.name }}
+          </button>
+        }
+      </div>
+    </ng-template>
+
+    <ng-template #variantMenu>
+      <div class="fg-menu list" cdkMenu>
+        @for (variant of visual.selected()?.variants ?? []; track variant.id) {
+          <button
+            type="button"
+            class="fg-menu__item"
+            cdkMenuItemRadio
+            [cdkMenuItemChecked]="visual.selected()?.variant === variant.id"
+            (cdkMenuItemTriggered)="setVariant(variant.id)"
+          >
+            {{ variant.label }}
+          </button>
+        }
+      </div>
+    </ng-template>
+
+    <ng-template #connectMenu>
+      <div class="fg-menu list" cdkMenu>
+        @for (element of targets(); track element.ref.type + element.ref.id) {
+          <button
+            type="button"
+            class="fg-menu__item"
+            cdkMenuItem
+            (cdkMenuItemTriggered)="connectTo(element.ref)"
+          >
+            {{ element.name }}
+          </button>
+        }
+      </div>
+    </ng-template>
+  `,
+  styles: `
+    :host {
+      // In the middle, and as wide as the canvas if it has to be. (Placed
+      // with "left: 50%" it would be squeezed at half that width.)
+      position: absolute;
+      top: var(--fg-space-3);
+      right: var(--fg-space-3);
+      left: var(--fg-space-3);
+      z-index: 1;
+      width: fit-content;
+      margin-inline: auto;
+    }
+
+    .bar,
+    .note {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid var(--_panel-border, var(--fg-border));
+      border-radius: var(--fg-radius-lg);
+      background: var(--_panel, var(--fg-surface));
+      color: var(--_ink, var(--fg-text));
+      box-shadow: var(--fg-shadow-raised);
+    }
+
+    .note {
+      gap: var(--fg-space-2);
+      margin: 0;
+      padding: var(--fg-space-2) var(--fg-space-3);
+      color: var(--_ink-muted, var(--fg-text-muted));
+      font-size: var(--fg-text-sm);
+    }
+
+    .tool {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      gap: var(--fg-space-1);
+      min-width: calc(var(--fg-control-height) - 4px);
+      height: calc(var(--fg-control-height) - 4px);
+      padding: 0 var(--fg-space-2);
+      border-radius: var(--fg-radius-md);
+      color: inherit;
+      font-size: var(--fg-text-sm);
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 120ms ease;
+
+      &:hover:not(:disabled),
+      &[aria-expanded='true'] {
+        background: var(--_panel-hover, var(--fg-surface-2));
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--_accent, var(--fg-focus-ring));
+        outline-offset: 1px;
+      }
+
+      &:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+
+      &--danger:hover:not(:disabled) {
+        color: var(--fg-danger);
+      }
+    }
+
+    .divider {
+      flex: none;
+      width: 1px;
+      height: 1.25rem;
+      margin: 0 var(--fg-space-1);
+      background: var(--_panel-border, var(--fg-border));
+    }
+
+    .what {
+      // The one thing in the bar that gives way when there is little room.
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: 14rem;
+      padding: 0 var(--fg-space-2);
+      overflow: hidden;
+      color: var(--_ink-muted, var(--fg-text-muted));
+      font-size: var(--fg-text-sm);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .list {
+      max-width: 22rem;
+      max-height: 60vh;
+      overflow: auto;
+    }
+
+    @media (max-width: 900px) {
+      .tool__label,
+      .what {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tool {
+        transition: none;
+      }
+    }
+  `,
+})
+export class VisualToolbar {
+  protected readonly visual = inject(VisualEditor);
+  private readonly canvas = inject(DiagramCanvas);
+
+  protected readonly icons = {
+    add: Plus,
+    addConnected: SquarePlus,
+    select: MousePointer2,
+    text: Pencil,
+    shape: Shapes,
+    connect: Cable,
+    group: Group,
+    ungroup: Ungroup,
+    delete: Trash2,
+    chevron: ChevronDown,
+    info: Info,
+  };
+
+  protected readonly addText = computed(() => {
+    const label = this.visual.document()?.addLabel ?? 'element';
+    return `Add ${label}`;
+  });
+
+  /** What is selected, in words. */
+  protected readonly summary = computed(() => {
+    const selection = this.visual.selection();
+    if (selection.length === 1) return selection[0].name;
+    return selection.length > 1 ? `${selection.length} selected` : '';
+  });
+
+  /** "Shape", "Arrow style"…: what the variants of the selection are. */
+  protected readonly variantText = computed(() => {
+    switch (this.visual.selected()?.ref.type) {
+      case 'node':
+        return 'Shape';
+      case 'participant':
+        return 'Drawn as';
+      default:
+        return 'Line style';
+    }
+  });
+
+  protected readonly canGroup = computed(() => {
+    const selection = this.visual.selection();
+    return (
+      !!this.visual.document()?.supportsGroups &&
+      selection.length > 0 &&
+      selection.every((element) => element.canGroup)
+    );
+  });
+
+  /** What the selected element can be connected to. */
+  protected readonly targets = computed(() => {
+    const document = this.visual.document();
+    const from = this.visual.selected();
+    if (!document || !from) return [];
+    // (Back to itself as well: a loop is a connection like any other.)
+    return document.elements.filter((element) => element.canConnect);
+  });
+
+  // What a tool does may take the tool away (there is no "Ungroup" once
+  // the group is gone): the canvas then takes the focus, so that it is not
+  // lost — and Delete, Enter… go on working on what is selected.
+  protected add(connected = false): void {
+    this.visual.add(connected);
+    this.canvas.keepFocus();
+  }
+
+  protected setVariant(variant: string): void {
+    this.visual.setVariant(variant);
+    this.canvas.keepFocus();
+  }
+
+  protected connectTo(to: DiagramRef): void {
+    const from = this.visual.selected();
+    if (from) this.visual.connect(from.ref, to);
+    this.canvas.keepFocus();
+  }
+
+  protected group(): void {
+    this.visual.group();
+    this.canvas.keepFocus();
+  }
+
+  protected ungroup(): void {
+    this.visual.ungroup();
+    this.canvas.keepFocus();
+  }
+
+  protected remove(): void {
+    this.visual.delete();
+    this.canvas.keepFocus();
+  }
+}

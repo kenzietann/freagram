@@ -8,6 +8,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { type FolderDto, MAX_FOLDER_DEPTH } from '@freagram/shared';
 import { DataSource, type EntityManager, QueryFailedError } from 'typeorm';
 import { Folder } from '../database/entities';
+import { LiveDocuments } from '../live/live-documents';
 import type { CreateFolderBody, UpdateFolderBody } from './dto';
 
 function folderNotFound(): NotFoundException {
@@ -45,7 +46,10 @@ interface FolderRow {
  */
 @Injectable()
 export class FoldersService {
-  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
+  constructor(
+    @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly live: LiveDocuments,
+  ) {}
 
   /** Every folder of the user, flat; the client assembles the tree. */
   async list(userId: string): Promise<FolderDto[]> {
@@ -163,14 +167,14 @@ export class FoldersService {
    * @returns how many diagrams were moved to the trash
    */
   async remove(userId: string, folderId: string): Promise<{ trashed: number }> {
-    return this.dataSource.transaction(async (manager) => {
+    const trashedIds = await this.dataSource.transaction(async (manager) => {
       const folder = await manager.getRepository(Folder).findOne({
         where: { id: folderId, ownerId: userId },
         lock: { mode: 'pessimistic_write' },
       });
       if (!folder) throw folderNotFound();
 
-      const [, trashed]: [unknown, number] = await manager.query(
+      const [rows]: [Array<{ id: string }>, number] = await manager.query(
         `WITH RECURSIVE subtree AS (
            SELECT id FROM folders WHERE id = $1
            UNION ALL
@@ -179,14 +183,17 @@ export class FoldersService {
          UPDATE diagrams
             SET deleted_at = now()
           WHERE folder_id IN (SELECT id FROM subtree)
-            AND deleted_at IS NULL`,
+            AND deleted_at IS NULL
+        RETURNING id`,
         [folderId],
       );
       // Sub-folders go with it (ON DELETE CASCADE); the trashed diagrams are
       // detached from the vanished folders (ON DELETE SET NULL).
       await manager.getRepository(Folder).delete({ id: folderId });
-      return { trashed: Number(trashed ?? 0) };
+      return rows.map((row) => row.id);
     });
+    for (const id of trashedIds) this.live.closed(id);
+    return { trashed: trashedIds.length };
   }
 
   /** Throws 404 unless the folder exists and belongs to the user. */

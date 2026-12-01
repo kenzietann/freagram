@@ -1,0 +1,45 @@
+# Freagram over HTTPS: adds Caddy in front of the stack. It gets and renews a
+# certificate for SITE_ADDRESS by itself, redirects http to https and passes
+# everything (WebSockets included) on to the web container.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d --build
+#
+# See docs/DEPLOYMENT.md.
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '5'
+    depends_on:
+      - web
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS in .env to the host name people use (e.g. freagram.example.com)}
+    ports:
+      - '${TLS_HTTP_PORT:-80}:80'
+      - '${TLS_HTTPS_PORT:-443}:443'
+      - '${TLS_HTTPS_PORT:-443}:443/udp'
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificates and their keys: keep this volume.
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge]
+
+  web:
+    # Reachable through Caddy only.
+    ports: !reset []
+
+  api:
+    environment:
+      APP_URL: ${COMPOSE_APP_URL:-https://${SITE_ADDRESS}}
+      # Caddy, then nginx.
+      TRUST_PROXY_HOPS: ${COMPOSE_TRUST_PROXY_HOPS:-2}
+      COOKIE_SECURE: 'true'
+
+volumes:
+  caddy_data:
+  caddy_config:

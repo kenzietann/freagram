@@ -1,0 +1,304 @@
+<div class="fg-dialog">
+  <div class="fg-dialog__header">
+    <h2 class="fg-dialog__title" id="share-title">Share “{{ data.title }}”</h2>
+    <button
+      type="button"
+      class="fg-btn fg-btn--ghost fg-btn--icon"
+      aria-label="Close"
+      (click)="ref.close()"
+    >
+      <fg-icon [icon]="icons.close" />
+    </button>
+  </div>
+
+  <div class="fg-dialog__body">
+    @switch (status()) {
+      @case ('loading') {
+        <div class="state" role="status">
+          <span class="fg-spinner" aria-hidden="true"></span>
+          <span class="fg-visually-hidden">Loading who this diagram is shared with</span>
+        </div>
+      }
+      @case ('error') {
+        <div class="fg-notice fg-notice--danger" role="alert">
+          <span>
+            Could not load who this diagram is shared with.
+            <button type="button" class="link-button" (click)="load()">Try again</button>
+          </span>
+        </div>
+      }
+      @default {
+        @if (sharing(); as sharing) {
+          <section class="section" aria-labelledby="share-people-title">
+            <h3 class="section__title" id="share-people-title">People</h3>
+
+            <form class="invite" novalidate (submit)="invite($event)">
+              <div class="invite__email">
+                <label class="fg-visually-hidden" for="invite-email">Email address to invite</label>
+                <input
+                  #emailInput
+                  id="invite-email"
+                  class="fg-input"
+                  type="email"
+                  inputmode="email"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  placeholder="Email address"
+                  aria-describedby="invite-hint invite-error"
+                  [maxLength]="maxEmailLength"
+                  [attr.aria-invalid]="inviteError() ? 'true' : null"
+                  [value]="email()"
+                  (input)="email.set(emailInput.value); inviteError.set(null)"
+                />
+              </div>
+              <label class="fg-visually-hidden" for="invite-role"
+                >What the invited person can do</label
+              >
+              <select
+                #inviteRoleSelect
+                id="invite-role"
+                class="fg-select role-select"
+                (change)="chooseRole(inviteRole, inviteRoleSelect.value)"
+              >
+                @for (role of roles; track role) {
+                  <option [value]="role" [selected]="inviteRole() === role">
+                    {{ roleLabels[role] }}
+                  </option>
+                }
+              </select>
+              <button type="submit" class="fg-btn fg-btn--primary" [disabled]="inviting()">
+                @if (inviting()) {
+                  <span class="fg-spinner" aria-hidden="true"></span>
+                }
+                Invite
+              </button>
+            </form>
+            <p class="fg-field__error" id="invite-error" role="alert">{{ inviteError() }}</p>
+            <p class="hint" id="invite-hint">
+              Freagram does not send emails. People you invite find the diagram under “Shared with
+              me” — or send them
+              <button type="button" class="link-button" (click)="copyDiagramAddress()">
+                the diagram's address</button
+              >.
+            </p>
+
+            <ul class="people" role="list" aria-label="People with access">
+              <li class="person">
+                <fg-avatar
+                  [name]="sharing.owner.name"
+                  [src]="sharing.owner.avatarUrl"
+                  [size]="32"
+                />
+                <span class="person__text">
+                  <span class="person__name">{{ sharing.owner.name }} (you)</span>
+                  <span class="person__detail">{{ sharing.owner.email }}</span>
+                </span>
+                <span class="person__role">Owner</span>
+              </li>
+
+              @for (person of sharing.collaborators; track person.userId) {
+                <li class="person">
+                  <fg-avatar [name]="person.name" [src]="person.avatarUrl" [size]="32" />
+                  <span class="person__text">
+                    <span class="person__name">{{ person.name }}</span>
+                    <span class="person__detail">{{ person.email }}</span>
+                  </span>
+                  <select
+                    #personRole
+                    class="fg-select role-select"
+                    [attr.aria-label]="'What ' + person.name + ' can do'"
+                    [disabled]="busy().has(person.userId)"
+                    (change)="setCollaboratorRole(person, personRole)"
+                  >
+                    @for (role of roles; track role) {
+                      <option [value]="role" [selected]="person.role === role">
+                        {{ roleLabels[role] }}
+                      </option>
+                    }
+                  </select>
+                  <button
+                    type="button"
+                    class="fg-btn fg-btn--ghost fg-btn--icon"
+                    [attr.aria-label]="'Remove ' + person.name"
+                    [title]="'Remove ' + person.name"
+                    [disabled]="busy().has(person.userId)"
+                    (click)="removeCollaborator(person)"
+                  >
+                    <fg-icon [icon]="icons.remove" />
+                  </button>
+                </li>
+              }
+
+              @for (invitation of sharing.invitations; track invitation.id) {
+                <li class="person">
+                  <span class="person__placeholder" aria-hidden="true">
+                    <fg-icon [icon]="icons.mail" />
+                  </span>
+                  <span class="person__text">
+                    <span class="person__name">{{ invitation.email }}</span>
+                    <span class="person__detail">
+                      Invited — gets access on signing in with this address
+                    </span>
+                  </span>
+                  <select
+                    #invitationRole
+                    class="fg-select role-select"
+                    [attr.aria-label]="'What ' + invitation.email + ' will be able to do'"
+                    [disabled]="busy().has(invitation.id)"
+                    (change)="setInvitationRole(invitation, invitationRole)"
+                  >
+                    @for (role of roles; track role) {
+                      <option [value]="role" [selected]="invitation.role === role">
+                        {{ roleLabels[role] }}
+                      </option>
+                    }
+                  </select>
+                  <button
+                    type="button"
+                    class="fg-btn fg-btn--ghost fg-btn--icon"
+                    [attr.aria-label]="'Cancel the invitation for ' + invitation.email"
+                    [title]="'Cancel invitation'"
+                    [disabled]="busy().has(invitation.id)"
+                    (click)="cancelInvitation(invitation)"
+                  >
+                    <fg-icon [icon]="icons.remove" />
+                  </button>
+                </li>
+              }
+            </ul>
+          </section>
+
+          <section class="section" aria-labelledby="share-links-title">
+            <h3 class="section__title" id="share-links-title">Share links</h3>
+            <p class="hint">
+              Anyone who has a link can view the diagram, without an account. Editing through a link
+              requires signing in.
+            </p>
+
+            <form class="new-link" novalidate (submit)="createLink($event)">
+              <label class="fg-visually-hidden" for="link-role"
+                >What people with the new link can do</label
+              >
+              <select
+                #linkRoleSelect
+                id="link-role"
+                class="fg-select role-select"
+                (change)="chooseRole(linkRole, linkRoleSelect.value)"
+              >
+                @for (role of roles; track role) {
+                  <option [value]="role" [selected]="linkRole() === role">
+                    {{ roleLabels[role] }}
+                  </option>
+                }
+              </select>
+
+              <label class="fg-visually-hidden" for="link-expiry">When the new link expires</label>
+              <select
+                #expirySelect
+                id="link-expiry"
+                class="fg-select new-link__expiry"
+                (change)="expiry.set(expirySelect.value); linkError.set(null)"
+              >
+                @for (preset of expiryPresets; track preset.value) {
+                  <option [value]="preset.value" [selected]="expiry() === preset.value">
+                    {{ preset.label }}
+                  </option>
+                }
+                <option value="custom" [selected]="expiry() === 'custom'">
+                  Expires on a date…
+                </option>
+              </select>
+
+              @if (expiry() === 'custom') {
+                <label class="fg-visually-hidden" for="link-date">Last day the link works</label>
+                <input
+                  #dateInput
+                  id="link-date"
+                  class="fg-input new-link__date"
+                  type="date"
+                  [min]="tomorrow"
+                  [value]="customDate()"
+                  (input)="customDate.set(dateInput.value); linkError.set(null)"
+                />
+              }
+
+              <button #createLinkButton type="submit" class="fg-btn" [disabled]="creatingLink()">
+                @if (creatingLink()) {
+                  <span class="fg-spinner" aria-hidden="true"></span>
+                } @else {
+                  <fg-icon [icon]="icons.link" />
+                }
+                Create link
+              </button>
+            </form>
+            <p class="fg-field__error" role="alert">{{ linkError() }}</p>
+
+            @if (sharing.links.length === 0) {
+              <p class="empty">No links yet. Only the people above can open this diagram.</p>
+            } @else {
+              <ul class="links" role="list" aria-label="Share links">
+                @for (link of sharing.links; track link.id) {
+                  <li class="link" [class.is-expired]="link.expired">
+                    <div class="link__head">
+                      <span class="fg-badge" [class.fg-badge--primary]="link.role === 'editor'">
+                        {{ roleLabels[link.role] }}
+                      </span>
+                      <span class="link__expiry">
+                        @if (link.expired) {
+                          Expired {{ link.expiresAt | date: 'MMM d, y, HH:mm' }} — no longer works
+                        } @else if (link.expiresAt) {
+                          Expires {{ link.expiresAt | date: 'MMM d, y, HH:mm' }}
+                        } @else {
+                          Never expires
+                        }
+                      </span>
+                    </div>
+                    <div class="link__row">
+                      <input
+                        #linkUrl
+                        class="fg-input link__url"
+                        type="text"
+                        readonly
+                        [attr.aria-label]="roleLabels[link.role] + ' link'"
+                        [value]="link.url"
+                        (focus)="linkUrl.select()"
+                      />
+                      <button
+                        type="button"
+                        class="fg-btn"
+                        [disabled]="link.expired"
+                        (click)="copyLink(link)"
+                      >
+                        <fg-icon [icon]="copied() === link.id ? icons.check : icons.copy" />
+                        {{ copied() === link.id ? 'Copied' : 'Copy' }}
+                      </button>
+                      <button
+                        type="button"
+                        class="fg-btn fg-btn--danger-ghost"
+                        [attr.aria-label]="'Revoke the ' + roleLabels[link.role] + ' link'"
+                        [disabled]="busy().has(link.id)"
+                        (click)="revokeLink(link)"
+                      >
+                        Revoke
+                      </button>
+                    </div>
+                    @if (link.members.length > 0) {
+                      <p class="link__members">
+                        Opened in their account by {{ memberNames(link) }}
+                      </p>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+      }
+    }
+  </div>
+
+  <div class="fg-dialog__footer">
+    <button type="button" class="fg-btn fg-btn--primary" (click)="ref.close()">Done</button>
+  </div>
+</div>

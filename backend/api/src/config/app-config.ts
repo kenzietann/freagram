@@ -70,6 +70,45 @@ export const envSchema = z.object({
 
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(600),
   RATE_LIMIT_AUTH_PER_MINUTE: z.coerce.number().int().min(1).default(30),
+  /** Drawing a diagram costs far more than serving JSON: its own budget. */
+  RATE_LIMIT_RENDER_PER_MINUTE: z.coerce.number().int().min(1).default(120),
+
+  /** The internal renderer service (never a public address). */
+  RENDERER_URL: z.url().default('http://127.0.0.1:3100'),
+  /** Shared secret sent to the renderer. Required in production. */
+  RENDERER_TOKEN: z.string().min(16).optional(),
+  /** How long the API waits for the renderer before giving up. */
+  RENDERER_REQUEST_TIMEOUT_MS: z.coerce
+    .number()
+    .int()
+    .min(100)
+    .max(300_000)
+    .default(30_000),
+
+  /** Live collaboration: edits are saved this long after the last keystroke… */
+  COLLAB_SAVE_DELAY_MS: z.coerce
+    .number()
+    .int()
+    .min(10)
+    .max(60_000)
+    .default(1000),
+  /** …and never later than this after the first unsaved one. */
+  COLLAB_SAVE_MAX_WAIT_MS: z.coerce
+    .number()
+    .int()
+    .min(10)
+    .max(300_000)
+    .default(5000),
+  /** How often open live connections are re-checked against sessions and sharing. */
+  COLLAB_ACCESS_CHECK_SECONDS: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(3600)
+    .default(20),
+  /** Anti-abuse caps on open live connections: in total, and per person. */
+  COLLAB_MAX_CONNECTIONS: z.coerce.number().int().min(1).default(10_000),
+  COLLAB_MAX_CONNECTIONS_PER_USER: z.coerce.number().int().min(1).default(50),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -108,6 +147,19 @@ export class AppConfig {
   readonly rateLimit: {
     readonly perMinute: number;
     readonly authPerMinute: number;
+    readonly renderPerMinute: number;
+  };
+  readonly renderer: {
+    readonly url: string;
+    readonly token: string | null;
+    readonly requestTimeoutMs: number;
+  };
+  readonly collab: {
+    readonly saveDelayMs: number;
+    readonly saveMaxWaitMs: number;
+    readonly accessCheckMs: number;
+    readonly maxConnections: number;
+    readonly maxConnectionsPerUser: number;
   };
 
   constructor(env: Env) {
@@ -158,6 +210,23 @@ export class AppConfig {
     this.rateLimit = {
       perMinute: env.RATE_LIMIT_PER_MINUTE,
       authPerMinute: env.RATE_LIMIT_AUTH_PER_MINUTE,
+      renderPerMinute: env.RATE_LIMIT_RENDER_PER_MINUTE,
+    };
+    this.renderer = {
+      url: env.RENDERER_URL.replace(/\/+$/, ''),
+      token: env.RENDERER_TOKEN ?? null,
+      requestTimeoutMs: env.RENDERER_REQUEST_TIMEOUT_MS,
+    };
+    this.collab = {
+      saveDelayMs: env.COLLAB_SAVE_DELAY_MS,
+      // A stream of keystrokes is never held back longer than a single pause.
+      saveMaxWaitMs: Math.max(
+        env.COLLAB_SAVE_MAX_WAIT_MS,
+        env.COLLAB_SAVE_DELAY_MS,
+      ),
+      accessCheckMs: env.COLLAB_ACCESS_CHECK_SECONDS * 1000,
+      maxConnections: env.COLLAB_MAX_CONNECTIONS,
+      maxConnectionsPerUser: env.COLLAB_MAX_CONNECTIONS_PER_USER,
     };
   }
 
@@ -198,6 +267,13 @@ export class AppConfig {
             insecure
               .map((key) => `  - ${key}: must use https in production`)
               .join('\n'),
+        );
+      }
+      if (!env.RENDERER_TOKEN) {
+        throw new Error(
+          'Invalid environment configuration:\n' +
+            '  - RENDERER_TOKEN: required in production (the same value as ' +
+            'in the renderer); generate one with `openssl rand -hex 32`',
         );
       }
       if (env.JWT_SECRET === DEV_JWT_SECRET_PLACEHOLDER) {

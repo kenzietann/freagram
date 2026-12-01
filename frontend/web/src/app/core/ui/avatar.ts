@@ -45,10 +45,17 @@ export function initialsOf(name: string): string {
         (error)="failed.set(true)"
       />
     } @else {
-      <span>{{ initials() }}</span>
+      <!-- Drawn, not written: the initials are decoration. As text, they
+           would count as the visible label of a button the avatar is in
+           ("AL"), which nobody would say to press it. -->
+      <span [attr.data-initials]="initials()"></span>
     }
   `,
   styles: `
+    span::after {
+      content: attr(data-initials);
+    }
+
     :host {
       display: inline-grid;
       place-items: center;
@@ -57,7 +64,9 @@ export function initialsOf(name: string): string {
       height: var(--_size);
       border-radius: 50%;
       overflow: hidden;
-      background: hsl(var(--_hue) 45% 38%);
+      // Dark enough for white initials on every hue (yellows are the
+      // brightest: at this lightness they still give more than 4.5 : 1).
+      background: hsl(var(--_hue) 45% 30%);
       color: #fff;
       font-size: calc(var(--_size) * 0.4);
       font-weight: 700;

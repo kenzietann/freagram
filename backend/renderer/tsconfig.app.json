@@ -10,7 +10,9 @@
   "exclude": [
     "jest.config.ts",
     "jest.config.cts",
+    "jest.e2e.config.cts",
     "src/**/*.spec.ts",
-    "src/**/*.test.ts"
+    "src/**/*.test.ts",
+    "src/assets/**"
   ]
 }

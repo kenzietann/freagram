@@ -1,0 +1,128 @@
+<form class="fg-dialog" (submit)="$event.preventDefault(); download()">
+  <div class="fg-dialog__header">
+    <h2 class="fg-dialog__title" id="export-title">Export diagram</h2>
+    <button
+      type="button"
+      class="fg-btn fg-btn--ghost fg-btn--icon"
+      aria-label="Close"
+      (click)="ref.close()"
+    >
+      <fg-icon [icon]="icons.close" />
+    </button>
+  </div>
+
+  <div class="fg-dialog__body">
+    <fieldset class="group">
+      <legend class="group__legend">Format</legend>
+      <div class="cards">
+        @for (option of formats; track option.value) {
+          <label class="card" [class.is-selected]="format() === option.value">
+            <input
+              class="card__input"
+              type="radio"
+              name="export-format"
+              [value]="option.value"
+              [checked]="format() === option.value"
+              (change)="format.set(option.value)"
+            />
+            <span class="card__label">{{ option.label }}</span>
+            <span class="card__hint">{{ option.hint }}</span>
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    @if (format() === 'png') {
+      <fieldset class="group">
+        <legend class="group__legend">Resolution</legend>
+        <div class="choices">
+          @for (option of scales; track option) {
+            <label class="choice" [class.is-selected]="scale() === option">
+              <input
+                class="card__input"
+                type="radio"
+                name="export-scale"
+                [value]="option"
+                [checked]="scale() === option"
+                (change)="scale.set(option)"
+              />
+              {{ option }}×
+            </label>
+          }
+        </div>
+        <p class="group__note" aria-live="polite">
+          {{ pixels().width }} × {{ pixels().height }} pixels
+          @if (pixels().reduced) {
+            — the largest size a browser can produce for this diagram
+          }
+        </p>
+      </fieldset>
+    }
+
+    @if (format() !== 'pdf') {
+      <fieldset class="group">
+        <legend class="group__legend">Background</legend>
+        <div class="choices">
+          <label class="choice" [class.is-selected]="background() === 'transparent'">
+            <input
+              class="card__input"
+              type="radio"
+              name="export-background"
+              value="transparent"
+              [checked]="background() === 'transparent'"
+              (change)="background.set('transparent')"
+            />
+            Transparent
+          </label>
+          <label class="choice" [class.is-selected]="background() === 'solid'">
+            <input
+              class="card__input"
+              type="radio"
+              name="export-background"
+              value="solid"
+              [checked]="background() === 'solid'"
+              (change)="background.set('solid')"
+            />
+            Solid
+          </label>
+        </div>
+      </fieldset>
+    } @else {
+      <p class="group__note">The page is {{ drawingSize }} px and uses the theme's background.</p>
+    }
+
+    @if (format() === 'svg') {
+      <label class="check">
+        <input
+          #portableBox
+          type="checkbox"
+          [checked]="portableText()"
+          (change)="portableText.set(portableBox.checked)"
+        />
+        <span>
+          <strong>Portable text</strong>
+          <span class="check__hint">
+            Draw labels as plain SVG text so the file also opens correctly in design and office
+            tools. Line breaks can differ slightly from the canvas.
+          </span>
+        </span>
+      </label>
+    }
+
+    @if (error(); as message) {
+      <div class="fg-notice fg-notice--danger" role="alert">{{ message }}</div>
+    }
+  </div>
+
+  <div class="fg-dialog__footer">
+    <button type="button" class="fg-btn" (click)="ref.close()">Cancel</button>
+    <button type="submit" class="fg-btn fg-btn--primary" [disabled]="working()">
+      @if (working()) {
+        <span class="fg-spinner" aria-hidden="true"></span>
+      } @else {
+        <fg-icon [icon]="icons.download" />
+      }
+      Download
+    </button>
+  </div>
+</form>

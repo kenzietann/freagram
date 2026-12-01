@@ -60,3 +60,6 @@ test-results
 blob-report
 vite.config.*.timestamp*
 vitest.config.*.timestamp*
+
+# Built by scripts/build-render-page.mjs
+backend/renderer/src/assets/generated/

@@ -1,0 +1,150 @@
+:host {
+  // The surface follows the *diagram* theme, not the app theme: a light
+  // diagram must stay readable when the app itself is dark, and vice versa.
+  --_surface: #ffffff;
+  --_dot: rgb(14 31 31 / 20%);
+  --_ink: #0e1f1f;
+  --_ink-muted: #465a5a;
+  --_panel: #ffffff;
+  --_panel-border: #d7dede;
+  --_panel-hover: #edf1f1;
+  // What is selected or focused on the canvas: it has to stand out from
+  // the diagram's background, whichever theme the app around it is in.
+  --_accent: #0f766e;
+
+  position: relative;
+  display: block;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--_surface);
+  // What is placed on the canvas arranges itself by the width of the
+  // canvas, not of the window (the code panel takes a share of that).
+  container: canvas / inline-size;
+}
+
+:host(.is-dark) {
+  --_dot: rgb(255 255 255 / 16%);
+  --_ink: #e6eeee;
+  --_ink-muted: #a3b5b5;
+  --_panel: #162121;
+  --_panel-border: #2f4242;
+  --_panel-hover: #213030;
+  --_accent: #2dd4bf;
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  // Pan and pinch are handled here, not by the browser.
+  touch-action: none;
+  user-select: none;
+  // The dotted grid moves and scales together with the diagram.
+  background-image: radial-gradient(var(--_dot) 1px, transparent 1px);
+  background-position: var(--_x, 0) var(--_y, 0);
+  background-size: var(--_grid, 20px) var(--_grid, 20px);
+
+  &.is-panning {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--_accent);
+    outline-offset: -2px;
+    border-radius: 0;
+  }
+}
+
+.content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+  transition: opacity var(--fg-duration) var(--fg-ease);
+
+  &.is-animating {
+    transition:
+      transform 200ms var(--fg-ease),
+      opacity var(--fg-duration) var(--fg-ease);
+  }
+
+  // The source has an error: this is the last picture that worked.
+  &.is-stale {
+    opacity: 0.45;
+  }
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fg-space-3);
+  padding: var(--fg-space-8);
+  color: var(--_ink-muted);
+  text-align: center;
+  pointer-events: none;
+}
+
+// --- View controls -------------------------------------------------------------
+.controls {
+  position: absolute;
+  right: var(--fg-space-3);
+  bottom: var(--fg-space-3);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--_panel-border);
+  border-radius: var(--fg-radius-lg);
+  background: var(--_panel);
+  box-shadow: var(--fg-shadow-raised);
+}
+
+.controls__divider {
+  width: 1px;
+  height: 1.25rem;
+  margin: 0 2px;
+  background: var(--_panel-border);
+}
+
+.control {
+  display: grid;
+  place-items: center;
+  min-width: calc(var(--fg-control-height) - 4px);
+  height: calc(var(--fg-control-height) - 4px);
+  padding: 0 var(--fg-space-1);
+  border-radius: var(--fg-radius-md);
+  color: var(--_ink);
+  font-size: var(--fg-text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--_panel-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--_accent);
+    outline-offset: 1px;
+  }
+
+  &--level {
+    min-width: 3.25rem;
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--_panel-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content.is-animating {
+    transition: none;
+  }
+}
