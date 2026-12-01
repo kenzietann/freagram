@@ -2,12 +2,28 @@ import { expect, test } from '@playwright/test';
 import { answerConsent, newIdentity, signIn } from './support/auth';
 
 test.describe('signing in', () => {
-  test('a visitor is sent to sign in, signs in with Google and stays signed in', async ({
+  test('a visitor sees the homepage, signs in with Google and stays signed in', async ({
     page,
   }) => {
     const ada = newIdentity();
 
+    // The homepage shows the product: a diagram drawn from the code beside it.
     await page.goto('/');
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'Write a diagram, or let your agent draw it',
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('img', { name: /The diagram the code draws/ }),
+    ).toBeVisible();
+    // A page that needs signing in still sends the visitor there.
+    await page.goto('/settings');
+    await expect(page).toHaveURL(/\/login\?returnTo=/);
+
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Start a diagram' }).first().click();
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 
@@ -97,7 +113,9 @@ test.describe('signing in', () => {
       page.getByRole('alert').filter({ hasText: 'not verified' }),
     ).toBeVisible();
     await page.goto('/');
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(
+      page.getByRole('link', { name: 'Start a diagram' }).first(),
+    ).toBeVisible();
   });
 
   test('the same verified email on both providers is one account', async ({
@@ -226,6 +244,8 @@ test.describe('signed in', () => {
       page.getByRole('status').filter({ hasText: 'have been deleted' }),
     ).toBeVisible();
     await page.goto('/');
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(
+      page.getByRole('link', { name: 'Start a diagram' }).first(),
+    ).toBeVisible();
   });
 });

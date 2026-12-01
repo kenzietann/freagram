@@ -135,7 +135,7 @@ const idOf = (line: DiffLine) => `${line.before ?? ''}:${line.after ?? ''}`;
     }
 
     .mark {
-      font-weight: 700;
+      font-weight: 600;
       text-align: center;
       user-select: none;
     }

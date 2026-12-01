@@ -1,0 +1,34 @@
+# Freagram behind a Cloudflare Tunnel: no open ports, no port forwarding, and
+# it works behind CGNAT. Cloudflare ends HTTPS; this container connects out to
+# Cloudflare and passes requests on to the web container.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.tunnel.yml up -d --build
+#
+# In the Cloudflare dashboard the tunnel's public hostname must point at
+# http://web:8080. See docs/DEPLOYMENT.md.
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    depends_on:
+      - web
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Set TUNNEL_TOKEN in .env (from the Cloudflare dashboard)}
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '5'
+    networks: [edge]
+
+  web:
+    # Reachable through the tunnel only.
+    ports: !reset []
+
+  api:
+    environment:
+      APP_URL: ${COMPOSE_APP_URL:?Set COMPOSE_APP_URL in .env (e.g. https://freagram.app)}
+      # nginx, then the tunnel.
+      TRUST_PROXY_HOPS: ${COMPOSE_TRUST_PROXY_HOPS:-2}
+      COOKIE_SECURE: 'true'

@@ -1,51 +1,13 @@
 <div class="login">
-  <section class="pitch" aria-label="About Freagram">
-    <fg-logo [size]="32" [wordmark]="true" />
-
-    <div class="pitch__body">
-      <p class="pitch__eyebrow">Mermaid diagramming</p>
-      <h1 class="pitch__title">Diagrams as code, without the limits.</h1>
-
-      <ul class="pitch__list" role="list">
-        @for (item of highlights; track item.title) {
-          <li class="pitch__item">
-            <span class="pitch__icon"><fg-icon [icon]="item.icon" [size]="18" /></span>
-            <span>
-              <strong>{{ item.title }}</strong>
-              <span class="pitch__text">{{ item.text }}</span>
-            </span>
-          </li>
-        }
-      </ul>
-    </div>
-
-    <!-- Decorative: a small flow drawn in the app's own canvas style. -->
-    <svg class="pitch__art" viewBox="0 0 420 150" aria-hidden="true" focusable="false">
-      <g class="art-edges" fill="none" stroke-width="1.5" stroke-linecap="round">
-        <path d="M108 40h44" />
-        <path d="M240 40h30a12 12 0 0 1 12 12v8" />
-        <path d="M196 62v26a12 12 0 0 1-12 12h-20" />
-        <path d="M282 104v6a12 12 0 0 0 12 12h14" />
-      </g>
-      <g class="art-nodes">
-        <rect x="20" y="20" width="88" height="40" rx="8" />
-        <rect x="152" y="20" width="88" height="40" rx="20" class="is-accent" />
-        <path d="M282 60l34 22-34 22-34-22z" />
-        <rect x="76" y="82" width="88" height="40" rx="8" />
-        <rect x="308" y="104" width="88" height="36" rx="8" />
-      </g>
-      <g class="art-labels">
-        <rect x="38" y="37" width="52" height="6" rx="3" />
-        <rect x="170" y="37" width="52" height="6" rx="3" class="on-accent" />
-        <rect x="94" y="99" width="52" height="6" rx="3" />
-        <rect x="326" y="119" width="52" height="6" rx="3" />
-      </g>
-    </svg>
-  </section>
+  <header class="top">
+    <a class="top__brand" routerLink="/" aria-label="Freagram, home">
+      <fg-logo [size]="28" [wordmark]="true" />
+    </a>
+  </header>
 
   <main class="panel">
     <div class="panel__inner">
-      <h2 class="panel__title">Sign in</h2>
+      <h1 class="panel__title">Sign in</h1>
       <p class="panel__lead">
         Use an account you already have. Freagram never sees or stores a password.
       </p>

@@ -125,7 +125,7 @@ import { Icon } from '../core/ui/icon';
     }
 
     .identity__name {
-      font-weight: 650;
+      font-weight: 600;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

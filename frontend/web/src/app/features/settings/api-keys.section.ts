@@ -228,7 +228,7 @@ const COPIED_FEEDBACK_MS = 2000;
 
     .card__title {
       font-size: var(--fg-text-md);
-      font-weight: 650;
+      font-weight: 600;
     }
 
     .list-title {
@@ -252,7 +252,7 @@ const COPIED_FEEDBACK_MS = 2000;
       align-items: center;
       gap: var(--fg-space-2);
       font-size: var(--fg-text-md);
-      font-weight: 650;
+      font-weight: 600;
     }
 
     .created__warning {
@@ -313,7 +313,7 @@ const COPIED_FEEDBACK_MS = 2000;
       }
 
       strong {
-        font-weight: 650;
+        font-weight: 600;
       }
     }
 
@@ -363,7 +363,7 @@ const COPIED_FEEDBACK_MS = 2000;
     }
 
     .key__name {
-      font-weight: 650;
+      font-weight: 600;
       overflow-wrap: anywhere;
     }
 

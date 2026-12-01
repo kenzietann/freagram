@@ -185,7 +185,7 @@ export interface TemplateChoice {
     }
 
     .template__name {
-      font-weight: 650;
+      font-weight: 600;
     }
 
     .template__description {

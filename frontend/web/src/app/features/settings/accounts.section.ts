@@ -129,7 +129,7 @@ import { ProviderIcon } from '../login/provider-icon';
     }
 
     .account__name {
-      font-weight: 650;
+      font-weight: 600;
     }
 
     .account__meta {

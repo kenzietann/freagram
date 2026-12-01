@@ -121,7 +121,7 @@ const REASON_LABELS: Record<DiagramVersionSummaryDto['reason'], string> = {
 
     .title {
       font-size: var(--fg-text-sm);
-      font-weight: 650;
+      font-weight: 600;
     }
 
     .list {

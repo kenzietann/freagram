@@ -67,8 +67,7 @@
   background: transparent;
   color: var(--fg-text);
   font-size: var(--fg-text-lg);
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-weight: 600;
   text-overflow: ellipsis;
 
   &:hover:not(:read-only) {
@@ -292,7 +291,7 @@
 .problem__line {
   margin-right: var(--fg-space-1);
   color: var(--fg-danger);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
 }

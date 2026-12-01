@@ -6,11 +6,9 @@ import {
   resource,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { OAUTH_PROVIDER_LABELS, type OAuthProvider } from '@freagram/shared';
-import { Bot, Infinity as InfinityIcon, Users } from 'lucide';
 import { AuthService } from '../../core/auth/auth.service';
-import { Icon } from '../../core/ui/icon';
 import { Logo } from '../../core/ui/logo';
 import { oauthErrorMessage } from './oauth-messages';
 import { ProviderIcon } from './provider-icon';
@@ -28,7 +26,7 @@ function safeReturnTo(value: string | null): string | null {
 
 @Component({
   selector: 'fg-login-page',
-  imports: [Icon, Logo, ProviderIcon],
+  imports: [Logo, ProviderIcon, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.page.html',
   styleUrl: './login.page.scss',
@@ -52,24 +50,6 @@ export class LoginPage {
   );
 
   protected readonly labels = OAUTH_PROVIDER_LABELS;
-  protected readonly highlights = [
-    {
-      icon: InfinityIcon,
-      title: 'No limits',
-      text: 'Unlimited diagrams, lines and collaborators. No paid tier.',
-    },
-    {
-      icon: Users,
-      title: 'Edit together',
-      text: 'Live cursors and presence, in the code and on the canvas.',
-    },
-    {
-      icon: Bot,
-      title: 'Built for agents',
-      text: 'Everything in the UI is also a REST API and an MCP server.',
-    },
-  ];
-
   /**
    * The API was unreachable. If it is back, the visitor may well still be
    * signed in — a reload lets the app find that out before showing buttons.
