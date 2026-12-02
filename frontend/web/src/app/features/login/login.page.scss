@@ -109,6 +109,28 @@
   color: var(--fg-on-table);
 }
 
+.forgot {
+  justify-self: start;
+  color: var(--fg-primary);
+  font-size: var(--fg-text-sm);
+  font-weight: 600;
+}
+
+// A sign-up waiting for its email link.
+.sent {
+  display: grid;
+  gap: var(--fg-space-2);
+  padding: var(--fg-space-4);
+  border: var(--fg-rule-width) solid var(--fg-rule);
+  background: var(--fg-surface);
+}
+
+.sent__title {
+  color: var(--fg-primary);
+  font-size: var(--fg-text-lg);
+  font-weight: 700;
+}
+
 .form {
   display: grid;
   gap: var(--fg-space-4);

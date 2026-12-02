@@ -8,6 +8,10 @@ export const ja: Messages = {
   'Trash — Freagram': 'ゴミ箱 — Freagram',
   'Folder — Freagram': 'フォルダー — Freagram',
   'Sign in — Freagram': 'サインイン — Freagram',
+  'Forgot your password? — Freagram': 'パスワードをお忘れですか？ — Freagram',
+  'Choose a new password — Freagram': '新しいパスワードを設定 — Freagram',
+  'Creating your account — Freagram': 'アカウントを作成中 — Freagram',
+  'Confirm your email address — Freagram': 'メールアドレスの確認 — Freagram',
   'Create an account — Freagram': 'アカウント作成 — Freagram',
   'Diagram — Freagram': 'ダイアグラム — Freagram',
   'Shared diagram — Freagram': '共有されたダイアグラム — Freagram',
@@ -16,6 +20,7 @@ export const ja: Messages = {
   'Connect an AI agent — Freagram': 'AI エージェントを接続 — Freagram',
   'Profile — Freagram': 'プロフィール — Freagram',
   'Appearance — Freagram': '表示 — Freagram',
+  'Password — Freagram': 'パスワード — Freagram',
   'Connected accounts — Freagram': '連携アカウント — Freagram',
   'API keys — Freagram': 'API キー — Freagram',
   'AI assistant — Freagram': 'AI アシスタント — Freagram',
@@ -609,6 +614,9 @@ export const ja: Messages = {
   'A sample sheet. The red cloud is what the agent changed.':
     'サンプルのシート。赤い雲がエージェントの変更箇所です。',
   More: 'その他',
+  'Drawing…': '描画中…',
+  'Does not draw yet': 'まだ描画できません',
+  Drawn: '描画済み',
   'Grace · layer 2': 'Grace · レイヤー 2',
   'Agent · layer 3': 'エージェント · レイヤー 3',
   Reset: 'リセット',
@@ -641,17 +649,53 @@ export const ja: Messages = {
   'Grace and Ada': 'Grace と Ada',
   Yesterday: '昨日',
   'Sheet 02 / 04': 'シート 02 / 04',
+  'Forgot your password?': 'パスワードをお忘れですか？',
+  'Check your inbox': '受信トレイを確認してください',
+  'If an account has this address, we sent it a link to choose a new password. It works once, within an hour.':
+    'このアドレスのアカウントがあれば、新しいパスワードを設定するリンクを送りました。リンクは 1 時間以内に 1 回だけ使えます。',
+  'Type the email address of your account. We send it a link to choose a new password.':
+    'アカウントのメールアドレスを入力してください。新しいパスワードを設定するリンクを送ります。',
+  Email: 'メールアドレス',
+  'Send the link': 'リンクを送る',
+  'Back to signing in': 'サインインに戻る',
+  'Choose a new password': '新しいパスワードを設定',
+  'Every other session of your account is signed out when you save it.':
+    '保存すると、アカウントのほかのセッションはすべてサインアウトされます。',
+  'New password': '新しいパスワード',
+  'At least {n} characters.': '{n} 文字以上。',
+  'Save and sign in': '保存してサインイン',
+  'Creating your account': 'アカウントを作成中',
+  'Confirming your address': 'アドレスを確認中',
+  'Sign up again': 'もう一度登録する',
+  'Send a new link from Settings': '設定から新しいリンクを送る',
+  'Your address is confirmed.': 'アドレスが確認されました。',
+  'Go to your diagrams': 'ダイアグラムへ移動',
+  'One moment…': '少々お待ちください…',
+  'This link is not complete. Open it again from the email.':
+    'このリンクは不完全です。メールからもう一度開いてください。',
+  'This link has expired or was already used. Ask for a new one.':
+    'このリンクは期限切れか、すでに使われています。新しいリンクを依頼してください。',
+  'Too many attempts. Wait a minute, then try again.':
+    '試行回数が多すぎます。1 分待ってから、もう一度お試しください。',
+  'Check the fields and try again.':
+    '入力内容を確認して、もう一度お試しください。',
+  'There is already an account with this email. Sign in instead.':
+    'このメールアドレスのアカウントは既にあります。サインインしてください。',
+  'Signing up is not available right now. Try again in a few minutes.':
+    '現在アカウント登録はご利用いただけません。数分後にもう一度お試しください。',
   'Create an account': 'アカウントを作成',
   'Free, with no limit on diagrams or collaborators.':
     '無料。ダイアグラム数や共同編集者数の制限はありません。',
   'With your username or email, or an account you already have.':
     'ユーザー名かメールアドレス、またはお持ちのアカウントで。',
+  'We sent a link to {email}. Follow it to create your account: until then, nothing is saved, and the link expires.':
+    '{email} にリンクを送りました。リンクを開くとアカウントが作成されます。それまでは何も保存されず、リンクには有効期限があります。',
+  'No email? Look in your spam folder, or sign up again to get a new link.':
+    'メールが届かない場合は、迷惑メールフォルダーを確認するか、もう一度登録して新しいリンクを受け取ってください。',
   Username: 'ユーザー名',
   '3 to 30 letters, digits, "_" or "-".': '英数字、「_」、「-」で 3〜30 文字。',
-  Email: 'メールアドレス',
   'Username or email': 'ユーザー名またはメールアドレス',
   Password: 'パスワード',
-  'At least {n} characters.': '{n} 文字以上。',
   'Create account': 'アカウントを作成',
   'Already have an account?': 'アカウントをお持ちですか？',
   'New to Freagram?': 'Freagram は初めてですか？',
@@ -670,14 +714,10 @@ export const ja: Messages = {
     'アカウントとそのすべてのデータを削除しました。',
   'That username or email and password do not match.':
     'ユーザー名またはメールアドレスとパスワードが一致しません。',
-  'There is already an account with this email. Sign in instead.':
-    'このメールアドレスのアカウントは既にあります。サインインしてください。',
   'This username is taken. Try another one.':
     'このユーザー名は使われています。別の名前をお試しください。',
-  'Too many attempts. Wait a minute, then try again.':
-    '試行回数が多すぎます。1 分待ってから、もう一度お試しください。',
-  'Check the fields and try again.':
-    '入力内容を確認して、もう一度お試しください。',
+  'Confirm your email address first: follow the link we sent when you signed up.':
+    '先にメールアドレスを確認してください。登録時に送ったリンクを開いてください。',
   'Sign-in was cancelled. Nothing was shared with Freagram.':
     'サインインはキャンセルされました。Freagram には何も共有されていません。',
   'Your email address is not verified with that provider. Verify it there, then try again.':
@@ -697,7 +737,6 @@ export const ja: Messages = {
   'Page not found': 'ページが見つかりません',
   'That address does not lead anywhere. It may have been moved or deleted.':
     'このアドレスには何もありません。移動または削除された可能性があります。',
-  'Go to your diagrams': 'ダイアグラムへ移動',
   'Not in the set': '図面集にありません',
   'Connected accounts': '連携アカウント',
   'The accounts you can sign in with. Keep at least one connected, unless you can sign in with a password.':
@@ -808,6 +847,34 @@ export const ja: Messages = {
   'Delete your account?': 'アカウントを削除しますか？',
   'Your account and all of its data will be deleted immediately. This cannot be undone.':
     'アカウントとそのすべてのデータがすぐに削除されます。元に戻せません。',
+  'Sign in with your email address or username and a password, as well as with Google or GitHub.':
+    'Google や GitHub に加えて、メールアドレスまたはユーザー名とパスワードでもサインインできます。',
+  'Change your password': 'パスワードを変更',
+  'Set a password': 'パスワードを設定',
+  'Your account has no password yet: you sign in with {how}. With one, you can also sign in with {email}.':
+    'このアカウントにはまだパスワードがありません。{how} でサインインしています。パスワードを設定すると {email} でもサインインできます。',
+  'Google or GitHub': 'Google または GitHub',
+  'Current password': '現在のパスワード',
+  'Your other sessions are signed out.':
+    'ほかのセッションはサインアウトされます。',
+  'Change password': 'パスワードを変更',
+  'Set password': 'パスワードを設定',
+  'Email address': 'メールアドレス',
+  Confirmed: '確認済み',
+  'Not confirmed': '未確認',
+  'Diagrams shared with this address reach your account once you confirm it is yours.':
+    'このアドレスが自分のものだと確認すると、このアドレスに共有されたダイアグラムがアカウントに届きます。',
+  'Send the confirmation link': '確認リンクを送る',
+  'Password changed. Your other sessions are signed out.':
+    'パスワードを変更しました。ほかのセッションはサインアウトされました。',
+  'Password set. You can now sign in with it too.':
+    'パスワードを設定しました。これでパスワードでもサインインできます。',
+  'The current password is not right.': '現在のパスワードが正しくありません。',
+  'That is the password you have now. Choose another.':
+    'それは今のパスワードです。別のものを選んでください。',
+  'A link was sent a moment ago. Wait a minute before asking again.':
+    '少し前にリンクを送りました。1 分待ってからもう一度お試しください。',
+  'We sent a link to {email}.': '{email} にリンクを送りました。',
   Profile: 'プロフィール',
   'How you appear to people you share diagrams with.':
     'ダイアグラムを共有する相手にどう表示されるか。',
@@ -825,7 +892,6 @@ export const ja: Messages = {
     '共有相手を読み込めませんでした。',
   People: 'ユーザー',
   'Email address to invite': '招待するメールアドレス',
-  'Email address': 'メールアドレス',
   'What the invited person can do': '招待した人にできること',
   Invite: '招待',
   'Freagram does not send emails. People you invite find the diagram under “Shared with me” — or send them {*}.':

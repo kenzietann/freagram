@@ -7,6 +7,7 @@ import {
   Sparkles,
   TriangleAlert,
   UserRound,
+  LockKeyhole,
 } from 'lucide';
 import { Icon } from '../../core/ui/icon';
 import { I18n, msg } from '../../core/i18n/i18n.service';
@@ -43,6 +44,7 @@ export class SettingsPage {
   protected readonly sections = [
     { path: 'profile', label: msg('Profile'), icon: UserRound },
     { path: 'appearance', label: msg('Appearance'), icon: Palette },
+    { path: 'password', label: msg('Password'), icon: LockKeyhole },
     { path: 'accounts', label: msg('Connected accounts'), icon: Link2 },
     { path: 'api-keys', label: msg('API keys'), icon: KeyRound },
     { path: 'ai', label: msg('AI assistant'), icon: Sparkles },

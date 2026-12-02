@@ -4,6 +4,7 @@ import { DiagramCollabState } from './diagram-collab-state.entity';
 import { DiagramInvitation } from './diagram-invitation.entity';
 import { DiagramVersion } from './diagram-version.entity';
 import { Diagram } from './diagram.entity';
+import { EmailToken } from './email-token.entity';
 import { Folder } from './folder.entity';
 import { OAuthAccount } from './oauth-account.entity';
 import { RefreshToken } from './refresh-token.entity';
@@ -17,6 +18,7 @@ export * from './diagram-collab-state.entity';
 export * from './diagram-invitation.entity';
 export * from './diagram-version.entity';
 export * from './diagram.entity';
+export * from './email-token.entity';
 export * from './folder.entity';
 export * from './oauth-account.entity';
 export * from './refresh-token.entity';
@@ -41,4 +43,5 @@ export const ENTITIES = [
   ShareLinkMember,
   ApiKey,
   DiagramCollabState,
+  EmailToken,
 ] as const;

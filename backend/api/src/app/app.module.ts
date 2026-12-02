@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
+import { EmailModule } from '../email/email.module';
+import { RedisModule } from '../redis/redis.module';
 import { CollabModule } from '../collab/collab.module';
 import { RateLimitModule } from '../common/rate-limit.module';
 import { ConfigModule } from '../config/config.module';
@@ -20,6 +22,8 @@ import { UsersModule } from '../users/users.module';
     // Order matters for global guards: rate limiting runs before authentication.
     RateLimitModule,
     LiveDocumentsModule,
+    EmailModule,
+    RedisModule,
     AuthModule,
     HealthModule,
     UsersModule,

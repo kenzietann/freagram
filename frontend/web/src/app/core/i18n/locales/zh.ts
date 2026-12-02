@@ -8,6 +8,10 @@ export const zh: Messages = {
   'Trash — Freagram': '回收站 — Freagram',
   'Folder — Freagram': '文件夹 — Freagram',
   'Sign in — Freagram': '登录 — Freagram',
+  'Forgot your password? — Freagram': '忘记密码？ — Freagram',
+  'Choose a new password — Freagram': '设置新密码 — Freagram',
+  'Creating your account — Freagram': '正在创建你的账户 — Freagram',
+  'Confirm your email address — Freagram': '确认你的邮箱地址 — Freagram',
   'Create an account — Freagram': '创建账户 — Freagram',
   'Diagram — Freagram': '图表 — Freagram',
   'Shared diagram — Freagram': '共享的图表 — Freagram',
@@ -16,6 +20,7 @@ export const zh: Messages = {
   'Connect an AI agent — Freagram': '连接 AI 智能体 — Freagram',
   'Profile — Freagram': '个人资料 — Freagram',
   'Appearance — Freagram': '外观 — Freagram',
+  'Password — Freagram': '密码 — Freagram',
   'Connected accounts — Freagram': '关联账户 — Freagram',
   'API keys — Freagram': 'API 密钥 — Freagram',
   'AI assistant — Freagram': 'AI 助手 — Freagram',
@@ -594,6 +599,9 @@ export const zh: Messages = {
   'A sample sheet. The red cloud is what the agent changed.':
     '示例图纸。红色云线标出智能体的修改。',
   More: '更多',
+  'Drawing…': '正在绘制…',
+  'Does not draw yet': '尚无法绘制',
+  Drawn: '已绘制',
   'Grace · layer 2': 'Grace · 图层 2',
   'Agent · layer 3': '智能体 · 图层 3',
   Reset: '重置',
@@ -626,17 +634,52 @@ export const zh: Messages = {
   'Grace and Ada': 'Grace 和 Ada',
   Yesterday: '昨天',
   'Sheet 02 / 04': '图纸 02 / 04',
+  'Forgot your password?': '忘记密码？',
+  'Check your inbox': '请查看收件箱',
+  'If an account has this address, we sent it a link to choose a new password. It works once, within an hour.':
+    '如果有账户使用此地址，我们已向它发送设置新密码的链接。链接一小时内有效，只能使用一次。',
+  'Type the email address of your account. We send it a link to choose a new password.':
+    '输入你账户的邮箱地址。我们会向它发送设置新密码的链接。',
+  Email: '邮箱',
+  'Send the link': '发送链接',
+  'Back to signing in': '返回登录',
+  'Choose a new password': '设置新密码',
+  'Every other session of your account is signed out when you save it.':
+    '保存后，你账户的其他会话都会被退出登录。',
+  'New password': '新密码',
+  'At least {n} characters.': '至少 {n} 个字符。',
+  'Save and sign in': '保存并登录',
+  'Creating your account': '正在创建你的账户',
+  'Confirming your address': '正在确认你的地址',
+  'Sign up again': '重新注册',
+  'Send a new link from Settings': '从设置中发送新链接',
+  'Your address is confirmed.': '你的地址已确认。',
+  'Go to your diagrams': '前往你的图表',
+  'One moment…': '请稍候…',
+  'This link is not complete. Open it again from the email.':
+    '此链接不完整。请从邮件中重新打开。',
+  'This link has expired or was already used. Ask for a new one.':
+    '此链接已过期或已被使用。请重新获取链接。',
+  'Too many attempts. Wait a minute, then try again.':
+    '尝试次数过多。请等一分钟后重试。',
+  'Check the fields and try again.': '请检查填写内容后重试。',
+  'There is already an account with this email. Sign in instead.':
+    '此邮箱已有账户。请直接登录。',
+  'Signing up is not available right now. Try again in a few minutes.':
+    '暂时无法注册。请几分钟后再试。',
   'Create an account': '创建账户',
   'Free, with no limit on diagrams or collaborators.':
     '免费，图表数和协作者数不限。',
   'With your username or email, or an account you already have.':
     '使用用户名或邮箱，或你已有的账户。',
+  'We sent a link to {email}. Follow it to create your account: until then, nothing is saved, and the link expires.':
+    '我们已向 {email} 发送链接。打开链接即可创建账户：在此之前不会保存任何内容，且链接会过期。',
+  'No email? Look in your spam folder, or sign up again to get a new link.':
+    '没收到邮件？请查看垃圾邮件文件夹，或重新注册以获取新链接。',
   Username: '用户名',
   '3 to 30 letters, digits, "_" or "-".': '3 到 30 个字母、数字、“_”或“-”。',
-  Email: '邮箱',
   'Username or email': '用户名或邮箱',
   Password: '密码',
-  'At least {n} characters.': '至少 {n} 个字符。',
   'Create account': '创建账户',
   'Already have an account?': '已有账户？',
   'New to Freagram?': '初次使用 Freagram？',
@@ -655,12 +698,9 @@ export const zh: Messages = {
     '你的账户及其所有数据已被删除。',
   'That username or email and password do not match.':
     '用户名或邮箱与密码不匹配。',
-  'There is already an account with this email. Sign in instead.':
-    '此邮箱已有账户。请直接登录。',
   'This username is taken. Try another one.': '此用户名已被占用。请换一个。',
-  'Too many attempts. Wait a minute, then try again.':
-    '尝试次数过多。请等一分钟后重试。',
-  'Check the fields and try again.': '请检查填写内容后重试。',
+  'Confirm your email address first: follow the link we sent when you signed up.':
+    '请先确认你的邮箱地址：打开注册时我们发送的链接。',
   'Sign-in was cancelled. Nothing was shared with Freagram.':
     '登录已取消。没有向 Freagram 共享任何内容。',
   'Your email address is not verified with that provider. Verify it there, then try again.':
@@ -679,7 +719,6 @@ export const zh: Messages = {
   'Page not found': '找不到页面',
   'That address does not lead anywhere. It may have been moved or deleted.':
     '此地址没有指向任何内容。它可能已被移动或删除。',
-  'Go to your diagrams': '前往你的图表',
   'Not in the set': '不在图册中',
   'Connected accounts': '关联账户',
   'The accounts you can sign in with. Keep at least one connected, unless you can sign in with a password.':
@@ -790,6 +829,33 @@ export const zh: Messages = {
   'Delete your account?': '删除你的账户？',
   'Your account and all of its data will be deleted immediately. This cannot be undone.':
     '你的账户及其所有数据将被立即删除。此操作无法撤销。',
+  'Sign in with your email address or username and a password, as well as with Google or GitHub.':
+    '除 Google 或 GitHub 外，还可以用邮箱地址或用户名加密码登录。',
+  'Change your password': '修改密码',
+  'Set a password': '设置密码',
+  'Your account has no password yet: you sign in with {how}. With one, you can also sign in with {email}.':
+    '你的账户还没有密码：你通过 {how} 登录。设置密码后，也可以用 {email} 登录。',
+  'Google or GitHub': 'Google 或 GitHub',
+  'Current password': '当前密码',
+  'Your other sessions are signed out.': '你的其他会话会被退出登录。',
+  'Change password': '修改密码',
+  'Set password': '设置密码',
+  'Email address': '邮箱地址',
+  Confirmed: '已确认',
+  'Not confirmed': '未确认',
+  'Diagrams shared with this address reach your account once you confirm it is yours.':
+    '确认此地址属于你后，与它共享的图表就会进入你的账户。',
+  'Send the confirmation link': '发送确认链接',
+  'Password changed. Your other sessions are signed out.':
+    '密码已修改。你的其他会话已退出登录。',
+  'Password set. You can now sign in with it too.':
+    '密码已设置。现在也可以用它登录。',
+  'The current password is not right.': '当前密码不正确。',
+  'That is the password you have now. Choose another.':
+    '这就是你现在的密码。请换一个。',
+  'A link was sent a moment ago. Wait a minute before asking again.':
+    '刚刚已发送过链接。请等一分钟后再试。',
+  'We sent a link to {email}.': '我们已向 {email} 发送链接。',
   Profile: '个人资料',
   'How you appear to people you share diagrams with.':
     '你在与他人共享图表时的显示方式。',
@@ -807,7 +873,6 @@ export const zh: Messages = {
     '无法加载此图表的共享对象。',
   People: '成员',
   'Email address to invite': '要邀请的邮箱地址',
-  'Email address': '邮箱地址',
   'What the invited person can do': '被邀请者可以做什么',
   Invite: '邀请',
   'Freagram does not send emails. People you invite find the diagram under “Shared with me” — or send them {*}.':

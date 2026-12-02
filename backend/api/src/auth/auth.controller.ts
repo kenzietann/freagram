@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  ForbiddenException,
   Get,
   HttpCode,
   Post,
@@ -26,11 +27,21 @@ import {
   setSessionCookies,
 } from './cookies';
 import { CsrfService } from './csrf.service';
-import { Public, SessionOnly } from './decorators';
+import { CurrentSession, Public, SessionOnly } from './decorators';
 import { GithubOAuthGuard, GoogleOAuthGuard } from './guards/oauth.guards';
 import { OAuthExceptionFilter } from './oauth-exception.filter';
 import { OAuthFlowError, type OAuthRequest } from './oauth.types';
-import { PasswordSignInBody, PasswordSignUpBody } from './password.dto';
+import {
+  ChangePasswordBody,
+  ForgotPasswordBody,
+  PasswordSignInBody,
+  PasswordSignUpBody,
+  ResetPasswordBody,
+  VerifyEmailBody,
+} from './password.dto';
+import { AccountEmailService } from './account-email.service';
+import { PendingSignupService } from './pending-signup.service';
+import type { UserPrincipal } from './principal';
 import { SessionService } from './session.service';
 import { ApiExcludeController } from '@nestjs/swagger';
 
@@ -54,6 +65,8 @@ export class AuthController {
     private readonly auth: AuthService,
     private readonly sessions: SessionService,
     private readonly csrf: CsrfService,
+    private readonly accounts: AccountEmailService,
+    private readonly pending: PendingSignupService,
   ) {}
 
   /** Which sign-in buttons the web app should show. */
@@ -115,15 +128,40 @@ export class AuthController {
 
   // --- Username or email, and a password ------------------------------------
 
-  /** Creates an account and signs it in. */
+  /**
+   * Signs up. Where email can be sent, nothing is made yet: the sign-up
+   * waits in Redis for its address to be confirmed (`pending`). Otherwise
+   * the account is made at once, its address unconfirmed, and signed in.
+   */
   @Public()
   @Post('password/signup')
   @HttpCode(201)
   async passwordSignUp(
     @Body() body: PasswordSignUpBody,
     @Res({ passthrough: true }) response: Response,
-  ): Promise<{ ok: true }> {
+  ): Promise<{ status: 'pending' | 'created' }> {
+    if (this.pending.enabled) {
+      await this.pending.start(body);
+      return { status: 'pending' };
+    }
     const user = await this.auth.signUpWithPassword(body);
+    setSessionCookies(
+      response,
+      await this.sessions.create(user.id),
+      this.config,
+    );
+    return { status: 'created' };
+  }
+
+  /** Makes the account from the link mailed at sign-up, and signs in. */
+  @Public()
+  @Post('signup/confirm')
+  @HttpCode(200)
+  async confirmSignUp(
+    @Body() body: VerifyEmailBody,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<{ ok: true }> {
+    const user = await this.pending.confirm(body.token);
     setSessionCookies(
       response,
       await this.sessions.create(user.id),
@@ -139,16 +177,83 @@ export class AuthController {
     @Body() body: PasswordSignInBody,
     @Res({ passthrough: true }) response: Response,
   ): Promise<{ ok: true }> {
-    const user = await this.auth.signInWithPassword(
-      body.identifier,
-      body.password,
-    );
+    let user;
+    try {
+      user = await this.auth.signInWithPassword(body.identifier, body.password);
+    } catch (error) {
+      // No account yet, because its sign-up still waits for the email link.
+      if (await this.pending.isWaiting(body.identifier)) {
+        throw new ForbiddenException({
+          code: 'confirm_email_first',
+          message:
+            'Confirm your email address first: follow the link we sent when you signed up.',
+        });
+      }
+      throw error;
+    }
     setSessionCookies(
       response,
       await this.sessions.create(user.id),
       this.config,
     );
     return { ok: true };
+  }
+
+  /** Mails a reset link, if the address has an account. Same answer either way. */
+  @Public()
+  @Post('password/forgot')
+  @HttpCode(204)
+  async forgotPassword(@Body() body: ForgotPasswordBody): Promise<void> {
+    await this.accounts.requestPasswordReset(body.email);
+  }
+
+  /** A new password from a reset link; signs in with it. */
+  @Public()
+  @Post('password/reset')
+  @HttpCode(200)
+  async resetPassword(
+    @Body() body: ResetPasswordBody,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<{ ok: true }> {
+    const user = await this.accounts.resetPassword(body.token, body.password);
+    setSessionCookies(
+      response,
+      await this.sessions.create(user.id),
+      this.config,
+    );
+    return { ok: true };
+  }
+
+  /** Sets a first password, or changes it (with the current one). */
+  @Post('password/change')
+  @HttpCode(204)
+  async changePassword(
+    @CurrentSession() principal: UserPrincipal,
+    @Body() body: ChangePasswordBody,
+  ): Promise<void> {
+    await this.accounts.setPassword(
+      principal.userId,
+      principal.sessionId,
+      body.newPassword,
+      body.currentPassword,
+    );
+  }
+
+  /** Confirms an address from the link that was mailed to it. */
+  @Public()
+  @Post('email/verify')
+  @HttpCode(204)
+  async verifyEmail(@Body() body: VerifyEmailBody): Promise<void> {
+    await this.accounts.verifyEmail(body.token);
+  }
+
+  /** Mails the link to confirm the signed-in person's address again. */
+  @Post('email/verify/send')
+  @HttpCode(200)
+  async sendVerification(
+    @CurrentSession() principal: UserPrincipal,
+  ): Promise<{ status: 'sent' | 'verified' | 'wait' }> {
+    return { status: await this.accounts.sendVerification(principal.userId) };
   }
 
   // --- Session lifecycle ----------------------------------------------------
@@ -212,6 +317,7 @@ export class AuthController {
         )
       ) {
         await this.sessions.revokeSession(sessionId);
+        this.sessions.forgetRecent();
       }
     }
     clearSessionCookies(response, this.config);

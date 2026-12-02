@@ -125,6 +125,7 @@
     "cookie-parser": "^1.4.7",
     "dompurify": "^3.5.0",
     "helmet": "^8.3.0",
+    "ioredis": "^5.11.1",
     "jspdf": "^4.2.1",
     "lib0": "^0.2.120",
     "lucide": "^1.84.0",

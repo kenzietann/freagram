@@ -91,10 +91,73 @@ export class AuthService {
     await this.load();
   }
 
-  /** Creates the account and signs it in. */
-  async signUpWithPassword(body: PasswordSignUpDto): Promise<void> {
-    await firstValueFrom(this.http.post('/api/auth/password/signup', body));
+  /**
+   * Signs up. `pending`: nothing is made until the link mailed to the
+   * address is followed. `created`: made and signed in (no email set up).
+   */
+  async signUpWithPassword(
+    body: PasswordSignUpDto,
+  ): Promise<'pending' | 'created'> {
+    const answer = await firstValueFrom(
+      this.http.post<{ status: 'pending' | 'created' }>(
+        '/api/auth/password/signup',
+        body,
+      ),
+    );
+    if (answer.status === 'created') await this.load();
+    return answer.status;
+  }
+
+  /** Makes the account from the link mailed at sign-up, and signs in. */
+  async confirmSignUp(token: string): Promise<void> {
+    await firstValueFrom(this.http.post('/api/auth/signup/confirm', { token }));
     await this.load();
+  }
+
+  /** Mails a reset link if the address has an account (the answer never says). */
+  async forgotPassword(email: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post('/api/auth/password/forgot', { email }),
+    );
+  }
+
+  /** Sets the new password from a reset link, and signs in with it. */
+  async resetPassword(token: string, password: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post('/api/auth/password/reset', { token, password }),
+    );
+    await this.load();
+  }
+
+  /** Sets a first password, or changes it (the current one is then needed). */
+  async changePassword(
+    newPassword: string,
+    currentPassword?: string,
+  ): Promise<void> {
+    await firstValueFrom(
+      this.http.post('/api/auth/password/change', {
+        newPassword,
+        ...(currentPassword ? { currentPassword } : {}),
+      }),
+    );
+    await this.load();
+  }
+
+  /** Confirms an address from the link that was mailed to it. */
+  async verifyEmail(token: string): Promise<void> {
+    await firstValueFrom(this.http.post('/api/auth/email/verify', { token }));
+    if (this.isAuthenticated()) await this.load();
+  }
+
+  /** Mails the confirmation link again. */
+  async sendVerification(): Promise<'sent' | 'verified' | 'wait'> {
+    const answer = await firstValueFrom(
+      this.http.post<{ status: 'sent' | 'verified' | 'wait' }>(
+        '/api/auth/email/verify/send',
+        null,
+      ),
+    );
+    return answer.status;
   }
 
   async signOut(): Promise<void> {

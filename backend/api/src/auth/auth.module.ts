@@ -7,6 +7,8 @@ import { AppConfig } from '../config/app-config';
 import { ApiKeysController } from './api-keys.controller';
 import { ApiKeysService } from './api-keys.service';
 import { AuthController } from './auth.controller';
+import { AccountEmailService } from './account-email.service';
+import { PendingSignupService } from './pending-signup.service';
 import { AuthService } from './auth.service';
 import { CsrfService } from './csrf.service';
 import { AuthGuard } from './guards/auth.guard';
@@ -43,6 +45,8 @@ const JWT_AUDIENCE = 'freagram:web';
   controllers: [AuthController, ApiKeysController],
   providers: [
     AuthService,
+    AccountEmailService,
+    PendingSignupService,
     ApiKeysService,
     SessionService,
     CsrfService,

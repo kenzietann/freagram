@@ -23,102 +23,122 @@
         <div class="fg-notice fg-notice--info" role="status">{{ t(message) }}</div>
       }
 
-      <form class="form" novalidate (submit)="submit($event)">
-        @if (signingUp()) {
-          <div class="fg-field">
-            <label class="fg-field__label" for="signup-name">{{ t('Name') }}</label>
-            <input
-              class="fg-input"
-              id="signup-name"
-              name="name"
-              autocomplete="name"
-              required
-              maxlength="200"
-            />
-          </div>
-          <div class="fg-field">
-            <label class="fg-field__label" for="signup-username">{{ t('Username') }}</label>
-            <input
-              class="fg-input"
-              id="signup-username"
-              name="username"
-              autocomplete="username"
-              autocapitalize="off"
-              spellcheck="false"
-              required
-              minlength="3"
-              maxlength="30"
-              pattern="[A-Za-z0-9_\-]{3,30}"
-              aria-describedby="username-hint"
-            />
-            <span class="fg-field__hint" id="username-hint">
-              {{ t('3 to 30 letters, digits, "_" or "-".') }}
-            </span>
-          </div>
-          <div class="fg-field">
-            <label class="fg-field__label" for="signup-email">{{ t('Email') }}</label>
-            <input
-              class="fg-input"
-              id="signup-email"
-              type="email"
-              name="email"
-              autocomplete="email"
-              required
-              maxlength="320"
-            />
-          </div>
-        } @else {
-          <div class="fg-field">
-            <label class="fg-field__label" for="signin-identifier">{{
-              t('Username or email')
-            }}</label>
-            <input
-              class="fg-input"
-              id="signin-identifier"
-              name="identifier"
-              autocomplete="username"
-              autocapitalize="off"
-              spellcheck="false"
-              required
-              maxlength="320"
-            />
-          </div>
-        }
-        <div class="fg-field">
-          <label class="fg-field__label" for="password">{{ t('Password') }}</label>
-          <input
-            class="fg-input"
-            id="password"
-            type="password"
-            name="password"
-            [attr.autocomplete]="signingUp() ? 'new-password' : 'current-password'"
-            required
-            [attr.minlength]="signingUp() ? minPassword : null"
-            [attr.maxlength]="maxPassword"
-            [attr.aria-describedby]="signingUp() ? 'password-hint' : null"
-          />
-          @if (signingUp()) {
-            <span class="fg-field__hint" id="password-hint">
-              {{ t('At least {n} characters.', { n: minPassword }) }}
-            </span>
-          }
+      @if (sentTo(); as address) {
+        <div class="sent" role="status">
+          <p class="sent__title">{{ t('Check your inbox') }}</p>
+          <p>
+            {{
+              t(
+                'We sent a link to {email}. Follow it to create your account: until then, nothing is saved, and the link expires.',
+                { email: address }
+              )
+            }}
+          </p>
+          <p class="panel__fine">
+            {{ t('No email? Look in your spam folder, or sign up again to get a new link.') }}
+          </p>
         </div>
-
-        @if (formError(); as message) {
-          <div class="fg-notice fg-notice--danger" role="alert">{{ t(message) }}</div>
-        }
-
-        <button
-          type="submit"
-          class="fg-btn fg-btn--primary fg-btn--lg fg-btn--block"
-          [disabled]="busy()"
-        >
-          @if (busy()) {
-            <span class="fg-spinner" aria-hidden="true"></span>
+      } @else {
+        <form class="form" novalidate (submit)="submit($event)">
+          @if (signingUp()) {
+            <div class="fg-field">
+              <label class="fg-field__label" for="signup-name">{{ t('Name') }}</label>
+              <input
+                class="fg-input"
+                id="signup-name"
+                name="name"
+                autocomplete="name"
+                required
+                maxlength="200"
+              />
+            </div>
+            <div class="fg-field">
+              <label class="fg-field__label" for="signup-username">{{ t('Username') }}</label>
+              <input
+                class="fg-input"
+                id="signup-username"
+                name="username"
+                autocomplete="username"
+                autocapitalize="off"
+                spellcheck="false"
+                required
+                minlength="3"
+                maxlength="30"
+                pattern="[A-Za-z0-9_\-]{3,30}"
+                aria-describedby="username-hint"
+              />
+              <span class="fg-field__hint" id="username-hint">
+                {{ t('3 to 30 letters, digits, "_" or "-".') }}
+              </span>
+            </div>
+            <div class="fg-field">
+              <label class="fg-field__label" for="signup-email">{{ t('Email') }}</label>
+              <input
+                class="fg-input"
+                id="signup-email"
+                type="email"
+                name="email"
+                autocomplete="email"
+                required
+                maxlength="320"
+              />
+            </div>
+          } @else {
+            <div class="fg-field">
+              <label class="fg-field__label" for="signin-identifier">{{
+                t('Username or email')
+              }}</label>
+              <input
+                class="fg-input"
+                id="signin-identifier"
+                name="identifier"
+                autocomplete="username"
+                autocapitalize="off"
+                spellcheck="false"
+                required
+                maxlength="320"
+              />
+            </div>
           }
-          {{ signingUp() ? t('Create account') : t('Sign in') }}
-        </button>
-      </form>
+          <div class="fg-field">
+            <label class="fg-field__label" for="password">{{ t('Password') }}</label>
+            <input
+              class="fg-input"
+              id="password"
+              type="password"
+              name="password"
+              [attr.autocomplete]="signingUp() ? 'new-password' : 'current-password'"
+              required
+              [attr.minlength]="signingUp() ? minPassword : null"
+              [attr.maxlength]="maxPassword"
+              [attr.aria-describedby]="signingUp() ? 'password-hint' : null"
+            />
+            @if (!signingUp()) {
+              <a class="forgot" routerLink="/forgot-password">{{ t('Forgot your password?') }}</a>
+            }
+            @if (signingUp()) {
+              <span class="fg-field__hint" id="password-hint">
+                {{ t('At least {n} characters.', { n: minPassword }) }}
+              </span>
+            }
+          </div>
+
+          @if (formError(); as message) {
+            <div class="fg-notice fg-notice--danger" role="alert">{{ t(message) }}</div>
+          }
+
+          <button
+            type="submit"
+            class="fg-btn fg-btn--primary fg-btn--lg fg-btn--block"
+            [disabled]="busy()"
+          >
+            @if (busy()) {
+              <span class="fg-spinner" aria-hidden="true"></span>
+            }
+            {{ signingUp() ? t('Create account') : t('Sign in') }}
+          </button>
+        </form>
+      }
 
       <p class="switch">
         @if (signingUp()) {

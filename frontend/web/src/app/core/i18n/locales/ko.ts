@@ -8,6 +8,10 @@ export const ko: Messages = {
   'Trash — Freagram': '휴지통 — Freagram',
   'Folder — Freagram': '폴더 — Freagram',
   'Sign in — Freagram': '로그인 — Freagram',
+  'Forgot your password? — Freagram': '비밀번호를 잊으셨나요? — Freagram',
+  'Choose a new password — Freagram': '새 비밀번호 설정 — Freagram',
+  'Creating your account — Freagram': '계정 만드는 중 — Freagram',
+  'Confirm your email address — Freagram': '이메일 주소 확인 — Freagram',
   'Create an account — Freagram': '계정 만들기 — Freagram',
   'Diagram — Freagram': '다이어그램 — Freagram',
   'Shared diagram — Freagram': '공유된 다이어그램 — Freagram',
@@ -16,6 +20,7 @@ export const ko: Messages = {
   'Connect an AI agent — Freagram': 'AI 에이전트 연결 — Freagram',
   'Profile — Freagram': '프로필 — Freagram',
   'Appearance — Freagram': '화면 — Freagram',
+  'Password — Freagram': '비밀번호 — Freagram',
   'Connected accounts — Freagram': '연결된 계정 — Freagram',
   'API keys — Freagram': 'API 키 — Freagram',
   'AI assistant — Freagram': 'AI 어시스턴트 — Freagram',
@@ -602,6 +607,9 @@ export const ko: Messages = {
   'A sample sheet. The red cloud is what the agent changed.':
     '예시 시트. 빨간 구름은 에이전트가 바꾼 부분입니다.',
   More: '더 보기',
+  'Drawing…': '그리는 중…',
+  'Does not draw yet': '아직 그려지지 않음',
+  Drawn: '그려짐',
   'Grace · layer 2': 'Grace · 레이어 2',
   'Agent · layer 3': '에이전트 · 레이어 3',
   Reset: '초기화',
@@ -634,17 +642,52 @@ export const ko: Messages = {
   'Grace and Ada': 'Grace와 Ada',
   Yesterday: '어제',
   'Sheet 02 / 04': '시트 02 / 04',
+  'Forgot your password?': '비밀번호를 잊으셨나요?',
+  'Check your inbox': '받은편지함을 확인하세요',
+  'If an account has this address, we sent it a link to choose a new password. It works once, within an hour.':
+    '이 주소로 된 계정이 있다면 새 비밀번호를 정하는 링크를 보냈습니다. 한 시간 안에 한 번만 쓸 수 있습니다.',
+  'Type the email address of your account. We send it a link to choose a new password.':
+    '계정의 이메일 주소를 입력하세요. 새 비밀번호를 정하는 링크를 보내 드립니다.',
+  Email: '이메일',
+  'Send the link': '링크 보내기',
+  'Back to signing in': '로그인으로 돌아가기',
+  'Choose a new password': '새 비밀번호 설정',
+  'Every other session of your account is signed out when you save it.':
+    '저장하면 계정의 다른 세션은 모두 로그아웃됩니다.',
+  'New password': '새 비밀번호',
+  'At least {n} characters.': '{n}자 이상.',
+  'Save and sign in': '저장하고 로그인',
+  'Creating your account': '계정 만드는 중',
+  'Confirming your address': '주소 확인 중',
+  'Sign up again': '다시 가입하기',
+  'Send a new link from Settings': '설정에서 새 링크 보내기',
+  'Your address is confirmed.': '주소가 확인되었습니다.',
+  'Go to your diagrams': '내 다이어그램으로 이동',
+  'One moment…': '잠시만요…',
+  'This link is not complete. Open it again from the email.':
+    '이 링크는 완전하지 않습니다. 이메일에서 다시 여세요.',
+  'This link has expired or was already used. Ask for a new one.':
+    '이 링크는 만료되었거나 이미 사용되었습니다. 새 링크를 요청하세요.',
+  'Too many attempts. Wait a minute, then try again.':
+    '시도가 너무 많습니다. 1분 기다린 뒤 다시 시도하세요.',
+  'Check the fields and try again.': '입력 내용을 확인하고 다시 시도하세요.',
+  'There is already an account with this email. Sign in instead.':
+    '이 이메일로 된 계정이 이미 있습니다. 로그인하세요.',
+  'Signing up is not available right now. Try again in a few minutes.':
+    '지금은 가입할 수 없습니다. 몇 분 뒤 다시 시도하세요.',
   'Create an account': '계정 만들기',
   'Free, with no limit on diagrams or collaborators.':
     '무료이며 다이어그램과 공동 작업자 수에 제한이 없습니다.',
   'With your username or email, or an account you already have.':
     '사용자 이름이나 이메일, 또는 이미 있는 계정으로.',
+  'We sent a link to {email}. Follow it to create your account: until then, nothing is saved, and the link expires.':
+    '{email}(으)로 링크를 보냈습니다. 링크를 열면 계정이 만들어집니다. 그 전에는 아무것도 저장되지 않으며 링크는 만료됩니다.',
+  'No email? Look in your spam folder, or sign up again to get a new link.':
+    '메일이 오지 않았나요? 스팸함을 확인하거나 다시 가입해 새 링크를 받으세요.',
   Username: '사용자 이름',
   '3 to 30 letters, digits, "_" or "-".': '문자, 숫자, “_”, “-”로 3~30자.',
-  Email: '이메일',
   'Username or email': '사용자 이름 또는 이메일',
   Password: '비밀번호',
-  'At least {n} characters.': '{n}자 이상.',
   'Create account': '계정 만들기',
   'Already have an account?': '이미 계정이 있나요?',
   'New to Freagram?': 'Freagram이 처음인가요?',
@@ -663,13 +706,10 @@ export const ko: Messages = {
     '계정과 그 모든 데이터가 삭제되었습니다.',
   'That username or email and password do not match.':
     '사용자 이름 또는 이메일과 비밀번호가 일치하지 않습니다.',
-  'There is already an account with this email. Sign in instead.':
-    '이 이메일로 된 계정이 이미 있습니다. 로그인하세요.',
   'This username is taken. Try another one.':
     '이 사용자 이름은 사용 중입니다. 다른 이름을 써 보세요.',
-  'Too many attempts. Wait a minute, then try again.':
-    '시도가 너무 많습니다. 1분 기다린 뒤 다시 시도하세요.',
-  'Check the fields and try again.': '입력 내용을 확인하고 다시 시도하세요.',
+  'Confirm your email address first: follow the link we sent when you signed up.':
+    '먼저 이메일 주소를 확인하세요. 가입할 때 보낸 링크를 여세요.',
   'Sign-in was cancelled. Nothing was shared with Freagram.':
     '로그인이 취소되었습니다. Freagram과 공유된 것은 없습니다.',
   'Your email address is not verified with that provider. Verify it there, then try again.':
@@ -689,7 +729,6 @@ export const ko: Messages = {
   'Page not found': '페이지를 찾을 수 없음',
   'That address does not lead anywhere. It may have been moved or deleted.':
     '이 주소는 아무 곳으로도 연결되지 않습니다. 옮겨졌거나 삭제되었을 수 있습니다.',
-  'Go to your diagrams': '내 다이어그램으로 이동',
   'Not in the set': '도면집에 없음',
   'Connected accounts': '연결된 계정',
   'The accounts you can sign in with. Keep at least one connected, unless you can sign in with a password.':
@@ -801,6 +840,33 @@ export const ko: Messages = {
   'Delete your account?': '계정을 삭제할까요?',
   'Your account and all of its data will be deleted immediately. This cannot be undone.':
     '계정과 그 모든 데이터가 즉시 삭제됩니다. 되돌릴 수 없습니다.',
+  'Sign in with your email address or username and a password, as well as with Google or GitHub.':
+    'Google이나 GitHub 외에도 이메일 주소나 사용자 이름과 비밀번호로 로그인할 수 있습니다.',
+  'Change your password': '비밀번호 변경',
+  'Set a password': '비밀번호 설정',
+  'Your account has no password yet: you sign in with {how}. With one, you can also sign in with {email}.':
+    '계정에 아직 비밀번호가 없습니다. {how}(으)로 로그인하고 있습니다. 비밀번호를 정하면 {email}(으)로도 로그인할 수 있습니다.',
+  'Google or GitHub': 'Google 또는 GitHub',
+  'Current password': '현재 비밀번호',
+  'Your other sessions are signed out.': '다른 세션은 로그아웃됩니다.',
+  'Change password': '비밀번호 변경',
+  'Set password': '비밀번호 설정',
+  'Email address': '이메일 주소',
+  Confirmed: '확인됨',
+  'Not confirmed': '확인 안 됨',
+  'Diagrams shared with this address reach your account once you confirm it is yours.':
+    '이 주소가 내 것임을 확인하면, 이 주소로 공유된 다이어그램이 계정에 들어옵니다.',
+  'Send the confirmation link': '확인 링크 보내기',
+  'Password changed. Your other sessions are signed out.':
+    '비밀번호를 바꿨습니다. 다른 세션은 로그아웃되었습니다.',
+  'Password set. You can now sign in with it too.':
+    '비밀번호를 정했습니다. 이제 비밀번호로도 로그인할 수 있습니다.',
+  'The current password is not right.': '현재 비밀번호가 맞지 않습니다.',
+  'That is the password you have now. Choose another.':
+    '지금 쓰는 비밀번호입니다. 다른 것을 고르세요.',
+  'A link was sent a moment ago. Wait a minute before asking again.':
+    '방금 링크를 보냈습니다. 1분 뒤에 다시 요청하세요.',
+  'We sent a link to {email}.': '{email}(으)로 링크를 보냈습니다.',
   Profile: '프로필',
   'How you appear to people you share diagrams with.':
     '다이어그램을 공유하는 사람들에게 보이는 내 모습.',
@@ -819,7 +885,6 @@ export const ko: Messages = {
     '이 다이어그램의 공유 대상을 불러올 수 없습니다.',
   People: '사람',
   'Email address to invite': '초대할 이메일 주소',
-  'Email address': '이메일 주소',
   'What the invited person can do': '초대받은 사람이 할 수 있는 일',
   Invite: '초대',
   'Freagram does not send emails. People you invite find the diagram under “Shared with me” — or send them {*}.':

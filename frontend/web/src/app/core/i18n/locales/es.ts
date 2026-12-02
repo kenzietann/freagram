@@ -8,6 +8,11 @@ export const es: Messages = {
   'Trash — Freagram': 'Papelera — Freagram',
   'Folder — Freagram': 'Carpeta — Freagram',
   'Sign in — Freagram': 'Iniciar sesión — Freagram',
+  'Forgot your password? — Freagram': '¿Olvidaste tu contraseña? — Freagram',
+  'Choose a new password — Freagram': 'Elige una contraseña nueva — Freagram',
+  'Creating your account — Freagram': 'Creando tu cuenta — Freagram',
+  'Confirm your email address — Freagram':
+    'Confirma tu correo electrónico — Freagram',
   'Create an account — Freagram': 'Crear una cuenta — Freagram',
   'Diagram — Freagram': 'Diagrama — Freagram',
   'Shared diagram — Freagram': 'Diagrama compartido — Freagram',
@@ -16,6 +21,7 @@ export const es: Messages = {
   'Connect an AI agent — Freagram': 'Conectar un agente de IA — Freagram',
   'Profile — Freagram': 'Perfil — Freagram',
   'Appearance — Freagram': 'Apariencia — Freagram',
+  'Password — Freagram': 'Contraseña — Freagram',
   'Connected accounts — Freagram': 'Cuentas conectadas — Freagram',
   'API keys — Freagram': 'Claves de API — Freagram',
   'AI assistant — Freagram': 'Asistente de IA — Freagram',
@@ -608,6 +614,9 @@ export const es: Messages = {
   'A sample sheet. The red cloud is what the agent changed.':
     'Una hoja de ejemplo. La nube roja es lo que cambió el agente.',
   More: 'Más',
+  'Drawing…': 'Dibujando…',
+  'Does not draw yet': 'Aún no se dibuja',
+  Drawn: 'Dibujado',
   'Grace · layer 2': 'Grace · capa 2',
   'Agent · layer 3': 'Agente · capa 3',
   Reset: 'Restablecer',
@@ -641,18 +650,53 @@ export const es: Messages = {
   'Grace and Ada': 'Grace y Ada',
   Yesterday: 'Ayer',
   'Sheet 02 / 04': 'Hoja 02 / 04',
+  'Forgot your password?': '¿Olvidaste tu contraseña?',
+  'Check your inbox': 'Revisa tu bandeja de entrada',
+  'If an account has this address, we sent it a link to choose a new password. It works once, within an hour.':
+    'Si hay una cuenta con esta dirección, le enviamos un enlace para elegir una contraseña nueva. Funciona una vez, durante una hora.',
+  'Type the email address of your account. We send it a link to choose a new password.':
+    'Escribe el correo de tu cuenta. Le enviamos un enlace para elegir una contraseña nueva.',
+  Email: 'Correo electrónico',
+  'Send the link': 'Enviar el enlace',
+  'Back to signing in': 'Volver a iniciar sesión',
+  'Choose a new password': 'Elige una contraseña nueva',
+  'Every other session of your account is signed out when you save it.':
+    'Al guardarla se cierran todas las demás sesiones de tu cuenta.',
+  'New password': 'Contraseña nueva',
+  'At least {n} characters.': 'Al menos {n} caracteres.',
+  'Save and sign in': 'Guardar e iniciar sesión',
+  'Creating your account': 'Creando tu cuenta',
+  'Confirming your address': 'Confirmando tu dirección',
+  'Sign up again': 'Registrarte de nuevo',
+  'Send a new link from Settings': 'Enviar un enlace nuevo desde Ajustes',
+  'Your address is confirmed.': 'Tu dirección está confirmada.',
+  'Go to your diagrams': 'Ir a tus diagramas',
+  'One moment…': 'Un momento…',
+  'This link is not complete. Open it again from the email.':
+    'Este enlace no está completo. Ábrelo de nuevo desde el correo.',
+  'This link has expired or was already used. Ask for a new one.':
+    'Este enlace ha caducado o ya se usó. Pide uno nuevo.',
+  'Too many attempts. Wait a minute, then try again.':
+    'Demasiados intentos. Espera un minuto e inténtalo de nuevo.',
+  'Check the fields and try again.': 'Revisa los campos e inténtalo de nuevo.',
+  'There is already an account with this email. Sign in instead.':
+    'Ya hay una cuenta con este correo. Inicia sesión.',
+  'Signing up is not available right now. Try again in a few minutes.':
+    'Ahora no es posible registrarse. Inténtalo de nuevo en unos minutos.',
   'Create an account': 'Crear una cuenta',
   'Free, with no limit on diagrams or collaborators.':
     'Gratis, sin límite de diagramas ni colaboradores.',
   'With your username or email, or an account you already have.':
     'Con tu nombre de usuario o correo, o con una cuenta que ya tienes.',
+  'We sent a link to {email}. Follow it to create your account: until then, nothing is saved, and the link expires.':
+    'Enviamos un enlace a {email}. Síguelo para crear tu cuenta: hasta entonces no se guarda nada, y el enlace caduca.',
+  'No email? Look in your spam folder, or sign up again to get a new link.':
+    '¿No llega el correo? Mira en la carpeta de spam, o regístrate de nuevo para recibir otro enlace.',
   Username: 'Nombre de usuario',
   '3 to 30 letters, digits, "_" or "-".':
     'De 3 a 30 letras, dígitos, "_" o "-".',
-  Email: 'Correo electrónico',
   'Username or email': 'Nombre de usuario o correo',
   Password: 'Contraseña',
-  'At least {n} characters.': 'Al menos {n} caracteres.',
   'Create account': 'Crear cuenta',
   'Already have an account?': '¿Ya tienes una cuenta?',
   'New to Freagram?': '¿Nuevo en Freagram?',
@@ -671,13 +715,10 @@ export const es: Messages = {
     'Se han eliminado tu cuenta y todos sus datos.',
   'That username or email and password do not match.':
     'Ese nombre de usuario o correo y la contraseña no coinciden.',
-  'There is already an account with this email. Sign in instead.':
-    'Ya hay una cuenta con este correo. Inicia sesión.',
   'This username is taken. Try another one.':
     'Este nombre de usuario ya está en uso. Prueba otro.',
-  'Too many attempts. Wait a minute, then try again.':
-    'Demasiados intentos. Espera un minuto e inténtalo de nuevo.',
-  'Check the fields and try again.': 'Revisa los campos e inténtalo de nuevo.',
+  'Confirm your email address first: follow the link we sent when you signed up.':
+    'Primero confirma tu correo: sigue el enlace que te enviamos al registrarte.',
   'Sign-in was cancelled. Nothing was shared with Freagram.':
     'Se canceló el inicio de sesión. No se compartió nada con Freagram.',
   'Your email address is not verified with that provider. Verify it there, then try again.':
@@ -697,7 +738,6 @@ export const es: Messages = {
   'Page not found': 'Página no encontrada',
   'That address does not lead anywhere. It may have been moved or deleted.':
     'Esa dirección no lleva a ninguna parte. Puede que se haya movido o eliminado.',
-  'Go to your diagrams': 'Ir a tus diagramas',
   'Not in the set': 'No está en el juego de planos',
   'Connected accounts': 'Cuentas conectadas',
   'The accounts you can sign in with. Keep at least one connected, unless you can sign in with a password.':
@@ -812,6 +852,33 @@ export const es: Messages = {
   'Delete your account?': '¿Eliminar tu cuenta?',
   'Your account and all of its data will be deleted immediately. This cannot be undone.':
     'Tu cuenta y todos sus datos se eliminarán de inmediato. No se puede deshacer.',
+  'Sign in with your email address or username and a password, as well as with Google or GitHub.':
+    'Inicia sesión con tu correo o nombre de usuario y una contraseña, además de con Google o GitHub.',
+  'Change your password': 'Cambiar tu contraseña',
+  'Set a password': 'Elegir una contraseña',
+  'Your account has no password yet: you sign in with {how}. With one, you can also sign in with {email}.':
+    'Tu cuenta aún no tiene contraseña: inicias sesión con {how}. Con una, también podrás iniciar sesión con {email}.',
+  'Google or GitHub': 'Google o GitHub',
+  'Current password': 'Contraseña actual',
+  'Your other sessions are signed out.': 'Se cierran tus demás sesiones.',
+  'Change password': 'Cambiar contraseña',
+  'Set password': 'Guardar contraseña',
+  'Email address': 'Correo electrónico',
+  Confirmed: 'Confirmado',
+  'Not confirmed': 'Sin confirmar',
+  'Diagrams shared with this address reach your account once you confirm it is yours.':
+    'Los diagramas compartidos con esta dirección llegan a tu cuenta cuando confirmas que es tuya.',
+  'Send the confirmation link': 'Enviar el enlace de confirmación',
+  'Password changed. Your other sessions are signed out.':
+    'Contraseña cambiada. Se cerraron tus demás sesiones.',
+  'Password set. You can now sign in with it too.':
+    'Contraseña guardada. Ahora también puedes iniciar sesión con ella.',
+  'The current password is not right.': 'La contraseña actual no es correcta.',
+  'That is the password you have now. Choose another.':
+    'Esa es la contraseña que tienes ahora. Elige otra.',
+  'A link was sent a moment ago. Wait a minute before asking again.':
+    'Se envió un enlace hace un momento. Espera un minuto antes de pedir otro.',
+  'We sent a link to {email}.': 'Enviamos un enlace a {email}.',
   Profile: 'Perfil',
   'How you appear to people you share diagrams with.':
     'Cómo te ven las personas con las que compartes diagramas.',
@@ -830,7 +897,6 @@ export const es: Messages = {
     'No se pudo cargar con quién está compartido este diagrama.',
   People: 'Personas',
   'Email address to invite': 'Correo que invitar',
-  'Email address': 'Correo electrónico',
   'What the invited person can do': 'Lo que podrá hacer la persona invitada',
   Invite: 'Invitar',
   'Freagram does not send emails. People you invite find the diagram under “Shared with me” — or send them {*}.':

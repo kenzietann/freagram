@@ -60,6 +60,44 @@ export const appRoutes: Route[] = [
       import('./features/login/login.page').then((m) => m.LoginPage),
   },
   {
+    // Mailed links work signed in or not.
+    path: 'forgot-password',
+    title: msg('Forgot your password? — Freagram'),
+    canActivate: [guestGuard],
+    data: { mode: 'forgot' },
+    loadComponent: () =>
+      import('./features/login/account-link.page').then(
+        (m) => m.AccountLinkPage,
+      ),
+  },
+  {
+    path: 'reset-password',
+    title: msg('Choose a new password — Freagram'),
+    data: { mode: 'reset' },
+    loadComponent: () =>
+      import('./features/login/account-link.page').then(
+        (m) => m.AccountLinkPage,
+      ),
+  },
+  {
+    path: 'confirm-signup',
+    title: msg('Creating your account — Freagram'),
+    data: { mode: 'confirm' },
+    loadComponent: () =>
+      import('./features/login/account-link.page').then(
+        (m) => m.AccountLinkPage,
+      ),
+  },
+  {
+    path: 'verify-email',
+    title: msg('Confirm your email address — Freagram'),
+    data: { mode: 'verify' },
+    loadComponent: () =>
+      import('./features/login/account-link.page').then(
+        (m) => m.AccountLinkPage,
+      ),
+  },
+  {
     path: 'signup',
     title: msg('Create an account — Freagram'),
     canActivate: [guestGuard],
@@ -132,6 +170,14 @@ export const appRoutes: Route[] = [
             loadComponent: () =>
               import('./features/settings/appearance.section').then(
                 (m) => m.AppearanceSection,
+              ),
+          },
+          {
+            path: 'password',
+            title: msg('Password — Freagram'),
+            loadComponent: () =>
+              import('./features/settings/password.section').then(
+                (m) => m.PasswordSection,
               ),
           },
           {

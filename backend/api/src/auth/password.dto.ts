@@ -6,7 +6,14 @@ import {
   USERNAME_PATTERN,
 } from '@freagram/shared';
 import { Transform } from 'class-transformer';
-import { IsEmail, IsString, Length, Matches, MaxLength } from 'class-validator';
+import {
+  IsEmail,
+  IsOptional,
+  IsString,
+  Length,
+  Matches,
+  MaxLength,
+} from 'class-validator';
 import { NoNullCharacters, trimString } from '../common/validators';
 
 const lowerTrim = ({ value }: { value: unknown }) =>
@@ -46,4 +53,41 @@ export class PasswordSignInBody implements PasswordSignInDto {
   @IsString()
   @Length(1, PASSWORD_MAX_LENGTH)
   password!: string;
+}
+
+export class ForgotPasswordBody {
+  @Transform(lowerTrim)
+  @IsEmail()
+  @MaxLength(320)
+  email!: string;
+}
+
+export class ResetPasswordBody {
+  @IsString()
+  @Length(20, 200)
+  token!: string;
+
+  @IsString()
+  @Length(PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH)
+  @NoNullCharacters()
+  password!: string;
+}
+
+export class VerifyEmailBody {
+  @IsString()
+  @Length(20, 200)
+  token!: string;
+}
+
+export class ChangePasswordBody {
+  /** Needed when the account already has a password. */
+  @IsOptional()
+  @IsString()
+  @Length(1, PASSWORD_MAX_LENGTH)
+  currentPassword?: string;
+
+  @IsString()
+  @Length(PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH)
+  @NoNullCharacters()
+  newPassword!: string;
 }

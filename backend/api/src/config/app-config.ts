@@ -68,6 +68,24 @@ export const envSchema = z.object({
   GITHUB_USER_URL: optionalUrl,
   GITHUB_EMAILS_URL: optionalUrl,
 
+  // Sign-ups waiting for their address to be confirmed live in Redis, and
+  // expire after this many hours.
+  REDIS_URL: z.string().min(1).default('redis://127.0.0.1:6379'),
+  SIGNUP_CONFIRM_HOURS: z.coerce.number().min(0.1).max(720).default(24),
+
+  // Email (password resets, address checks, invitations), through Resend.
+  // Without a key no email is sent; in development the links are logged.
+  // (Docker Compose passes an unset variable as an empty string: none.)
+  RESEND_API_KEY: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().min(1).optional(),
+  ),
+  RESEND_API_URL: z.url().default('https://api.resend.com'),
+  EMAIL_FROM: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().min(3).max(320).optional(),
+  ),
+
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(600),
   RATE_LIMIT_AUTH_PER_MINUTE: z.coerce.number().int().min(1).default(30),
   /** Drawing a diagram costs far more than serving JSON: its own budget. */
@@ -144,6 +162,15 @@ export class AppConfig {
     readonly cookieSecure: boolean;
   };
   readonly oauth: Readonly<Partial<Record<OAuthProvider, OAuthProviderConfig>>>;
+  readonly redisUrl: string;
+  /** How long a sign-up waits for its address to be confirmed. */
+  readonly signupConfirmSeconds: number;
+  readonly email: {
+    readonly apiKey: string | null;
+    readonly apiUrl: string;
+    /** `Name <address>`; null when there is nobody to send as. */
+    readonly from: string | null;
+  };
   readonly rateLimit: {
     readonly perMinute: number;
     readonly authPerMinute: number;
@@ -206,6 +233,23 @@ export class AppConfig {
       };
     }
     this.oauth = oauth;
+
+    // Sent as noreply@ the app's own domain, unless said otherwise (and never
+    // from localhost, which no mail server would accept).
+    const host = new URL(this.appUrl).hostname;
+    const ownAddress =
+      host === 'localhost' ||
+      /^[\d.]+$/.test(host) ||
+      host.endsWith('.localhost')
+        ? null
+        : `Freagram <noreply@${host}>`;
+    this.redisUrl = env.REDIS_URL;
+    this.signupConfirmSeconds = Math.round(env.SIGNUP_CONFIRM_HOURS * 3600);
+    this.email = {
+      apiKey: env.RESEND_API_KEY ?? null,
+      apiUrl: env.RESEND_API_URL.replace(/\/+$/, ''),
+      from: env.EMAIL_FROM ?? ownAddress,
+    };
 
     this.rateLimit = {
       perMinute: env.RATE_LIMIT_PER_MINUTE,

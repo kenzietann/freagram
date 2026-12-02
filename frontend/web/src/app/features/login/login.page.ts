@@ -36,6 +36,9 @@ const PASSWORD_ERRORS: Record<string, string> = {
     'There is already an account with this email. Sign in instead.',
   ),
   username_taken: msg('This username is taken. Try another one.'),
+  confirm_email_first: msg(
+    'Confirm your email address first: follow the link we sent when you signed up.',
+  ),
 };
 
 /** Same rule the API applies: only same-site relative paths. */
@@ -89,6 +92,8 @@ export class LoginPage {
   protected readonly maxPassword = PASSWORD_MAX_LENGTH;
 
   protected readonly busy = signal(false);
+  /** Where the confirmation link went, once a sign-up waits for it. */
+  protected readonly sentTo = signal<string | null>(null);
   protected readonly formError = signal<string | null>(null);
 
   /**
@@ -120,12 +125,16 @@ export class LoginPage {
     this.formError.set(null);
     try {
       if (this.signingUp()) {
-        await this.auth.signUpWithPassword({
+        const status = await this.auth.signUpWithPassword({
           name: value('name'),
           username: value('username').trim().toLowerCase(),
           email: value('email'),
           password: value('password'),
         });
+        if (status === 'pending') {
+          this.sentTo.set(value('email').trim());
+          return;
+        }
       } else {
         await this.auth.signInWithPassword(
           value('identifier'),
