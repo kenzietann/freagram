@@ -22,6 +22,11 @@ services:
         max-file: '5'
     networks: [edge]
 
+  redis:
+    # Only the API talks to it, over the internal network: no host port, so
+    # it never clashes with a Redis the server already runs.
+    ports: !reset []
+
   web:
     # Reachable through the tunnel only.
     ports: !reset []

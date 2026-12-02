@@ -29,6 +29,11 @@ services:
       - caddy_config:/config
     networks: [edge]
 
+  redis:
+    # Only the API talks to it, over the internal network: no host port, so
+    # it never clashes with a Redis the server already runs.
+    ports: !reset []
+
   web:
     # Reachable through Caddy only.
     ports: !reset []
