@@ -19,6 +19,8 @@ interface PendingSignup {
   username: string;
   email: string;
   passwordHash: string;
+  /** When the box was ticked (ISO). Older waiting sign-ups have none. */
+  privacyAcceptedAt?: string;
 }
 
 const tokenKey = (hash: string) => `signup:token:${hash}`;
@@ -87,6 +89,7 @@ export class PendingSignupService {
       username,
       email,
       passwordHash: await hashPassword(body.password),
+      privacyAcceptedAt: new Date().toISOString(),
     };
     await redis
       .multi()
@@ -124,7 +127,12 @@ export class PendingSignupService {
     if ((await redis.get(usernameKey(pending.username))) === pending.email) {
       await redis.del(usernameKey(pending.username));
     }
-    return this.auth.createPasswordUser(pending, true);
+    return this.auth.createPasswordUser(
+      pending,
+      true,
+      // A sign-up kept from before the box existed agreed by confirming now.
+      new Date(pending.privacyAcceptedAt ?? Date.now()),
+    );
   }
 
   /** Whether a name or an address belongs to a sign-up still waiting. */

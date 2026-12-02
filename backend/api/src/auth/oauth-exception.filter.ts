@@ -11,6 +11,7 @@ import {
 import type { OAuthErrorCode } from '@freagram/shared';
 import type { Response } from 'express';
 import { AppConfig } from '../config/app-config';
+import { safeReturnTo } from './cookies';
 import { OAuthFlowError, type OAuthRequest } from './oauth.types';
 
 /**
@@ -57,7 +58,23 @@ export class OAuthExceptionFilter implements ExceptionFilter {
       this.logger.error(`OAuth flow failed unexpectedly: ${message}`);
     }
 
-    const target = mode === 'link' ? '/settings/accounts' : '/login';
-    response.redirect(302, `${this.config.appUrl}${target}?error=${code}`);
+    // A first sign-in that skipped the privacy box goes to where the box is.
+    const target =
+      mode === 'link'
+        ? '/settings/accounts'
+        : code === 'privacy_required'
+          ? '/signup'
+          : '/login';
+    // The sign-up page keeps where the person was heading (a shared diagram).
+    const returnTo =
+      code === 'privacy_required'
+        ? safeReturnTo(request.oauthState?.returnTo)
+        : '/';
+    const carry =
+      returnTo === '/' ? '' : `&returnTo=${encodeURIComponent(returnTo)}`;
+    response.redirect(
+      302,
+      `${this.config.appUrl}${target}?error=${code}${carry}`,
+    );
   }
 }

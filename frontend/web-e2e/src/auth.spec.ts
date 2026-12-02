@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { answerConsent, newIdentity, signIn } from './support/auth';
+import {
+  agreeAndContinue,
+  answerConsent,
+  newIdentity,
+  signIn,
+} from './support/auth';
 
 test.describe('signing in', () => {
   test('a visitor sees the homepage, signs in with Google and stays signed in', async ({
@@ -29,6 +34,8 @@ test.describe('signing in', () => {
 
     await page.getByRole('link', { name: 'Continue with Google' }).click();
     await answerConsent(page, ada);
+    // New here: the privacy policy first.
+    await agreeAndContinue(page, ada);
 
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole('heading', { name: 'Diagrams' })).toBeVisible();
@@ -86,6 +93,8 @@ test.describe('signing in', () => {
 
     await page.getByRole('link', { name: 'Continue with Google' }).click();
     await answerConsent(page, ada);
+    // New here: the privacy policy first, still heading for the same page.
+    await agreeAndContinue(page, ada);
 
     await expect(page).toHaveURL(/\/settings\/appearance$/);
     await expect(

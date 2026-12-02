@@ -5,7 +5,11 @@ import {
   type Type,
 } from '@nestjs/common';
 import { AuthGuard as PassportGuard } from '@nestjs/passport';
-import type { OAuthErrorCode, OAuthProvider } from '@freagram/shared';
+import {
+  type OAuthErrorCode,
+  type OAuthProvider,
+  PRIVACY_ACCEPTED_PARAM,
+} from '@freagram/shared';
 import { AppConfig } from '../../config/app-config';
 import { safeReturnTo } from '../cookies';
 import {
@@ -79,6 +83,9 @@ function createOAuthGuard(provider: OAuthProvider): Type<CanActivate> {
       return passportState({
         mode: 'login',
         returnTo: safeReturnTo(request.query['returnTo']),
+        ...(request.query[PRIVACY_ACCEPTED_PARAM] === 'accepted'
+          ? { privacy: true as const }
+          : {}),
       });
     }
 

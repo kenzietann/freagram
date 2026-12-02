@@ -19,6 +19,8 @@ export interface OAuthAppState {
   returnTo: string;
   /** Set in `link` mode: the signed-in user adding a second provider. */
   userId?: string;
+  /** The sign-up page's privacy box was ticked: a new account may be made. */
+  privacy?: true;
 }
 
 export interface OAuthRequest extends AuthenticatedRequest {

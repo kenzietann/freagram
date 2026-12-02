@@ -121,4 +121,72 @@ describe('LoginPage', () => {
     );
     expect(element.querySelector('.link-button')).not.toBeNull();
   });
+
+  describe('signing up', () => {
+    async function signUpPage(query: Record<string, string> = {}) {
+      const { fixture, backend } = await render(query);
+      fixture.componentRef.setInput('mode', 'signup');
+      const element = await respond(fixture, backend, ['google']);
+      const box = element.querySelector<HTMLInputElement>(
+        'input[name="acceptPrivacy"]',
+      );
+      return { fixture, backend, element, box: box as HTMLInputElement };
+    }
+
+    it('asks to agree to the privacy policy, linked', async () => {
+      const { element, box } = await signUpPage();
+      expect(box.required).toBe(true);
+      expect(box.checked).toBe(false);
+      expect(element.querySelector('.agree a')?.getAttribute('href')).toBe(
+        '/privacy',
+      );
+    });
+
+    it('keeps Google and GitHub waiting for the box', async () => {
+      const { fixture, element, box } = await signUpPage();
+      const waiting =
+        element.querySelector<HTMLButtonElement>('button.provider');
+      expect(waiting?.disabled).toBe(true);
+      expect(element.querySelector('a.provider')).toBeNull();
+
+      box.click();
+      fixture.detectChanges();
+      expect(element.querySelector('button.provider')).toBeNull();
+      expect(element.querySelector('a.provider')?.getAttribute('href')).toBe(
+        '/api/auth/google?privacy=accepted',
+      );
+    });
+
+    it('sends the agreement with a password sign-up', async () => {
+      const { fixture, backend, element, box } = await signUpPage();
+      const fill = (name: string, value: string) => {
+        const input = element.querySelector<HTMLInputElement>(
+          `input[name="${name}"]`,
+        ) as HTMLInputElement;
+        input.value = value;
+      };
+      fill('name', 'Grace Hopper');
+      fill('username', 'grace');
+      fill('email', 'grace@example.com');
+      fill('password', 'a long enough password');
+      box.click();
+      fixture.detectChanges();
+      element
+        .querySelector('form')
+        ?.dispatchEvent(new SubmitEvent('submit', { cancelable: true }));
+      const request = backend.expectOne('/api/auth/password/signup');
+      expect(request.request.body).toMatchObject({
+        username: 'grace',
+        acceptPrivacy: true,
+      });
+    });
+
+    it('explains why Google or GitHub sent someone back', async () => {
+      const { element } = await signUpPage({ error: 'privacy_required' });
+      expect(element.querySelector('[role="alert"]')?.textContent).toContain(
+        'tick the privacy policy box',
+      );
+      expect(element.querySelector('.agree.is-asked')).not.toBeNull();
+    });
+  });
 });

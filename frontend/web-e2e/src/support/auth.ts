@@ -38,13 +38,33 @@ export async function answerConsent(
     .click();
 }
 
+/**
+ * A first Google or GitHub sign-in from the sign-in page comes back to the
+ * sign-up page's privacy box: tick it and go through the provider again.
+ */
+export async function agreeAndContinue(
+  page: Page,
+  identity: TestIdentity,
+  provider: keyof typeof LABELS = 'google',
+): Promise<void> {
+  await expect(page).toHaveURL(/\/signup\?error=privacy_required/);
+  await page.getByRole('checkbox', { name: /privacy policy/ }).check();
+  await page
+    .getByRole('link', { name: `Continue with ${LABELS[provider]}` })
+    .click();
+  await answerConsent(page, identity);
+}
+
 /** Full sign-in through the UI, exactly as a person would do it. */
 export async function signIn(
   page: Page,
   identity: TestIdentity,
   provider: keyof typeof LABELS = 'google',
 ): Promise<void> {
-  await page.goto('/login');
+  // New or not, through the sign-up page and its privacy policy box: a
+  // first Google or GitHub sign-in makes an account only from there.
+  await page.goto('/signup');
+  await page.getByRole('checkbox', { name: /privacy policy/ }).check();
   await page
     .getByRole('link', { name: `Continue with ${LABELS[provider]}` })
     .click();

@@ -344,7 +344,7 @@ export class AuthController {
       return;
     }
 
-    const user = await this.auth.signInWithOAuth(profile);
+    const user = await this.auth.signInWithOAuth(profile, !!state.privacy);
     const session = await this.sessions.create(user.id);
     setSessionCookies(response, session, this.config);
     response.redirect(

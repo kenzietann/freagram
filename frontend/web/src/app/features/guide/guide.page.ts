@@ -139,6 +139,7 @@ import { GUIDE, type GuideItem } from './guide-content';
               t('Freagram is built on open-source software, including Mermaid.')
             }}
             <a href="/3rdpartylicenses.txt">{{ t('Open-source licenses') }}</a>
+            <a routerLink="/privacy">{{ t('Privacy policy') }}</a>
           </p>
         </div>
       </div>

@@ -38,6 +38,16 @@ export class User {
   @Column({ type: 'text', nullable: true })
   avatarUrl!: string | null;
 
+  /**
+   * When the person agreed to the privacy policy, and to which one
+   * (PRIVACY_POLICY_VERSION). Null for accounts made before there was one.
+   */
+  @Column({ type: 'timestamptz', nullable: true })
+  privacyAcceptedAt!: Date | null;
+
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  privacyVersion!: string | null;
+
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt!: Date;
 }

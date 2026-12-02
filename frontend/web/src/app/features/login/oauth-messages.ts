@@ -23,6 +23,9 @@ export const OAUTH_ERROR_MESSAGES: Record<OAuthErrorCode, string> = {
     'You already have an account from that provider connected. Disconnect it first to switch.',
   ),
   rate_limited: msg('Too many attempts. Wait a minute, then try again.'),
+  privacy_required: msg(
+    'You are new to Freagram: tick the privacy policy box, then continue with Google or GitHub again.',
+  ),
 };
 
 export function oauthErrorMessage(code: string | null): string | null {

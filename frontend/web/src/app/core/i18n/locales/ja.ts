@@ -150,6 +150,76 @@ export const ja: Messages = {
   'Open-source licenses': 'オープンソースライセンス',
   'Freagram is built on open-source software, including Mermaid.':
     'Freagram は Mermaid をはじめとするオープンソースソフトウェアで作られています。',
+  'Privacy policy — Freagram': 'プライバシーポリシー — Freagram',
+  'Privacy policy': 'プライバシーポリシー',
+  'I have read and agree to the {*}.': '{*}を読み、同意します。',
+  'privacy policy': 'プライバシーポリシー',
+  'Tick the privacy policy box above to continue with these, too.':
+    'Google・GitHub で続ける場合も、上のプライバシーポリシーのチェックが必要です。',
+  'You are new to Freagram: tick the privacy policy box, then continue with Google or GitHub again.':
+    'Freagram は初めてのようです。プライバシーポリシーにチェックしてから、もう一度 Google または GitHub で続けてください。',
+  'In effect from {date}': '{date} から適用',
+  'What Freagram keeps about you, why, and what you can do about it, in plain words.':
+    'Freagram があなたについて何を保存し、なぜ使い、あなたが何をできるのかを、わかりやすくまとめました。',
+  'Questions or requests about your data:':
+    'あなたのデータについてのご質問・ご依頼：',
+  'Who runs Freagram': 'Freagram の運営者',
+  'Freagram is run by Kenzie Tandera, an individual developer in Japan. For anything about your data, write to {email}.':
+    'Freagram は日本在住の個人開発者、Kenzie Tandera が運営しています。データに関することは {email} までご連絡ください。',
+  'What we keep': '保存する情報',
+  'Your account': 'アカウント',
+  'Your name and email address. If you sign up with a password, also your username and a scrambled (hashed) form of the password: we never keep the password itself.':
+    '名前とメールアドレス。パスワードで登録した場合は、ユーザー名と、パスワードを復元できない形に変換したもの（ハッシュ）も保存します。パスワードそのものは保存しません。',
+  'Google and GitHub': 'Google と GitHub',
+  'If you sign in with them: your account id there, the email address and name they share, and the address of your profile picture.':
+    'これらでサインインした場合：そのサービスでのアカウント ID、共有されるメールアドレスと名前、プロフィール画像のアドレス。',
+  'Your diagrams and folders, their version history, and who you share them with, including the email addresses you invite.':
+    'ダイアグラムとフォルダ、そのバージョン履歴、共有相手（招待したメールアドレスを含む）。',
+  'Signing in': 'サインイン',
+  'Your sessions and the API keys you create. Only scrambled forms of their secrets are stored.':
+    'セッションと、あなたが作成した API キー。秘密の部分は復元できない形でのみ保存します。',
+  'While you are in a shared diagram, the people in it see your name, your cursor and what you select. This is passed on live and not stored.':
+    '共有されたダイアグラムを開いている間、同じ図にいる人にはあなたの名前、カーソル、選択中のものが見えます。これはリアルタイムで伝えるだけで、保存はしません。',
+  'Server logs': 'サーバーログ',
+  'Each request is logged with its time, the page asked for and the type of browser. Your IP address is used for a short time to stop repeated sign-in attempts. Logs are overwritten after a short time.':
+    'リクエストごとに、時刻、開いたページ、ブラウザの種類を記録します。IP アドレスは、サインインの繰り返し試行を防ぐために短期間だけ使います。ログは短期間で上書きされます。',
+  'What stays in your browser': 'ブラウザにだけ残るもの',
+  'Your theme, language and keyboard shortcuts, and the keys you enter for the AI assistant, are kept in your browser, not on our servers.':
+    'テーマ、言語、キーボードショートカット、AI アシスタント用に入力したキーは、サーバーではなくあなたのブラウザに保存されます。',
+  'When you use the AI assistant, your browser sends your request and the diagram straight to the AI provider you chose (such as Anthropic, OpenAI or Google). It never passes through Freagram, and that provider’s own privacy policy applies.':
+    'AI アシスタントを使うと、ブラウザがリクエストとダイアグラムを、あなたが選んだ AI プロバイダー（Anthropic、OpenAI、Google など）に直接送ります。Freagram を経由することはなく、そのプロバイダーのプライバシーポリシーが適用されます。',
+  'Why we use it': '利用目的',
+  'To run Freagram: to sign you in, save and show your diagrams, let you share them and work on them together, and send the emails you need (confirming your address, resetting your password, invitations).':
+    'Freagram を提供するため：サインイン、ダイアグラムの保存と表示、共有と共同編集、必要なメール（メールアドレスの確認、パスワードの再設定、招待）の送信。',
+  'To keep Freagram and the people using it safe from abuse and attacks.':
+    'Freagram と利用者を、不正利用や攻撃から守るため。',
+  'We do not sell your data, show ads, or use tracking or analytics tools.':
+    'データを販売したり、広告を表示したり、トラッキングやアクセス解析のツールを使ったりはしません。',
+  'Who else handles it': 'データを取り扱う他の事業者',
+  'Carries and protects all traffic to Freagram. It tells us which country a visit comes from; we use that only to choose the language Freagram starts in.':
+    'Freagram へのすべての通信を中継し、保護しています。アクセス元の国を教えてくれますが、これは Freagram を最初に表示する言語を選ぶためだけに使います。',
+  'Sends our emails, so it receives your email address and what the email says.':
+    'メールを送信するため、あなたのメールアドレスとメールの内容を受け取ります。',
+  'Only when you choose to sign in with them.':
+    'あなたがこれらでサインインすることを選んだ場合のみ。',
+  'Cloudflare and Resend are companies in the United States, so what they handle may be processed outside Japan. Apart from them, we share your data only when the law requires it.':
+    'Cloudflare と Resend は米国の企業のため、これらが扱うデータは日本国外で処理されることがあります。これら以外にデータを提供するのは、法令に基づく場合のみです。',
+  'How long we keep it': '保存期間',
+  'As long as you have an account. Deleting your account (Settings → Delete account) removes it and the diagrams you own straight away.':
+    'アカウントがある間は保存します。アカウントを削除すると（設定 → アカウントの削除）、アカウントとあなたが所有するダイアグラムはすぐに削除されます。',
+  'A sign-up that is never confirmed is removed when its link expires.':
+    '確認されなかった登録は、確認リンクの有効期限が切れた時点で削除されます。',
+  'Your choices': 'あなたができること',
+  'In Settings you can change your name, connect or disconnect Google and GitHub, and delete your account at any time.':
+    '設定から、名前の変更、Google・GitHub の連携と解除、アカウントの削除がいつでもできます。',
+  'You can also ask us what we keep about you, to correct it, to stop using it, or to delete it. Write to {email} and we will answer as soon as we can.':
+    '保存している情報の開示、訂正、利用停止、削除を求めることもできます。{email} までご連絡いただければ、できるだけ早くお返事します。',
+  'Keeping it safe': '安全管理',
+  'Passwords and secrets are stored only in hashed form, every connection is encrypted (HTTPS), and only the operator can reach the servers. No system is perfectly safe: if something puts your data at risk, we will tell you.':
+    'パスワードと秘密情報はハッシュ化した形でのみ保存し、通信はすべて暗号化（HTTPS）しています。サーバーにアクセスできるのは運営者だけです。完全に安全なシステムはありませんが、データが危険にさらされる事態が起きた場合はお知らせします。',
+  'Changes to this policy': 'このポリシーの変更',
+  'If this policy changes, the date at the top changes too. For a change that matters, we will tell you in Freagram before it applies.':
+    'このポリシーを変更した場合は、上部の日付も更新します。重要な変更は、適用前に Freagram 上でお知らせします。',
   'API reference': 'API リファレンス',
   'Draw a sequence diagram of our login flow in Freagram.':
     'Freagram でログインの流れをシーケンス図にして。',

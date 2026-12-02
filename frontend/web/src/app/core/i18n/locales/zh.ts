@@ -141,6 +141,74 @@ export const zh: Messages = {
   'Open-source licenses': '开源许可',
   'Freagram is built on open-source software, including Mermaid.':
     'Freagram 基于 Mermaid 等开源软件构建。',
+  'Privacy policy — Freagram': '隐私政策 — Freagram',
+  'Privacy policy': '隐私政策',
+  'I have read and agree to the {*}.': '我已阅读并同意{*}。',
+  'privacy policy': '隐私政策',
+  'Tick the privacy policy box above to continue with these, too.':
+    '使用 Google 或 GitHub 继续，也需要先勾选上方的隐私政策。',
+  'You are new to Freagram: tick the privacy policy box, then continue with Google or GitHub again.':
+    '你是第一次使用 Freagram：请先勾选隐私政策，然后再用 Google 或 GitHub 继续。',
+  'In effect from {date}': '自 {date} 起生效',
+  'What Freagram keeps about you, why, and what you can do about it, in plain words.':
+    '用简单的话说明 Freagram 保存了你的哪些信息、为什么使用，以及你可以做什么。',
+  'Questions or requests about your data:': '关于你的数据的问题或请求：',
+  'Who runs Freagram': '谁在运营 Freagram',
+  'Freagram is run by Kenzie Tandera, an individual developer in Japan. For anything about your data, write to {email}.':
+    'Freagram 由日本的个人开发者 Kenzie Tandera 运营。有关你的数据的任何事宜，请写信至 {email}。',
+  'What we keep': '我们保存的信息',
+  'Your account': '你的账户',
+  'Your name and email address. If you sign up with a password, also your username and a scrambled (hashed) form of the password: we never keep the password itself.':
+    '你的姓名和电子邮件地址。如果你使用密码注册，还包括你的用户名和经过加密处理（哈希）的密码：我们从不保存密码本身。',
+  'Google and GitHub': 'Google 和 GitHub',
+  'If you sign in with them: your account id there, the email address and name they share, and the address of your profile picture.':
+    '如果你使用它们登录：你在那里的账户 ID、它们提供的电子邮件地址和姓名，以及你的头像地址。',
+  'Your diagrams and folders, their version history, and who you share them with, including the email addresses you invite.':
+    '你的图表和文件夹、它们的版本历史，以及你与谁共享，包括你邀请的电子邮件地址。',
+  'Signing in': '登录',
+  'Your sessions and the API keys you create. Only scrambled forms of their secrets are stored.':
+    '你的会话和你创建的 API 密钥。其中的机密部分只以加密形式保存。',
+  'While you are in a shared diagram, the people in it see your name, your cursor and what you select. This is passed on live and not stored.':
+    '当你在共享的图表中时，其中的其他人可以看到你的名字、光标和选中的内容。这些信息只实时传递，不会被保存。',
+  'Server logs': '服务器日志',
+  'Each request is logged with its time, the page asked for and the type of browser. Your IP address is used for a short time to stop repeated sign-in attempts. Logs are overwritten after a short time.':
+    '每个请求都会记录时间、访问的页面和浏览器类型。你的 IP 地址会被短暂使用，以阻止反复的登录尝试。日志会在短时间后被覆盖。',
+  'What stays in your browser': '只留在你浏览器中的信息',
+  'Your theme, language and keyboard shortcuts, and the keys you enter for the AI assistant, are kept in your browser, not on our servers.':
+    '你的主题、语言和键盘快捷键，以及你为 AI 助手输入的密钥，都保存在你的浏览器中，而不是我们的服务器上。',
+  'When you use the AI assistant, your browser sends your request and the diagram straight to the AI provider you chose (such as Anthropic, OpenAI or Google). It never passes through Freagram, and that provider’s own privacy policy applies.':
+    '使用 AI 助手时，你的浏览器会把你的请求和图表直接发送给你选择的 AI 服务商（例如 Anthropic、OpenAI 或 Google）。这些内容不会经过 Freagram，并适用该服务商自己的隐私政策。',
+  'Why we use it': '我们为什么使用这些信息',
+  'To run Freagram: to sign you in, save and show your diagrams, let you share them and work on them together, and send the emails you need (confirming your address, resetting your password, invitations).':
+    '为了运营 Freagram：让你登录、保存和显示你的图表、让你共享并一起编辑，以及发送你需要的邮件（确认邮箱地址、重置密码、邀请）。',
+  'To keep Freagram and the people using it safe from abuse and attacks.':
+    '为了保护 Freagram 及其用户免受滥用和攻击。',
+  'We do not sell your data, show ads, or use tracking or analytics tools.':
+    '我们不出售你的数据，不展示广告，也不使用任何跟踪或分析工具。',
+  'Who else handles it': '还有谁会处理这些信息',
+  'Carries and protects all traffic to Freagram. It tells us which country a visit comes from; we use that only to choose the language Freagram starts in.':
+    '承载并保护所有访问 Freagram 的流量。它会告诉我们访问来自哪个国家，我们只用它来选择 Freagram 初始显示的语言。',
+  'Sends our emails, so it receives your email address and what the email says.':
+    '为我们发送邮件，因此会收到你的电子邮件地址和邮件内容。',
+  'Only when you choose to sign in with them.': '仅当你选择使用它们登录时。',
+  'Cloudflare and Resend are companies in the United States, so what they handle may be processed outside Japan. Apart from them, we share your data only when the law requires it.':
+    'Cloudflare 和 Resend 是美国公司，因此它们处理的数据可能会在日本以外的地方处理。除此之外，我们只在法律要求时提供你的数据。',
+  'How long we keep it': '我们保存多久',
+  'As long as you have an account. Deleting your account (Settings → Delete account) removes it and the diagrams you own straight away.':
+    '只要你还有账户，就会保存。删除账户（设置 → 删除账户）后，你的账户和你拥有的图表会立即被删除。',
+  'A sign-up that is never confirmed is removed when its link expires.':
+    '从未确认的注册会在确认链接过期时被删除。',
+  'Your choices': '你的选择',
+  'In Settings you can change your name, connect or disconnect Google and GitHub, and delete your account at any time.':
+    '你可以随时在设置中更改姓名、连接或断开 Google 和 GitHub，以及删除账户。',
+  'You can also ask us what we keep about you, to correct it, to stop using it, or to delete it. Write to {email} and we will answer as soon as we can.':
+    '你也可以要求我们告知保存了你的哪些信息、更正、停止使用或删除这些信息。请写信至 {email}，我们会尽快答复。',
+  'Keeping it safe': '安全保护',
+  'Passwords and secrets are stored only in hashed form, every connection is encrypted (HTTPS), and only the operator can reach the servers. No system is perfectly safe: if something puts your data at risk, we will tell you.':
+    '密码和机密信息只以哈希形式保存，所有连接都经过加密（HTTPS），只有运营者可以访问服务器。没有绝对安全的系统：如果发生危及你数据的情况，我们会通知你。',
+  'Changes to this policy': '本政策的变更',
+  'If this policy changes, the date at the top changes too. For a change that matters, we will tell you in Freagram before it applies.':
+    '如果本政策发生变更，顶部的日期也会随之更新。对于重要的变更，我们会在生效前在 Freagram 中通知你。',
   'API reference': 'API 参考',
   'Draw a sequence diagram of our login flow in Freagram.':
     '在 Freagram 里画一张我们登录流程的时序图。',

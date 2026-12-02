@@ -147,6 +147,75 @@ export const ko: Messages = {
   'Open-source licenses': '오픈 소스 라이선스',
   'Freagram is built on open-source software, including Mermaid.':
     'Freagram은 Mermaid를 비롯한 오픈 소스 소프트웨어로 만들어졌습니다.',
+  'Privacy policy — Freagram': '개인정보 처리방침 — Freagram',
+  'Privacy policy': '개인정보 처리방침',
+  'I have read and agree to the {*}.': '{*}을 읽었으며 이에 동의합니다.',
+  'privacy policy': '개인정보 처리방침',
+  'Tick the privacy policy box above to continue with these, too.':
+    'Google이나 GitHub로 계속하려면 위의 개인정보 처리방침에도 체크해 주세요.',
+  'You are new to Freagram: tick the privacy policy box, then continue with Google or GitHub again.':
+    'Freagram을 처음 사용하시네요. 개인정보 처리방침에 체크한 뒤 Google 또는 GitHub로 다시 계속해 주세요.',
+  'In effect from {date}': '{date}부터 시행',
+  'What Freagram keeps about you, why, and what you can do about it, in plain words.':
+    'Freagram이 무엇을 보관하고, 왜 사용하며, 여러분이 무엇을 할 수 있는지 쉬운 말로 정리했습니다.',
+  'Questions or requests about your data:': '내 데이터에 관한 문의나 요청:',
+  'Who runs Freagram': 'Freagram 운영자',
+  'Freagram is run by Kenzie Tandera, an individual developer in Japan. For anything about your data, write to {email}.':
+    'Freagram은 일본에 있는 개인 개발자 Kenzie Tandera가 운영합니다. 데이터에 관한 사항은 {email}로 연락해 주세요.',
+  'What we keep': '보관하는 정보',
+  'Your account': '계정',
+  'Your name and email address. If you sign up with a password, also your username and a scrambled (hashed) form of the password: we never keep the password itself.':
+    '이름과 이메일 주소. 비밀번호로 가입한 경우 사용자 이름과, 원래대로 되돌릴 수 없게 변환한(해시) 비밀번호도 보관합니다. 비밀번호 자체는 보관하지 않습니다.',
+  'Google and GitHub': 'Google과 GitHub',
+  'If you sign in with them: your account id there, the email address and name they share, and the address of your profile picture.':
+    '이 서비스로 로그인한 경우: 해당 서비스의 계정 ID, 공유되는 이메일 주소와 이름, 프로필 사진 주소.',
+  'Your diagrams and folders, their version history, and who you share them with, including the email addresses you invite.':
+    '다이어그램과 폴더, 그 버전 기록, 그리고 공유한 상대(초대한 이메일 주소 포함).',
+  'Signing in': '로그인',
+  'Your sessions and the API keys you create. Only scrambled forms of their secrets are stored.':
+    '세션과 직접 만든 API 키. 비밀 부분은 되돌릴 수 없는 형태로만 보관합니다.',
+  'While you are in a shared diagram, the people in it see your name, your cursor and what you select. This is passed on live and not stored.':
+    '공유된 다이어그램에 있는 동안, 같은 다이어그램에 있는 사람들은 내 이름, 커서, 선택한 항목을 볼 수 있습니다. 이 정보는 실시간으로 전달될 뿐 저장되지 않습니다.',
+  'Server logs': '서버 로그',
+  'Each request is logged with its time, the page asked for and the type of browser. Your IP address is used for a short time to stop repeated sign-in attempts. Logs are overwritten after a short time.':
+    '요청마다 시각, 요청한 페이지, 브라우저 종류를 기록합니다. IP 주소는 반복적인 로그인 시도를 막기 위해 잠시 동안만 사용합니다. 로그는 짧은 기간 후 덮어쓰입니다.',
+  'What stays in your browser': '브라우저에만 남는 정보',
+  'Your theme, language and keyboard shortcuts, and the keys you enter for the AI assistant, are kept in your browser, not on our servers.':
+    '테마, 언어, 키보드 단축키, 그리고 AI 어시스턴트용으로 입력한 키는 서버가 아닌 내 브라우저에 보관됩니다.',
+  'When you use the AI assistant, your browser sends your request and the diagram straight to the AI provider you chose (such as Anthropic, OpenAI or Google). It never passes through Freagram, and that provider’s own privacy policy applies.':
+    'AI 어시스턴트를 사용하면, 브라우저가 요청과 다이어그램을 내가 선택한 AI 제공업체(Anthropic, OpenAI, Google 등)로 직접 보냅니다. Freagram을 거치지 않으며, 해당 제공업체의 개인정보 처리방침이 적용됩니다.',
+  'Why we use it': '이용 목적',
+  'To run Freagram: to sign you in, save and show your diagrams, let you share them and work on them together, and send the emails you need (confirming your address, resetting your password, invitations).':
+    'Freagram을 운영하기 위해: 로그인, 다이어그램 저장과 표시, 공유와 공동 작업, 필요한 이메일(이메일 주소 확인, 비밀번호 재설정, 초대) 발송.',
+  'To keep Freagram and the people using it safe from abuse and attacks.':
+    'Freagram과 이용자를 남용과 공격으로부터 보호하기 위해.',
+  'We do not sell your data, show ads, or use tracking or analytics tools.':
+    '데이터를 판매하거나, 광고를 보여 주거나, 추적·분석 도구를 사용하지 않습니다.',
+  'Who else handles it': '데이터를 다루는 다른 업체',
+  'Carries and protects all traffic to Freagram. It tells us which country a visit comes from; we use that only to choose the language Freagram starts in.':
+    'Freagram으로 오는 모든 트래픽을 전달하고 보호합니다. 접속한 국가를 알려 주며, 이는 Freagram이 처음 표시할 언어를 고르는 데에만 사용합니다.',
+  'Sends our emails, so it receives your email address and what the email says.':
+    '이메일을 보내기 때문에, 내 이메일 주소와 이메일 내용을 받습니다.',
+  'Only when you choose to sign in with them.':
+    '내가 이 서비스로 로그인하기로 선택한 경우에만.',
+  'Cloudflare and Resend are companies in the United States, so what they handle may be processed outside Japan. Apart from them, we share your data only when the law requires it.':
+    'Cloudflare와 Resend는 미국 회사이므로, 이들이 다루는 데이터는 일본 밖에서 처리될 수 있습니다. 그 밖에는 법에서 요구하는 경우에만 데이터를 제공합니다.',
+  'How long we keep it': '보관 기간',
+  'As long as you have an account. Deleting your account (Settings → Delete account) removes it and the diagrams you own straight away.':
+    '계정이 있는 동안 보관합니다. 계정을 삭제하면(설정 → 계정 삭제) 계정과 내가 소유한 다이어그램이 즉시 삭제됩니다.',
+  'A sign-up that is never confirmed is removed when its link expires.':
+    '확인되지 않은 가입은 확인 링크가 만료될 때 삭제됩니다.',
+  'Your choices': '내가 할 수 있는 것',
+  'In Settings you can change your name, connect or disconnect Google and GitHub, and delete your account at any time.':
+    '설정에서 언제든지 이름을 바꾸고, Google과 GitHub를 연결하거나 해제하고, 계정을 삭제할 수 있습니다.',
+  'You can also ask us what we keep about you, to correct it, to stop using it, or to delete it. Write to {email} and we will answer as soon as we can.':
+    '보관 중인 정보를 알려 달라고 하거나, 정정, 이용 중지, 삭제를 요청할 수도 있습니다. {email}로 연락해 주시면 최대한 빨리 답변드리겠습니다.',
+  'Keeping it safe': '안전하게 지키기',
+  'Passwords and secrets are stored only in hashed form, every connection is encrypted (HTTPS), and only the operator can reach the servers. No system is perfectly safe: if something puts your data at risk, we will tell you.':
+    '비밀번호와 비밀 정보는 해시 형태로만 보관하고, 모든 연결은 암호화(HTTPS)되며, 서버에는 운영자만 접근할 수 있습니다. 완벽하게 안전한 시스템은 없지만, 데이터가 위험해지는 일이 생기면 알려 드리겠습니다.',
+  'Changes to this policy': '이 방침의 변경',
+  'If this policy changes, the date at the top changes too. For a change that matters, we will tell you in Freagram before it applies.':
+    '이 방침이 바뀌면 맨 위의 날짜도 함께 바뀝니다. 중요한 변경은 적용되기 전에 Freagram에서 알려 드리겠습니다.',
   'API reference': 'API 참조',
   'Draw a sequence diagram of our login flow in Freagram.':
     'Freagram에서 우리 로그인 흐름을 시퀀스 다이어그램으로 그려 줘.',
