@@ -1,4 +1,8 @@
-import { exportFileName, standaloneSvg } from './standalone-svg';
+import {
+  exportFileName,
+  standaloneSvg,
+  withoutRemoteContent,
+} from './standalone-svg';
 
 function drawing(viewBox: string | null = '10 20 300 150') {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -93,5 +97,36 @@ describe('exportFileName', () => {
 
   it('keeps names to a sensible length', () => {
     expect(exportFileName('a'.repeat(300), 'svg')).toHaveLength(84);
+  });
+});
+
+describe('withoutRemoteContent', () => {
+  it('takes out what would load from another site, and keeps the rest', () => {
+    const source = drawing();
+    source.svg.innerHTML = [
+      '<style>@import url(https://evil.example/a.css); .a{background:url("https://evil.example/b.png")} @font-face{src:url("data:font/woff2;base64,AAAA")}</style>',
+      '<image href="https://evil.example/beacon.png"></image>',
+      '<image href="data:image/png;base64,AAAA"></image>',
+      '<use href="https://evil.example/s.svg#x"></use>',
+      '<use href="#local"></use>',
+      '<g style="fill:url(//evil.example/p.png)"></g>',
+      '<foreignObject><div xmlns="http://www.w3.org/1999/xhtml"><img src="https://evil.example/beacon.png"/>label</div></foreignObject>',
+      '<a href="https://example.com/docs"><text>Docs</text></a>',
+    ].join('');
+    const markup = standaloneSvg(source, { background: null }).markup;
+    expect(markup).not.toContain('evil.example');
+    expect(markup).toContain('data:image/png;base64,AAAA');
+    expect(markup).toContain('data:font/woff2;base64,AAAA');
+    expect(markup).toContain('href="#local"');
+    expect(markup).toContain('label');
+    // A link loads nothing until it is clicked: it stays.
+    expect(markup).toContain('https://example.com/docs');
+  });
+
+  it('works on an element directly', () => {
+    const svg = drawing().svg;
+    svg.innerHTML = '<image href="https://evil.example/x.png"></image>';
+    withoutRemoteContent(svg);
+    expect(svg.querySelector('image')).toBeNull();
   });
 });

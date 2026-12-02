@@ -9,6 +9,7 @@ import { AddPasswordSignIn1796601600000 } from './1796601600000-AddPasswordSignI
 import { CreateEmailTokens1796688000000 } from './1796688000000-CreateEmailTokens';
 import { AddPrivacyConsent1796774400000 } from './1796774400000-AddPrivacyConsent';
 import { AddShareScope1796860800000 } from './1796860800000-AddShareScope';
+import { ReadWithWrite1796947200000 } from './1796947200000-ReadWithWrite';
 
 /**
  * Ordered list of every migration. Add new migrations to the end.
@@ -26,4 +27,5 @@ export const MIGRATIONS = [
   CreateEmailTokens1796688000000,
   AddPrivacyConsent1796774400000,
   AddShareScope1796860800000,
+  ReadWithWrite1796947200000,
 ] as const;

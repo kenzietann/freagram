@@ -722,7 +722,6 @@ export const ko: Messages = {
   'New password': '새 비밀번호',
   'At least {n} characters.': '{n}자 이상.',
   'Save and sign in': '저장하고 로그인',
-  'Creating your account': '계정 만드는 중',
   'Confirming your address': '주소 확인 중',
   'Sign up again': '다시 가입하기',
   'Send a new link from Settings': '설정에서 새 링크 보내기',
@@ -1143,8 +1142,8 @@ export const ko: Messages = {
   Moved: '이동했습니다',
   'Put back in place': '원래 자리로',
   'Put back where it was drawn': '그려진 자리로 되돌리기',
-  'Drag a node, a line or a group to move it; Shift and an arrow key moves what is selected.':
-    '노드, 선, 그룹은 드래그해서 옮길 수 있습니다. Shift와 화살표 키로 선택한 것을 옮깁니다.',
+  'Drag a node or a group to move it, or a line once it is selected; Shift and an arrow key moves what is selected.':
+    '노드와 그룹은 드래그해서 옮길 수 있고, 선은 선택한 뒤 드래그합니다. Shift와 화살표 키로 선택한 것을 옮깁니다.',
   'New participant': '새 참여자',
   'New node': '새 노드',
   Message: '메시지',
@@ -1690,4 +1689,9 @@ export const ko: Messages = {
   'Invite people to diagrams, change their role and make share links.':
     '다이어그램에 사람을 초대하고, 권한을 바꾸고, 공유 링크를 만듭니다.',
   'Read, change and share diagrams': '다이어그램 읽기, 변경, 공유',
+  'Create your account': '계정 만들기',
+  'Type the password you chose when you signed up. It shows that the sign-up was yours.':
+    '가입할 때 정한 비밀번호를 입력하세요. 본인의 가입인지 확인하기 위해서입니다.',
+  'That is not the password you chose when you signed up. Try again.':
+    '가입할 때 정한 비밀번호가 아닙니다. 다시 시도하세요.',
 };

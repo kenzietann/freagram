@@ -21,7 +21,6 @@ import {
   verifyEmail as verifyEmailMessage,
 } from '../email/email-templates';
 import { EmailService } from '../email/email.service';
-import { claimInvitations } from '../sharing/claim-invitations';
 import { hashPassword, verifyPassword } from './passwords';
 import { SessionService } from './session.service';
 
@@ -105,9 +104,6 @@ export class AccountEmailService {
             { userId: user.id, purpose: 'reset-password', usedAt: IsNull() },
             { usedAt: new Date() },
           );
-        if (user.emailVerified) {
-          await claimInvitations(manager, user.id, [user.email]);
-        }
         return user;
       })
       .finally(() => this.sessions.forgetRecent());
@@ -146,7 +142,6 @@ export class AccountEmailService {
         user.emailVerified = true;
         await users.save(user);
       }
-      await claimInvitations(manager, user.id, [user.email]);
     });
   }
 

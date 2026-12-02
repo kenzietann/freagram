@@ -84,7 +84,13 @@ export class ApiKeysService {
       });
     }
 
-    const scopes = [...new Set(body.scopes)].sort();
+    // A key that changes or shares diagrams reads them anyway (every change
+    // answers with the diagram), so it says so instead of pretending not to.
+    const wanted = new Set(body.scopes);
+    if (wanted.has('diagrams:write') || wanted.has('diagrams:share')) {
+      wanted.add('diagrams:read');
+    }
+    const scopes = [...wanted].sort();
     // The prefix is random, so a clash is next to impossible — but "next to"
     // is not good enough for a unique column.
     for (let attempt = 0; ; attempt++) {

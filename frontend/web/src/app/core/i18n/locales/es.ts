@@ -731,7 +731,6 @@ export const es: Messages = {
   'New password': 'Contraseña nueva',
   'At least {n} characters.': 'Al menos {n} caracteres.',
   'Save and sign in': 'Guardar e iniciar sesión',
-  'Creating your account': 'Creando tu cuenta',
   'Confirming your address': 'Confirmando tu dirección',
   'Sign up again': 'Registrarte de nuevo',
   'Send a new link from Settings': 'Enviar un enlace nuevo desde Ajustes',
@@ -1154,8 +1153,8 @@ export const es: Messages = {
   Moved: 'Movido',
   'Put back in place': 'Devolver a su sitio',
   'Put back where it was drawn': 'Devolver adonde se dibujó',
-  'Drag a node, a line or a group to move it; Shift and an arrow key moves what is selected.':
-    'Arrastra un nodo, una línea o un grupo para moverlo; Mayús y una flecha mueven lo seleccionado.',
+  'Drag a node or a group to move it, or a line once it is selected; Shift and an arrow key moves what is selected.':
+    'Arrastra un nodo o un grupo para moverlo, o una línea después de seleccionarla; Mayús y una flecha mueven lo seleccionado.',
   'New participant': 'Nuevo participante',
   'New node': 'Nuevo nodo',
   Message: 'Mensaje',
@@ -1712,4 +1711,9 @@ export const es: Messages = {
   'Invite people to diagrams, change their role and make share links.':
     'Invitar a personas a diagramas, cambiar su rol y crear enlaces para compartir.',
   'Read, change and share diagrams': 'Leer, cambiar y compartir diagramas',
+  'Create your account': 'Crea tu cuenta',
+  'Type the password you chose when you signed up. It shows that the sign-up was yours.':
+    'Escribe la contraseña que elegiste al registrarte. Así se comprueba que el registro era tuyo.',
+  'That is not the password you chose when you signed up. Try again.':
+    'Esa no es la contraseña que elegiste al registrarte. Inténtalo de nuevo.',
 };

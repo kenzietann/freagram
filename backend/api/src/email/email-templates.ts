@@ -127,7 +127,7 @@ export function invitationEmail(options: {
 export function confirmSignupEmail(url: string, hours: number): Email {
   const heading = 'Confirm your email to create your account';
   const lines = [
-    'Somebody signed up for Freagram with this address. If it was you, confirm it with the link below and your account is made.',
+    'Somebody signed up for Freagram with this address. If it was you, open the link below and type the password you chose: your account is made.',
     `The link works for ${hours} ${hours === 1 ? 'hour' : 'hours'}. After that the sign-up is forgotten, and nothing about it is kept.`,
   ];
   const footer =

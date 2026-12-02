@@ -86,6 +86,17 @@ export class VerifyEmailBody {
   token!: string;
 }
 
+/** A sign-up's link, and the password chosen with it. */
+export class ConfirmSignupBody {
+  @IsString()
+  @Length(20, 200)
+  token!: string;
+
+  @IsString()
+  @Length(1, PASSWORD_MAX_LENGTH)
+  password!: string;
+}
+
 export class ChangePasswordBody {
   /** Needed when the account already has a password. */
   @IsOptional()

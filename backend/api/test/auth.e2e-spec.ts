@@ -479,11 +479,65 @@ describe('Authentication (e2e)', () => {
       expect(token).toBeDefined();
       await request(testApp.app.getHttpServer())
         .post('/api/auth/signup/confirm')
-        .send({ token })
+        .send({ token, password: body.password })
         .expect(200);
       expect(await users().findOneByOrFail({ email })).toMatchObject({
         username: 'flood0',
       });
+    });
+
+    it('makes the account only for whoever knows the password chosen', async () => {
+      // Someone signs up with another person's address and their own
+      // password; that person clicks the link they were mailed.
+      const email = 'victim@example.com';
+      await signUp({
+        ...body,
+        email,
+        username: 'victim',
+        acceptPrivacy: true,
+      }).expect(201);
+      const [mail] = await mailsTo(email);
+      const token = /confirm-signup\?token=([\w-]+)/.exec(mail.text)?.[1];
+      const confirm = (password: string) =>
+        request(testApp.app.getHttpServer())
+          .post('/api/auth/signup/confirm')
+          .send({ token, password });
+
+      const refused = await confirm('the victim does not know this').expect(
+        401,
+      );
+      expect(refused.body.code).toBe('wrong_password');
+      expect(await users().countBy({ email })).toBe(0);
+      await confirm('').expect(400);
+
+      // The link still works for the one who signed up.
+      await confirm(body.password).expect(200);
+      expect(await users().countBy({ email })).toBe(1);
+      const again = await confirm(body.password).expect(400);
+      expect(again.body.code).toBe('link_invalid');
+    });
+
+    it('answers about a held username the same, whoever has the address', async () => {
+      await signUp({
+        ...body,
+        email: 'first@example.com',
+        username: 'held',
+        acceptPrivacy: true,
+      }).expect(201);
+      await signIn(testApp, 'google', {
+        sub: 'google-registered',
+        email: 'registered@example.com',
+        name: 'Registered',
+      });
+      for (const email of ['registered@example.com', 'nobody@example.com']) {
+        const response = await signUp({
+          ...body,
+          email,
+          username: 'held',
+          acceptPrivacy: true,
+        }).expect(409);
+        expect(response.body.code).toBe('username_taken');
+      }
     });
 
     it('says a sign-up waits only to whoever knows its password', async () => {

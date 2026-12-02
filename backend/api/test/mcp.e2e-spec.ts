@@ -246,18 +246,15 @@ describe('MCP server (e2e, official MCP client)', () => {
       expect(await diagrams().count()).toBe(before);
     });
 
-    it('offers a write-only key no way to read', async () => {
+    it('offers a key that may change diagrams no way to share them', async () => {
       const writer = await createApiKey(h.testApp, alice, ['diagrams:write']);
-      const writeOnly = await connect(writer.key);
-      const { tools } = await writeOnly.client.listTools();
+      const agent = await connect(writer.key);
+      const { tools } = await agent.client.listTools();
       expect(tools.map((tool) => tool.name)).toEqual(
-        MCP_TOOLS.filter((tool) => tool.scope === 'diagrams:write').map(
+        MCP_TOOLS.filter((tool) => tool.scope !== 'diagrams:share').map(
           (tool) => tool.name,
         ),
       );
-      expect(
-        writeOnly.client.getServerCapabilities()?.resources,
-      ).toBeUndefined();
     });
   });
 
