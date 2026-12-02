@@ -4,6 +4,8 @@ import {
   DEFAULT_DIAGRAM_CODE,
   DIAGRAM_TEMPLATES,
   findTemplate,
+  localizeCode,
+  localizeTemplate,
 } from './templates';
 
 describe('diagram templates', () => {
@@ -40,5 +42,42 @@ describe('diagram templates', () => {
   it('finds templates by id', () => {
     expect(findTemplate('sequence')?.kind).toBe('sequence');
     expect(findTemplate('nope')).toBeUndefined();
+  });
+
+  it('writes a template in another language, leaving ids and syntax alone', () => {
+    const words: Record<string, string> = {
+      Done: '完了',
+      'Signed in?': 'サインイン済み？',
+      Yes: 'はい',
+      'Request flow': 'リクエストの流れ',
+    };
+    const flowchart = findTemplate('flowchart');
+    if (!flowchart) throw new Error('no flowchart template');
+    const { title, code } = localizeTemplate(
+      flowchart,
+      (text) => words[text] ?? text,
+    );
+    expect(title).toBe('リクエストの流れ');
+    expect(code).toContain('done([完了])');
+    expect(code).toContain('auth{サインイン済み？}');
+    expect(code).toContain('auth -- はい -->');
+    expect(code).toContain('auth -- No -->');
+  });
+
+  it('never lets a translation bring in syntax', () => {
+    expect(localizeCode('A[Done]', ['Done'], () => 'x]; y["z')).toBe('A[x yz]');
+    expect(localizeCode('Doner[Done]', ['Done'], () => 'ok')).toBe('Doner[ok]');
+    expect(localizeCode('A[Done]', ['Done'], () => '  ')).toBe('A[Done]');
+  });
+
+  it('every phrase is in its template', () => {
+    for (const template of DIAGRAM_TEMPLATES) {
+      for (const phrase of template.phrases ?? []) {
+        expect([template.id, template.code.includes(phrase)]).toEqual([
+          template.id,
+          true,
+        ]);
+      }
+    }
   });
 });

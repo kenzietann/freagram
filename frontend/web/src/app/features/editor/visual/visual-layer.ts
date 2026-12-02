@@ -3,10 +3,12 @@ import {
   Component,
   ElementRef,
   afterRenderEffect,
+  DestroyRef,
   computed,
   effect,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import {
@@ -51,6 +53,11 @@ interface Geometry {
   handles: Array<{ side: string; x: number; y: number }>;
   /** Where the text field for the element being renamed goes. */
   field: { x: number; y: number; text: string; name: string } | null;
+  /**
+   * From the drawing's own units into this layer's: how the others' mice
+   * are placed on it. Null while there is no drawing.
+   */
+  place: { k: number; x: number; y: number } | null;
 }
 
 const NOTHING: Geometry = {
@@ -60,7 +67,11 @@ const NOTHING: Geometry = {
   others: [],
   handles: [],
   field: null,
+  place: null,
 };
+
+/** A mouse that has not moved for this long fades away. */
+const POINTER_IDLE_MS = 8000;
 
 const isLine = (element: Element) =>
   ['path', 'line', 'polyline'].includes(element.tagName.toLowerCase());
@@ -76,6 +87,21 @@ const isLine = (element: Element) =>
   selector: 'fg-visual-layer',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    @for (pointer of pointers(); track pointer.key) {
+      <div
+        class="pointer"
+        aria-hidden="true"
+        [class.is-idle]="pointer.idle"
+        [style.--_who]="pointer.user.color"
+        [style.left.px]="pointer.left"
+        [style.top.px]="pointer.top"
+      >
+        <svg class="pointer__arrow" viewBox="0 0 16 20" width="20" height="25">
+          <path d="M1.5 1.5v15.2l4.1-3.9 2.7 6 2.6-1.2-2.7-5.9 5.6-.3z" />
+        </svg>
+        <span class="pointer__name">{{ pointer.user.name }}</span>
+      </div>
+    }
     @if (visual.index()) {
       @let shown = geometry();
       <svg #vectors class="vectors" aria-hidden="true">
@@ -169,6 +195,47 @@ const isLine = (element: Element) =>
     }
   `,
   styles: `
+    .pointer {
+      position: absolute;
+      z-index: 3;
+      pointer-events: none;
+      transform: scale(var(--_unzoom));
+      transform-origin: top left;
+      // Between two updates (twenty a second) the arrow glides.
+      transition:
+        left 90ms linear,
+        top 90ms linear,
+        opacity 400ms var(--fg-ease);
+    }
+    .pointer.is-idle {
+      opacity: 0;
+    }
+    .pointer__arrow {
+      display: block;
+      // (The reset's max-width: 100% would be of a box as wide as the arrow.)
+      max-width: none;
+      overflow: visible;
+    }
+    .pointer__arrow path {
+      fill: var(--_who);
+      stroke: #fff;
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+    }
+    .pointer__name {
+      position: absolute;
+      top: 21px;
+      left: 15px;
+      padding: 0 6px;
+      background: var(--_who);
+      color: #fff;
+      font-family: var(--fg-font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 20px;
+      white-space: nowrap;
+    }
+
     :host {
       position: absolute;
       top: 0;
@@ -364,8 +431,56 @@ export class VisualLayer {
     return over ? refKey(over) : null;
   });
 
+  /** When each of the others' mice last moved, and the time now (by the second). */
+  private readonly moved = new Map<
+    number,
+    { x: number; y: number; at: number }
+  >();
+  private readonly now = signal(Date.now());
+
+  /** The others' mice, placed on the drawing. */
+  protected readonly pointers = computed(() => {
+    const place = this.geometry().place;
+    const now = this.now();
+    if (!place) return [];
+    return this.editor.remotePointers().map((pointer) => {
+      const last = this.moved.get(pointer.key);
+      return {
+        key: pointer.key,
+        user: pointer.user,
+        left: place.k * pointer.x + place.x,
+        top: place.k * pointer.y + place.y,
+        idle: !!last && now - last.at > POINTER_IDLE_MS,
+      };
+    });
+  });
+
   constructor() {
     afterRenderEffect(() => this.geometry.set(this.measure()));
+
+    // Which mouse moved when: one that stays still fades away.
+    effect(() => {
+      const pointers = this.editor.remotePointers();
+      untracked(() => {
+        const now = Date.now();
+        const present = new Set<number>();
+        for (const { key, x, y } of pointers) {
+          present.add(key);
+          const last = this.moved.get(key);
+          if (!last || last.x !== x || last.y !== y) {
+            this.moved.set(key, { x, y, at: now });
+          }
+        }
+        for (const key of [...this.moved.keys()]) {
+          if (!present.has(key)) this.moved.delete(key);
+        }
+        this.now.set(now);
+      });
+    });
+    const clock = setInterval(() => {
+      if (this.moved.size > 0) this.now.set(Date.now());
+    }, 1000);
+    inject(DestroyRef).onDestroy(() => clearInterval(clock));
 
     // The field for a text appears with the text selected, ready to be
     // typed over.
@@ -522,6 +637,22 @@ export class VisualLayer {
    * From the screen into this layer's own coordinates. The same for every
    * line of a drawing: asked for once when all of them are copied.
    */
+  /** How a point of the drawing (its viewBox units) lands on this layer. */
+  private placeOf(svg: SVGSVGElement | null): Geometry['place'] {
+    if (!svg?.isConnected || typeof svg.getScreenCTM !== 'function') {
+      return null;
+    }
+    const matrix = svg.getScreenCTM();
+    if (!matrix) return null;
+    const origin = this.host.nativeElement.getBoundingClientRect();
+    const zoom = this.canvas.zoom() || 1;
+    return {
+      k: matrix.a / zoom,
+      x: (matrix.e - origin.left) / zoom,
+      y: (matrix.f - origin.top) / zoom,
+    };
+  }
+
   private toMine(): DOMMatrix | null {
     const mine = this.vectors()?.nativeElement;
     if (!mine || typeof mine.getScreenCTM !== 'function') return null;
@@ -535,7 +666,8 @@ export class VisualLayer {
     // they do on a drawing changed in place, while something is dragged.)
     this.canvas.zoom();
     const redrawn = this.visual.redrawn();
-    if (!index || !document) return NOTHING;
+    const place = this.placeOf(this.editor.rendered()?.svg ?? null);
+    if (!index || !document) return { ...NOTHING, place };
 
     const selection = this.visual.selection();
     const editing = this.visual.editing();
@@ -549,6 +681,7 @@ export class VisualLayer {
       others: [],
       handles: [],
       field: null,
+      place,
     };
 
     // What the others have selected, around the shape (or a line's bounds).
@@ -647,7 +780,7 @@ export class VisualLayer {
           x: box.left + box.width / 2,
           y: box.top + box.height / 2,
           text: element.text,
-          name: element.name,
+          name: this.visual.nameOf(element),
         };
       }
     }

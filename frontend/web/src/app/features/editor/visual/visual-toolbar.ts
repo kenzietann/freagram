@@ -8,7 +8,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
+  untracked,
+  viewChild,
 } from '@angular/core';
 import type { ElementRef as DiagramRef } from '@freagram/diagram-edit';
 import {
@@ -26,6 +29,9 @@ import {
   Ungroup,
 } from 'lucide';
 import { Icon } from '../../../core/ui/icon';
+import { ShapeIcon } from '../../../core/ui/shape-icon';
+import { Keys } from '../../../core/shortcuts/keys';
+import { Shortcuts } from '../../../core/shortcuts/shortcuts';
 import { DiagramCanvas } from '../diagram-canvas';
 import { VisualEditor } from './visual-editor';
 import { I18n, msg } from '../../../core/i18n/i18n.service';
@@ -38,7 +44,15 @@ import { I18n, msg } from '../../../core/i18n/i18n.service';
  */
 @Component({
   selector: 'fg-visual-toolbar',
-  imports: [Icon, CdkMenu, CdkMenuItem, CdkMenuItemRadio, CdkMenuTrigger],
+  imports: [
+    Icon,
+    ShapeIcon,
+    Keys,
+    CdkMenu,
+    CdkMenuItem,
+    CdkMenuItemRadio,
+    CdkMenuTrigger,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let state = visual.state();
@@ -65,7 +79,7 @@ import { I18n, msg } from '../../../core/i18n/i18n.service';
               document?.addLabel === 'participant'
                 ? 'Add a participant'
                 : 'Add a node'
-            )
+            ) + shortcuts.hint('add')
           "
           (click)="add()"
         >
@@ -108,11 +122,16 @@ import { I18n, msg } from '../../../core/i18n/i18n.service';
               type="button"
               class="tool"
               [attr.aria-label]="t(variantText())"
-              [title]="t(variantText())"
+              [title]="t(variantText()) + shortcuts.hint('shapeMenu')"
               [disabled]="idle"
               [cdkMenuTriggerFor]="variantMenu"
+              #variantTrigger="cdkMenuTriggerFor"
             >
-              <fg-icon [icon]="icons.shape" />
+              @if (one.variant) {
+                <fg-shape-icon [variant]="one.variant" />
+              } @else {
+                <fg-icon [icon]="icons.shape" />
+              }
               <fg-icon [icon]="icons.chevron" [size]="12" />
             </button>
           }
@@ -122,7 +141,10 @@ import { I18n, msg } from '../../../core/i18n/i18n.service';
                 type="button"
                 class="tool"
                 [attr.aria-label]="t('Add a connected node')"
-                [title]="t('Add a node connected from this one')"
+                [title]="
+                  t('Add a node connected from this one') +
+                  shortcuts.hint('addConnected')
+                "
                 [disabled]="idle"
                 (click)="add(true)"
               >
@@ -133,13 +155,10 @@ import { I18n, msg } from '../../../core/i18n/i18n.service';
               type="button"
               class="tool"
               [attr.aria-label]="t('Connect to')"
-              [title]="
-                'Connect to… (or drag from a handle on the ' +
-                one.ref.type +
-                ')'
-              "
+              [title]="t(connectText()) + shortcuts.hint('connect')"
               [disabled]="idle"
               [cdkMenuTriggerFor]="connectMenu"
+              #connectTrigger="cdkMenuTriggerFor"
             >
               <fg-icon [icon]="icons.connect" />
               <fg-icon [icon]="icons.chevron" [size]="12" />
@@ -150,7 +169,9 @@ import { I18n, msg } from '../../../core/i18n/i18n.service';
               type="button"
               class="tool"
               [attr.aria-label]="t('Ungroup')"
-              [title]="t('Ungroup: keep what is inside')"
+              [title]="
+                t('Ungroup: keep what is inside') + shortcuts.hint('ungroup')
+              "
               [disabled]="idle"
               (click)="ungroup()"
             >
@@ -164,7 +185,7 @@ import { I18n, msg } from '../../../core/i18n/i18n.service';
             type="button"
             class="tool"
             [attr.aria-label]="t('Group')"
-            [title]="t('Put into a group')"
+            [title]="t('Put into a group') + shortcuts.hint('group')"
             [disabled]="idle"
             (click)="group()"
           >
@@ -177,7 +198,9 @@ import { I18n, msg } from '../../../core/i18n/i18n.service';
             type="button"
             class="tool"
             [attr.aria-label]="t('Put back in place')"
-            [title]="t('Put back where it was drawn')"
+            [title]="
+              t('Put back where it was drawn') + shortcuts.hint('resetPlace')
+            "
             [disabled]="idle"
             (click)="visual.resetPlace()"
           >
@@ -190,7 +213,7 @@ import { I18n, msg } from '../../../core/i18n/i18n.service';
             type="button"
             class="tool tool--danger"
             [attr.aria-label]="t('Delete')"
-            [title]="t('Delete (Del)')"
+            [title]="t('Delete') + shortcuts.hint('delete')"
             [disabled]="idle"
             (click)="remove()"
           >
@@ -216,7 +239,7 @@ import { I18n, msg } from '../../../core/i18n/i18n.service';
             cdkMenuItem
             (cdkMenuItemTriggered)="visual.select([element.ref])"
           >
-            {{ element.name }}
+            {{ visual.nameOf(element) }}
           </button>
         }
       </div>
@@ -225,14 +248,19 @@ import { I18n, msg } from '../../../core/i18n/i18n.service';
     <ng-template #variantMenu>
       <div class="fg-menu list" cdkMenu>
         @for (variant of visual.selected()?.variants ?? []; track variant.id) {
+          @let keys = shortcuts.keys('shape.' + variant.id);
           <button
             type="button"
-            class="fg-menu__item"
+            class="fg-menu__item variant"
             cdkMenuItemRadio
             [cdkMenuItemChecked]="visual.selected()?.variant === variant.id"
             (cdkMenuItemTriggered)="setVariant(variant.id)"
           >
-            {{ t(variant.label) }}
+            <fg-shape-icon [variant]="variant.id" />
+            <span class="variant__label">{{ t(variant.label) }}</span>
+            @if (keys && visual.selected()?.ref?.type === 'node') {
+              <fg-keys class="is-small" [combo]="keys" />
+            }
           </button>
         }
       </div>
@@ -247,7 +275,7 @@ import { I18n, msg } from '../../../core/i18n/i18n.service';
             cdkMenuItem
             (cdkMenuItemTriggered)="connectTo(element.ref)"
           >
-            {{ element.name }}
+            {{ visual.nameOf(element) }}
           </button>
         }
       </div>
@@ -344,6 +372,18 @@ import { I18n, msg } from '../../../core/i18n/i18n.service';
       white-space: nowrap;
     }
 
+    .variant {
+      gap: var(--fg-space-3);
+
+      &[aria-checked='true'] fg-shape-icon {
+        color: var(--fg-primary);
+      }
+    }
+
+    .variant__label {
+      flex: 1;
+    }
+
     .list {
       max-width: 22rem;
       max-height: 60vh;
@@ -368,6 +408,30 @@ export class VisualToolbar {
   protected readonly t = inject(I18n).t;
   protected readonly visual = inject(VisualEditor);
   private readonly canvas = inject(DiagramCanvas);
+  protected readonly shortcuts = inject(Shortcuts);
+  private readonly variantTrigger = viewChild('variantTrigger', {
+    read: CdkMenuTrigger,
+  });
+  private readonly connectTrigger = viewChild('connectTrigger', {
+    read: CdkMenuTrigger,
+  });
+
+  constructor() {
+    // A shortcut asked for a menu: open it, with the keyboard in it.
+    effect(() => {
+      const request = this.visual.menuRequest();
+      if (!request) return;
+      untracked(() => {
+        const trigger =
+          request.menu === 'connect'
+            ? this.connectTrigger()
+            : this.variantTrigger();
+        if (!trigger) return;
+        trigger.open();
+        setTimeout(() => trigger.getMenu()?.focusFirstItem('keyboard'));
+      });
+    });
+  }
 
   protected readonly icons = {
     add: Plus,
@@ -393,8 +457,21 @@ export class VisualToolbar {
   /** What is selected, in words. */
   protected readonly summary = computed(() => {
     const selection = this.visual.selection();
-    if (selection.length === 1) return selection[0].name;
-    return selection.length > 1 ? `${selection.length} selected` : '';
+    if (selection.length === 1) return this.visual.nameOf(selection[0]);
+    return selection.length > 1
+      ? this.t('{n} selected', { n: selection.length })
+      : '';
+  });
+
+  protected readonly connectText = computed(() => {
+    switch (this.visual.selected()?.ref.type) {
+      case 'participant':
+        return msg('Connect to… (or drag from a handle on the participant)');
+      case 'group':
+        return msg('Connect to… (or drag from a handle on the group)');
+      default:
+        return msg('Connect to… (or drag from a handle on the node)');
+    }
   });
 
   /** "Shape", "Arrow style"…: what the variants of the selection are. */

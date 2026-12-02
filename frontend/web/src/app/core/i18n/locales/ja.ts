@@ -373,18 +373,12 @@ export const ja: Messages = {
     'ドラッグで移動、スクロールで拡大縮小。キーボード: 矢印キーで移動、プラスとマイナスで拡大縮小、0 で全体表示、1 で実寸、F で全画面を切り替えます。',
   'Canvas view': 'キャンバスの表示',
   'Zoom out': '縮小',
-  'Zoom out (−)': '縮小 (−)',
   'Zoom {percent}%. Show at actual size': '{percent}%。実寸で表示',
-  'Actual size (1)': '実寸 (1)',
   'Zoom in': '拡大',
-  'Zoom in (+)': '拡大 (+)',
   'Fit to screen': '画面に合わせる',
-  'Fit to screen (0)': '画面に合わせる (0)',
   'Actual size, 1:1': '実寸、1:1',
   'Exit full screen': '全画面を終了',
   'Full screen': '全画面',
-  'Exit full screen (F)': '全画面を終了 (F)',
-  'Full screen (F)': '全画面 (F)',
   'Back to diagrams shared with you': '共有されたダイアグラムに戻る',
   'Diagram title': 'ダイアグラムのタイトル',
   Status: '状態',
@@ -554,7 +548,6 @@ export const ja: Messages = {
   Group: 'グループ',
   'Put into a group': 'グループにまとめる',
   Delete: '削除',
-  'Delete (Del)': '削除 (Del)',
   'Add participant': '参加者を追加',
   'Add node': 'ノードを追加',
   Shape: '形状',
@@ -1085,4 +1078,550 @@ export const ja: Messages = {
   'Put back where it was drawn': '描かれた位置に戻す',
   'Drag a node, a line or a group to move it; Shift and an arrow key moves what is selected.':
     'ノード、線、グループはドラッグで移動できます。Shift と矢印キーで選択中のものを動かせます。',
+  'New participant': '新しい参加者',
+  'New node': '新しいノード',
+  Message: 'メッセージ',
+  '{n} selected': '{n} 個選択中',
+  'Connect to… (or drag from a handle on the participant)':
+    '接続先…（または参加者のハンドルからドラッグ）',
+  'Connect to… (or drag from a handle on the group)':
+    '接続先…（またはグループのハンドルからドラッグ）',
+  'Connect to… (or drag from a handle on the node)':
+    '接続先…（またはノードのハンドルからドラッグ）',
+  'Node “{text}”': 'ノード「{text}」',
+  'Edge “{text}” from “{from}” to “{to}”':
+    '「{from}」から「{to}」への線「{text}」',
+  'Edge from “{from}” to “{to}”': '「{from}」から「{to}」への線',
+  'Group “{text}”': 'グループ「{text}」',
+  'Only nodes can be put into a group.':
+    'グループに入れられるのはノードだけです。',
+  'That cannot be done to this part of a flowchart.':
+    'フローチャートのこの部分にはその操作はできません。',
+  'That change could not be written into the code.':
+    'その変更をコードに書き込めませんでした。',
+  'Participant “{text}”': '参加者「{text}」',
+  'Message “{text}” between “{from}” and “{to}”':
+    '「{from}」と「{to}」の間のメッセージ「{text}」',
+  'Message “{text}” from “{from}” to “{to}”':
+    '「{from}」から「{to}」へのメッセージ「{text}」',
+  'Note “{text}”': 'メモ「{text}」',
+  'Sequence diagrams have no groups to edit here.':
+    'シーケンス図にはここで編集できるグループがありません。',
+  'That cannot be done to this part of a sequence diagram.':
+    'シーケンス図のこの部分にはその操作はできません。',
+  'That node is no longer in the diagram.':
+    'そのノードはもうダイアグラムにありません。',
+  'A node needs some text.': 'ノードにはテキストが必要です。',
+  'That is not a shape to choose.': 'それは選べる形ではありません。',
+  'One of the two is no longer in the diagram.':
+    '2 つのうち 1 つがもうダイアグラムにありません。',
+  'That edge is no longer in the diagram.':
+    'その線はもうダイアグラムにありません。',
+  'Select the nodes to group first.':
+    '先にグループにするノードを選択してください。',
+  'These nodes are in different groups. Ungroup them first, or pick nodes from one group.':
+    'これらのノードは別々のグループにあります。先にグループを解除するか、1 つのグループからノードを選んでください。',
+  'That group is no longer in the diagram.':
+    'そのグループはもうダイアグラムにありません。',
+  'A group needs a title.': 'グループにはタイトルが必要です。',
+  'That participant is no longer in the diagram.':
+    'その参加者はもうダイアグラムにいません。',
+  'A participant needs a name.': '参加者には名前が必要です。',
+  "That name has characters a participant's name cannot have. Try letters, digits and spaces.":
+    'その名前には参加者名に使えない文字が含まれています。文字、数字、スペースを使ってください。',
+  'This participant has a look set in the code.':
+    'この参加者の見た目はコードで設定されています。',
+  'That message is no longer in the diagram.':
+    'そのメッセージはもうダイアグラムにありません。',
+  'That note is no longer in the diagram.':
+    'そのメモはもうダイアグラムにありません。',
+  'A note needs some text.': 'メモにはテキストが必要です。',
+  'Steps, decisions and the paths between them.':
+    '手順、分岐、そしてその間の経路。',
+  'Request flow': 'リクエストの流れ',
+  'Who talks to whom, and in what order.':
+    '誰が誰と、どの順番でやり取りするか。',
+  'Saving a diagram': 'ダイアグラムの保存',
+  'Types, their members and how they relate.':
+    '型、そのメンバー、そして型同士の関係。',
+  'Domain model': 'ドメインモデル',
+  'The states something can be in and what moves it on.':
+    'ものが取りうる状態と、次へ進めるきっかけ。',
+  'Document lifecycle': 'ドキュメントのライフサイクル',
+  'Tables, columns and the relationships between them.':
+    'テーブル、列、そしてその間の関係。',
+  'Data model': 'データモデル',
+  'A schedule: tasks, durations and dependencies.':
+    'スケジュール：タスク、期間、依存関係。',
+  'Launch plan': 'リリース計画',
+  'How a whole divides into parts.': '全体がどのように分かれているか。',
+  'Where the time goes': '時間の使いみち',
+  'The steps a person takes and how each one feels.':
+    '人がたどる手順と、それぞれの感じ方。',
+  'A first diagram': 'はじめてのダイアグラム',
+  'Commits, branches and merges.': 'コミット、ブランチ、マージ。',
+  'Release branches': 'リリースブランチ',
+  'Ideas branching out from a central topic.':
+    '中心のテーマから枝分かれするアイデア。',
+  'Product map': 'プロダクトマップ',
+  'Events in the order they happen.': '起きた順に並べた出来事。',
+  'Project milestones': 'プロジェクトのマイルストーン',
+  'Items placed on two axes, in four quadrants.':
+    '2 つの軸と 4 つの象限に配置した項目。',
+  'Feature prioritisation': '機能の優先順位付け',
+  'Requirements and the elements that satisfy them.':
+    '要件と、それを満たす要素。',
+  'Product requirements': 'プロダクト要件',
+  'C4 context': 'C4 コンテキスト',
+  'A system, its users and the systems around it.':
+    'システム、その利用者、周囲のシステム。',
+  'System context': 'システムコンテキスト',
+  'Flows between stages, sized by quantity.':
+    '段階間の流れを量に応じた太さで。',
+  'Sign-up funnel': '登録ファネル',
+  'Bars and lines on a pair of axes.': '2 本の軸上の棒と線。',
+  'Diagrams per month': '月ごとのダイアグラム数',
+  'Blocks arranged on a grid, with links.':
+    'グリッドに並べたブロックとそのつながり。',
+  'System blocks': 'システムブロック',
+  'The bit layout of a network packet or binary format.':
+    'ネットワークパケットやバイナリ形式のビット配置。',
+  'Message frame': 'メッセージフレーム',
+  'Services, groups and how they connect.':
+    'サービス、グループ、そしてそのつながり。',
+  'Service architecture': 'サービスアーキテクチャ',
+  'Work items moving through columns.': '列を移動していく作業項目。',
+  'Team board': 'チームボード',
+  'Several measures compared around a circle.': '円の周りで比べる複数の指標。',
+  'Release comparison': 'リリースの比較',
+  'Nested rectangles sized by value.': '値に応じた大きさの入れ子の長方形。',
+  'Storage breakdown': 'ストレージの内訳',
+  'Possible causes of a problem, grouped by category.':
+    '問題の考えられる原因をカテゴリ別に。',
+  'Slow page load': 'ページの読み込みが遅い',
+  'Actors and the things they can do.':
+    'アクターと、そのアクターにできること。',
+  'Use cases': 'ユースケース',
+  'Screens, commands, events and read models over time.':
+    '時間に沿った画面、コマンド、イベント、リードモデル。',
+  'Sharing a diagram': 'ダイアグラムの共有',
+  'Sets and where they overlap.': '集合と、その重なり。',
+  'A good diagram tool': 'よいダイアグラムツール',
+  'A file or folder hierarchy.': 'ファイルやフォルダの階層。',
+  'Repository layout': 'リポジトリの構成',
+  'A value chain plotted against evolution.':
+    '進化の度合いに沿って描いたバリューチェーン。',
+  'Diagramming service': 'ダイアグラムサービス',
+  'Sorting problems by how predictable they are.':
+    '予測しやすさで問題を分類する。',
+  'Triage for incoming work': '届いた仕事の振り分け',
+  'A grammar drawn as tracks (EBNF).': '線路のように描いた文法（EBNF）。',
+  'Version number grammar': 'バージョン番号の文法',
+  'A flow split into lanes by who does each step.':
+    '担当者ごとのレーンに分けた流れ。',
+  'Review workflow': 'レビューの流れ',
+  Start: '開始',
+  'Do the thing': '実行する',
+  'Skip it': 'スキップ',
+  Yes: 'はい',
+  No: 'いいえ',
+  'Request received': 'リクエスト受信',
+  'Signed in?': 'サインイン済み？',
+  'Load diagram': 'ダイアグラムを読み込む',
+  'Redirect to sign-in': 'サインインへ移動',
+  'Render on canvas': 'キャンバスに描画',
+  User: 'ユーザー',
+  'Web app': 'Web アプリ',
+  'Edit diagram': 'ダイアグラムを編集',
+  'Save new version': '新しいバージョンを保存',
+  Updated: '更新済み',
+  'Conflicting edits return 409': '競合する編集には 409 を返す',
+  submit: '提出',
+  'request changes': '修正を依頼',
+  approve: '承認',
+  publish: '公開',
+  'reviewer opens': 'レビュアーが開く',
+  'Product launch': 'プロダクトのリリース',
+  Design: 'デザイン',
+  Research: '調査',
+  Wireframes: 'ワイヤーフレーム',
+  Build: '開発',
+  Backend: 'バックエンド',
+  Frontend: 'フロントエンド',
+  Launch: 'リリース',
+  Beta: 'ベータ',
+  'Public release': '一般公開',
+  Building: '開発',
+  Reviewing: 'レビュー',
+  Meetings: '会議',
+  Planning: '計画',
+  Support: 'サポート',
+  'Getting started': 'はじめに',
+  'Pick a template': 'テンプレートを選ぶ',
+  'Write Mermaid': 'Mermaid を書く',
+  'See it render live': 'その場で描画を見る',
+  Sharing: '共有',
+  'Invite a teammate': 'チームメイトを招待',
+  'Edit together': '一緒に編集',
+  Visitor: '訪問者',
+  Author: '作成者',
+  Teammate: 'チームメイト',
+  Editor: 'エディタ',
+  'Code panel': 'コードパネル',
+  'Live canvas': 'ライブキャンバス',
+  'Visual editing': 'ビジュアル編集',
+  Collaboration: '共同編集',
+  'Live cursors': 'ライブカーソル',
+  Agents: 'エージェント',
+  Foundation: '基盤',
+  'Week 1': '第 1 週',
+  'Week 2': '第 2 週',
+  'Week 3': '第 3 週',
+  'Week 4': '第 4 週',
+  'Week 5': '第 5 週',
+  'Week 6': '第 6 週',
+  Workspace: 'ワークスペース',
+  'Sign-in': 'サインイン',
+  Sessions: 'セッション',
+  Product: 'プロダクト',
+  Dashboard: 'ダッシュボード',
+  Reach: '広がり',
+  'Agent API': 'エージェント API',
+  'Low effort': '手間が少ない',
+  'High effort': '手間が多い',
+  'Low impact': '効果が小さい',
+  'High impact': '効果が大きい',
+  'Plan carefully': '慎重に計画',
+  'Do first': '最初にやる',
+  'Maybe later': 'あとで検討',
+  Reconsider: '再検討',
+  'Live preview': 'ライブプレビュー',
+  'Visual editor': 'ビジュアルエディタ',
+  'Custom fonts': 'カスタムフォント',
+  'Plugin system': 'プラグイン機構',
+  'Users can create any number of diagrams':
+    'ユーザーはダイアグラムをいくつでも作れる',
+  'Agents can do everything a person can':
+    'エージェントは人ができることをすべてできる',
+  'System context for Freagram': 'Freagram のシステムコンテキスト',
+  'Writes and shares diagrams': 'ダイアグラムを書いて共有する',
+  'AI agent': 'AI エージェント',
+  'Creates and edits diagrams through the API':
+    'API でダイアグラムを作成・編集する',
+  'Mermaid diagramming with real-time collaboration':
+    'リアルタイム共同編集ができる Mermaid ダイアグラム',
+  'Identity provider': 'ID プロバイダー',
+  'Google or GitHub sign-in': 'Google または GitHub でサインイン',
+  'Edits diagrams in': 'ダイアグラムを編集',
+  Calls: '呼び出す',
+  'Authenticates with': '認証に使う',
+  'Diagrams created per month': '月ごとに作成されたダイアグラム',
+  Browser: 'ブラウザ',
+  Renderer: 'レンダラー',
+  Version: 'バージョン',
+  Type: '種類',
+  Length: '長さ',
+  'Sequence number': 'シーケンス番号',
+  Checksum: 'チェックサム',
+  'Payload (variable)': 'ペイロード (可変)',
+  Backlog: 'バックログ',
+  'More diagram themes': 'ダイアグラムのテーマを増やす',
+  'In progress': '進行中',
+  'Visual editor for sequence diagrams': 'シーケンス図のビジュアルエディタ',
+  'In review': 'レビュー中',
+  'PDF export': 'PDF 書き出し',
+  Speed: '速さ',
+  'Ease of use': '使いやすさ',
+  Themes: 'テーマ',
+  'This release': '今回のリリース',
+  'Last release': '前回のリリース',
+  Storage: 'ストレージ',
+  Flowcharts: 'フローチャート',
+  Sequence: 'シーケンス',
+  Class: 'クラス',
+  Versions: 'バージョン',
+  Exports: '書き出し',
+  'Large bundle': '大きなバンドル',
+  'Unoptimised images': '最適化されていない画像',
+  'Slow queries': '遅いクエリ',
+  'No caching': 'キャッシュなし',
+  Network: 'ネットワーク',
+  'High latency': '高いレイテンシ',
+  'No compression': '圧縮なし',
+  Process: 'プロセス',
+  'No performance budget': 'パフォーマンス予算なし',
+  Viewer: '閲覧者',
+  'Create a diagram': 'ダイアグラムを作成',
+  'Edit a diagram': 'ダイアグラムを編集',
+  'Share a diagram': 'ダイアグラムを共有',
+  'View a diagram': 'ダイアグラムを見る',
+  'What makes a good diagram tool': 'よいダイアグラムツールの条件',
+  'Pleasant to use together': '一緒に使って心地よい',
+  'Works with agents': 'エージェントと連携できる',
+  'Fits in a pipeline': 'パイプラインに組み込める',
+  'The goal': '目指すところ',
+  'Explore with a prototype': 'プロトタイプで探る',
+  'Run a small experiment': '小さな実験をする',
+  'Ask a specialist': '専門家に聞く',
+  'Analyse the data': 'データを分析する',
+  'Follow the checklist': 'チェックリストに従う',
+  'Apply the known fix': '既知の対処を適用する',
+  'Stabilise first': 'まず安定させる',
+  'Break the problem down': '問題を分解する',
+  'Version number': 'バージョン番号',
+  'Draft diagram': 'ダイアグラムの下書き',
+  Revise: '修正',
+  Review: 'レビュー',
+  'Validate syntax': '構文を検証',
+  Valid: '有効',
+  Errors: 'エラー',
+  'Changes requested': '修正の依頼',
+  'Untitled diagram': '無題のダイアグラム',
+  'User guide — Freagram': 'ユーザーガイド — Freagram',
+  'Keyboard shortcuts — Freagram': 'キーボードショートカット — Freagram',
+  Help: 'ヘルプ',
+  'Keyboard shortcuts': 'キーボードショートカット',
+  Shortcuts: 'ショートカット',
+  'Use the light theme': 'ライトテーマを使う',
+  'Use the dark theme': 'ダークテーマを使う',
+  'Follow this device’s theme': 'このデバイスのテーマに合わせる',
+  'AI assistant settings': 'AI アシスタントの設定',
+  'Keyboard shortcut settings': 'キーボードショートカットの設定',
+  'Press the new keys… (Esc to cancel)':
+    '新しいキーを押してください…（Esc でキャンセル）',
+  'No shortcut': 'ショートカットなし',
+  'Change the keys for “{action}”': '「{action}」のキーを変更',
+  'Listening…': '入力待ち…',
+  'Remove the keys for “{action}”': '「{action}」のキーを削除',
+  'Put back the keys for “{action}”': '「{action}」のキーを元に戻す',
+  'Same keys as “{action}”: only one of them will work.':
+    '「{action}」と同じキーです。どちらか一方しか動作しません。',
+  Always: '常に有効',
+  'These keys cannot be changed.': 'これらのキーは変更できません。',
+  'Work without reaching for the mouse. You can change any of these keys.':
+    'マウスに手を伸ばさずに作業できます。どのキーも変更できます。',
+  'Open the user guide': 'ユーザーガイドを開く',
+  'Change shortcuts': 'ショートカットを変更',
+  'Editing on the canvas': 'キャンバスでの編集',
+  'When the diagram has the focus (click on it first).':
+    'ダイアグラムにフォーカスがあるとき（先にクリックしてください）。',
+  Shapes: '形',
+  'Give the selected node a shape.': '選択中のノードに形を付けます。',
+  'Moving around': '移動と表示',
+  'Zoom and fit the drawing, when it has the focus.':
+    '描画にフォーカスがあるとき、ズームや全体表示をします。',
+  'Anywhere in the editor, even while typing code.':
+    'エディタ内のどこでも。コード入力中でも使えます。',
+  Everywhere: 'どこでも',
+  'On any page, when you are not typing.': '入力中でなければ、どのページでも。',
+  'Add a node connected from the selected one':
+    '選択中のノードからつながるノードを追加',
+  'Edit the text of what is selected': '選択中のもののテキストを編集',
+  'Connect the selected one to…': '選択中のものを接続…',
+  'Choose a shape or line style': '形または線のスタイルを選ぶ',
+  'Select everything': 'すべて選択',
+  'Select the next thing': '次のものを選択',
+  'Select the previous thing': '前のものを選択',
+  'Put the selection into a group': '選択をグループにまとめる',
+  'Delete what is selected': '選択中のものを削除',
+  'Select nothing': '選択を解除',
+  'Fit the drawing to the window': '描画をウィンドウに合わせる',
+  'Actual size': '実寸',
+  'Save a version now': '今すぐバージョンを保存',
+  'Show or hide the code': 'コードの表示／非表示',
+  'Clear the whole diagram': 'ダイアグラムをすべて消去',
+  'Show or hide the version history': 'バージョン履歴の表示／非表示',
+  'Show the keyboard shortcuts': 'キーボードショートカットを表示',
+  'New diagram (on the diagrams page)':
+    '新規ダイアグラム（ダイアグラム一覧で）',
+  'Move what is selected': '選択中のものを移動',
+  'Pan the drawing': '描画をスクロール',
+  'Select more than one': '複数選択',
+  'Empty diagram': '空のダイアグラム',
+  'Nothing on it at all: a flowchart to fill from scratch.':
+    '何も描かれていません。ゼロから作るフローチャートです。',
+  'Clear all': 'すべて消去',
+  'Clear the whole diagram?': 'ダイアグラムをすべて消去しますか？',
+  'Every node, line, label and group goes, for everyone editing it. Undo (Ctrl/⌘ + Z) or the version history brings it back.':
+    'すべてのノード、線、ラベル、グループが、編集中の全員の画面から消えます。元に戻す（Ctrl/⌘ + Z）かバージョン履歴で復元できます。',
+  'Freagram turns text into diagrams. You write Mermaid code (or draw on the canvas), and the picture updates as you go.':
+    'Freagram はテキストをダイアグラムに変えます。Mermaid コードを書く（またはキャンバスに描く）と、図がその場で更新されます。',
+  'Press “New diagram” on the diagrams page and pick a starting point: a template for any kind of Mermaid diagram, a small starter flowchart, or an empty diagram.':
+    'ダイアグラム一覧で「新規ダイアグラム」を押し、出発点を選びます。あらゆる種類の Mermaid ダイアグラムのテンプレート、小さなフローチャート、または空のダイアグラムから選べます。',
+  'Templates in your language': 'あなたの言語のテンプレート',
+  'Templates and starter diagrams are written in the language you chose for Freagram, so the labels on a new diagram are ready to read.':
+    'テンプレートと初期ダイアグラムは Freagram で選んだ言語で書かれるので、新しいダイアグラムのラベルはすぐに読めます。',
+  'Everything is saved for you': 'すべて自動で保存',
+  'Changes are saved automatically a moment after you stop typing. The status next to the title tells you when everything is saved.':
+    '入力を止めると少しして変更が自動保存されます。タイトル横の表示で保存状況がわかります。',
+  'Choose your language': '言語を選ぶ',
+  'Freagram is available in English, Japanese, Chinese, Korean and Spanish. Change it in Settings → Appearance.':
+    'Freagram は英語、日本語、中国語、韓国語、スペイン語で使えます。設定 → 表示で変更できます。',
+  'Appearance settings': '表示の設定',
+  'Your diagrams': 'あなたのダイアグラム',
+  'The diagrams page keeps your work organised and easy to find.':
+    'ダイアグラム一覧で作品を整理し、すぐに見つけられます。',
+  Previews: 'プレビュー',
+  'Each card shows a small picture of the diagram, so you can recognise it at a glance. A diagram that cannot be drawn shows its first lines of code instead.':
+    '各カードにダイアグラムの小さな絵が表示されるので、一目で見分けられます。描画できないダイアグラムはコードの最初の数行を表示します。',
+  'Create folders in the sidebar, then drag a diagram onto a folder, or use “Move to…” in its menu. Folders can hold other folders.':
+    'サイドバーでフォルダを作り、ダイアグラムをフォルダにドラッグするか、メニューの「移動…」を使います。フォルダの中にフォルダも作れます。',
+  'Click the star on a diagram to keep it in Favourites, one click away in the sidebar.':
+    'ダイアグラムの星をクリックするとお気に入りに入り、サイドバーからワンクリックで開けます。',
+  'Search, sort and view': '検索・並べ替え・表示',
+  'Search by title or by text in the code, sort by last edited, newest, oldest or title, and switch between a grid and a list.':
+    'タイトルやコード内のテキストで検索し、最終編集・新しい順・古い順・タイトル順で並べ替え、グリッドとリストを切り替えられます。',
+  'A diagram you delete goes to the Trash for 30 days. Restore it from there, or delete it for good.':
+    '削除したダイアグラムは 30 日間ゴミ箱に入ります。そこから復元するか、完全に削除できます。',
+  'Diagrams other people shared with you are listed under “Shared with me”. Make a copy of your own if you want to change one freely.':
+    '他の人から共有されたダイアグラムは「共有されたもの」に表示されます。自由に変更したいときは自分用のコピーを作りましょう。',
+  'The editor': 'エディタ',
+  'The code is on the left and the drawing on the right. Both always show the same diagram.':
+    '左がコード、右が描画です。どちらも常に同じダイアグラムを表します。',
+  'Write Mermaid code': 'Mermaid コードを書く',
+  'Type in the code panel and the drawing follows. Suggestions appear as you type; press Enter to take one.':
+    'コードパネルに入力すると描画が追従します。入力中に候補が表示され、Enter で採用できます。',
+  'Fix mistakes quickly': '間違いをすばやく修正',
+  'When the code has an error, a message under the code says what is wrong. Click the line number to jump to it.':
+    'コードにエラーがあると、コードの下に原因が表示されます。行番号をクリックするとその行へ移動します。',
+  'Make room': 'スペースを広げる',
+  'Drag the border between code and drawing to resize them, or hide the code to give the drawing the whole window.':
+    'コードと描画の境界をドラッグして大きさを変えるか、コードを隠して描画をウィンドウいっぱいに表示します。',
+  'Click the title at the top of the editor to change it.':
+    'エディタ上部のタイトルをクリックすると変更できます。',
+  'Removes every node, line and label at once, keeping only the diagram type. You are asked first, and Undo brings everything back.':
+    'ダイアグラムの種類だけを残して、すべてのノード、線、ラベルを一度に削除します。実行前に確認があり、元に戻すで復元できます。',
+  'Undo and redo': '元に戻す・やり直す',
+  'Undo works for everything, whether you typed it or changed it on the canvas.':
+    '元に戻すは、入力した変更にもキャンバスでの変更にも使えます。',
+  'Flowcharts and sequence diagrams can also be edited directly on the drawing, with the toolbar above it. Every change is written into the code for you.':
+    'フローチャートとシーケンス図は、上部のツールバーを使って描画上で直接編集することもできます。変更はすべて自動でコードに書き込まれます。',
+  'Click a node, line or group to select it. Hold Shift to select more than one, or use the Select menu in the toolbar.':
+    'ノード、線、グループをクリックすると選択できます。Shift を押しながらで複数選択、またはツールバーの選択メニューを使います。',
+  'Add nodes': 'ノードを追加',
+  'Press “Add node” to place a new node. With a node selected, “Add a connected node” adds one already linked to it.':
+    '「ノードを追加」で新しいノードを置きます。ノードを選択中なら「接続したノードを追加」で、つながったノードを追加できます。',
+  'Double-click something, or select it and press Enter, to change its text. Enter saves it, Escape cancels.':
+    'ダブルクリックするか、選択して Enter を押すとテキストを変更できます。Enter で確定、Esc でキャンセルです。',
+  'Shapes and line styles': '形と線のスタイル',
+  'Open the shape menu to see each shape drawn next to its name: rectangle, decision, database and more. For lines, choose arrows, dotted or thick lines.':
+    '形メニューを開くと、長方形、判断、データベースなど、各形の絵が名前の横に表示されます。線には矢印、点線、太線を選べます。',
+  'Drag from one of the small handles on the edge of a node to another node, or choose “Connect to…” from the toolbar.':
+    'ノードの端にある小さなハンドルから別のノードへドラッグするか、ツールバーの「接続先…」を選びます。',
+  'Move things around': '自由に動かす',
+  'Drag nodes, lines and groups to where you want them; lines stay attached. Shift and an arrow key moves the selection a little. “Put back in place” returns it to where Mermaid drew it.':
+    'ノード、線、グループを好きな場所へドラッグできます。線はつながったままです。Shift と矢印キーで選択中のものを少し動かせます。「元の位置に戻す」で Mermaid が描いた位置に戻ります。',
+  Groups: 'グループ',
+  'Select nodes and press “Group” to put them in a box with a title. “Ungroup” takes the box away and keeps what was inside.':
+    'ノードを選んで「グループ」を押すと、タイトル付きの枠にまとめられます。「グループ解除」で枠を外し、中身は残ります。',
+  'Select what you want to remove and press Delete.':
+    '削除したいものを選んで Delete キーを押します。',
+  'Moving around the drawing': '描画内の移動',
+  'Big diagrams are easy to explore.': '大きなダイアグラムも楽に見て回れます。',
+  Zoom: 'ズーム',
+  'Scroll the mouse wheel over the drawing, pinch on a trackpad, or use the buttons in the corner of the canvas.':
+    '描画の上でマウスホイールを回すか、トラックパッドでピンチするか、キャンバスの隅のボタンを使います。',
+  Pan: 'パン',
+  'Drag an empty part of the canvas, or use the arrow keys.':
+    'キャンバスの空いている所をドラッグするか、矢印キーを使います。',
+  'Fit and actual size': '全体表示と実寸',
+  'Fit shows the whole diagram in the window; 1:1 shows it at its real size.':
+    '全体表示はダイアグラム全体をウィンドウに収め、1:1 は実際の大きさで表示します。',
+  'Show only the drawing, using the whole screen.':
+    '画面全体を使って描画だけを表示します。',
+  'Look and layout': '見た目とレイアウト',
+  'Change how a diagram looks without touching its content.':
+    '内容に触れずにダイアグラムの見た目を変えられます。',
+  'Diagram theme': 'ダイアグラムのテーマ',
+  'Pick a theme from the palette button above the drawing. The theme is saved with the diagram and used in exports.':
+    '描画の上にあるパレットボタンからテーマを選びます。テーマはダイアグラムと一緒に保存され、書き出しにも使われます。',
+  'For flowcharts, class, state and similar diagrams, choose between Dagre and ELK to arrange the drawing in different ways.':
+    'フローチャート、クラス図、状態図などでは、Dagre と ELK を切り替えて異なる配置にできます。',
+  'Flowcharts can run top to bottom, bottom to top, left to right or right to left.':
+    'フローチャートは上から下、下から上、左から右、右から左の向きにできます。',
+  'Light and dark': 'ライトとダーク',
+  'Switch the whole app between light and dark with the sun and moon button, or follow your device in Settings.':
+    '太陽と月のボタンでアプリ全体をライトとダークで切り替えるか、設定でデバイスに合わせます。',
+  'Working together': '共同作業',
+  'Share a diagram and edit it at the same time as others, like a shared document.':
+    'ダイアグラムを共有し、共有ドキュメントのように他の人と同時に編集できます。',
+  'Press Share to invite people by email, and decide whether each person can edit or only view. You can also create a link that anyone can open.':
+    '「共有」を押してメールで招待し、各人が編集できるか閲覧のみかを決めます。誰でも開けるリンクも作れます。',
+  'Live editing': 'リアルタイム編集',
+  'Everyone’s changes appear for everyone at once, in the code and on the canvas.':
+    '全員の変更が、コードにもキャンバスにも即座に全員へ反映されます。',
+  'See who is there': '誰がいるかを見る',
+  'The faces at the top show who has the diagram open. Their mouse pointers, cursors in the code and selections on the canvas are shown with their names.':
+    '上部の顔アイコンで、誰がダイアグラムを開いているかがわかります。その人のマウスポインタ、コード内のカーソル、キャンバス上の選択が名前付きで表示されます。',
+  'Freagram keeps earlier versions, so nothing is ever lost.':
+    'Freagram は以前のバージョンを保管するので、何も失われません。',
+  'Browse versions': 'バージョンを見る',
+  'Open History to see earlier versions with who made them and when. Click one to preview it.':
+    '「履歴」を開くと、以前のバージョンと作成者・日時が表示されます。クリックでプレビューできます。',
+  'Restoring a version makes it current again as a new version; the newer ones stay in the history.':
+    'バージョンを復元すると新しいバージョンとして現在のものになり、それより新しいものも履歴に残ります。',
+  'Mark the current state as a version you can come back to.':
+    '現在の状態を、あとで戻れるバージョンとして記録します。',
+  'Take your diagram anywhere.': 'ダイアグラムをどこへでも持ち出せます。',
+  'Pictures and documents': '画像とドキュメント',
+  'Export as SVG (sharp at any size), PNG (an image for slides and chats) or PDF (for printing), from the Export menu.':
+    '「書き出し」メニューから SVG（どの大きさでも鮮明）、PNG（スライドやチャット向けの画像）、PDF（印刷向け）で書き出せます。',
+  'Copy the code': 'コードをコピー',
+  'Copy the Mermaid code to paste it into GitHub, Notion, Markdown files and other tools that understand Mermaid.':
+    'Mermaid コードをコピーして、GitHub、Notion、Markdown ファイルなど Mermaid に対応したツールに貼り付けられます。',
+  'Describe what you want in plain words and let AI draw or change the diagram.':
+    'やりたいことを普通の言葉で伝えると、AI がダイアグラムを描いたり変更したりします。',
+  'Type a request in the assistant bar under the drawing, such as “add a step for payment”. The result goes into the code like any other edit.':
+    '描画の下のアシスタントバーに「支払いのステップを追加」のような依頼を入力します。結果は他の編集と同じようにコードに入ります。',
+  'Fix errors': 'エラーを修正',
+  'When the code has an error, “Fix the error with AI” suggests a correction.':
+    'コードにエラーがあるときは、「AI でエラーを修正」が修正案を出します。',
+  'Your own key': '自分のキー',
+  'The assistant uses your own AI provider API key, kept in this browser. Add it in Settings → AI assistant.':
+    'アシスタントは、このブラウザに保存したあなた自身の AI プロバイダーの API キーを使います。設定 → AI アシスタントで追加してください。',
+  'AI agents and the API': 'AI エージェントと API',
+  'Agents and scripts can do everything you can: create, read, edit and share diagrams.':
+    'エージェントやスクリプトは、ダイアグラムの作成、閲覧、編集、共有など、あなたにできることをすべて行えます。',
+  'Follow the steps on the “Connect an AI agent” page to use Freagram from tools that support MCP.':
+    '「AI エージェントを接続」ページの手順に従うと、MCP に対応したツールから Freagram を使えます。',
+  'Create keys with only the access they need, and remove a key at any time.':
+    '必要な権限だけを持つキーを作成し、いつでも削除できます。',
+  'Almost everything has a shortcut, and you can change any of them to keys you like.':
+    'ほとんどの操作にショートカットがあり、好きなキーに変更できます。',
+  'See every shortcut': 'すべてのショートカットを見る',
+  'Press ? on any page to see the list.':
+    'どのページでも ? を押すと一覧が表示されます。',
+  'Shapes from the keyboard': 'キーボードで形を変える',
+  'With a node selected, Shift and a number gives it a shape: 1 rectangle, 2 rounded, 3 pill, 4 decision, and so on.':
+    'ノードを選択中に Shift と数字を押すと形が変わります。1 は長方形、2 は角丸、3 はピル型、4 は判断、などです。',
+  'Choose your own keys': '自分のキーを選ぶ',
+  'In Settings → Keyboard shortcuts, press “Change” next to an action and then the keys you want. Freagram warns you when two actions share the same keys.':
+    '設定 → キーボードショートカットで、操作の横の「変更」を押してから使いたいキーを押します。2 つの操作が同じキーになると警告が出ます。',
+  'Jump anywhere and do anything by typing.':
+    '入力するだけで、どこへでも移動し何でも実行できます。',
+  'Open it': '開き方',
+  'Press Ctrl/⌘ + K, type a few letters of a page or an action, and press Enter.':
+    'Ctrl/⌘ + K を押し、ページ名や操作名を数文字入力して Enter を押します。',
+  'Pages by number': '番号でページへ',
+  'Every page has a number, like the sheets of a drawing set. Type the number in the palette to go there.':
+    '各ページには図面の用紙のように番号があります。パレットに番号を入力するとそのページへ移動します。',
+  'Open Settings from the menu under your picture.':
+    'あなたのアイコンのメニューから設定を開きます。',
+  'Profile and sign-in': 'プロフィールとサインイン',
+  'Change the name others see, set a password, and link your Google or GitHub account.':
+    '他の人に表示される名前の変更、パスワードの設定、Google や GitHub アカウントの連携ができます。',
+  'Theme and language, kept on this device.':
+    'テーマと言語。このデバイスに保存されます。',
+  'Deleting your account removes your diagrams for good. This cannot be undone.':
+    'アカウントを削除すると、ダイアグラムは完全に削除されます。元に戻すことはできません。',
+  'User guide': 'ユーザーガイド',
+  'Everything Freagram can do, and how to do it. Shortcuts shown here follow your own settings.':
+    'Freagram でできることと、そのやり方をすべてまとめました。ここに表示されるショートカットはあなたの設定に従います。',
+  'Search the guide': 'ガイドを検索',
+  Contents: '目次',
+  'Nothing in the guide matches “{query}”.':
+    '「{query}」に一致する項目はガイドにありません。',
+  'Choose the keys for what you do most. They are kept on this device. Press ? anywhere to see them.':
+    'よく使う操作のキーを選びましょう。設定はこのデバイスに保存されます。どこでも ? を押すと一覧を見られます。',
+  'Put back every shortcut': 'すべてのショートカットを元に戻す',
 };

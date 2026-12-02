@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import {
   KeyRound,
+  Keyboard,
   Link2,
   Palette,
   Sparkles,
@@ -44,6 +45,7 @@ export class SettingsPage {
   protected readonly sections = [
     { path: 'profile', label: msg('Profile'), icon: UserRound },
     { path: 'appearance', label: msg('Appearance'), icon: Palette },
+    { path: 'shortcuts', label: msg('Shortcuts'), icon: Keyboard },
     { path: 'password', label: msg('Password'), icon: LockKeyhole },
     { path: 'accounts', label: msg('Connected accounts'), icon: Link2 },
     { path: 'api-keys', label: msg('API keys'), icon: KeyRound },

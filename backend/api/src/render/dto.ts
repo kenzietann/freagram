@@ -14,7 +14,15 @@ import {
   type ValidateRequestDto,
 } from '@freagram/shared';
 import { Type } from 'class-transformer';
-import { IsIn, IsNumber, IsOptional, Max, Min } from 'class-validator';
+import {
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import { IsDiagramCode } from '../common/validators';
 
 /** How to draw: every option has a sensible default. */
@@ -46,6 +54,18 @@ export class RenderOptionsParams implements RenderOptionsDto {
   @IsOptional()
   @IsIn(RENDER_BACKGROUNDS)
   background?: RenderBackground;
+}
+
+/** The options for a stored diagram's picture. */
+export class RenderDiagramParams extends RenderOptionsParams {
+  /**
+   * Ignored by the server. A client can put the time the diagram last changed
+   * here, so that its own image cache never shows an older picture.
+   */
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  v?: string;
 }
 
 export class RenderBody

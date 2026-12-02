@@ -15,6 +15,8 @@ import {
 import { ToastHost } from './core/ui/toast';
 import { SHEETS } from './layout/sheets';
 import { msg } from './core/i18n/i18n.service';
+import { Shortcuts, isTyping } from './core/shortcuts/shortcuts';
+import { ShortcutsDialogService } from './core/shortcuts/shortcuts-dialog.service';
 
 @Component({
   selector: 'fg-root',
@@ -30,6 +32,8 @@ export class App {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly theme = inject(ThemeService);
+  private readonly shortcuts = inject(Shortcuts);
+  private readonly shortcutsDialog = inject(ShortcutsDialogService);
 
   constructor() {
     inject(CommandRegistry).provide(() => this.commands());
@@ -39,6 +43,14 @@ export class App {
   @HostListener('document:keydown', ['$event'])
   protected onKeyDown(event: KeyboardEvent): void {
     this.palette.handleKey(event);
+    if (
+      !event.defaultPrevented &&
+      !isTyping(event) &&
+      this.shortcuts.is(event, 'help')
+    ) {
+      event.preventDefault();
+      void this.shortcutsDialog.toggle();
+    }
   }
 
   /** What can be done on every page. */
@@ -59,17 +71,27 @@ export class App {
       label,
       run: () => this.theme.set(preference),
     });
+    const help: Command[] = [
+      {
+        id: 'help:shortcuts',
+        group: msg('Help'),
+        label: msg('Keyboard shortcuts'),
+        run: () => void this.shortcutsDialog.toggle(),
+      },
+    ];
     const appearance = [
-      look('Use the light theme', 'light'),
-      look('Use the dark theme', 'dark'),
-      look('Follow this device’s theme', 'system'),
+      look(msg('Use the light theme'), 'light'),
+      look(msg('Use the dark theme'), 'dark'),
+      look(msg('Follow this device’s theme'), 'system'),
     ];
     if (!this.auth.isAuthenticated()) return appearance;
     return [
       // Every sheet of the set, by its name or by its number.
       ...SHEETS.map((sheet) => go(sheet.name, sheet.url, sheet.number)),
-      go('AI assistant settings', '/settings/ai'),
-      go('API keys', '/settings/api-keys'),
+      go(msg('AI assistant settings'), '/settings/ai'),
+      go(msg('API keys'), '/settings/api-keys'),
+      go(msg('Keyboard shortcut settings'), '/settings/shortcuts'),
+      ...help,
       ...appearance,
       {
         id: 'sign-out',

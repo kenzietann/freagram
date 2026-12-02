@@ -38,6 +38,33 @@ export interface Variant {
   label: string;
 }
 
+/**
+ * How to call an element, for translation: an English template with
+ * `{placeholders}` (`Node “{text}”`) and what goes into them.
+ */
+export interface ElementNaming {
+  named: string;
+  values: Record<string, string>;
+}
+
+/** The English name and its template, for an element's description. */
+export function naming(
+  named: string,
+  values: Record<string, string>,
+): { name: string; naming: ElementNaming } {
+  const flat: Record<string, string> = {};
+  for (const [key, value] of Object.entries(values)) {
+    flat[key] = value.replace(/\s+/g, ' ');
+  }
+  return {
+    name: named.replace(
+      /\{(\w+)\}/g,
+      (whole, key: string) => flat[key] ?? whole,
+    ),
+    naming: { named, values: flat },
+  };
+}
+
 /** One editable thing, as the visual editor sees it. */
 export interface VisualElement {
   ref: ElementRef;
@@ -45,6 +72,8 @@ export interface VisualElement {
   text: string;
   /** How to call it in menus and to screen readers: `Node “Start”`. */
   name: string;
+  /** The same, to be translated. */
+  naming: ElementNaming;
   /** Where it is written in the source, if in one place. */
   source: Range | null;
   /** Its current look, if `variants` offers a choice. */
@@ -67,11 +96,16 @@ export interface VisualElement {
 export type VisualAction =
   | { type: 'setText'; target: ElementRef; text: string }
   | { type: 'setVariant'; target: ElementRef; variant: string }
-  /** A new node or participant — connected from `from`, if given. */
-  | { type: 'add'; from?: ElementRef }
-  | { type: 'connect'; from: ElementRef; to: ElementRef }
+  /**
+   * A new node or participant — connected from `from`, if given. `text` is
+   * what it says at first (in the person's language): `New node` if not.
+   */
+  | { type: 'add'; from?: ElementRef; text?: string }
+  /** `text`: what a new message says at first. */
+  | { type: 'connect'; from: ElementRef; to: ElementRef; text?: string }
   | { type: 'delete'; targets: readonly ElementRef[] }
-  | { type: 'group'; targets: readonly ElementRef[] }
+  /** `text`: the new group's title. */
+  | { type: 'group'; targets: readonly ElementRef[]; text?: string }
   | { type: 'ungroup'; target: ElementRef };
 
 export type EditResult =

@@ -8,6 +8,11 @@ export interface DiagramTemplate {
   /** Title given to a diagram created from this template. */
   title: string;
   code: string;
+  /**
+   * The texts in `code` that people read (labels, not ids or keywords), so
+   * that a diagram started in another language can be written in it.
+   */
+  phrases?: readonly string[];
 }
 
 /** What a brand-new, blank diagram starts with. */
@@ -18,6 +23,68 @@ export const DEFAULT_DIAGRAM_CODE = `flowchart TD
     C --> E[Done]
     D --> E
 `;
+
+/** A diagram with nothing on it: just the type, ready to be filled in. */
+export const EMPTY_DIAGRAM_CODE = 'flowchart TD\n';
+
+/** The texts people read in `DEFAULT_DIAGRAM_CODE`. */
+export const DEFAULT_DIAGRAM_PHRASES: readonly string[] = [
+  'Start',
+  'Decision',
+  'Do the thing',
+  'Skip it',
+  'Done',
+  'Yes',
+  'No',
+];
+
+/** Characters that mean something to Mermaid and so may not come in with a translation. */
+const SYNTAX = /["[\]{}()<>:;,#|\n]/g;
+
+/**
+ * `code` with each of its `phrases` replaced by `translate(phrase)`. A phrase
+ * is only replaced where it stands on its own (not inside a longer word), and
+ * a translation never brings in a character that would change the syntax
+ * unless the English phrase had it already.
+ */
+export function localizeCode(
+  code: string,
+  phrases: readonly string[],
+  translate: (phrase: string) => string,
+): string {
+  const list = [...new Set(phrases)]
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length);
+  if (!list.length) return code;
+  const escaped = list.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const pattern = new RegExp(
+    `(?<![\\p{L}\\p{N}_])(?:${escaped.join('|')})(?![\\p{L}\\p{N}_])`,
+    'gu',
+  );
+  const done = new Map<string, string>();
+  return code.replace(pattern, (phrase) => {
+    let text = done.get(phrase);
+    if (text === undefined) {
+      text = translate(phrase)
+        .replace(SYNTAX, (c) => (phrase.includes(c) ? c : ''))
+        .trim();
+      if (!text) text = phrase;
+      done.set(phrase, text);
+    }
+    return text;
+  });
+}
+
+/** A template in another language: its title and code, through `translate`. */
+export function localizeTemplate(
+  template: DiagramTemplate,
+  translate: (text: string) => string,
+): { title: string; code: string } {
+  return {
+    title: translate(template.title),
+    code: localizeCode(template.code, template.phrases ?? [], translate),
+  };
+}
 
 /**
  * One starter per Mermaid diagram type. Every entry is rendered by the test
@@ -30,6 +97,16 @@ export const DIAGRAM_TEMPLATES: readonly DiagramTemplate[] = [
     name: 'Flowchart',
     description: 'Steps, decisions and the paths between them.',
     title: 'Request flow',
+    phrases: [
+      'Request received',
+      'Signed in?',
+      'Load diagram',
+      'Redirect to sign-in',
+      'Render on canvas',
+      'Done',
+      'Yes',
+      'No',
+    ],
     code: `flowchart TD
     start([Request received]) --> auth{Signed in?}
     auth -- Yes --> load[Load diagram]
@@ -45,22 +122,32 @@ export const DIAGRAM_TEMPLATES: readonly DiagramTemplate[] = [
     name: 'Sequence diagram',
     description: 'Who talks to whom, and in what order.',
     title: 'Saving a diagram',
+    phrases: [
+      'User',
+      'Web app',
+      'Database',
+      'Edit diagram',
+      'Save new version',
+      'Updated',
+      'Saved',
+      'Conflicting edits return 409',
+    ],
     code: `sequenceDiagram
     autonumber
-    actor User
-    participant Web as Web app
-    participant API
-    participant DB as Database
+    actor user as User
+    participant web as Web app
+    participant api as API
+    participant db as Database
 
-    User->>Web: Edit diagram
-    Web->>API: PATCH /diagrams/:id
-    activate API
-    API->>DB: Save new version
-    DB-->>API: OK
-    API-->>Web: 200 Updated
-    deactivate API
-    Web-->>User: Show "Saved"
-    Note over Web,API: Conflicting edits return 409
+    user->>web: Edit diagram
+    web->>api: PATCH /diagrams/:id
+    activate api
+    api->>db: Save new version
+    db-->>api: OK
+    api-->>web: 200 Updated
+    deactivate api
+    web-->>user: Saved
+    Note over web,api: Conflicting edits return 409
 `,
   },
   {
@@ -94,6 +181,13 @@ export const DIAGRAM_TEMPLATES: readonly DiagramTemplate[] = [
     name: 'State diagram',
     description: 'The states something can be in and what moves it on.',
     title: 'Document lifecycle',
+    phrases: [
+      'submit',
+      'request changes',
+      'approve',
+      'publish',
+      'reviewer opens',
+    ],
     code: `stateDiagram-v2
     [*] --> Draft
     Draft --> InReview : submit
@@ -148,6 +242,18 @@ export const DIAGRAM_TEMPLATES: readonly DiagramTemplate[] = [
     name: 'Gantt chart',
     description: 'A schedule: tasks, durations and dependencies.',
     title: 'Launch plan',
+    phrases: [
+      'Product launch',
+      'Design',
+      'Research',
+      'Wireframes',
+      'Build',
+      'Backend',
+      'Frontend',
+      'Launch',
+      'Beta',
+      'Public release',
+    ],
     code: `gantt
     title Product launch
     dateFormat YYYY-MM-DD
@@ -172,6 +278,14 @@ export const DIAGRAM_TEMPLATES: readonly DiagramTemplate[] = [
     name: 'Pie chart',
     description: 'How a whole divides into parts.',
     title: 'Where the time goes',
+    phrases: [
+      'Where the time goes',
+      'Building',
+      'Reviewing',
+      'Meetings',
+      'Planning',
+      'Support',
+    ],
     code: `pie showData
     title Where the time goes
     "Building" : 45
@@ -187,6 +301,21 @@ export const DIAGRAM_TEMPLATES: readonly DiagramTemplate[] = [
     name: 'User journey',
     description: 'The steps a person takes and how each one feels.',
     title: 'A first diagram',
+    phrases: [
+      'A first diagram',
+      'Getting started',
+      'Sign in',
+      'Pick a template',
+      'Editing',
+      'Write Mermaid',
+      'See it render live',
+      'Sharing',
+      'Invite a teammate',
+      'Edit together',
+      'Visitor',
+      'Author',
+      'Teammate',
+    ],
     code: `journey
     title A first diagram
     section Getting started
@@ -225,6 +354,17 @@ export const DIAGRAM_TEMPLATES: readonly DiagramTemplate[] = [
     name: 'Mindmap',
     description: 'Ideas branching out from a central topic.',
     title: 'Product map',
+    phrases: [
+      'Editor',
+      'Code panel',
+      'Live canvas',
+      'Visual editing',
+      'Collaboration',
+      'Share links',
+      'Live cursors',
+      'Agents',
+      'Export',
+    ],
     code: `mindmap
   root((Freagram))
     Editor
@@ -249,6 +389,29 @@ export const DIAGRAM_TEMPLATES: readonly DiagramTemplate[] = [
     name: 'Timeline',
     description: 'Events in the order they happen.',
     title: 'Project milestones',
+    phrases: [
+      'Project milestones',
+      'Foundation',
+      'Week 1',
+      'Week 2',
+      'Week 3',
+      'Week 4',
+      'Week 5',
+      'Week 6',
+      'Workspace',
+      'Database',
+      'Sign-in',
+      'Sessions',
+      'Product',
+      'Dashboard',
+      'Folders',
+      'Editor',
+      'Export',
+      'Reach',
+      'Sharing',
+      'Collaboration',
+      'Agent API',
+    ],
     code: `timeline
     title Project milestones
     section Foundation
@@ -268,6 +431,22 @@ export const DIAGRAM_TEMPLATES: readonly DiagramTemplate[] = [
     name: 'Quadrant chart',
     description: 'Items placed on two axes, in four quadrants.',
     title: 'Feature prioritisation',
+    phrases: [
+      'Feature prioritisation',
+      'Low effort',
+      'High effort',
+      'Low impact',
+      'High impact',
+      'Plan carefully',
+      'Do first',
+      'Maybe later',
+      'Reconsider',
+      'Live preview',
+      'Share links',
+      'Visual editor',
+      'Custom fonts',
+      'Plugin system',
+    ],
     code: `quadrantChart
     title Feature prioritisation
     x-axis Low effort --> High effort
@@ -289,6 +468,10 @@ export const DIAGRAM_TEMPLATES: readonly DiagramTemplate[] = [
     name: 'Requirement diagram',
     description: 'Requirements and the elements that satisfy them.',
     title: 'Product requirements',
+    phrases: [
+      'Users can create any number of diagrams',
+      'Agents can do everything a person can',
+    ],
     code: `requirementDiagram
 
     requirement unlimited_diagrams {
@@ -324,6 +507,19 @@ export const DIAGRAM_TEMPLATES: readonly DiagramTemplate[] = [
     name: 'C4 context',
     description: 'A system, its users and the systems around it.',
     title: 'System context',
+    phrases: [
+      'System context for Freagram',
+      'Author',
+      'Writes and shares diagrams',
+      'AI agent',
+      'Creates and edits diagrams through the API',
+      'Mermaid diagramming with real-time collaboration',
+      'Identity provider',
+      'Google or GitHub sign-in',
+      'Edits diagrams in',
+      'Calls',
+      'Authenticates with',
+    ],
     code: `C4Context
     title System context for Freagram
     Person(author, "Author", "Writes and shares diagrams")
@@ -342,6 +538,7 @@ export const DIAGRAM_TEMPLATES: readonly DiagramTemplate[] = [
     name: 'Sankey diagram',
     description: 'Flows between stages, sized by quantity.',
     title: 'Sign-up funnel',
+    // No phrases: Mermaid's Sankey parser reads only ASCII text.
     code: `sankey-beta
 
 %% source,target,value
@@ -359,6 +556,7 @@ Created a diagram,Kept private,220
     name: 'XY chart',
     description: 'Bars and lines on a pair of axes.',
     title: 'Diagrams per month',
+    phrases: ['Diagrams created per month', 'Diagrams'],
     code: `xychart-beta
     title "Diagrams created per month"
     x-axis [Jan, Feb, Mar, Apr, May, Jun]
@@ -373,6 +571,7 @@ Created a diagram,Kept private,220
     name: 'Block diagram',
     description: 'Blocks arranged on a grid, with links.',
     title: 'System blocks',
+    phrases: ['Browser', 'Web app', 'Renderer'],
     code: `block-beta
     columns 3
     browser["Browser"]:3
@@ -393,6 +592,15 @@ Created a diagram,Kept private,220
     name: 'Packet diagram',
     description: 'The bit layout of a network packet or binary format.',
     title: 'Message frame',
+    phrases: [
+      'Message frame',
+      'Version',
+      'Type',
+      'Length',
+      'Sequence number',
+      'Checksum',
+      'Payload (variable)',
+    ],
     code: `---
 title: "Message frame"
 ---
@@ -411,6 +619,7 @@ packet
     name: 'Architecture diagram',
     description: 'Services, groups and how they connect.',
     title: 'Service architecture',
+    phrases: ['Web app', 'Renderer'],
     code: `architecture-beta
     group cloud(cloud)[Freagram]
 
@@ -430,6 +639,18 @@ packet
     name: 'Kanban board',
     description: 'Work items moving through columns.',
     title: 'Team board',
+    phrases: [
+      'Backlog',
+      'More diagram themes',
+      'Plugin system',
+      'In progress',
+      'Visual editor for sequence diagrams',
+      'In review',
+      'PDF export',
+      'Done',
+      'Share links',
+      'Live cursors',
+    ],
     code: `kanban
   backlog[Backlog]
     themes[More diagram themes]
@@ -449,6 +670,16 @@ packet
     name: 'Radar chart',
     description: 'Several measures compared around a circle.',
     title: 'Release comparison',
+    phrases: [
+      'Release comparison',
+      'Speed',
+      'Ease of use',
+      'Collaboration',
+      'Export',
+      'Themes',
+      'This release',
+      'Last release',
+    ],
     code: `---
 title: "Release comparison"
 ---
@@ -468,6 +699,16 @@ radar-beta
     name: 'Treemap',
     description: 'Nested rectangles sized by value.',
     title: 'Storage breakdown',
+    phrases: [
+      'Storage',
+      'Diagrams',
+      'Flowcharts',
+      'Sequence',
+      'Class',
+      'History',
+      'Versions',
+      'Exports',
+    ],
     code: `treemap-beta
 "Storage"
     "Diagrams"
@@ -487,6 +728,20 @@ radar-beta
     name: 'Ishikawa (fishbone)',
     description: 'Possible causes of a problem, grouped by category.',
     title: 'Slow page load',
+    phrases: [
+      'Slow page load',
+      'Frontend',
+      'Large bundle',
+      'Unoptimised images',
+      'Backend',
+      'Slow queries',
+      'No caching',
+      'Network',
+      'High latency',
+      'No compression',
+      'Process',
+      'No performance budget',
+    ],
     code: `ishikawa-beta
     Slow page load
     Frontend
@@ -508,20 +763,29 @@ radar-beta
     name: 'Use case diagram',
     description: 'Actors and the things they can do.',
     title: 'Use cases',
+    phrases: [
+      'Author',
+      'Viewer',
+      'AI agent',
+      'Create a diagram',
+      'Edit a diagram',
+      'Share a diagram',
+      'View a diagram',
+    ],
     code: `usecase-beta
-actor Author("Author")
-actor Viewer("Viewer")
-actor Agent("AI agent")
+actor author("Author")
+actor viewer("Viewer")
+actor agent("AI agent")
 CreateDiagram("Create a diagram")
 EditDiagram("Edit a diagram")
 ShareDiagram("Share a diagram")
 ViewDiagram("View a diagram")
-Author --> CreateDiagram
-Author --> EditDiagram
-Author --> ShareDiagram
-Viewer --> ViewDiagram
-Agent --> CreateDiagram
-Agent --> EditDiagram
+author --> CreateDiagram
+author --> EditDiagram
+author --> ShareDiagram
+viewer --> ViewDiagram
+agent --> CreateDiagram
+agent --> EditDiagram
 `,
   },
   {
@@ -548,6 +812,13 @@ tf 08 rmo SharedDiagram ->> 07
     name: 'Venn diagram',
     description: 'Sets and where they overlap.',
     title: 'A good diagram tool',
+    phrases: [
+      'What makes a good diagram tool',
+      'Pleasant to use together',
+      'Works with agents',
+      'Fits in a pipeline',
+      'The goal',
+    ],
     code: `venn-beta
     title "What makes a good diagram tool"
     set Fast
@@ -585,6 +856,7 @@ tf 08 rmo SharedDiagram ->> 07
     name: 'Wardley map',
     description: 'A value chain plotted against evolution.',
     title: 'Diagramming service',
+    phrases: ['Diagramming service'],
     code: `wardley-beta
 title Diagramming service
 size [1100, 800]
@@ -612,6 +884,17 @@ Database -> Compute
     name: 'Cynefin framework',
     description: 'Sorting problems by how predictable they are.',
     title: 'Triage for incoming work',
+    phrases: [
+      'Triage for incoming work',
+      'Explore with a prototype',
+      'Run a small experiment',
+      'Ask a specialist',
+      'Analyse the data',
+      'Follow the checklist',
+      'Apply the known fix',
+      'Stabilise first',
+      'Break the problem down',
+    ],
     code: `cynefin-beta
   title Triage for incoming work
 
@@ -640,6 +923,7 @@ Database -> Compute
     name: 'Railroad diagram',
     description: 'A grammar drawn as tracks (EBNF).',
     title: 'Version number grammar',
+    phrases: ['Version number'],
     code: `railroad-ebnf-beta
     title Version number
 
@@ -656,6 +940,15 @@ Database -> Compute
     name: 'Swimlane diagram',
     description: 'A flow split into lanes by who does each step.',
     title: 'Review workflow',
+    phrases: [
+      'Draft diagram',
+      'Revise',
+      'Review',
+      'Validate syntax',
+      'Valid',
+      'Errors',
+      'Changes requested',
+    ],
     code: `swimlane-beta LR
   subgraph Author
     draft[Draft diagram]

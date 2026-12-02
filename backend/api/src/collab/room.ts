@@ -28,6 +28,7 @@ import {
   MESSAGE_SYNC,
   awarenessMessage,
   cleanCanvasSelection,
+  cleanPointer,
   cleanCursor,
   type RawAwarenessEntry,
   decodeAwarenessUpdate,
@@ -367,7 +368,8 @@ export class Room {
   /**
    * Presence is believed only as far as it can be checked: a connection
    * speaks for its own tab, as the person the server knows it to be, and can
-   * say nothing beyond where its cursor is and what it has selected.
+   * say nothing beyond where its cursor and mouse are and what it has
+   * selected.
    */
   private receiveAwareness(connection: Connection, update: Uint8Array): void {
     const accepted: AwarenessEntry[] = [];
@@ -420,7 +422,12 @@ export class Room {
     const claimed = JSON.parse(entry.json) as {
       cursor?: unknown;
       canvas?: unknown;
+      pointer?: unknown;
     } | null;
+    // Where somebody's mouse is says nothing about the diagram: anyone may
+    // show it, viewers too.
+    const pointer = cleanPointer(claimed?.pointer);
+    if (pointer) state.pointer = pointer;
     // A cursor or a selection only means something from somebody who can edit.
     if (!connection.canEdit) return state;
     const cursor = cleanCursor(claimed?.cursor);

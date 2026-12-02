@@ -3,8 +3,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
+  signal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -92,6 +94,30 @@ export class DiagramCard {
   protected readonly folderName = computed(() =>
     this.store.folderName(this.diagram().folderId),
   );
+  /**
+   * A picture of the diagram, drawn by the API (and cached there). The time it
+   * last changed is in the address, so an edited diagram never shows an old one.
+   */
+  protected readonly pictureUrl = computed(() => {
+    const { id, updatedAt } = this.diagram();
+    const query = new URLSearchParams({
+      format: 'svg',
+      v: updatedAt,
+    });
+    return `/api/v1/diagrams/${id}/render?${query}`;
+  });
+  protected readonly pictureLoaded = signal(false);
+  /** A diagram that cannot be drawn shows its first lines of code instead. */
+  protected readonly pictureFailed = signal(false);
+
+  constructor() {
+    effect(() => {
+      this.pictureUrl();
+      this.pictureLoaded.set(false);
+      this.pictureFailed.set(false);
+    });
+  }
+
   /** Whole days before a trashed diagram is purged. */
   protected readonly daysLeft = computed(() => {
     const deletedAt = this.diagram().deletedAt;

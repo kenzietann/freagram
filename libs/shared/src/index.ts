@@ -14,3 +14,4 @@ export * from './lib/render';
 export * from './lib/sharing';
 export * from './lib/templates';
 export * from './lib/text-diff';
+export * from './lib/clear-diagram';

@@ -9,6 +9,12 @@ import {
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import {
+  DEFAULT_DIAGRAM_CODE,
+  DEFAULT_DIAGRAM_PHRASES,
+  DEFAULT_DIAGRAM_TITLE,
+  EMPTY_DIAGRAM_CODE,
+  localizeCode,
+  localizeTemplate,
   type DiagramSortField,
   type DiagramSummaryDto,
   type FolderDto,
@@ -313,10 +319,18 @@ export class DashboardStore {
     try {
       const diagram = await this.diagramsApi.create({
         folderId: this.currentFolderId(),
-        ...(choice.template && {
-          title: choice.template.title,
-          code: choice.template.code,
-        }),
+        ...(choice.template
+          ? localizeTemplate(choice.template, (text) => this.t(text))
+          : choice.empty
+            ? { title: this.t(DEFAULT_DIAGRAM_TITLE), code: EMPTY_DIAGRAM_CODE }
+            : {
+                title: this.t(DEFAULT_DIAGRAM_TITLE),
+                code: localizeCode(
+                  DEFAULT_DIAGRAM_CODE,
+                  DEFAULT_DIAGRAM_PHRASES,
+                  (text) => this.t(text),
+                ),
+              }),
       });
       await this.router.navigate(['/d', diagram.id]);
     } catch (error) {

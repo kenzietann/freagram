@@ -257,15 +257,31 @@ describe('VisualToolbar', () => {
     await settle();
     const checked = menuItems()
       .filter((item) => item.getAttribute('aria-checked') === 'true')
-      .map((item) => item.textContent?.trim());
+      .map((item) => item.querySelector('.variant__label')?.textContent?.trim());
     expect(checked).toEqual(['Decision']);
 
     menuItems()
-      .find((item) => item.textContent?.trim() === 'Pill')
+      .find(
+        (item) =>
+          item.querySelector('.variant__label')?.textContent?.trim() === 'Pill',
+      )
       ?.click();
     await settle();
     expect(lines()[1]).toBe('  A[Start] --> B([Ok?])');
     expect(canvas.keepFocus).toHaveBeenCalled();
+  });
+
+  it('shows each shape as a picture, with its shortcut', async () => {
+    await opened();
+    await select(node('B'));
+    tool('Shape').click();
+    await settle();
+    const pill = menuItems().find(
+      (item) =>
+        item.querySelector('.variant__label')?.textContent?.trim() === 'Pill',
+    );
+    expect(pill?.querySelector('fg-shape-icon svg')).toBeTruthy();
+    expect(pill?.querySelector('fg-keys')?.textContent).toContain('3');
   });
 
   it('changes how a participant is drawn', async () => {

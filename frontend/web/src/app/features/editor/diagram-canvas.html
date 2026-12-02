@@ -14,6 +14,7 @@
   (pointermove)="onPointerMove($event)"
   (pointerup)="onPointerUp($event)"
   (pointercancel)="onPointerCancel($event)"
+  (pointerleave)="onPointerLeave()"
   (dblclick)="onDoubleClick($event)"
   (wheel)="onWheel($event)"
   (keydown)="onKeyDown($event)"
@@ -66,7 +67,7 @@
     type="button"
     class="control"
     [attr.aria-label]="t('Zoom out')"
-    [title]="t('Zoom out (−)')"
+    [title]="t('Zoom out') + shortcuts.hint('zoomOut')"
     (click)="zoomOut()"
   >
     <fg-icon [icon]="icons.zoomOut" />
@@ -75,7 +76,7 @@
     type="button"
     class="control control--level"
     [attr.aria-label]="t('Zoom {percent}%. Show at actual size', { percent: percent() })"
-    [title]="t('Actual size (1)')"
+    [title]="t('Actual size') + shortcuts.hint('actualSize')"
     (click)="actualSize()"
   >
     {{ percent() }}%
@@ -84,7 +85,7 @@
     type="button"
     class="control"
     [attr.aria-label]="t('Zoom in')"
-    [title]="t('Zoom in (+)')"
+    [title]="t('Zoom in') + shortcuts.hint('zoomIn')"
     (click)="zoomIn()"
   >
     <fg-icon [icon]="icons.zoomIn" />
@@ -94,7 +95,7 @@
     type="button"
     class="control"
     [attr.aria-label]="t('Fit to screen')"
-    [title]="t('Fit to screen (0)')"
+    [title]="t('Fit to screen') + shortcuts.hint('fit')"
     (click)="fit()"
   >
     <fg-icon [icon]="icons.fit" />
@@ -103,7 +104,7 @@
     type="button"
     class="control control--text"
     [attr.aria-label]="t('Actual size, 1:1')"
-    [title]="t('Actual size (1)')"
+    [title]="t('Actual size') + shortcuts.hint('actualSize')"
     (click)="actualSize()"
   >
     1:1
@@ -113,7 +114,7 @@
     class="control"
     [attr.aria-label]="t(fullscreen() ? 'Exit full screen' : 'Full screen')"
     [attr.aria-pressed]="fullscreen()"
-    [title]="t(fullscreen() ? 'Exit full screen (F)' : 'Full screen (F)')"
+    [title]="t(fullscreen() ? 'Exit full screen' : 'Full screen') + shortcuts.hint('fullscreen')"
     (click)="toggleFullscreen()"
   >
     <fg-icon [icon]="fullscreen() ? icons.exitFullscreen : icons.enterFullscreen" />

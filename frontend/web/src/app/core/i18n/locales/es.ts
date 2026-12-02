@@ -371,19 +371,13 @@ export const es: Messages = {
     'Arrastra para desplazar y usa la rueda para hacer zoom. Con el teclado: las flechas desplazan, más y menos hacen zoom, 0 ajusta el diagrama, 1 lo muestra a tamaño real y F alterna la pantalla completa.',
   'Canvas view': 'Vista del lienzo',
   'Zoom out': 'Alejar',
-  'Zoom out (−)': 'Alejar (−)',
   'Zoom {percent}%. Show at actual size':
     'Zoom {percent}%. Mostrar a tamaño real',
-  'Actual size (1)': 'Tamaño real (1)',
   'Zoom in': 'Acercar',
-  'Zoom in (+)': 'Acercar (+)',
   'Fit to screen': 'Ajustar a la pantalla',
-  'Fit to screen (0)': 'Ajustar a la pantalla (0)',
   'Actual size, 1:1': 'Tamaño real, 1:1',
   'Exit full screen': 'Salir de pantalla completa',
   'Full screen': 'Pantalla completa',
-  'Exit full screen (F)': 'Salir de pantalla completa (F)',
-  'Full screen (F)': 'Pantalla completa (F)',
   'Back to diagrams shared with you':
     'Volver a los diagramas compartidos contigo',
   'Diagram title': 'Título del diagrama',
@@ -554,7 +548,6 @@ export const es: Messages = {
   Group: 'Agrupar',
   'Put into a group': 'Poner en un grupo',
   Delete: 'Eliminar',
-  'Delete (Del)': 'Eliminar (Supr)',
   'Add participant': 'Añadir participante',
   'Add node': 'Añadir nodo',
   Shape: 'Forma',
@@ -1089,4 +1082,556 @@ export const es: Messages = {
   'Put back where it was drawn': 'Devolver adonde se dibujó',
   'Drag a node, a line or a group to move it; Shift and an arrow key moves what is selected.':
     'Arrastra un nodo, una línea o un grupo para moverlo; Mayús y una flecha mueven lo seleccionado.',
+  'New participant': 'Nuevo participante',
+  'New node': 'Nuevo nodo',
+  Message: 'Mensaje',
+  '{n} selected': '{n} seleccionados',
+  'Connect to… (or drag from a handle on the participant)':
+    'Conectar con… (o arrastra desde un tirador del participante)',
+  'Connect to… (or drag from a handle on the group)':
+    'Conectar con… (o arrastra desde un tirador del grupo)',
+  'Connect to… (or drag from a handle on the node)':
+    'Conectar con… (o arrastra desde un tirador del nodo)',
+  'Node “{text}”': 'Nodo «{text}»',
+  'Edge “{text}” from “{from}” to “{to}”':
+    'Línea «{text}» de «{from}» a «{to}»',
+  'Edge from “{from}” to “{to}”': 'Línea de «{from}» a «{to}»',
+  'Group “{text}”': 'Grupo «{text}»',
+  'Only nodes can be put into a group.': 'Solo los nodos pueden agruparse.',
+  'That cannot be done to this part of a flowchart.':
+    'Eso no se puede hacer con esta parte del diagrama de flujo.',
+  'That change could not be written into the code.':
+    'Ese cambio no se pudo escribir en el código.',
+  'Participant “{text}”': 'Participante «{text}»',
+  'Message “{text}” between “{from}” and “{to}”':
+    'Mensaje «{text}» entre «{from}» y «{to}»',
+  'Message “{text}” from “{from}” to “{to}”':
+    'Mensaje «{text}» de «{from}» a «{to}»',
+  'Note “{text}”': 'Nota «{text}»',
+  'Sequence diagrams have no groups to edit here.':
+    'Los diagramas de secuencia no tienen grupos que editar aquí.',
+  'That cannot be done to this part of a sequence diagram.':
+    'Eso no se puede hacer con esta parte del diagrama de secuencia.',
+  'That node is no longer in the diagram.':
+    'Ese nodo ya no está en el diagrama.',
+  'A node needs some text.': 'Un nodo necesita algo de texto.',
+  'That is not a shape to choose.': 'Esa no es una forma que se pueda elegir.',
+  'One of the two is no longer in the diagram.':
+    'Uno de los dos ya no está en el diagrama.',
+  'That edge is no longer in the diagram.':
+    'Esa línea ya no está en el diagrama.',
+  'Select the nodes to group first.':
+    'Primero selecciona los nodos que quieres agrupar.',
+  'These nodes are in different groups. Ungroup them first, or pick nodes from one group.':
+    'Estos nodos están en grupos distintos. Desagrúpalos primero o elige nodos de un solo grupo.',
+  'That group is no longer in the diagram.':
+    'Ese grupo ya no está en el diagrama.',
+  'A group needs a title.': 'Un grupo necesita un título.',
+  'That participant is no longer in the diagram.':
+    'Ese participante ya no está en el diagrama.',
+  'A participant needs a name.': 'Un participante necesita un nombre.',
+  "That name has characters a participant's name cannot have. Try letters, digits and spaces.":
+    'Ese nombre tiene caracteres que no puede tener un participante. Prueba con letras, números y espacios.',
+  'This participant has a look set in the code.':
+    'El aspecto de este participante está definido en el código.',
+  'That message is no longer in the diagram.':
+    'Ese mensaje ya no está en el diagrama.',
+  'That note is no longer in the diagram.':
+    'Esa nota ya no está en el diagrama.',
+  'A note needs some text.': 'Una nota necesita algo de texto.',
+  'Steps, decisions and the paths between them.':
+    'Pasos, decisiones y los caminos entre ellos.',
+  'Request flow': 'Flujo de una solicitud',
+  'Who talks to whom, and in what order.':
+    'Quién habla con quién y en qué orden.',
+  'Saving a diagram': 'Guardar un diagrama',
+  'Types, their members and how they relate.':
+    'Tipos, sus miembros y cómo se relacionan.',
+  'Domain model': 'Modelo de dominio',
+  'The states something can be in and what moves it on.':
+    'Los estados en que puede estar algo y qué lo hace avanzar.',
+  'Document lifecycle': 'Ciclo de vida de un documento',
+  'Tables, columns and the relationships between them.':
+    'Tablas, columnas y las relaciones entre ellas.',
+  'Data model': 'Modelo de datos',
+  'A schedule: tasks, durations and dependencies.':
+    'Un calendario: tareas, duraciones y dependencias.',
+  'Launch plan': 'Plan de lanzamiento',
+  'How a whole divides into parts.': 'Cómo se divide un todo en partes.',
+  'Where the time goes': 'En qué se va el tiempo',
+  'The steps a person takes and how each one feels.':
+    'Los pasos que da una persona y cómo vive cada uno.',
+  'A first diagram': 'Un primer diagrama',
+  'Commits, branches and merges.': 'Commits, ramas y fusiones.',
+  'Release branches': 'Ramas de versión',
+  'Ideas branching out from a central topic.':
+    'Ideas que se ramifican desde un tema central.',
+  'Product map': 'Mapa del producto',
+  'Events in the order they happen.': 'Sucesos en el orden en que ocurren.',
+  'Project milestones': 'Hitos del proyecto',
+  'Items placed on two axes, in four quadrants.':
+    'Elementos situados en dos ejes y cuatro cuadrantes.',
+  'Feature prioritisation': 'Priorización de funciones',
+  'Requirements and the elements that satisfy them.':
+    'Requisitos y los elementos que los cumplen.',
+  'Product requirements': 'Requisitos del producto',
+  'C4 context': 'Contexto C4',
+  'A system, its users and the systems around it.':
+    'Un sistema, sus usuarios y los sistemas que lo rodean.',
+  'System context': 'Contexto del sistema',
+  'Flows between stages, sized by quantity.':
+    'Flujos entre etapas con su tamaño según la cantidad.',
+  'Sign-up funnel': 'Embudo de registro',
+  'Bars and lines on a pair of axes.': 'Barras y líneas sobre un par de ejes.',
+  'Diagrams per month': 'Diagramas por mes',
+  'Blocks arranged on a grid, with links.':
+    'Bloques en una cuadrícula con sus enlaces.',
+  'System blocks': 'Bloques del sistema',
+  'The bit layout of a network packet or binary format.':
+    'La disposición de bits de un paquete de red o un formato binario.',
+  'Message frame': 'Trama de mensaje',
+  'Services, groups and how they connect.':
+    'Servicios, grupos y cómo se conectan.',
+  'Service architecture': 'Arquitectura de servicios',
+  'Work items moving through columns.': 'Tareas que avanzan por columnas.',
+  'Team board': 'Tablero del equipo',
+  'Several measures compared around a circle.':
+    'Varias medidas comparadas alrededor de un círculo.',
+  'Release comparison': 'Comparación de versiones',
+  'Nested rectangles sized by value.':
+    'Rectángulos anidados con tamaño según su valor.',
+  'Storage breakdown': 'Desglose del almacenamiento',
+  'Possible causes of a problem, grouped by category.':
+    'Posibles causas de un problema agrupadas por categoría.',
+  'Slow page load': 'Carga lenta de la página',
+  'Actors and the things they can do.': 'Actores y lo que pueden hacer.',
+  'Use cases': 'Casos de uso',
+  'Screens, commands, events and read models over time.':
+    'Pantallas, comandos, eventos y modelos de lectura a lo largo del tiempo.',
+  'Sharing a diagram': 'Compartir un diagrama',
+  'Sets and where they overlap.': 'Conjuntos y dónde se solapan.',
+  'A good diagram tool': 'Una buena herramienta de diagramas',
+  'A file or folder hierarchy.': 'Una jerarquía de archivos o carpetas.',
+  'Repository layout': 'Estructura del repositorio',
+  'A value chain plotted against evolution.':
+    'Una cadena de valor trazada frente a su evolución.',
+  'Diagramming service': 'Servicio de diagramas',
+  'Sorting problems by how predictable they are.':
+    'Clasificar problemas según lo predecibles que son.',
+  'Triage for incoming work': 'Triaje del trabajo entrante',
+  'A grammar drawn as tracks (EBNF).':
+    'Una gramática dibujada como vías (EBNF).',
+  'Version number grammar': 'Gramática del número de versión',
+  'A flow split into lanes by who does each step.':
+    'Un flujo dividido en carriles según quién hace cada paso.',
+  'Review workflow': 'Flujo de revisión',
+  Start: 'Inicio',
+  'Do the thing': 'Hacerlo',
+  'Skip it': 'Omitirlo',
+  Yes: 'Sí',
+  No: 'No',
+  'Request received': 'Solicitud recibida',
+  'Signed in?': '¿Ha iniciado sesión?',
+  'Load diagram': 'Cargar el diagrama',
+  'Redirect to sign-in': 'Redirigir al inicio de sesión',
+  'Render on canvas': 'Dibujar en el lienzo',
+  User: 'Usuario',
+  'Web app': 'Aplicación web',
+  'Edit diagram': 'Editar el diagrama',
+  'Save new version': 'Guardar una versión nueva',
+  Updated: 'Actualizado',
+  'Conflicting edits return 409': 'Las ediciones en conflicto devuelven 409',
+  submit: 'enviar',
+  'request changes': 'pedir cambios',
+  approve: 'aprobar',
+  publish: 'publicar',
+  'reviewer opens': 'el revisor lo abre',
+  'Product launch': 'Lanzamiento del producto',
+  Design: 'Diseño',
+  Research: 'Investigación',
+  Wireframes: 'Bocetos',
+  Build: 'Desarrollo',
+  Backend: 'Backend',
+  Frontend: 'Frontend',
+  Launch: 'Lanzamiento',
+  Beta: 'Beta',
+  'Public release': 'Publicación',
+  Building: 'Desarrollo',
+  Reviewing: 'Revisiones',
+  Meetings: 'Reuniones',
+  Planning: 'Planificación',
+  Support: 'Soporte',
+  'Getting started': 'Primeros pasos',
+  'Pick a template': 'Elegir una plantilla',
+  'Write Mermaid': 'Escribir Mermaid',
+  'See it render live': 'Verlo dibujarse al momento',
+  Sharing: 'Compartir',
+  'Invite a teammate': 'Invitar a un compañero',
+  'Edit together': 'Editar juntos',
+  Visitor: 'Visitante',
+  Author: 'Autor',
+  Teammate: 'Compañero',
+  Editor: 'Editor',
+  'Code panel': 'Panel de código',
+  'Live canvas': 'Lienzo en vivo',
+  'Visual editing': 'Edición visual',
+  Collaboration: 'Colaboración',
+  'Live cursors': 'Cursores en vivo',
+  Agents: 'Agentes',
+  Foundation: 'Base',
+  'Week 1': 'Semana 1',
+  'Week 2': 'Semana 2',
+  'Week 3': 'Semana 3',
+  'Week 4': 'Semana 4',
+  'Week 5': 'Semana 5',
+  'Week 6': 'Semana 6',
+  Workspace: 'Espacio de trabajo',
+  'Sign-in': 'Inicio de sesión',
+  Sessions: 'Sesiones',
+  Product: 'Producto',
+  Dashboard: 'Panel',
+  Reach: 'Alcance',
+  'Agent API': 'API para agentes',
+  'Low effort': 'Poco esfuerzo',
+  'High effort': 'Mucho esfuerzo',
+  'Low impact': 'Poco impacto',
+  'High impact': 'Mucho impacto',
+  'Plan carefully': 'Planificar con cuidado',
+  'Do first': 'Hacer primero',
+  'Maybe later': 'Quizá más adelante',
+  Reconsider: 'Replantear',
+  'Live preview': 'Vista previa en vivo',
+  'Visual editor': 'Editor visual',
+  'Custom fonts': 'Fuentes propias',
+  'Plugin system': 'Sistema de plugins',
+  'Users can create any number of diagrams':
+    'Los usuarios pueden crear tantos diagramas como quieran',
+  'Agents can do everything a person can':
+    'Los agentes pueden hacer todo lo que hace una persona',
+  'System context for Freagram': 'Contexto del sistema de Freagram',
+  'Writes and shares diagrams': 'Escribe y comparte diagramas',
+  'AI agent': 'Agente de IA',
+  'Creates and edits diagrams through the API':
+    'Crea y edita diagramas mediante la API',
+  'Mermaid diagramming with real-time collaboration':
+    'Diagramas Mermaid con colaboración en tiempo real',
+  'Identity provider': 'Proveedor de identidad',
+  'Google or GitHub sign-in': 'Inicio de sesión con Google o GitHub',
+  'Edits diagrams in': 'Edita diagramas en',
+  Calls: 'Llama a',
+  'Authenticates with': 'Se autentica con',
+  'Diagrams created per month': 'Diagramas creados por mes',
+  Browser: 'Navegador',
+  Renderer: 'Renderizador',
+  Version: 'Versión',
+  Type: 'Tipo',
+  Length: 'Longitud',
+  'Sequence number': 'Número de secuencia',
+  Checksum: 'Suma de comprobación',
+  'Payload (variable)': 'Carga útil (variable)',
+  Backlog: 'Pendientes',
+  'More diagram themes': 'Más temas de diagrama',
+  'In progress': 'En curso',
+  'Visual editor for sequence diagrams':
+    'Editor visual para diagramas de secuencia',
+  'In review': 'En revisión',
+  'PDF export': 'Exportar a PDF',
+  Speed: 'Velocidad',
+  'Ease of use': 'Facilidad de uso',
+  Themes: 'Temas',
+  'This release': 'Esta versión',
+  'Last release': 'Versión anterior',
+  Storage: 'Almacenamiento',
+  Flowcharts: 'Diagramas de flujo',
+  Sequence: 'Secuencia',
+  Class: 'Clases',
+  Versions: 'Versiones',
+  Exports: 'Exportaciones',
+  'Large bundle': 'Paquete grande',
+  'Unoptimised images': 'Imágenes sin optimizar',
+  'Slow queries': 'Consultas lentas',
+  'No caching': 'Sin caché',
+  Network: 'Red',
+  'High latency': 'Latencia alta',
+  'No compression': 'Sin compresión',
+  Process: 'Proceso',
+  'No performance budget': 'Sin presupuesto de rendimiento',
+  Viewer: 'Lector',
+  'Create a diagram': 'Crear un diagrama',
+  'Edit a diagram': 'Editar un diagrama',
+  'Share a diagram': 'Compartir un diagrama',
+  'View a diagram': 'Ver un diagrama',
+  'What makes a good diagram tool':
+    'Qué hace buena a una herramienta de diagramas',
+  'Pleasant to use together': 'Agradable de usar en equipo',
+  'Works with agents': 'Funciona con agentes',
+  'Fits in a pipeline': 'Encaja en un pipeline',
+  'The goal': 'El objetivo',
+  'Explore with a prototype': 'Explorar con un prototipo',
+  'Run a small experiment': 'Hacer un experimento pequeño',
+  'Ask a specialist': 'Consultar a un especialista',
+  'Analyse the data': 'Analizar los datos',
+  'Follow the checklist': 'Seguir la lista de comprobación',
+  'Apply the known fix': 'Aplicar la solución conocida',
+  'Stabilise first': 'Estabilizar primero',
+  'Break the problem down': 'Dividir el problema',
+  'Version number': 'Número de versión',
+  'Draft diagram': 'Borrador del diagrama',
+  Revise: 'Revisar',
+  Review: 'Revisión',
+  'Validate syntax': 'Validar la sintaxis',
+  Valid: 'Válido',
+  Errors: 'Errores',
+  'Changes requested': 'Cambios pedidos',
+  'Untitled diagram': 'Diagrama sin título',
+  'User guide — Freagram': 'Guía de uso — Freagram',
+  'Keyboard shortcuts — Freagram': 'Atajos de teclado — Freagram',
+  Help: 'Ayuda',
+  'Keyboard shortcuts': 'Atajos de teclado',
+  Shortcuts: 'Atajos',
+  'Use the light theme': 'Usar el tema claro',
+  'Use the dark theme': 'Usar el tema oscuro',
+  'Follow this device’s theme': 'Seguir el tema de este dispositivo',
+  'AI assistant settings': 'Ajustes del asistente de IA',
+  'Keyboard shortcut settings': 'Ajustes de atajos de teclado',
+  'Press the new keys… (Esc to cancel)':
+    'Pulsa las teclas nuevas… (Esc para cancelar)',
+  'No shortcut': 'Sin atajo',
+  'Change the keys for “{action}”': 'Cambiar las teclas de «{action}»',
+  'Listening…': 'Escuchando…',
+  'Remove the keys for “{action}”': 'Quitar las teclas de «{action}»',
+  'Put back the keys for “{action}”': 'Restablecer las teclas de «{action}»',
+  'Same keys as “{action}”: only one of them will work.':
+    'Mismas teclas que «{action}»: solo funcionará una de las dos.',
+  Always: 'Siempre',
+  'These keys cannot be changed.': 'Estas teclas no se pueden cambiar.',
+  'Work without reaching for the mouse. You can change any of these keys.':
+    'Trabaja sin tocar el ratón. Puedes cambiar cualquiera de estas teclas.',
+  'Open the user guide': 'Abrir la guía de uso',
+  'Change shortcuts': 'Cambiar atajos',
+  'Editing on the canvas': 'Edición en el lienzo',
+  'When the diagram has the focus (click on it first).':
+    'Cuando el diagrama tiene el foco (haz clic en él primero).',
+  Shapes: 'Formas',
+  'Give the selected node a shape.': 'Da una forma al nodo seleccionado.',
+  'Moving around': 'Moverse',
+  'Zoom and fit the drawing, when it has the focus.':
+    'Ampliar y ajustar el dibujo cuando tiene el foco.',
+  'Anywhere in the editor, even while typing code.':
+    'En cualquier parte del editor, incluso mientras escribes código.',
+  Everywhere: 'En todas partes',
+  'On any page, when you are not typing.':
+    'En cualquier página, cuando no estás escribiendo.',
+  'Add a node connected from the selected one':
+    'Añadir un nodo conectado desde el seleccionado',
+  'Edit the text of what is selected': 'Editar el texto de lo seleccionado',
+  'Connect the selected one to…': 'Conectar lo seleccionado con…',
+  'Choose a shape or line style': 'Elegir una forma o un estilo de línea',
+  'Select everything': 'Seleccionar todo',
+  'Select the next thing': 'Seleccionar lo siguiente',
+  'Select the previous thing': 'Seleccionar lo anterior',
+  'Put the selection into a group': 'Agrupar la selección',
+  'Delete what is selected': 'Eliminar lo seleccionado',
+  'Select nothing': 'No seleccionar nada',
+  'Fit the drawing to the window': 'Ajustar el dibujo a la ventana',
+  'Actual size': 'Tamaño real',
+  'Save a version now': 'Guardar una versión ahora',
+  'Show or hide the code': 'Mostrar u ocultar el código',
+  'Clear the whole diagram': 'Vaciar todo el diagrama',
+  'Show or hide the version history':
+    'Mostrar u ocultar el historial de versiones',
+  'Show the keyboard shortcuts': 'Mostrar los atajos de teclado',
+  'New diagram (on the diagrams page)':
+    'Nuevo diagrama (en la página de diagramas)',
+  'Move what is selected': 'Mover lo seleccionado',
+  'Pan the drawing': 'Desplazar el dibujo',
+  'Select more than one': 'Seleccionar varios',
+  'Empty diagram': 'Diagrama vacío',
+  'Nothing on it at all: a flowchart to fill from scratch.':
+    'Sin nada: un diagrama de flujo para llenar desde cero.',
+  'Clear all': 'Vaciar todo',
+  'Clear the whole diagram?': '¿Vaciar todo el diagrama?',
+  'Every node, line, label and group goes, for everyone editing it. Undo (Ctrl/⌘ + Z) or the version history brings it back.':
+    'Desaparecen todos los nodos, líneas, etiquetas y grupos, para todos los que lo editan. Deshacer (Ctrl/⌘ + Z) o el historial de versiones lo recuperan.',
+  'Freagram turns text into diagrams. You write Mermaid code (or draw on the canvas), and the picture updates as you go.':
+    'Freagram convierte texto en diagramas. Escribes código Mermaid (o dibujas en el lienzo) y la imagen se actualiza al momento.',
+  'Press “New diagram” on the diagrams page and pick a starting point: a template for any kind of Mermaid diagram, a small starter flowchart, or an empty diagram.':
+    'Pulsa «Nuevo diagrama» en la página de diagramas y elige un punto de partida: una plantilla para cualquier tipo de diagrama Mermaid, un pequeño diagrama de flujo inicial o un diagrama vacío.',
+  'Templates in your language': 'Plantillas en tu idioma',
+  'Templates and starter diagrams are written in the language you chose for Freagram, so the labels on a new diagram are ready to read.':
+    'Las plantillas y los diagramas iniciales se escriben en el idioma que elegiste para Freagram, así que las etiquetas de un diagrama nuevo se leen sin más.',
+  'Everything is saved for you': 'Todo se guarda solo',
+  'Changes are saved automatically a moment after you stop typing. The status next to the title tells you when everything is saved.':
+    'Los cambios se guardan automáticamente poco después de que dejas de escribir. El estado junto al título te indica cuándo está todo guardado.',
+  'Choose your language': 'Elige tu idioma',
+  'Freagram is available in English, Japanese, Chinese, Korean and Spanish. Change it in Settings → Appearance.':
+    'Freagram está disponible en inglés, japonés, chino, coreano y español. Cámbialo en Ajustes → Apariencia.',
+  'Appearance settings': 'Ajustes de apariencia',
+  'Your diagrams': 'Tus diagramas',
+  'The diagrams page keeps your work organised and easy to find.':
+    'La página de diagramas mantiene tu trabajo ordenado y fácil de encontrar.',
+  Previews: 'Vistas previas',
+  'Each card shows a small picture of the diagram, so you can recognise it at a glance. A diagram that cannot be drawn shows its first lines of code instead.':
+    'Cada tarjeta muestra una pequeña imagen del diagrama para reconocerlo de un vistazo. Si un diagrama no se puede dibujar, muestra sus primeras líneas de código.',
+  'Create folders in the sidebar, then drag a diagram onto a folder, or use “Move to…” in its menu. Folders can hold other folders.':
+    'Crea carpetas en la barra lateral y arrastra un diagrama a una carpeta, o usa «Mover a…» en su menú. Las carpetas pueden contener otras carpetas.',
+  'Click the star on a diagram to keep it in Favourites, one click away in the sidebar.':
+    'Pulsa la estrella de un diagrama para guardarlo en Favoritos, a un clic en la barra lateral.',
+  'Search, sort and view': 'Buscar, ordenar y ver',
+  'Search by title or by text in the code, sort by last edited, newest, oldest or title, and switch between a grid and a list.':
+    'Busca por título o por texto del código, ordena por última edición, más recientes, más antiguos o título, y cambia entre cuadrícula y lista.',
+  'A diagram you delete goes to the Trash for 30 days. Restore it from there, or delete it for good.':
+    'Un diagrama que eliminas pasa 30 días en la papelera. Desde ahí puedes restaurarlo o borrarlo para siempre.',
+  'Diagrams other people shared with you are listed under “Shared with me”. Make a copy of your own if you want to change one freely.':
+    'Los diagramas que otros te compartieron aparecen en «Compartidos conmigo». Haz una copia propia si quieres cambiar uno libremente.',
+  'The editor': 'El editor',
+  'The code is on the left and the drawing on the right. Both always show the same diagram.':
+    'El código está a la izquierda y el dibujo a la derecha. Ambos muestran siempre el mismo diagrama.',
+  'Write Mermaid code': 'Escribir código Mermaid',
+  'Type in the code panel and the drawing follows. Suggestions appear as you type; press Enter to take one.':
+    'Escribe en el panel de código y el dibujo te sigue. Mientras escribes aparecen sugerencias; pulsa Enter para usar una.',
+  'Fix mistakes quickly': 'Corrige errores rápido',
+  'When the code has an error, a message under the code says what is wrong. Click the line number to jump to it.':
+    'Cuando el código tiene un error, un mensaje debajo explica qué falla. Pulsa el número de línea para ir a ella.',
+  'Make room': 'Haz sitio',
+  'Drag the border between code and drawing to resize them, or hide the code to give the drawing the whole window.':
+    'Arrastra el borde entre el código y el dibujo para cambiar su tamaño, u oculta el código para dar al dibujo toda la ventana.',
+  'Click the title at the top of the editor to change it.':
+    'Pulsa el título en la parte superior del editor para cambiarlo.',
+  'Removes every node, line and label at once, keeping only the diagram type. You are asked first, and Undo brings everything back.':
+    'Quita todos los nodos, líneas y etiquetas a la vez y deja solo el tipo de diagrama. Antes se te pregunta, y Deshacer lo recupera todo.',
+  'Undo and redo': 'Deshacer y rehacer',
+  'Undo works for everything, whether you typed it or changed it on the canvas.':
+    'Deshacer funciona con todo, tanto si lo escribiste como si lo cambiaste en el lienzo.',
+  'Flowcharts and sequence diagrams can also be edited directly on the drawing, with the toolbar above it. Every change is written into the code for you.':
+    'Los diagramas de flujo y de secuencia también se editan directamente sobre el dibujo, con la barra de herramientas de arriba. Cada cambio se escribe en el código por ti.',
+  'Click a node, line or group to select it. Hold Shift to select more than one, or use the Select menu in the toolbar.':
+    'Pulsa un nodo, una línea o un grupo para seleccionarlo. Mantén Mayús para seleccionar varios, o usa el menú Seleccionar de la barra.',
+  'Add nodes': 'Añadir nodos',
+  'Press “Add node” to place a new node. With a node selected, “Add a connected node” adds one already linked to it.':
+    'Pulsa «Añadir nodo» para colocar uno nuevo. Con un nodo seleccionado, «Añadir un nodo conectado» añade uno ya unido a él.',
+  'Double-click something, or select it and press Enter, to change its text. Enter saves it, Escape cancels.':
+    'Haz doble clic en algo, o selecciónalo y pulsa Enter, para cambiar su texto. Enter lo guarda y Esc cancela.',
+  'Shapes and line styles': 'Formas y estilos de línea',
+  'Open the shape menu to see each shape drawn next to its name: rectangle, decision, database and more. For lines, choose arrows, dotted or thick lines.':
+    'Abre el menú de formas para ver cada forma dibujada junto a su nombre: rectángulo, decisión, base de datos y más. Para las líneas, elige flechas, punteadas o gruesas.',
+  'Drag from one of the small handles on the edge of a node to another node, or choose “Connect to…” from the toolbar.':
+    'Arrastra desde uno de los tiradores del borde de un nodo hasta otro nodo, o elige «Conectar a…» en la barra.',
+  'Move things around': 'Mueve las cosas',
+  'Drag nodes, lines and groups to where you want them; lines stay attached. Shift and an arrow key moves the selection a little. “Put back in place” returns it to where Mermaid drew it.':
+    'Arrastra nodos, líneas y grupos adonde quieras; las líneas siguen unidas. Mayús y una flecha mueven un poco la selección. «Devolver a su sitio» lo deja donde lo dibujó Mermaid.',
+  Groups: 'Grupos',
+  'Select nodes and press “Group” to put them in a box with a title. “Ungroup” takes the box away and keeps what was inside.':
+    'Selecciona nodos y pulsa «Agrupar» para meterlos en una caja con título. «Desagrupar» quita la caja y conserva lo de dentro.',
+  'Select what you want to remove and press Delete.':
+    'Selecciona lo que quieres quitar y pulsa Supr.',
+  'Moving around the drawing': 'Moverse por el dibujo',
+  'Big diagrams are easy to explore.':
+    'Los diagramas grandes se exploran con facilidad.',
+  Zoom: 'Zoom',
+  'Scroll the mouse wheel over the drawing, pinch on a trackpad, or use the buttons in the corner of the canvas.':
+    'Gira la rueda del ratón sobre el dibujo, pellizca en el panel táctil o usa los botones de la esquina del lienzo.',
+  Pan: 'Desplazar',
+  'Drag an empty part of the canvas, or use the arrow keys.':
+    'Arrastra una parte vacía del lienzo o usa las flechas.',
+  'Fit and actual size': 'Ajustar y tamaño real',
+  'Fit shows the whole diagram in the window; 1:1 shows it at its real size.':
+    'Ajustar muestra todo el diagrama en la ventana; 1:1 lo muestra a su tamaño real.',
+  'Show only the drawing, using the whole screen.':
+    'Muestra solo el dibujo, usando toda la pantalla.',
+  'Look and layout': 'Aspecto y disposición',
+  'Change how a diagram looks without touching its content.':
+    'Cambia el aspecto de un diagrama sin tocar su contenido.',
+  'Diagram theme': 'Tema del diagrama',
+  'Pick a theme from the palette button above the drawing. The theme is saved with the diagram and used in exports.':
+    'Elige un tema con el botón de paleta sobre el dibujo. El tema se guarda con el diagrama y se usa al exportar.',
+  'For flowcharts, class, state and similar diagrams, choose between Dagre and ELK to arrange the drawing in different ways.':
+    'En diagramas de flujo, de clases, de estados y similares, elige entre Dagre y ELK para ordenar el dibujo de distintas formas.',
+  'Flowcharts can run top to bottom, bottom to top, left to right or right to left.':
+    'Los diagramas de flujo pueden ir de arriba abajo, de abajo arriba, de izquierda a derecha o de derecha a izquierda.',
+  'Light and dark': 'Claro y oscuro',
+  'Switch the whole app between light and dark with the sun and moon button, or follow your device in Settings.':
+    'Cambia toda la aplicación entre claro y oscuro con el botón del sol y la luna, o sigue a tu dispositivo en Ajustes.',
+  'Working together': 'Trabajar en equipo',
+  'Share a diagram and edit it at the same time as others, like a shared document.':
+    'Comparte un diagrama y edítalo a la vez que otros, como un documento compartido.',
+  'Press Share to invite people by email, and decide whether each person can edit or only view. You can also create a link that anyone can open.':
+    'Pulsa Compartir para invitar por correo y decide si cada persona puede editar o solo ver. También puedes crear un enlace que cualquiera pueda abrir.',
+  'Live editing': 'Edición en directo',
+  'Everyone’s changes appear for everyone at once, in the code and on the canvas.':
+    'Los cambios de cada persona aparecen para todos al instante, en el código y en el lienzo.',
+  'See who is there': 'Ve quién está',
+  'The faces at the top show who has the diagram open. Their mouse pointers, cursors in the code and selections on the canvas are shown with their names.':
+    'Las caras de arriba muestran quién tiene el diagrama abierto. Sus punteros, sus cursores en el código y sus selecciones en el lienzo se ven con su nombre.',
+  'Freagram keeps earlier versions, so nothing is ever lost.':
+    'Freagram guarda las versiones anteriores, así que nunca se pierde nada.',
+  'Browse versions': 'Ver versiones',
+  'Open History to see earlier versions with who made them and when. Click one to preview it.':
+    'Abre Historial para ver versiones anteriores, con quién y cuándo las hizo. Pulsa una para previsualizarla.',
+  'Restoring a version makes it current again as a new version; the newer ones stay in the history.':
+    'Restaurar una versión la vuelve actual como versión nueva; las más recientes siguen en el historial.',
+  'Mark the current state as a version you can come back to.':
+    'Marca el estado actual como una versión a la que puedes volver.',
+  'Take your diagram anywhere.': 'Lleva tu diagrama a cualquier parte.',
+  'Pictures and documents': 'Imágenes y documentos',
+  'Export as SVG (sharp at any size), PNG (an image for slides and chats) or PDF (for printing), from the Export menu.':
+    'Desde el menú Exportar, exporta en SVG (nítido a cualquier tamaño), PNG (una imagen para diapositivas y chats) o PDF (para imprimir).',
+  'Copy the code': 'Copiar el código',
+  'Copy the Mermaid code to paste it into GitHub, Notion, Markdown files and other tools that understand Mermaid.':
+    'Copia el código Mermaid para pegarlo en GitHub, Notion, archivos Markdown y otras herramientas que entienden Mermaid.',
+  'Describe what you want in plain words and let AI draw or change the diagram.':
+    'Describe lo que quieres con palabras sencillas y deja que la IA dibuje o cambie el diagrama.',
+  'Type a request in the assistant bar under the drawing, such as “add a step for payment”. The result goes into the code like any other edit.':
+    'Escribe una petición en la barra del asistente bajo el dibujo, como «añade un paso de pago». El resultado entra en el código como cualquier otra edición.',
+  'Fix errors': 'Corregir errores',
+  'When the code has an error, “Fix the error with AI” suggests a correction.':
+    'Cuando el código tiene un error, «Corregir el error con IA» propone un arreglo.',
+  'Your own key': 'Tu propia clave',
+  'The assistant uses your own AI provider API key, kept in this browser. Add it in Settings → AI assistant.':
+    'El asistente usa tu propia clave de API de un proveedor de IA, guardada en este navegador. Añádela en Ajustes → Asistente de IA.',
+  'AI agents and the API': 'Agentes de IA y la API',
+  'Agents and scripts can do everything you can: create, read, edit and share diagrams.':
+    'Los agentes y los scripts pueden hacer todo lo que haces tú: crear, leer, editar y compartir diagramas.',
+  'Follow the steps on the “Connect an AI agent” page to use Freagram from tools that support MCP.':
+    'Sigue los pasos de la página «Conectar un agente de IA» para usar Freagram desde herramientas compatibles con MCP.',
+  'Create keys with only the access they need, and remove a key at any time.':
+    'Crea claves con solo el acceso que necesitan y elimina una cuando quieras.',
+  'Almost everything has a shortcut, and you can change any of them to keys you like.':
+    'Casi todo tiene un atajo, y puedes cambiar cualquiera a las teclas que prefieras.',
+  'See every shortcut': 'Ver todos los atajos',
+  'Press ? on any page to see the list.':
+    'Pulsa ? en cualquier página para ver la lista.',
+  'Shapes from the keyboard': 'Formas desde el teclado',
+  'With a node selected, Shift and a number gives it a shape: 1 rectangle, 2 rounded, 3 pill, 4 decision, and so on.':
+    'Con un nodo seleccionado, Mayús y un número le dan forma: 1 rectángulo, 2 redondeado, 3 píldora, 4 decisión, etcétera.',
+  'Choose your own keys': 'Elige tus propias teclas',
+  'In Settings → Keyboard shortcuts, press “Change” next to an action and then the keys you want. Freagram warns you when two actions share the same keys.':
+    'En Ajustes → Atajos de teclado, pulsa «Cambiar» junto a una acción y luego las teclas que quieras. Freagram te avisa si dos acciones comparten teclas.',
+  'Jump anywhere and do anything by typing.':
+    'Ve a cualquier sitio y haz cualquier cosa escribiendo.',
+  'Open it': 'Ábrela',
+  'Press Ctrl/⌘ + K, type a few letters of a page or an action, and press Enter.':
+    'Pulsa Ctrl/⌘ + K, escribe unas letras de una página o una acción y pulsa Enter.',
+  'Pages by number': 'Páginas por número',
+  'Every page has a number, like the sheets of a drawing set. Type the number in the palette to go there.':
+    'Cada página tiene un número, como las hojas de un juego de planos. Escribe el número en la paleta para ir allí.',
+  'Open Settings from the menu under your picture.':
+    'Abre Ajustes desde el menú de tu foto.',
+  'Profile and sign-in': 'Perfil e inicio de sesión',
+  'Change the name others see, set a password, and link your Google or GitHub account.':
+    'Cambia el nombre que ven los demás, define una contraseña y vincula tu cuenta de Google o GitHub.',
+  'Theme and language, kept on this device.':
+    'Tema e idioma, guardados en este dispositivo.',
+  'Deleting your account removes your diagrams for good. This cannot be undone.':
+    'Eliminar tu cuenta borra tus diagramas para siempre. No se puede deshacer.',
+  'User guide': 'Guía de uso',
+  'Everything Freagram can do, and how to do it. Shortcuts shown here follow your own settings.':
+    'Todo lo que Freagram puede hacer y cómo hacerlo. Los atajos que ves aquí siguen tus propios ajustes.',
+  'Search the guide': 'Buscar en la guía',
+  Contents: 'Contenido',
+  'Nothing in the guide matches “{query}”.':
+    'Nada en la guía coincide con «{query}».',
+  'Choose the keys for what you do most. They are kept on this device. Press ? anywhere to see them.':
+    'Elige las teclas para lo que más haces. Se guardan en este dispositivo. Pulsa ? en cualquier sitio para verlas.',
+  'Put back every shortcut': 'Restablecer todos los atajos',
 };

@@ -85,6 +85,13 @@
     font-size: var(--fg-text-lg);
   }
 
+  // For a row of a list: small, and never the only way in.
+  &--sm {
+    min-height: 1.75rem;
+    padding: 0 var(--fg-space-2);
+    font-size: var(--fg-text-xs);
+  }
+
   &--block {
     width: 100%;
   }

@@ -7,7 +7,18 @@ import {
 } from '@angular/cdk/menu';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { LogOut, Monitor, Moon, Settings, Sun } from 'lucide';
+import {
+  BookOpen,
+  Keyboard,
+  LogOut,
+  Monitor,
+  Moon,
+  Settings,
+  Sun,
+} from 'lucide';
+import { Keys } from '../core/shortcuts/keys';
+import { Shortcuts } from '../core/shortcuts/shortcuts';
+import { ShortcutsDialogService } from '../core/shortcuts/shortcuts-dialog.service';
 import { AuthService } from '../core/auth/auth.service';
 import {
   type ThemePreference,
@@ -22,6 +33,7 @@ import { I18n, msg } from '../core/i18n/i18n.service';
   imports: [
     Avatar,
     Icon,
+    Keys,
     CdkMenu,
     CdkMenuGroup,
     CdkMenuItem,
@@ -60,6 +72,25 @@ import { I18n, msg } from '../core/i18n/i18n.service';
             <fg-icon [icon]="icons.settings" />
             {{ t('Settings') }}
           </button>
+          <button
+            type="button"
+            class="fg-menu__item"
+            cdkMenuItem
+            (cdkMenuItemTriggered)="openGuide()"
+          >
+            <fg-icon [icon]="icons.guide" />
+            {{ t('User guide') }}
+          </button>
+          <button
+            type="button"
+            class="fg-menu__item"
+            cdkMenuItem
+            (cdkMenuItemTriggered)="shortcutsDialog.toggle()"
+          >
+            <fg-icon [icon]="icons.keyboard" />
+            <span class="grow">{{ t('Keyboard shortcuts') }}</span>
+            <fg-keys class="is-small" [combo]="shortcuts.keys('help')" />
+          </button>
 
           <div class="fg-menu__separator" role="separator"></div>
           <div class="fg-menu__label" id="user-menu-theme">
@@ -95,6 +126,10 @@ import { I18n, msg } from '../core/i18n/i18n.service';
     }
   `,
   styles: `
+    .grow {
+      flex: 1;
+    }
+
     .trigger {
       display: grid;
       place-items: center;
@@ -151,7 +186,14 @@ export class UserMenu {
   protected readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
 
-  protected readonly icons = { settings: Settings, signOut: LogOut };
+  protected readonly icons = {
+    settings: Settings,
+    signOut: LogOut,
+    guide: BookOpen,
+    keyboard: Keyboard,
+  };
+  protected readonly shortcuts = inject(Shortcuts);
+  protected readonly shortcutsDialog = inject(ShortcutsDialogService);
   protected readonly themeOptions: ReadonlyArray<{
     value: ThemePreference;
     label: string;
@@ -161,6 +203,10 @@ export class UserMenu {
     { value: 'dark', label: msg('Dark'), icon: Moon },
     { value: 'system', label: msg('System'), icon: Monitor },
   ];
+
+  protected openGuide(): void {
+    void this.router.navigate(['/guide']);
+  }
 
   protected openSettings(): void {
     void this.router.navigate(['/settings']);

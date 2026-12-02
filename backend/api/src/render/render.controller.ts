@@ -17,7 +17,7 @@ import type { Principal } from '../auth/principal';
 import { UuidPipe } from '../common/http';
 import { ValidationResultModel } from '../openapi/api.models';
 import { ApiDiagramId, ApiErrors } from '../openapi/decorators';
-import { RenderBody, RenderOptionsParams, ValidateBody } from './dto';
+import { RenderBody, RenderDiagramParams, ValidateBody } from './dto';
 import type { RenderedImage } from './render-cache';
 import { RenderService } from './render.service';
 
@@ -128,10 +128,12 @@ export class RenderController {
   async renderDiagram(
     @CurrentPrincipal() principal: Principal,
     @Param('id', UuidPipe) id: string,
-    @Query() options: RenderOptionsParams,
+    @Query() params: RenderDiagramParams,
     @Headers('if-none-match') ifNoneMatch: string | undefined,
     @Res() response: Response,
   ): Promise<void> {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { v, ...options } = params;
     const { image, etag, title } = await this.renders.renderDiagram(
       principal,
       id,
