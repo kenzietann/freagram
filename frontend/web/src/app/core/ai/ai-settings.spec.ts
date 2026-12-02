@@ -99,8 +99,8 @@ describe('AiSettings', () => {
   });
 
   it('refuses what cannot be a key, saying why', () => {
-    expect(keyProblem('')).toBe('Paste your Anthropic API key.');
-    expect(keyProblem('   ')).toBe('Paste your Anthropic API key.');
+    expect(keyProblem('')).toBe('Paste your API key.');
+    expect(keyProblem('   ')).toBe('Paste your API key.');
     expect(keyProblem('sk-ant two words here and more')).toMatch(/no spaces/);
     expect(keyProblem('short')).toMatch(/does not look like/);
     expect(keyProblem(KEY)).toBeNull();

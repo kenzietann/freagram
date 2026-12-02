@@ -34,7 +34,10 @@ export const es: Messages = {
   'The fastest and cheapest.': 'El más rápido y el más barato.',
   'Claude Fable 5.2': 'Claude Fable 5.2',
   'The most capable, and the most expensive.': 'El más capaz, y el más caro.',
-  'Paste your Anthropic API key.': 'Pega tu clave de API de Anthropic.',
+  'Open weights, answered very fast.': 'Pesos abiertos, responde muy rápido.',
+  'OpenRouter picks a model for each request.':
+    'OpenRouter elige un modelo para cada petición.',
+  'Paste your API key.': 'Pega tu clave de API.',
   'An API key has no spaces or line breaks in it.':
     'Una clave de API no tiene espacios ni saltos de línea.',
   'That does not look like an API key.': 'Eso no parece una clave de API.',
@@ -60,6 +63,25 @@ export const es: Messages = {
     'La respuesta se cortó: este diagrama es demasiado largo para que el asistente lo escriba de una vez.',
   'The assistant could not be loaded. Check your connection and try again.':
     'No se pudo cargar el asistente. Revisa tu conexión e inténtalo de nuevo.',
+  'Could not reach {provider}. Check your connection; a browser extension or a company network may be blocking it.':
+    'No se pudo conectar con {provider}. Revisa tu conexión; puede que una extensión del navegador o la red de tu empresa lo bloqueen.',
+  '{provider} did not accept this API key. Check that it is complete and still active.':
+    '{provider} no aceptó esta clave de API. Comprueba que está completa y sigue activa.',
+  '{provider} reports a billing problem for this key. Check the plan and the credit of its account.':
+    '{provider} indica un problema de facturación con esta clave. Revisa el plan y el crédito de su cuenta.',
+  '{provider} does not allow this with your key. {detail}':
+    '{provider} no permite esto con tu clave. {detail}',
+  'The model “{model}” is not available from {provider} for this key. Choose another model.':
+    'El modelo “{model}” no está disponible en {provider} para esta clave. Elige otro modelo.',
+  '{provider} is turning requests for this key away for now (a rate or spending limit). Try again later.':
+    '{provider} está rechazando por ahora las peticiones de esta clave (un límite de frecuencia o de gasto). Inténtalo más tarde.',
+  '{provider} is having trouble at the moment. Try again shortly.':
+    '{provider} tiene problemas en este momento. Inténtalo de nuevo en breve.',
+  '{provider} could not take this request. {detail}':
+    '{provider} no pudo atender esta petición. {detail}',
+  '{provider} declined this request.': '{provider} rechazó esta petición.',
+  '{provider} gave no answer. Try again.':
+    '{provider} no dio ninguna respuesta. Inténtalo de nuevo.',
   'Something went wrong. Please try again.':
     'Algo salió mal. Inténtalo de nuevo.',
   'Cannot reach Freagram. Check your connection and try again.':
@@ -282,6 +304,11 @@ export const es: Messages = {
   'A small flowchart to start from.':
     'Un pequeño diagrama de flujo para empezar.',
   'No template matches “{query}”.': 'Ninguna plantilla coincide con “{query}”.',
+  'Asking {model}…': 'Consultando a {model}…',
+  '{model} is writing…': '{model} está escribiendo…',
+  'Checking that the diagram draws…': 'Comprobando que el diagrama se dibuja…',
+  'It did not draw. Asking {model} to fix it…':
+    'No se dibujó. Pidiendo a {model} que lo corrija…',
   'Diagram assistant': 'Asistente de diagramas',
   '{n} characters': '{n} caracteres',
   Dismiss: 'Cerrar',
@@ -292,11 +319,17 @@ export const es: Messages = {
   'Model: {model}': 'Modelo: {model}',
   'Stop (Esc)': 'Detener (Esc)',
   'Ask (Enter)': 'Preguntar (Enter)',
-  "Your request and this diagram's code go straight to Anthropic, with your key. Enter sends; Shift + Enter starts a new line.":
-    'Tu petición y el código de este diagrama van directamente a Anthropic, con tu clave. Enter envía; Mayús + Enter crea una línea nueva.',
+  "Your request and this diagram's code go straight to {provider}, with your key. Enter sends; Shift + Enter starts a new line.":
+    'Tu petición y el código de este diagrama van directamente a {provider}, con tu clave. Enter envía; Mayús + Enter crea una línea nueva.',
+  'The assistant uses your own {provider} API key.':
+    'El asistente usa tu propia clave de API de {provider}.',
   'Add it in Settings': 'Añádela en Ajustes',
   Model: 'Modelo',
   'AI settings…': 'Ajustes de IA…',
+  'Add your {provider} API key in Settings to use the assistant.':
+    'Añade tu clave de API de {provider} en Ajustes para usar el asistente.',
+  'This diagram is too large for the assistant: it writes the whole diagram out again, and this one would not fit in an answer.':
+    'Este diagrama es demasiado grande para el asistente: reescribe el diagrama entero, y este no cabría en una respuesta.',
   'Both are empty.': 'Ambos están vacíos.',
   Added: 'Añadida',
   Removed: 'Eliminada',
@@ -683,23 +716,25 @@ export const es: Messages = {
     'Ya no podrás iniciar sesión en Freagram con {provider}. Puedes volver a conectarlo más tarde.',
   '{provider} disconnected': '{provider} desconectado',
   'AI assistant': 'Asistente de IA',
-  'Let Claude draft and change diagrams for you, using your own Anthropic API key. The assistant is the prompt box on the canvas of every diagram you can edit.':
-    'Deja que Claude redacte y cambie diagramas por ti, con tu propia clave de API de Anthropic. El asistente es el cuadro de texto del lienzo de cada diagrama que puedes editar.',
-  'Your Anthropic API key': 'Tu clave de API de Anthropic',
+  'Let an AI model draft and change diagrams for you, with your own API key from the provider you choose. The assistant is the prompt box on the canvas of every diagram you can edit.':
+    'Deja que un modelo de IA redacte y cambie diagramas por ti, con tu propia clave de API del proveedor que elijas. El asistente es el cuadro de texto del lienzo de cada diagrama que puedes editar.',
+  Provider: 'Proveedor',
+  'Who answers': 'Quién responde',
+  'Key saved': 'Clave guardada',
+  'Your {provider} API key': 'Tu clave de API de {provider}',
   'A key is saved in this browser:':
     'Hay una clave guardada en este navegador:',
   'Check key': 'Comprobar clave',
   'Remove key': 'Quitar clave',
-  'Asking Anthropic…': 'Consultando a Anthropic…',
+  'Asking {provider}…': 'Consultando a {provider}…',
   'Replace it with another key': 'Sustituirla por otra clave',
   'API key': 'Clave de API',
-  'Create a key in the {*}. What the assistant uses is billed by Anthropic to that account.':
-    'Crea una clave en la {*}. Anthropic cobra a esa cuenta lo que use el asistente.',
-  'Claude Console': 'Claude Console',
+  'Create a key in the {*}. What the assistant uses is billed by {provider} to that account.':
+    'Crea una clave en {*}. {provider} cobra a esa cuenta lo que use el asistente.',
   '(opens in a new tab)': '(se abre en una pestaña nueva)',
   'Save key': 'Guardar clave',
-  "The key is stored in this browser only. It is never sent to Freagram's servers, and neither are your requests or Claude's answers.":
-    'La clave se guarda solo en este navegador. Nunca se envía a los servidores de Freagram, ni tampoco tus peticiones ni las respuestas de Claude.',
+  "The key is stored in this browser only. It is never sent to Freagram's servers, and neither are your requests or the model's answers.":
+    'La clave se guarda solo en este navegador. Nunca se envía a los servidores de Freagram, ni tampoco tus peticiones ni las respuestas del modelo.',
   'When you use the assistant, this page sends your request and the Mermaid source of the diagram you are working on straight to {*}, with your key.':
     'Cuando usas el asistente, esta página envía tu petición y el código Mermaid del diagrama en el que trabajas directamente a {*}, con tu clave.',
   'Anyone who can use this browser profile can read the key. Remove it when you are done on a computer that is not yours.':
@@ -710,12 +745,18 @@ export const es: Messages = {
   'Any model id your key can use.':
     'Cualquier ID de modelo que pueda usar tu clave.',
   'Model id': 'ID del modelo',
+  'Models your key can use': 'Modelos que puede usar tu clave',
+  'Show the models your key can use':
+    'Mostrar los modelos que puede usar tu clave',
   'This browser did not keep the key. Check that it allows this site to store data.':
     'Este navegador no conservó la clave. Comprueba que permite a este sitio guardar datos.',
   'Key saved in this browser': 'Clave guardada en este navegador',
   'Key removed from this browser': 'Clave quitada de este navegador',
+  'The key could not be checked.': 'No se pudo comprobar la clave.',
   'The key works, and can use {model}.':
     'La clave funciona y puede usar {model}.',
+  'A model id is one word, like {example}: letters, digits, dots, slashes and dashes.':
+    'Un ID de modelo es una sola palabra, como {example}: letras, dígitos, puntos, barras y guiones.',
   'API keys': 'Claves de API',
   'Keys let AI agents and scripts work with your diagrams through the REST API and the MCP server, as you. Give each agent its own key, so you can revoke one without disturbing the others.':
     'Las claves permiten que agentes de IA y scripts trabajen con tus diagramas a través de la API REST y el servidor MCP, en tu nombre. Da a cada agente su propia clave para poder revocar una sin afectar a las demás.',

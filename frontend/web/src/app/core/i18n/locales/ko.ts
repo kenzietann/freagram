@@ -34,7 +34,10 @@ export const ko: Messages = {
   'The fastest and cheapest.': '가장 빠르고 가장 저렴합니다.',
   'Claude Fable 5.2': 'Claude Fable 5.2',
   'The most capable, and the most expensive.': '가장 뛰어나며, 가장 비쌉니다.',
-  'Paste your Anthropic API key.': 'Anthropic API 키를 붙여 넣으세요.',
+  'Open weights, answered very fast.': '오픈 웨이트, 매우 빠르게 답합니다.',
+  'OpenRouter picks a model for each request.':
+    'OpenRouter가 요청마다 모델을 고릅니다.',
+  'Paste your API key.': 'API 키를 붙여 넣으세요.',
   'An API key has no spaces or line breaks in it.':
     'API 키에는 공백이나 줄바꿈이 없습니다.',
   'That does not look like an API key.': 'API 키처럼 보이지 않습니다.',
@@ -60,6 +63,26 @@ export const ko: Messages = {
     '답변이 잘렸습니다. 이 다이어그램은 너무 길어서 어시스턴트가 한 번에 쓸 수 없습니다.',
   'The assistant could not be loaded. Check your connection and try again.':
     '어시스턴트를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요.',
+  'Could not reach {provider}. Check your connection; a browser extension or a company network may be blocking it.':
+    '{provider}에 연결할 수 없습니다. 연결을 확인하세요. 브라우저 확장 프로그램이나 회사 네트워크가 막고 있을 수 있습니다.',
+  '{provider} did not accept this API key. Check that it is complete and still active.':
+    '{provider}이(가) 이 API 키를 받아들이지 않았습니다. 키가 완전하고 아직 유효한지 확인하세요.',
+  '{provider} reports a billing problem for this key. Check the plan and the credit of its account.':
+    '{provider}에서 이 키의 결제 문제를 알려 왔습니다. 계정의 요금제와 크레딧을 확인하세요.',
+  '{provider} does not allow this with your key. {detail}':
+    '{provider}에서 내 키로 이 작업을 허용하지 않습니다. {detail}',
+  'The model “{model}” is not available from {provider} for this key. Choose another model.':
+    '이 키로는 {provider}에서 “{model}” 모델을 쓸 수 없습니다. 다른 모델을 고르세요.',
+  '{provider} is turning requests for this key away for now (a rate or spending limit). Try again later.':
+    '{provider}이(가) 지금은 이 키의 요청을 거부하고 있습니다(횟수 또는 지출 한도). 나중에 다시 시도하세요.',
+  '{provider} is having trouble at the moment. Try again shortly.':
+    '{provider}에 현재 문제가 있습니다. 잠시 후 다시 시도하세요.',
+  '{provider} could not take this request. {detail}':
+    '{provider}이(가) 이 요청을 처리할 수 없습니다. {detail}',
+  '{provider} declined this request.':
+    '{provider}이(가) 이 요청을 거절했습니다.',
+  '{provider} gave no answer. Try again.':
+    '{provider}이(가) 답하지 않았습니다. 다시 시도하세요.',
   'Something went wrong. Please try again.':
     '문제가 발생했습니다. 다시 시도하세요.',
   'Cannot reach Freagram. Check your connection and try again.':
@@ -280,6 +303,11 @@ export const ko: Messages = {
   'Blank diagram': '빈 다이어그램',
   'A small flowchart to start from.': '시작용 작은 순서도.',
   'No template matches “{query}”.': '“{query}”와 일치하는 템플릿이 없습니다.',
+  'Asking {model}…': '{model}에 묻는 중…',
+  '{model} is writing…': '{model}이(가) 작성하는 중…',
+  'Checking that the diagram draws…': '다이어그램이 그려지는지 확인하는 중…',
+  'It did not draw. Asking {model} to fix it…':
+    '그려지지 않았습니다. {model}에 수정을 요청하는 중…',
   'Diagram assistant': '다이어그램 어시스턴트',
   '{n} characters': '{n}자',
   Dismiss: '닫기',
@@ -290,11 +318,17 @@ export const ko: Messages = {
   'Model: {model}': '모델: {model}',
   'Stop (Esc)': '중지 (Esc)',
   'Ask (Enter)': '질문 (Enter)',
-  "Your request and this diagram's code go straight to Anthropic, with your key. Enter sends; Shift + Enter starts a new line.":
-    '요청과 이 다이어그램의 코드는 내 키로 Anthropic에 바로 전송됩니다. Enter로 보내고, Shift + Enter로 줄을 바꿉니다.',
+  "Your request and this diagram's code go straight to {provider}, with your key. Enter sends; Shift + Enter starts a new line.":
+    '요청과 이 다이어그램의 코드는 내 키로 {provider}에 바로 전송됩니다. Enter로 보내고, Shift + Enter로 줄을 바꿉니다.',
+  'The assistant uses your own {provider} API key.':
+    '어시스턴트는 내 {provider} API 키를 씁니다.',
   'Add it in Settings': '설정에서 추가',
   Model: '모델',
   'AI settings…': 'AI 설정…',
+  'Add your {provider} API key in Settings to use the assistant.':
+    '어시스턴트를 쓰려면 설정에서 {provider} API 키를 추가하세요.',
+  'This diagram is too large for the assistant: it writes the whole diagram out again, and this one would not fit in an answer.':
+    '이 다이어그램은 어시스턴트에게 너무 큽니다. 어시스턴트는 다이어그램 전체를 다시 쓰는데, 이 다이어그램은 한 번의 답변에 들어가지 않습니다.',
   'Both are empty.': '둘 다 비어 있습니다.',
   Added: '추가됨',
   Removed: '삭제됨',
@@ -674,22 +708,24 @@ export const ko: Messages = {
     '더 이상 {provider}(으)로 Freagram에 로그인할 수 없습니다. 나중에 다시 연결할 수 있습니다.',
   '{provider} disconnected': '{provider} 연결을 해제했습니다',
   'AI assistant': 'AI 어시스턴트',
-  'Let Claude draft and change diagrams for you, using your own Anthropic API key. The assistant is the prompt box on the canvas of every diagram you can edit.':
-    '내 Anthropic API 키로 Claude가 다이어그램 초안을 쓰고 바꾸게 하세요. 어시스턴트는 편집할 수 있는 모든 다이어그램 캔버스의 입력란입니다.',
-  'Your Anthropic API key': '내 Anthropic API 키',
+  'Let an AI model draft and change diagrams for you, with your own API key from the provider you choose. The assistant is the prompt box on the canvas of every diagram you can edit.':
+    '선택한 제공자의 내 API 키로 AI 모델이 다이어그램 초안을 쓰고 바꾸게 하세요. 어시스턴트는 편집할 수 있는 모든 다이어그램 캔버스의 입력란입니다.',
+  Provider: '제공자',
+  'Who answers': '답하는 곳',
+  'Key saved': '키 저장됨',
+  'Your {provider} API key': '내 {provider} API 키',
   'A key is saved in this browser:': '이 브라우저에 키가 저장되어 있습니다:',
   'Check key': '키 확인',
   'Remove key': '키 제거',
-  'Asking Anthropic…': 'Anthropic에 확인하는 중…',
+  'Asking {provider}…': '{provider}에 묻는 중…',
   'Replace it with another key': '다른 키로 바꾸기',
   'API key': 'API 키',
-  'Create a key in the {*}. What the assistant uses is billed by Anthropic to that account.':
-    '{*}에서 키를 만드세요. 어시스턴트 사용료는 Anthropic이 그 계정에 청구합니다.',
-  'Claude Console': 'Claude Console',
+  'Create a key in the {*}. What the assistant uses is billed by {provider} to that account.':
+    '{*}에서 키를 만드세요. 어시스턴트 사용료는 {provider}이(가) 그 계정에 청구합니다.',
   '(opens in a new tab)': '(새 탭에서 열림)',
   'Save key': '키 저장',
-  "The key is stored in this browser only. It is never sent to Freagram's servers, and neither are your requests or Claude's answers.":
-    '키는 이 브라우저에만 저장됩니다. Freagram 서버로는 절대 전송되지 않으며, 요청과 Claude의 답변도 마찬가지입니다.',
+  "The key is stored in this browser only. It is never sent to Freagram's servers, and neither are your requests or the model's answers.":
+    '키는 이 브라우저에만 저장됩니다. Freagram 서버로는 절대 전송되지 않으며, 요청과 모델의 답변도 마찬가지입니다.',
   'When you use the assistant, this page sends your request and the Mermaid source of the diagram you are working on straight to {*}, with your key.':
     '어시스턴트를 쓰면 이 페이지는 요청과 작업 중인 다이어그램의 Mermaid 소스를 내 키로 {*}에 바로 보냅니다.',
   'Anyone who can use this browser profile can read the key. Remove it when you are done on a computer that is not yours.':
@@ -699,12 +735,17 @@ export const ko: Messages = {
   'Another model': '다른 모델',
   'Any model id your key can use.': '내 키로 쓸 수 있는 아무 모델 ID.',
   'Model id': '모델 ID',
+  'Models your key can use': '내 키로 쓸 수 있는 모델',
+  'Show the models your key can use': '내 키로 쓸 수 있는 모델 보기',
   'This browser did not keep the key. Check that it allows this site to store data.':
     '이 브라우저가 키를 저장하지 않았습니다. 이 사이트의 데이터 저장이 허용되어 있는지 확인하세요.',
   'Key saved in this browser': '이 브라우저에 키를 저장했습니다',
   'Key removed from this browser': '이 브라우저에서 키를 제거했습니다',
+  'The key could not be checked.': '키를 확인할 수 없습니다.',
   'The key works, and can use {model}.':
     '키가 작동하며 {model}을(를) 쓸 수 있습니다.',
+  'A model id is one word, like {example}: letters, digits, dots, slashes and dashes.':
+    '모델 ID는 {example}처럼 한 단어입니다. 문자, 숫자, 점, 슬래시, 대시를 쓸 수 있습니다.',
   'API keys': 'API 키',
   'Keys let AI agents and scripts work with your diagrams through the REST API and the MCP server, as you. Give each agent its own key, so you can revoke one without disturbing the others.':
     '키를 쓰면 AI 에이전트와 스크립트가 REST API와 MCP 서버를 통해 사용자로서 다이어그램을 다룰 수 있습니다. 에이전트마다 별도의 키를 주면 다른 키에 영향 없이 하나만 취소할 수 있습니다.',

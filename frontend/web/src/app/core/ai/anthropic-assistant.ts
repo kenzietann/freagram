@@ -216,6 +216,18 @@ export class AnthropicAssistant extends DiagramAssistant {
     return { ...read, usage };
   }
 
+  async models(key: string): Promise<string[]> {
+    try {
+      const ids: string[] = [];
+      for await (const model of this.client(key).models.list()) {
+        ids.push(model.id);
+      }
+      return ids;
+    } catch (error) {
+      throw explain(error, '');
+    }
+  }
+
   async check(key: string, model: string): Promise<string> {
     try {
       const info = await this.client(key).models.retrieve(model);

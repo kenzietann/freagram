@@ -1,55 +1,40 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { AuthService } from '../auth/auth.service';
 import { msg } from '../i18n/i18n.service';
+import {
+  type AiModel,
+  type AiProvider,
+  type AiProviderId,
+  DEFAULT_AI_PROVIDER,
+  AI_PROVIDERS,
+  aiProvider,
+  isAiProvider,
+} from './ai-providers';
 
-/** A model the assistant can be asked to use. */
-export interface AiModel {
-  id: string;
-  /** Its name in full, and a short one for where room is scarce. */
-  label: string;
-  short: string;
-  hint: string;
-}
+export type { AiModel } from './ai-providers';
+
+/** The models of the provider people start with (Anthropic). */
+export const AI_MODELS: readonly AiModel[] = aiProvider('anthropic').models;
+export const DEFAULT_AI_MODEL = AI_MODELS[0].id;
 
 /**
- * The models offered by name. (Any other model id can be typed in: these
- * are the current ones at the time of writing, not a limit.)
+ * Where the key is kept: one per provider and per signed-in person, in this
+ * browser. (Anthropic's keep the names they had before there were others.)
  */
-export const AI_MODELS: readonly AiModel[] = [
-  {
-    id: 'claude-sonnet-5-5',
-    label: msg('Claude Sonnet 5.5'),
-    short: 'Sonnet 5.5',
-    hint: msg('Balanced. A good default for diagrams.'),
-  },
-  {
-    id: 'claude-opus-5-5',
-    label: msg('Claude Opus 5.5'),
-    short: 'Opus 5.5',
-    hint: msg('For large or intricate diagrams.'),
-  },
-  {
-    id: 'claude-haiku-5-5',
-    label: msg('Claude Haiku 5.5'),
-    short: 'Haiku 5.5',
-    hint: msg('The fastest and cheapest.'),
-  },
-  {
-    id: 'claude-fable-5-2',
-    label: msg('Claude Fable 5.2'),
-    short: 'Fable 5.2',
-    hint: msg('The most capable, and the most expensive.'),
-  },
-];
-
-export const DEFAULT_AI_MODEL = 'claude-sonnet-5-5';
-
-/** Where the key is kept: one per signed-in person, in this browser. */
-const KEY_PREFIX = 'freagram.ai.key.';
-const MODEL_KEY = 'freagram.ai.model';
+const PROVIDER_KEY = 'freagram.ai.provider';
+function keyPrefix(provider: AiProviderId): string {
+  return provider === 'anthropic'
+    ? 'freagram.ai.key.'
+    : `freagram.ai.${provider}.key.`;
+}
+function modelKey(provider: AiProviderId): string {
+  return provider === 'anthropic'
+    ? 'freagram.ai.model'
+    : `freagram.ai.${provider}.model`;
+}
 
 /** What a model id may look like (`claude-sonnet-5-5`, a dated id…). */
-const MODEL_ID = /^[a-z0-9][a-z0-9._:@-]{1,99}$/i;
+const MODEL_ID = /^[a-z0-9][a-z0-9._:@/-]{1,149}$/i;
 
 function read(name: string): string | null {
   try {
@@ -63,7 +48,7 @@ function read(name: string): string | null {
 /** Why a text cannot be an API key, or null if it can. */
 export function keyProblem(candidate: string): string | null {
   const key = candidate.trim();
-  if (key === '') return msg('Paste your Anthropic API key.');
+  if (key === '') return msg('Paste your API key.');
   if (/\s/.test(key))
     return msg('An API key has no spaces or line breaks in it.');
   if (key.length < 20 || key.length > 400) {
@@ -74,20 +59,27 @@ export function keyProblem(candidate: string): string | null {
 
 /** `sk-ant-…wxyz`: enough to recognise a key by, and no more. */
 export function maskKey(key: string): string {
-  const start = key.startsWith('sk-ant-') ? 'sk-ant-' : key.slice(0, 3);
+  const prefix = /^(sk-ant-|sk-or-|sk-|xai-|gsk_|AIza)/.exec(key)?.[0];
+  const start = prefix ?? key.slice(0, 3);
   return `${start}…${key.slice(-4)}`;
 }
 
+/** A model's name, from any provider's list; else its id. */
 export function modelLabel(id: string): string {
-  return AI_MODELS.find((model) => model.id === id)?.label ?? id;
+  for (const provider of AI_PROVIDERS) {
+    const model = provider.models.find((known) => known.id === id);
+    if (model) return model.label;
+  }
+  return id;
 }
 
 /**
- * The person's own Anthropic API key and their choice of model.
+ * Which AI provider answers, the person's own key for it, and their choice
+ * of model.
  *
- * Both live in this browser's localStorage and nowhere else: nothing here
- * talks to Freagram's server, and nothing may. The key leaves the browser
- * only in requests to api.anthropic.com, made by the assistant.
+ * All of it lives in this browser's localStorage and nowhere else: nothing
+ * here talks to Freagram's server, and nothing may. A key leaves the browser
+ * only in requests to its own provider, made by the assistant.
  */
 @Injectable({ providedIn: 'root' })
 export class AiSettings {
@@ -95,10 +87,23 @@ export class AiSettings {
   /** Counted up whenever what is stored may have changed. */
   private readonly revision = signal(0);
 
+  /** Who answers: Anthropic unless another provider was chosen. */
+  readonly provider = computed<AiProviderId>(() => {
+    this.revision();
+    const saved = read(PROVIDER_KEY);
+    return isAiProvider(saved) ? saved : DEFAULT_AI_PROVIDER;
+  });
+  readonly providerInfo = computed<AiProvider>(() =>
+    aiProvider(this.provider()),
+  );
+  /** The models offered by name for the provider in use. */
+  readonly models = computed(() => this.providerInfo().models);
+  readonly defaultModel = computed(() => this.models()[0].id);
+
   /** One key per account: somebody else signing in here does not get it. */
   private readonly keyName = computed(() => {
     const id = this.auth.user()?.id;
-    return id ? `${KEY_PREFIX}${id}` : null;
+    return id ? `${keyPrefix(this.provider())}${id}` : null;
   });
 
   readonly key = computed<string | null>(() => {
@@ -107,6 +112,13 @@ export class AiSettings {
     return (name && read(name)) || null;
   });
   readonly hasKey = computed(() => this.key() !== null);
+
+  /** Whether a key is kept here for a provider (in use or not). */
+  hasKeyFor(provider: AiProviderId): boolean {
+    this.revision();
+    const id = this.auth.user()?.id;
+    return !!id && !!read(`${keyPrefix(provider)}${id}`);
+  }
   /** The key in a form that can be shown. */
   readonly maskedKey = computed(() => {
     const key = this.key();
@@ -115,8 +127,8 @@ export class AiSettings {
 
   readonly model = computed(() => {
     this.revision();
-    const saved = read(MODEL_KEY);
-    return saved && MODEL_ID.test(saved) ? saved : DEFAULT_AI_MODEL;
+    const saved = read(modelKey(this.provider()));
+    return saved && MODEL_ID.test(saved) ? saved : this.defaultModel();
   });
   readonly modelLabel = computed(() => modelLabel(this.model()));
 
@@ -155,13 +167,25 @@ export class AiSettings {
     this.revision.update((count) => count + 1);
   }
 
+  /** Chooses who answers. Each provider keeps its own key and model. */
+  setProvider(id: AiProviderId): void {
+    try {
+      if (id === DEFAULT_AI_PROVIDER) localStorage.removeItem(PROVIDER_KEY);
+      else localStorage.setItem(PROVIDER_KEY, id);
+    } catch {
+      // Storage refused: nothing changes.
+    }
+    this.revision.update((count) => count + 1);
+  }
+
   /** Chooses a model. False for something that cannot be a model id. */
   setModel(id: string): boolean {
     const model = id.trim();
     if (!MODEL_ID.test(model)) return false;
     try {
-      if (model === DEFAULT_AI_MODEL) localStorage.removeItem(MODEL_KEY);
-      else localStorage.setItem(MODEL_KEY, model);
+      const name = modelKey(this.provider());
+      if (model === this.defaultModel()) localStorage.removeItem(name);
+      else localStorage.setItem(name, model);
     } catch {
       return false;
     }
