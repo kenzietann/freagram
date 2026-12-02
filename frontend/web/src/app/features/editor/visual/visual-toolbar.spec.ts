@@ -257,7 +257,9 @@ describe('VisualToolbar', () => {
     await settle();
     const checked = menuItems()
       .filter((item) => item.getAttribute('aria-checked') === 'true')
-      .map((item) => item.querySelector('.variant__label')?.textContent?.trim());
+      .map((item) =>
+        item.querySelector('.variant__label')?.textContent?.trim(),
+      );
     expect(checked).toEqual(['Decision']);
 
     menuItems()

@@ -8,6 +8,9 @@ import {
   DATABASE_URL,
   MOCK_OAUTH_PORT,
   MOCK_OAUTH_URL,
+  RENDERER_PORT,
+  RENDERER_TOKEN,
+  RENDERER_URL,
   WEB_PORT,
 } from './src/support/environment.ts';
 
@@ -23,6 +26,7 @@ process.env['no_proxy'] ??= process.env['NO_PROXY'];
  * they can never touch a developer's running app or database:
  *
  *   mock OAuth provider  :4011   (stands in for Google and GitHub)
+ *   renderer             :3101   (real headless Chromium, draws the pictures)
  *   API                  :3001   (real NestJS app, test PostgreSQL)
  *   web dev server       :4201   (proxies /api, /mcp, /ws to the API)
  *
@@ -49,6 +53,21 @@ export default defineConfig({
       env: { MOCK_OAUTH_PORT: String(MOCK_OAUTH_PORT) },
     },
     {
+      name: 'renderer',
+      command: 'npx nx build renderer && node dist/backend/renderer/main.js',
+      url: `${RENDERER_URL}/health`,
+      cwd: workspaceRoot,
+      timeout: 180_000,
+      reuseExistingServer: !isCI,
+      env: {
+        NODE_ENV: 'test',
+        RENDERER_HOST: '127.0.0.1',
+        RENDERER_PORT: String(RENDERER_PORT),
+        RENDERER_TOKEN,
+        RENDERER_POOL_SIZE: '2',
+      },
+    },
+    {
       name: 'api',
       command: 'npx nx build api && node dist/backend/api/main.js',
       url: `${API_URL}/api/health`,
@@ -70,6 +89,9 @@ export default defineConfig({
         COOKIE_SECURE: 'true',
         RATE_LIMIT_PER_MINUTE: '1000000',
         RATE_LIMIT_AUTH_PER_MINUTE: '1000000',
+        // Its own renderer, never the one a developer may run on 3100.
+        RENDERER_URL,
+        RENDERER_TOKEN,
         GOOGLE_CLIENT_ID: 'mock-google-client',
         GOOGLE_CLIENT_SECRET: 'mock-google-secret',
         GOOGLE_AUTHORIZATION_URL: `${MOCK_OAUTH_URL}/google/authorize`,
