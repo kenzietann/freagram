@@ -926,7 +926,8 @@ export const es: Messages = {
     'Tu cuenta aún no tiene contraseña: inicias sesión con {how}. Con una, también podrás iniciar sesión con {email}.',
   'Google or GitHub': 'Google o GitHub',
   'Current password': 'Contraseña actual',
-  'Your other sessions are signed out.': 'Se cierran tus demás sesiones.',
+  'Your other sessions are signed out and your API keys are revoked.':
+    'Se cierran tus demás sesiones y se revocan tus claves de API.',
   'Change password': 'Cambiar contraseña',
   'Set password': 'Guardar contraseña',
   'Email address': 'Correo electrónico',
@@ -935,8 +936,8 @@ export const es: Messages = {
   'Diagrams shared with this address reach your account once you confirm it is yours.':
     'Los diagramas compartidos con esta dirección llegan a tu cuenta cuando confirmas que es tuya.',
   'Send the confirmation link': 'Enviar el enlace de confirmación',
-  'Password changed. Your other sessions are signed out.':
-    'Contraseña cambiada. Se cerraron tus demás sesiones.',
+  'Password changed. Your other sessions are signed out and your API keys are revoked.':
+    'Contraseña cambiada. Se cerraron tus demás sesiones y se revocaron tus claves de API.',
   'Password set. You can now sign in with it too.':
     'Contraseña guardada. Ahora también puedes iniciar sesión con ella.',
   'The current password is not right.': 'La contraseña actual no es correcta.',
@@ -1082,8 +1083,8 @@ export const es: Messages = {
   'Create and change diagrams': 'Crear y cambiar diagramas',
   'List, search, open, validate and render diagrams and folders.':
     'Listar, buscar, abrir, validar y dibujar diagramas y carpetas.',
-  'Create, edit, move, delete, restore and share diagrams and folders.':
-    'Crear, editar, mover, eliminar, restaurar y compartir diagramas y carpetas.',
+  'Create, edit, move, delete and restore diagrams and folders.':
+    'Crear, editar, mover, eliminar y restaurar diagramas y carpetas.',
   Rectangle: 'Rectángulo',
   Rounded: 'Redondeado',
   Pill: 'Píldora',
@@ -1707,4 +1708,8 @@ export const es: Messages = {
   'Choose the keys for what you do most. They are kept on this device. Press ? anywhere to see them.':
     'Elige las teclas para lo que más haces. Se guardan en este dispositivo. Pulsa ? en cualquier sitio para verlas.',
   'Put back every shortcut': 'Restablecer todos los atajos',
+  'Share diagrams': 'Compartir diagramas',
+  'Invite people to diagrams, change their role and make share links.':
+    'Invitar a personas a diagramas, cambiar su rol y crear enlaces para compartir.',
+  'Read, change and share diagrams': 'Leer, cambiar y compartir diagramas',
 };

@@ -901,7 +901,8 @@ export const zh: Messages = {
     '你的账户还没有密码：你通过 {how} 登录。设置密码后，也可以用 {email} 登录。',
   'Google or GitHub': 'Google 或 GitHub',
   'Current password': '当前密码',
-  'Your other sessions are signed out.': '你的其他会话会被退出登录。',
+  'Your other sessions are signed out and your API keys are revoked.':
+    '你的其他会话会被退出登录，API 密钥也会被撤销。',
   'Change password': '修改密码',
   'Set password': '设置密码',
   'Email address': '邮箱地址',
@@ -910,8 +911,8 @@ export const zh: Messages = {
   'Diagrams shared with this address reach your account once you confirm it is yours.':
     '确认此地址属于你后，与它共享的图表就会进入你的账户。',
   'Send the confirmation link': '发送确认链接',
-  'Password changed. Your other sessions are signed out.':
-    '密码已修改。你的其他会话已退出登录。',
+  'Password changed. Your other sessions are signed out and your API keys are revoked.':
+    '密码已修改。你的其他会话已退出登录，API 密钥也已撤销。',
   'Password set. You can now sign in with it too.':
     '密码已设置。现在也可以用它登录。',
   'The current password is not right.': '当前密码不正确。',
@@ -1054,8 +1055,8 @@ export const zh: Messages = {
   'Create and change diagrams': '创建和修改图表',
   'List, search, open, validate and render diagrams and folders.':
     '列出、搜索、打开、校验和渲染图表与文件夹。',
-  'Create, edit, move, delete, restore and share diagrams and folders.':
-    '创建、编辑、移动、删除、恢复和共享图表与文件夹。',
+  'Create, edit, move, delete and restore diagrams and folders.':
+    '创建、编辑、移动、删除和恢复图表与文件夹。',
   Rectangle: '矩形',
   Rounded: '圆角',
   Pill: '胶囊形',
@@ -1643,4 +1644,8 @@ export const zh: Messages = {
   'Choose the keys for what you do most. They are kept on this device. Press ? anywhere to see them.':
     '为最常用的操作选择按键。设置保存在此设备上。在任意位置按 ? 即可查看。',
   'Put back every shortcut': '恢复所有快捷键',
+  'Share diagrams': '共享图表',
+  'Invite people to diagrams, change their role and make share links.':
+    '邀请他人查看图表、更改其权限并创建共享链接。',
+  'Read, change and share diagrams': '读取、修改和共享图表',
 };

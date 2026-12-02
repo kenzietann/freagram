@@ -191,8 +191,14 @@ test.describe('API keys', () => {
     );
     await expect(page.getByLabel('Name')).toBeFocused();
 
-    const reference = page.getByRole('link', { name: 'API reference' });
+    const reference = page
+      .getByRole('main')
+      .getByRole('link', { name: 'API reference' });
     await expect(reference).toHaveAttribute('href', '/api/docs');
+    // The top bar links to it from every page of the app, as the home page does.
+    await expect(
+      page.getByRole('banner').getByRole('link', { name: 'API reference' }),
+    ).toHaveAttribute('href', '/api/docs');
     const docs = await page.request.get('/api/docs');
     expect(docs.status()).toBe(200);
     expect(await docs.text()).toContain('Freagram API reference');

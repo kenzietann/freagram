@@ -91,6 +91,21 @@ export class AuthService {
     if (taken) throw this.taken(taken.email === email ? 'email' : 'username');
   }
 
+  /** Which of the two belongs to an account already. */
+  async whichTaken(
+    email: string,
+    username: string,
+  ): Promise<{ email: boolean; username: boolean }> {
+    const found = await this.dataSource.getRepository(User).find({
+      where: [{ email }, { username }],
+      select: { id: true, email: true, username: true },
+    });
+    return {
+      email: found.some((user) => user.email === email),
+      username: found.some((user) => user.username === username),
+    };
+  }
+
   /**
    * Makes the account. `verified` when the address was proved (a confirmed
    * sign-up); then what was shared with it arrives too.

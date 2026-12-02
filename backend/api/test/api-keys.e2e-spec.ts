@@ -145,7 +145,7 @@ describe('API keys (e2e)', () => {
       expect(me.auth).toEqual({
         kind: 'apiKey',
         keyName: 'Test agent',
-        scopes: ['diagrams:read', 'diagrams:write'],
+        scopes: ['diagrams:read', 'diagrams:share', 'diagrams:write'],
       });
     });
 
@@ -320,13 +320,70 @@ describe('API keys (e2e)', () => {
         expect([label, response.status]).toEqual([label, 403]);
         expect(response.body).toMatchObject({
           code: 'insufficient_scope',
-          requiredScope: 'diagrams:write',
+          requiredScope:
+            label === 'create a link' || label === 'invite'
+              ? 'diagrams:share'
+              : 'diagrams:write',
         });
       }
       expect(await diagrams().count()).toBe(1);
       expect((await diagrams().findOneByOrFail({ id: diagramId })).title).toBe(
         'Pipeline',
       );
+    });
+
+    it('lets only a key with the share scope show a diagram to others', async () => {
+      const writer = await createApiKey(h.testApp, alice, [
+        'diagrams:read',
+        'diagrams:write',
+      ]);
+      const refused = [
+        await writer.post(`/api/v1/diagrams/${diagramId}/share-links`, {
+          role: 'viewer',
+        }),
+        await writer.post(`/api/v1/diagrams/${diagramId}/collaborators`, {
+          email: 'someone@example.com',
+          role: 'editor',
+        }),
+      ];
+      for (const response of refused) {
+        expect(response.status).toBe(403);
+        expect(response.body).toMatchObject({
+          code: 'insufficient_scope',
+          requiredScope: 'diagrams:share',
+        });
+      }
+      expect(
+        (await writer.get(`/api/v1/diagrams/${diagramId}/sharing`)).body.links,
+      ).toEqual([]);
+
+      const sharer = await createApiKey(h.testApp, alice, [
+        'diagrams:read',
+        'diagrams:share',
+      ]);
+      await sharer
+        .post(`/api/v1/diagrams/${diagramId}/share-links`, { role: 'viewer' })
+        .expect(201);
+    });
+
+    it('stops working when the password is changed', async () => {
+      const key = await createApiKey(h.testApp, alice);
+      // A first password (for someone who signed up with Google) keeps them.
+      await alice
+        .post('/api/auth/password/change', {
+          newPassword: 'the first password',
+        })
+        .expect(204);
+      await key.get('/api/v1/me').expect(200);
+
+      await alice
+        .post('/api/auth/password/change', {
+          currentPassword: 'the first password',
+          newPassword: 'the second password',
+        })
+        .expect(204);
+      const refused = await key.get('/api/v1/me').expect(401);
+      expect(refused.body.code).toBe('invalid_api_key');
     });
 
     it('lets a write-only key change things but not browse', async () => {

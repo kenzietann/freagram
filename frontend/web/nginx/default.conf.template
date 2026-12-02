@@ -27,6 +27,26 @@ map $http_cf_ipcountry $visitor_country {
   default                         '';
 }
 
+# How the visitor reached us. Behind Cloudflare the connection to nginx is
+# plain HTTP whatever the visitor used, and Cloudflare says which it was in
+# X-Forwarded-Proto. Without that header (a local server) nothing changes.
+map $http_x_forwarded_proto $visitor_scheme {
+  https   https;
+  http    http;
+  default $scheme;
+}
+# A visit over plain HTTP through Cloudflare is sent to HTTPS…
+map $http_x_forwarded_proto $redirect_to_https {
+  http    1;
+  default 0;
+}
+# …and a visit over HTTPS is told to never use anything else (HSTS). An
+# empty value adds no header, so a local plain-HTTP server sends none.
+map $visitor_scheme $hsts {
+  https   "max-age=31536000; includeSubDomains";
+  default "";
+}
+
 log_format freagram '$remote_addr [$time_iso8601] "$request_method $logged_path" '
                     '$status $body_bytes_sent $request_time "$http_user_agent"';
 
@@ -38,6 +58,10 @@ server {
 
   root /usr/share/nginx/html;
   index index.html;
+
+  if ($redirect_to_https) {
+    return 301 https://$host$request_uri;
+  }
 
   # Diagram source is limited to 1 MB; leave headroom for JSON escaping.
   client_max_body_size 3m;
@@ -56,6 +80,16 @@ server {
   # its window with no page from elsewhere.
   add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
   add_header Cross-Origin-Opener-Policy "same-origin" always;
+  add_header Strict-Transport-Security $hsts always;
+
+  # The API sends the same kinds of headers itself (helmet), for when it runs
+  # without nginx. Here nginx's own are the ones that count: one of each.
+  proxy_hide_header Content-Security-Policy;
+  proxy_hide_header X-Content-Type-Options;
+  proxy_hide_header Referrer-Policy;
+  proxy_hide_header X-Frame-Options;
+  proxy_hide_header Cross-Origin-Opener-Policy;
+  proxy_hide_header Strict-Transport-Security;
 
   location /api/ {
     proxy_pass http://${API_UPSTREAM};
@@ -63,7 +97,7 @@ server {
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Proto $visitor_scheme;
     proxy_read_timeout 60s;
   }
 
@@ -73,7 +107,7 @@ server {
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Proto $visitor_scheme;
     # Streamable HTTP may hold a response stream open.
     proxy_buffering off;
     proxy_read_timeout 300s;
@@ -87,7 +121,7 @@ server {
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Proto $visitor_scheme;
     proxy_read_timeout 3600s;
   }
 
@@ -96,6 +130,7 @@ server {
     default_type application/json;
     add_header Cache-Control "no-store" always;
     add_header X-Content-Type-Options "nosniff" always;
+    add_header Strict-Transport-Security $hsts always;
     return 200 '{"country":"$visitor_country"}';
   }
 
@@ -106,6 +141,7 @@ server {
     add_header Cache-Control "public, immutable";
     add_header Content-Security-Policy $csp always;
     add_header X-Content-Type-Options "nosniff" always;
+    add_header Strict-Transport-Security $hsts always;
   }
 
   # Single-page app: every other path serves index.html, never cached.
@@ -118,5 +154,6 @@ server {
     add_header X-Frame-Options "DENY" always;
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
     add_header Cross-Origin-Opener-Policy "same-origin" always;
+    add_header Strict-Transport-Security $hsts always;
   }
 }

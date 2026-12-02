@@ -34,8 +34,14 @@ import {
 } from '../database/entities';
 import { DiagramAccessService } from '../diagrams/diagram-access.service';
 import { LiveDocuments } from '../live/live-documents';
+import { RedisService } from '../redis/redis.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The window the invitation email limits count in (see mailInvitation). */
+const INVITE_MAIL_WINDOW_SECONDS = 24 * 60 * 60;
+export const INVITE_MAILS_PER_ADDRESS = 10;
+export const INVITE_MAILS_PER_SENDER = 50;
 /** Share tokens are 32 random bytes in base64url: 43 characters. */
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{32,64}$/;
 /** How long revoked and expired links are kept before they are purged. */
@@ -104,12 +110,15 @@ export class SharingService {
     private readonly config: AppConfig,
     private readonly live: LiveDocuments,
     private readonly email: EmailService,
+    private readonly redis: RedisService,
   ) {}
 
   /**
    * Tells the person by email that a diagram was shared with them. Only for
-   * a new invitation or a changed role: inviting again with the same role
-   * sends nothing, so an address cannot be flooded through Freagram.
+   * a new invitation or a changed role, and within limits, so that Freagram
+   * cannot be used to flood an inbox: one email per diagram and address a
+   * day, ten a day to any one address, fifty a day from any one person. Past
+   * a limit the invitation still works; only the email is skipped.
    */
   private async mailInvitation(
     principal: Principal,
@@ -118,6 +127,9 @@ export class SharingService {
     role: ShareRole,
     hasAccount: boolean,
   ): Promise<void> {
+    if (!(await this.mayMailInvitation(principal.userId, diagram.id, to))) {
+      return;
+    }
     const inviter = await this.dataSource
       .getRepository(User)
       .findOne({ where: { id: principal.userId } });
@@ -131,6 +143,38 @@ export class SharingService {
         hasAccount,
       }),
     );
+  }
+
+  private async mayMailInvitation(
+    userId: string,
+    diagramId: string,
+    to: string,
+  ): Promise<boolean> {
+    try {
+      const redis = await this.redis.client();
+      const first = await redis.set(
+        `invite:mailed:${diagramId}:${to}`,
+        '1',
+        'EX',
+        INVITE_MAIL_WINDOW_SECONDS,
+        'NX',
+      );
+      if (first !== 'OK') return false;
+      const counts = await Promise.all(
+        [`invite:mails:${to}`, `invite:sent:${userId}`].map(async (key) => {
+          const count = await redis.incr(key);
+          if (count === 1) await redis.expire(key, INVITE_MAIL_WINDOW_SECONDS);
+          return count;
+        }),
+      );
+      return (
+        counts[0] <= INVITE_MAILS_PER_ADDRESS &&
+        counts[1] <= INVITE_MAILS_PER_SENDER
+      );
+    } catch {
+      // Without Redis there is no way to count: better no email than a flood.
+      return false;
+    }
   }
 
   private get collaborators() {
@@ -207,62 +251,57 @@ export class SharingService {
       });
     }
 
-    if (!user) {
-      const before = await this.invitations.findOne({
-        where: { diagramId, email },
-      });
-      await this.invitations.upsert(
-        {
-          diagramId,
-          email,
-          role: body.role,
-          invitedByUserId: principal.userId,
-        },
-        { conflictPaths: ['diagramId', 'email'] },
-      );
-      const invitation = await this.invitations.findOneOrFail({
-        where: { diagramId, email },
-      });
-      if (before?.role !== body.role) {
-        await this.mailInvitation(principal, diagram, email, body.role, false);
+    // Already a collaborator (the owner can see who they are): a new role.
+    const collaborator = user
+      ? await this.collaborators.findOne({
+          where: { diagramId, userId: user.id },
+        })
+      : null;
+    if (user && collaborator) {
+      if (collaborator.role !== body.role) {
+        await this.collaborators.update(
+          { diagramId, userId: user.id },
+          { role: body.role },
+        );
+        this.live.accessChanged(diagramId);
+        await this.mailInvitation(
+          principal,
+          diagram,
+          user.email,
+          body.role,
+          true,
+        );
       }
-      return { kind: 'invitation', invitation: toInvitationDto(invitation) };
+      return {
+        kind: 'collaborator',
+        collaborator: await this.collaboratorDto(diagramId, user.id),
+      };
     }
 
-    const before = await this.collaborators.findOne({
-      where: { diagramId, userId: user.id },
+    // Everyone else gets an invitation, whether or not the address has an
+    // account, so that inviting says nothing about who uses Freagram. A
+    // verified account has access at once (see grantsSql) and becomes a
+    // collaborator when it first opens the diagram.
+    const before = await this.invitations.findOne({
+      where: { diagramId, email },
     });
-    await this.dataSource.transaction(async (manager) => {
-      await manager.getRepository(Collaborator).upsert(
-        {
-          diagramId,
-          userId: user.id,
-          email,
-          role: body.role,
-          invitedByUserId: principal.userId,
-        },
-        { conflictPaths: ['diagramId', 'userId'] },
-      );
-      // An older invitation to the same address is now redundant.
-      await manager
-        .getRepository(DiagramInvitation)
-        .delete({ diagramId, email });
+    await this.invitations.upsert(
+      {
+        diagramId,
+        email,
+        role: body.role,
+        invitedByUserId: principal.userId,
+      },
+      { conflictPaths: ['diagramId', 'email'] },
+    );
+    const invitation = await this.invitations.findOneOrFail({
+      where: { diagramId, email },
     });
-    // Inviting someone again can change their role.
-    this.live.accessChanged(diagramId);
+    if (user) this.live.accessChanged(diagramId);
     if (before?.role !== body.role) {
-      await this.mailInvitation(
-        principal,
-        diagram,
-        user.email,
-        body.role,
-        true,
-      );
+      await this.mailInvitation(principal, diagram, email, body.role, !!user);
     }
-    return {
-      kind: 'collaborator',
-      collaborator: await this.collaboratorDto(diagramId, user.id),
-    };
+    return { kind: 'invitation', invitation: toInvitationDto(invitation) };
   }
 
   async setCollaboratorRole(

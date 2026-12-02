@@ -143,7 +143,7 @@ export const MCP_TOOLS = [
     name: 'create_share_link',
     title: 'Create a share link',
     summary: 'Create a link that shows a diagram to anyone who has it.',
-    scope: 'diagrams:write',
+    scope: 'diagrams:share',
     destructive: false,
   },
 ] as const satisfies readonly McpToolInfo[];

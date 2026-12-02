@@ -88,7 +88,11 @@ import { ToastService } from '../../core/ui/toast';
           <span class="fg-field__hint" id="new-password-hint">
             {{ t('At least {n} characters.', { n: minPassword }) }}
             @if (user.hasPassword) {
-              {{ t('Your other sessions are signed out.') }}
+              {{
+                t(
+                  'Your other sessions are signed out and your API keys are revoked.'
+                )
+              }}
             }
           </span>
         </div>
@@ -205,7 +209,9 @@ export class PasswordSection {
       form.reset();
       this.toasts.success(
         had
-          ? this.t('Password changed. Your other sessions are signed out.')
+          ? this.t(
+              'Password changed. Your other sessions are signed out and your API keys are revoked.',
+            )
           : this.t('Password set. You can now sign in with it too.'),
       );
     } catch (error) {

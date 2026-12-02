@@ -10,13 +10,16 @@ export const MAX_ACTIVE_API_KEYS = 100;
 export const API_SCOPE_LABELS: Record<ApiScope, string> = {
   'diagrams:read': 'Read diagrams',
   'diagrams:write': 'Create and change diagrams',
+  'diagrams:share': 'Share diagrams',
 };
 
 export const API_SCOPE_HINTS: Record<ApiScope, string> = {
   'diagrams:read':
     'List, search, open, validate and render diagrams and folders.',
   'diagrams:write':
-    'Create, edit, move, delete, restore and share diagrams and folders.',
+    'Create, edit, move, delete and restore diagrams and folders.',
+  'diagrams:share':
+    'Invite people to diagrams, change their role and make share links.',
 };
 
 /** An API key as listed in settings. The key itself is never stored. */

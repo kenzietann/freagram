@@ -22,7 +22,8 @@ Authorization: Bearer fgXXXXXXXXXX_…
 Create keys under **Settings → API keys** in the web app. A key acts as the
 person who created it, limited by its scopes: \`diagrams:read\` for reading,
 validating and rendering, \`diagrams:write\` for everything that changes
-something. (The web app itself uses session cookies plus a CSRF token; those
+something, and \`diagrams:share\` for inviting people and making share links
+(which shows a diagram to others). (The web app itself uses session cookies plus a CSRF token; those
 are not meant for other clients.)
 
 ## Changing a diagram's code safely

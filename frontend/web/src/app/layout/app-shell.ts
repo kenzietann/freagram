@@ -14,7 +14,7 @@ import {
 } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { sheetOf } from './sheets';
-import { Search } from 'lucide';
+import { ExternalLink, Search } from 'lucide';
 import {
   CommandPalette,
   shortcut,
@@ -57,6 +57,15 @@ import { I18n } from '../core/i18n/i18n.service';
           ariaCurrentWhenActive="page"
         >
           {{ t('Connect an agent') }}
+        </a>
+        <a
+          class="nav__link nav__link--out"
+          href="/api/docs"
+          target="_blank"
+          rel="noopener"
+        >
+          {{ t('API reference') }}
+          <fg-icon [icon]="icons.external" [size]="14" />
         </a>
       </nav>
       <div class="topbar__end">
@@ -160,6 +169,15 @@ import { I18n } from '../core/i18n/i18n.service';
       }
     }
 
+    // Leaves the app for the API's own pages, in a new tab.
+    .nav__link--out {
+      gap: var(--fg-space-2);
+
+      fg-icon {
+        color: var(--fg-text-muted);
+      }
+    }
+
     .topbar__end {
       display: flex;
       align-items: stretch;
@@ -189,6 +207,7 @@ import { I18n } from '../core/i18n/i18n.service';
     // Opens the command palette. Says its shortcut, so that the next time
     // nobody needs the button.
     .commands {
+      white-space: nowrap;
       display: inline-flex;
       align-items: center;
       gap: var(--fg-space-2);
@@ -225,7 +244,8 @@ import { I18n } from '../core/i18n/i18n.service';
       border-left: var(--fg-rule-width) solid var(--fg-rule);
     }
 
-    @media (max-width: 56rem) {
+    // The sheet name is the first to go when the top bar gets crowded.
+    @media (max-width: 72rem) {
       .sheet {
         display: none;
       }
@@ -295,7 +315,7 @@ export class AppShell {
   protected readonly sheet = computed(() => sheetOf(this.url()));
 
   protected readonly palette = inject(CommandPalette);
-  protected readonly icons = { search: Search };
+  protected readonly icons = { search: Search, external: ExternalLink };
   protected readonly keys = {
     shown: shortcut('K'),
     aria: usesCommandKey() ? 'Meta+K' : 'Control+K',

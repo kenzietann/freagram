@@ -921,8 +921,8 @@ export const ja: Messages = {
     'このアカウントにはまだパスワードがありません。{how} でサインインしています。パスワードを設定すると {email} でもサインインできます。',
   'Google or GitHub': 'Google または GitHub',
   'Current password': '現在のパスワード',
-  'Your other sessions are signed out.':
-    'ほかのセッションはサインアウトされます。',
+  'Your other sessions are signed out and your API keys are revoked.':
+    'ほかのセッションはサインアウトされ、API キーは無効になります。',
   'Change password': 'パスワードを変更',
   'Set password': 'パスワードを設定',
   'Email address': 'メールアドレス',
@@ -931,8 +931,8 @@ export const ja: Messages = {
   'Diagrams shared with this address reach your account once you confirm it is yours.':
     'このアドレスが自分のものだと確認すると、このアドレスに共有されたダイアグラムがアカウントに届きます。',
   'Send the confirmation link': '確認リンクを送る',
-  'Password changed. Your other sessions are signed out.':
-    'パスワードを変更しました。ほかのセッションはサインアウトされました。',
+  'Password changed. Your other sessions are signed out and your API keys are revoked.':
+    'パスワードを変更しました。ほかのセッションはサインアウトされ、API キーは無効になりました。',
   'Password set. You can now sign in with it too.':
     'パスワードを設定しました。これでパスワードでもサインインできます。',
   'The current password is not right.': '現在のパスワードが正しくありません。',
@@ -1078,8 +1078,8 @@ export const ja: Messages = {
   'Create and change diagrams': 'ダイアグラムの作成と変更',
   'List, search, open, validate and render diagrams and folders.':
     'ダイアグラムとフォルダーの一覧、検索、表示、検証、描画。',
-  'Create, edit, move, delete, restore and share diagrams and folders.':
-    'ダイアグラムとフォルダーの作成、編集、移動、削除、復元、共有。',
+  'Create, edit, move, delete and restore diagrams and folders.':
+    'ダイアグラムとフォルダーの作成、編集、移動、削除、復元。',
   Rectangle: '長方形',
   Rounded: '角丸',
   Pill: 'ピル型',
@@ -1697,4 +1697,8 @@ export const ja: Messages = {
   'Choose the keys for what you do most. They are kept on this device. Press ? anywhere to see them.':
     'よく使う操作のキーを選びましょう。設定はこのデバイスに保存されます。どこでも ? を押すと一覧を見られます。',
   'Put back every shortcut': 'すべてのショートカットを元に戻す',
+  'Share diagrams': 'ダイアグラムの共有',
+  'Invite people to diagrams, change their role and make share links.':
+    'ダイアグラムへの招待、権限の変更、共有リンクの作成。',
+  'Read, change and share diagrams': 'ダイアグラムの閲覧・変更・共有',
 };

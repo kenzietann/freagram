@@ -76,18 +76,14 @@ describe('Sharing (e2e)', () => {
     it('gives them access straight away, with the chosen role', async () => {
       await bob.get(base()).expect(404);
 
+      // The same answer as for an address without an account: inviting
+      // cannot be used to find out who uses Freagram.
       const response = await invite(bob.email, 'viewer').expect(201);
-      expect(response.body).toEqual({
-        kind: 'collaborator',
-        collaborator: {
-          userId: bob.id,
-          name: 'Bob',
-          avatarUrl: null,
-          email: bob.email,
-          role: 'viewer',
-          addedAt: expect.any(String),
-        },
+      expect(response.body).toMatchObject({
+        kind: 'invitation',
+        invitation: { email: bob.email, role: 'viewer' },
       });
+      expect(JSON.stringify(response.body)).not.toContain('Bob');
 
       const diagram = (await bob.get(base()).expect(200)).body;
       expect(diagram).toMatchObject({
@@ -98,6 +94,17 @@ describe('Sharing (e2e)', () => {
         ownerId: alice.id,
         ownerName: 'Alice',
       });
+
+      // Opening it made Bob a collaborator: now Alice sees who he is.
+      const sharing = (await alice.get(`${base()}/sharing`).expect(200)).body;
+      expect(sharing.invitations).toEqual([]);
+      expect(sharing.collaborators).toEqual([
+        expect.objectContaining({
+          userId: bob.id,
+          name: 'Bob',
+          role: 'viewer',
+        }),
+      ]);
     });
 
     it("does not reveal the owner's folder or star", async () => {
@@ -115,15 +122,44 @@ describe('Sharing (e2e)', () => {
         `  ${bob.email.toUpperCase()} `,
         'editor',
       ).expect(201);
-      expect(response.body.kind).toBe('collaborator');
-      expect(response.body.collaborator.email).toBe(bob.email);
+      expect(response.body.kind).toBe('invitation');
+      expect(response.body.invitation.email).toBe(bob.email);
+      await bob.get(base()).expect(200);
     });
 
     it('changes the role when the same person is invited again', async () => {
       await invite(bob.email, 'viewer').expect(201);
       await invite(bob.email, 'editor').expect(201);
-      expect(await repo(Collaborator).countBy({ diagramId })).toBe(1);
       expect((await bob.get(base())).body.role).toBe('editor');
+      expect(await repo(Collaborator).countBy({ diagramId })).toBe(1);
+      // Once he is a collaborator, inviting again still changes the role.
+      const again = await invite(bob.email, 'viewer').expect(201);
+      expect(again.body.kind).toBe('collaborator');
+      expect((await bob.get(base())).body.role).toBe('viewer');
+    });
+
+    it('cannot be used to flood or phish an inbox', async () => {
+      await alice
+        .patch(base(), { title: 'SECURITY ALERT: verify at evil.example' })
+        .expect(200);
+      const target = `outside-${Date.now()}@example.com`;
+      for (let i = 0; i < 10; i++) {
+        await invite(target, i % 2 ? 'editor' : 'viewer').expect(201);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const mails = (await (
+        await fetch(
+          `${h.oauth.url}/resend/emails?to=${encodeURIComponent(target)}`,
+        )
+      ).json()) as Array<{ subject: string; text: string }>;
+      expect(mails).toHaveLength(1);
+      // What the sharer typed stays out of the subject, and is said to be theirs.
+      expect(mails[0].subject).toBe(
+        'A diagram was shared with you on Freagram',
+      );
+      expect(mails[0].text).toContain(
+        'written by the person who shared the diagram',
+      );
     });
 
     it('refuses to invite the owner, and nonsense', async () => {
@@ -304,6 +340,7 @@ describe('Sharing (e2e)', () => {
 
     it('closes the door when the owner removes someone', async () => {
       await invite(bob.email, 'editor').expect(201);
+      await bob.get(base()).expect(200);
       await alice.delete(`${base()}/collaborators/${bob.id}`).expect(204);
 
       const response = await bob.get(base()).expect(404);
@@ -476,11 +513,12 @@ describe('Sharing (e2e)', () => {
         { jar: bob.jar, link: true },
       );
       const response = await invite('bob@work.example', 'editor').expect(201);
-      expect(response.body.kind).toBe('collaborator');
-      expect(response.body.collaborator).toMatchObject({
-        userId: bob.id,
-        email: 'bob@work.example',
-      });
+      expect(response.body.kind).toBe('invitation');
+      expect((await bob.get(base()).expect(200)).body.role).toBe('editor');
+      const sharing = (await alice.get(`${base()}/sharing`)).body;
+      expect(sharing.collaborators).toEqual([
+        expect.objectContaining({ userId: bob.id, email: 'bob@work.example' }),
+      ]);
     });
 
     it('keeps the stronger role when an invitation meets existing access', async () => {
@@ -587,6 +625,7 @@ describe('Sharing (e2e)', () => {
   describe('the sharing overview', () => {
     it('shows the owner everything in one call', async () => {
       await invite(bob.email, 'viewer').expect(201);
+      await bob.get(base()).expect(200);
       await invite('pending@example.com', 'editor').expect(201);
       const link = await createLink('viewer');
 
@@ -621,6 +660,7 @@ describe('Sharing (e2e)', () => {
 
     it('does not exist for strangers or anonymous visitors', async () => {
       await invite(bob.email, 'editor').expect(201);
+      await bob.get(base()).expect(200);
       const link = await createLink('editor');
       const invitation = (await invite('pending@example.com', 'viewer')).body
         .invitation;

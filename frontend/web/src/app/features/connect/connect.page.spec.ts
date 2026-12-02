@@ -263,6 +263,11 @@ describe('ConnectPage', () => {
         count: MCP_TOOLS.filter((tool) => tool.scope === 'diagrams:write')
           .length,
       },
+      {
+        scope: 'diagrams:share',
+        count: MCP_TOOLS.filter((tool) => tool.scope === 'diagrams:share')
+          .length,
+      },
     ]);
     expect(element.querySelector('.tools')?.textContent).toContain(
       'diagram://{id}',

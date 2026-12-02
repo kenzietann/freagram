@@ -81,7 +81,11 @@ export interface ConnectedAccountDto {
   connectedAt: string;
 }
 
-export const API_SCOPES = ['diagrams:read', 'diagrams:write'] as const;
+export const API_SCOPES = [
+  'diagrams:read',
+  'diagrams:write',
+  'diagrams:share',
+] as const;
 export type ApiScope = (typeof API_SCOPES)[number];
 
 /** How the current request is authenticated. */

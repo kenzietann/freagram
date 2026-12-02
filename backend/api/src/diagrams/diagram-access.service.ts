@@ -14,6 +14,7 @@ import { DataSource } from 'typeorm';
 import type { Principal } from '../auth/principal';
 import { Diagram } from '../database/entities';
 import { LiveDocuments } from '../live/live-documents';
+import { claimInvitations } from '../sharing/claim-invitations';
 
 export interface DiagramAccess {
   diagram: Diagram;
@@ -31,11 +32,18 @@ export function diagramNotFound(): NotFoundException {
 
 /**
  * SQL for every grant a user holds on diagrams they do not own, as rows of
- * `(diagram_id, role)`:
+ * `(diagram_id, role, invited_email)`:
  *
- *  - being invited as a collaborator;
+ *  - being a collaborator;
+ *  - an invitation to their address, once the address is verified, or to the
+ *    address of a Google or GitHub account they connected (who owns the
+ *    address is entitled to it). `invited_email` is set only on these
+ *    rows, so that the invitation can be turned into a collaborator;
  *  - having joined through a share link — for exactly as long as that link is
  *    neither revoked nor expired.
+ *
+ * Invitations count even for people who already have an account, so that
+ * inviting an address tells the inviter nothing about whether it has one.
  *
  * `user` is the placeholder for the user id (`$1` or `:userId`). This is the
  * one definition of "shared with"; the access check and the "shared with me"
@@ -43,11 +51,21 @@ export function diagramNotFound(): NotFoundException {
  */
 export function grantsSql(user: string): string {
   return `
-    SELECT c.diagram_id, c.role
+    SELECT c.diagram_id, c.role, NULL::text AS invited_email
       FROM collaborators c
      WHERE c.user_id = ${user}
     UNION ALL
-    SELECT l.diagram_id, l.role
+    SELECT i.diagram_id, i.role, i.email AS invited_email
+      FROM diagram_invitations i
+     WHERE i.email IN (
+             SELECT u.email FROM users u
+              WHERE u.id = ${user} AND u.email_verified
+             UNION
+             SELECT lower(o.email) FROM oauth_accounts o
+              WHERE o.user_id = ${user} AND o.email IS NOT NULL
+           )
+    UNION ALL
+    SELECT l.diagram_id, l.role, NULL::text AS invited_email
       FROM share_link_members m
       JOIN share_links l ON l.id = m.share_link_id
      WHERE m.user_id = ${user}
@@ -123,10 +141,24 @@ export class DiagramAccessService {
     diagram: Pick<Diagram, 'id' | 'ownerId'>,
   ): Promise<AccessRole | null> {
     if (diagram.ownerId === principal.userId) return 'owner';
-    const grants: Array<{ role: ShareRole }> = await this.dataSource.query(
-      `SELECT g.role FROM (${grantsSql('$1')}) g WHERE g.diagram_id = $2`,
-      [principal.userId, diagram.id],
+    const grants: Array<{ role: ShareRole; invited_email: string | null }> =
+      await this.dataSource.query(
+        `SELECT g.role, g.invited_email FROM (${grantsSql('$1')}) g
+          WHERE g.diagram_id = $2`,
+        [principal.userId, diagram.id],
+      );
+    // The first visit after an invitation makes the person a collaborator,
+    // so the owner sees who they are from then on.
+    const invited = grants.flatMap((grant) =>
+      grant.invited_email ? [grant.invited_email] : [],
     );
+    if (invited.length > 0) {
+      await claimInvitations(
+        this.dataSource.manager,
+        principal.userId,
+        invited,
+      );
+    }
     return grants.reduce<ShareRole | null>(
       (strongest, grant) => strongerRole(strongest, grant.role),
       null,
