@@ -193,6 +193,9 @@ services:
         condition: service_healthy
     environment:
       API_UPSTREAM: api:3000
+    volumes:
+      # The daily access logs, kept across deploys (deploy/prune-logs.sh).
+      - weblogs:/var/log/freagram
     # nginx runs unprivileged on port 8080: it needs no capabilities.
     cap_drop: [ALL]
     security_opt:
@@ -209,3 +212,4 @@ networks:
 
 volumes:
   pgdata:
+  weblogs:

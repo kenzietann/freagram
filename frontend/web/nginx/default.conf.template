@@ -47,14 +47,24 @@ map $visitor_scheme $hsts {
   default "";
 }
 
-log_format freagram '$remote_addr [$time_iso8601] "$request_method $logged_path" '
+# Time, page and browser, as the privacy policy says: no visitor address
+# (behind the tunnel it would be the tunnel's anyway) and no query string.
+log_format freagram '[$time_iso8601] "$request_method $logged_path" '
                     '$status $body_bytes_sent $request_time "$http_user_agent"';
+# One file a day in /var/log/freagram, a volume that outlives the container,
+# so a deploy does not wipe them; deploy/prune-logs.sh keeps 14 days.
+map $time_iso8601 $log_day {
+  "~^(?<day>\d{4}-\d{2}-\d{2})" $day;
+  default                    unknown;
+}
 
 server {
   listen 8080;
   server_name _;
   server_tokens off;
   access_log /var/log/nginx/access.log freagram;
+  access_log /var/log/freagram/access-$log_day.log freagram;
+  open_log_file_cache max=4 inactive=1h;
 
   root /usr/share/nginx/html;
   index index.html;
@@ -71,7 +81,7 @@ server {
   gzip_min_length 1024;
 
   # Keep in sync with frontend/web/csp.txt (checked by scripts/check-csp.mjs).
-  set $csp "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://avatars.githubusercontent.com; font-src 'self' data:; connect-src 'self' https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://api.x.ai https://api.mistral.ai https://api.deepseek.com https://api.groq.com https://openrouter.ai; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+  set $csp "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://avatars.githubusercontent.com; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://api.x.ai https://api.mistral.ai https://api.deepseek.com https://api.groq.com https://openrouter.ai; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
   add_header Content-Security-Policy $csp always;
   add_header X-Content-Type-Options "nosniff" always;
   add_header Referrer-Policy "strict-origin-when-cross-origin" always;

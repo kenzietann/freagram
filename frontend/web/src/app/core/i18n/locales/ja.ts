@@ -181,8 +181,8 @@ export const ja: Messages = {
   'While you are in a shared diagram, the people in it see your name, your cursor and what you select. This is passed on live and not stored.':
     '共有されたダイアグラムを開いている間、同じ図にいる人にはあなたの名前、カーソル、選択中のものが見えます。これはリアルタイムで伝えるだけで、保存はしません。',
   'Server logs': 'サーバーログ',
-  'Each request is logged with its time, the page asked for and the type of browser. Your IP address is used for a short time to stop repeated sign-in attempts. Logs are overwritten after a short time.':
-    'リクエストごとに、時刻、開いたページ、ブラウザの種類を記録します。IP アドレスは、サインインの繰り返し試行を防ぐために短期間だけ使います。ログは短期間で上書きされます。',
+  'Each request is logged with its time, the page asked for and the type of browser, and the logs are deleted after 14 days. Your IP address is used for a short time to stop repeated sign-in attempts; it is not written to the logs.':
+    'リクエストごとに、日時、開いたページ、ブラウザーの種類を記録します。記録は14日後に削除します。IPアドレスはサインインの繰り返しを防ぐために短い間だけ使い、記録には残しません。',
   'What stays in your browser': 'ブラウザにだけ残るもの',
   'Your theme, language and keyboard shortcuts, and the keys you enter for the AI assistant, are kept in your browser, not on our servers.':
     'テーマ、言語、キーボードショートカット、AI アシスタント用に入力したキーは、サーバーではなくあなたのブラウザに保存されます。',
@@ -193,11 +193,11 @@ export const ja: Messages = {
     'Freagram を提供するため：サインイン、ダイアグラムの保存と表示、共有と共同編集、必要なメール（メールアドレスの確認、パスワードの再設定、招待）の送信。',
   'To keep Freagram and the people using it safe from abuse and attacks.':
     'Freagram と利用者を、不正利用や攻撃から守るため。',
-  'We do not sell your data, show ads, or use tracking or analytics tools.':
-    'データを販売したり、広告を表示したり、トラッキングやアクセス解析のツールを使ったりはしません。',
+  'We do not sell your data, show ads, or track you. The only analytics are the visit counts from Cloudflare described below, which use no cookies.':
+    'データを売ったり、広告を表示したり、あなたを追跡したりはしません。分析は下に書いた Cloudflare の訪問数の集計だけで、Cookie は使いません。',
   'Who else handles it': 'データを取り扱う他の事業者',
-  'Carries and protects all traffic to Freagram. It tells us which country a visit comes from; we use that only to choose the language Freagram starts in.':
-    'Freagram へのすべての通信を中継し、保護しています。アクセス元の国を教えてくれますが、これは Freagram を最初に表示する言語を選ぶためだけに使います。',
+  'Carries and protects all traffic to Freagram. It tells us which country a visit comes from; we use that only to choose the language Freagram starts in. It also counts visits and how fast pages load for us (Cloudflare Web Analytics), without cookies and without telling us who you are.':
+    'Freagram へのすべての通信を中継し、保護します。アクセス元の国を教えてくれますが、Freagram を最初に表示する言語を選ぶためだけに使います。また、Cookie を使わず、あなたが誰かを知らせることなく、訪問数とページの表示速度を集計します（Cloudflare Web Analytics）。',
   'Sends our emails, so it receives your email address and what the email says.':
     'メールを送信するため、あなたのメールアドレスとメールの内容を受け取ります。',
   'Only when you choose to sign in with them.':

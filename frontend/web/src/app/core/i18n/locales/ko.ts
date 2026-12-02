@@ -177,8 +177,8 @@ export const ko: Messages = {
   'While you are in a shared diagram, the people in it see your name, your cursor and what you select. This is passed on live and not stored.':
     '공유된 다이어그램에 있는 동안, 같은 다이어그램에 있는 사람들은 내 이름, 커서, 선택한 항목을 볼 수 있습니다. 이 정보는 실시간으로 전달될 뿐 저장되지 않습니다.',
   'Server logs': '서버 로그',
-  'Each request is logged with its time, the page asked for and the type of browser. Your IP address is used for a short time to stop repeated sign-in attempts. Logs are overwritten after a short time.':
-    '요청마다 시각, 요청한 페이지, 브라우저 종류를 기록합니다. IP 주소는 반복적인 로그인 시도를 막기 위해 잠시 동안만 사용합니다. 로그는 짧은 기간 후 덮어쓰입니다.',
+  'Each request is logged with its time, the page asked for and the type of browser, and the logs are deleted after 14 days. Your IP address is used for a short time to stop repeated sign-in attempts; it is not written to the logs.':
+    '요청마다 시간, 요청한 페이지, 브라우저 종류를 기록하며, 기록은 14일 후에 삭제합니다. IP 주소는 반복되는 로그인 시도를 막기 위해 잠시만 사용하고 기록에는 남기지 않습니다.',
   'What stays in your browser': '브라우저에만 남는 정보',
   'Your theme, language and keyboard shortcuts, and the keys you enter for the AI assistant, are kept in your browser, not on our servers.':
     '테마, 언어, 키보드 단축키, 그리고 AI 어시스턴트용으로 입력한 키는 서버가 아닌 내 브라우저에 보관됩니다.',
@@ -189,11 +189,11 @@ export const ko: Messages = {
     'Freagram을 운영하기 위해: 로그인, 다이어그램 저장과 표시, 공유와 공동 작업, 필요한 이메일(이메일 주소 확인, 비밀번호 재설정, 초대) 발송.',
   'To keep Freagram and the people using it safe from abuse and attacks.':
     'Freagram과 이용자를 남용과 공격으로부터 보호하기 위해.',
-  'We do not sell your data, show ads, or use tracking or analytics tools.':
-    '데이터를 판매하거나, 광고를 보여 주거나, 추적·분석 도구를 사용하지 않습니다.',
+  'We do not sell your data, show ads, or track you. The only analytics are the visit counts from Cloudflare described below, which use no cookies.':
+    '데이터를 팔거나 광고를 보여 주거나 여러분을 추적하지 않습니다. 분석은 아래에 적은 Cloudflare의 방문 수 집계뿐이며 쿠키를 쓰지 않습니다.',
   'Who else handles it': '데이터를 다루는 다른 업체',
-  'Carries and protects all traffic to Freagram. It tells us which country a visit comes from; we use that only to choose the language Freagram starts in.':
-    'Freagram으로 오는 모든 트래픽을 전달하고 보호합니다. 접속한 국가를 알려 주며, 이는 Freagram이 처음 표시할 언어를 고르는 데에만 사용합니다.',
+  'Carries and protects all traffic to Freagram. It tells us which country a visit comes from; we use that only to choose the language Freagram starts in. It also counts visits and how fast pages load for us (Cloudflare Web Analytics), without cookies and without telling us who you are.':
+    'Freagram으로 오가는 모든 트래픽을 전달하고 보호합니다. 방문이 어느 나라에서 왔는지 알려 주며, 이는 Freagram을 처음 표시할 언어를 고르는 데만 씁니다. 또한 쿠키 없이, 누구인지 알리지 않고 방문 수와 페이지 로딩 속도를 집계해 줍니다(Cloudflare Web Analytics).',
   'Sends our emails, so it receives your email address and what the email says.':
     '이메일을 보내기 때문에, 내 이메일 주소와 이메일 내용을 받습니다.',
   'Only when you choose to sign in with them.':

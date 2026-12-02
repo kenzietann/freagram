@@ -64,7 +64,7 @@ export interface PasswordSignUpDto {
  * The privacy policy now in force, by the date it took effect. Stored with
  * each account that agrees to it; a new date means a new policy.
  */
-export const PRIVACY_POLICY_VERSION = '2026-12-02';
+export const PRIVACY_POLICY_VERSION = '2026-12-03';
 
 /** The query a sign-up's Google or GitHub button adds once the box is ticked. */
 export const PRIVACY_ACCEPTED_PARAM = 'privacy';

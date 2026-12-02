@@ -178,8 +178,8 @@ export const es: Messages = {
   'While you are in a shared diagram, the people in it see your name, your cursor and what you select. This is passed on live and not stored.':
     'Mientras estás en un diagrama compartido, las personas que están en él ven tu nombre, tu cursor y lo que seleccionas. Esto se transmite en directo y no se guarda.',
   'Server logs': 'Registros del servidor',
-  'Each request is logged with its time, the page asked for and the type of browser. Your IP address is used for a short time to stop repeated sign-in attempts. Logs are overwritten after a short time.':
-    'Cada solicitud se registra con su hora, la página pedida y el tipo de navegador. Tu dirección IP se usa durante poco tiempo para frenar intentos repetidos de inicio de sesión. Los registros se sobrescriben al poco tiempo.',
+  'Each request is logged with its time, the page asked for and the type of browser, and the logs are deleted after 14 days. Your IP address is used for a short time to stop repeated sign-in attempts; it is not written to the logs.':
+    'Cada solicitud se registra con su hora, la página pedida y el tipo de navegador, y los registros se borran a los 14 días. Tu dirección IP se usa durante poco tiempo para frenar intentos repetidos de inicio de sesión; no se escribe en los registros.',
   'What stays in your browser': 'Lo que se queda en tu navegador',
   'Your theme, language and keyboard shortcuts, and the keys you enter for the AI assistant, are kept in your browser, not on our servers.':
     'Tu tema, idioma y atajos de teclado, y las claves que introduces para el asistente de IA, se guardan en tu navegador, no en nuestros servidores.',
@@ -190,11 +190,11 @@ export const es: Messages = {
     'Para que Freagram funcione: iniciar tu sesión, guardar y mostrar tus diagramas, permitirte compartirlos y trabajar en ellos con otros, y enviarte los correos necesarios (confirmar tu dirección, restablecer la contraseña, invitaciones).',
   'To keep Freagram and the people using it safe from abuse and attacks.':
     'Para proteger Freagram y a quienes lo usan frente a abusos y ataques.',
-  'We do not sell your data, show ads, or use tracking or analytics tools.':
-    'No vendemos tus datos, no mostramos anuncios ni usamos herramientas de seguimiento o analítica.',
+  'We do not sell your data, show ads, or track you. The only analytics are the visit counts from Cloudflare described below, which use no cookies.':
+    'No vendemos tus datos, no mostramos anuncios ni te rastreamos. La única analítica es el recuento de visitas de Cloudflare descrito más abajo, que no usa cookies.',
   'Who else handles it': 'Quién más los trata',
-  'Carries and protects all traffic to Freagram. It tells us which country a visit comes from; we use that only to choose the language Freagram starts in.':
-    'Transporta y protege todo el tráfico hacia Freagram. Nos indica desde qué país llega una visita; lo usamos solo para elegir el idioma con el que empieza Freagram.',
+  'Carries and protects all traffic to Freagram. It tells us which country a visit comes from; we use that only to choose the language Freagram starts in. It also counts visits and how fast pages load for us (Cloudflare Web Analytics), without cookies and without telling us who you are.':
+    'Transporta y protege todo el tráfico hacia Freagram. Nos dice de qué país viene una visita; solo lo usamos para elegir el idioma en el que empieza Freagram. También cuenta las visitas y la velocidad de carga de las páginas (Cloudflare Web Analytics), sin cookies y sin decirnos quién eres.',
   'Sends our emails, so it receives your email address and what the email says.':
     'Envía nuestros correos, así que recibe tu dirección de correo y el contenido del mensaje.',
   'Only when you choose to sign in with them.':
