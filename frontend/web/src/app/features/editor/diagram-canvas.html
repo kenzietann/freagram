@@ -46,6 +46,11 @@
 </div>
 
 <p class="fg-visually-hidden" id="canvas-help">
+  @if (movable()) {
+    {{
+      t('Drag a node, a line or a group to move it; Shift and an arrow key moves what is selected.')
+    }}
+  }
   {{
     t(
       'Drag to pan and scroll to zoom. With the keyboard: arrow keys pan, plus and minus zoom, 0 fits the diagram, 1 shows it at actual size, F toggles full screen.'

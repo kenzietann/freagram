@@ -7,7 +7,12 @@ import {
   untracked,
 } from '@angular/core';
 import {
+  type DiagramLayout,
   type ElementRef as DiagramRef,
+  type Offset,
+  parseFlowchart,
+  readLayout,
+  writeLayout,
   VISUALLY_EDITABLE_KINDS,
   type VisualAction,
   type VisualDocument,
@@ -19,11 +24,12 @@ import {
 } from '@freagram/diagram-edit';
 import {
   type DiagramIndex,
+  arrangeFlowchart,
   indexDiagram,
   matchesSource,
 } from '@freagram/diagram-render';
 import { ToastService } from '../../../core/ui/toast';
-import type { CanvasPick } from '../diagram-canvas';
+import type { CanvasDrag, CanvasPick } from '../diagram-canvas';
 import { EditorStore } from '../editor.store';
 import { I18n, msg } from '../../../core/i18n/i18n.service';
 
@@ -48,6 +54,11 @@ export type VisualState =
 export const REF_ATTRIBUTE = 'data-visual-ref';
 /** …and which of that part's elements it is a copy of (a number). */
 export const PART_ATTRIBUTE = 'data-visual-part';
+
+/** How far Shift and an arrow key move what is selected. */
+const NUDGE = 10;
+/** What can be moved by hand, in a flowchart. */
+const MOVABLE: ReadonlyArray<DiagramRef['type']> = ['node', 'edge', 'group'];
 
 function refFromKey(key: string): DiagramRef | null {
   const colon = key.indexOf(':');
@@ -153,6 +164,28 @@ export class VisualEditor {
 
   /** Something just added, whose text is to be typed once it is drawn. */
   private pendingEdit: DiagramRef | null = null;
+
+  /**
+   * Counts the times the drawing was changed in place (while something is
+   * dragged): whatever is drawn over it has to be measured again.
+   */
+  readonly redrawn = signal(0);
+  /** What is being dragged, and the layout it started from. */
+  private moving: { refs: DiagramRef[]; base: DiagramLayout } | null = null;
+
+  /** Where things have been moved by hand, as the drawing shows it. */
+  readonly layout = computed(() =>
+    readLayout(this.editor.renderedCode() ?? ''),
+  );
+  /** Some of what is selected has been moved by hand. */
+  readonly canResetPlace = computed(() => {
+    const layout = this.layout();
+    return this.movableSelection().some(
+      (ref) =>
+        this.nodesOf(ref).some((id) => id in layout.nodes) ||
+        (ref.type === 'edge' && ref.id in layout.edges),
+    );
+  });
 
   constructor() {
     effect(() => {
@@ -293,6 +326,155 @@ export class VisualEditor {
     this.hinted.set(best?.ref ?? null);
   }
 
+  // --- Moving by hand ------------------------------------------------------------------------
+  /** Whether what is at `target` on the canvas can be dragged somewhere else. */
+  readonly canMove = (target: Element): boolean => {
+    if (!this.ready() || this.document()?.kind !== 'flowchart') return false;
+    const ref = this.refAt(target);
+    return !!ref && MOVABLE.includes(ref.type);
+  };
+
+  /** What is selected that can be moved. */
+  private movableSelection(): DiagramRef[] {
+    if (this.document()?.kind !== 'flowchart') return [];
+    return this.selection()
+      .map((element) => element.ref)
+      .filter((ref) => MOVABLE.includes(ref.type));
+  }
+
+  /** The nodes that move with something: itself, or what is in a group. */
+  private nodesOf(ref: DiagramRef): string[] {
+    if (ref.type === 'node') return [ref.id];
+    if (ref.type !== 'group') return [];
+    const model = parseFlowchart(this.editor.renderedCode() ?? '');
+    if (!model) return [];
+    const nodes = new Set<string>();
+    const visit = (id: string) => {
+      const subgraph = model.subgraphs.find((each) => each.id === id);
+      if (!subgraph) {
+        if (model.nodes.has(id)) nodes.add(id);
+        return;
+      }
+      for (const owned of subgraph.owns) visit(owned);
+    };
+    visit(ref.id);
+    return [...nodes];
+  }
+
+  /** `base`, with `refs` moved by (dx, dy). */
+  private shifted(
+    base: DiagramLayout,
+    refs: readonly DiagramRef[],
+    dx: number,
+    dy: number,
+  ): DiagramLayout {
+    const nodes: Record<string, Offset> = { ...base.nodes };
+    const edges: Record<string, Offset> = { ...base.edges };
+    const by = ([x, y]: Offset = [0, 0]): Offset => [x + dx, y + dy];
+    const seen = new Set<string>();
+    for (const ref of refs) {
+      if (ref.type === 'edge') edges[ref.id] = by(edges[ref.id]);
+      for (const id of this.nodesOf(ref)) {
+        if (seen.has(id)) continue;
+        seen.add(id);
+        nodes[id] = by(nodes[id]);
+      }
+    }
+    return { nodes, edges };
+  }
+
+  /** Writes a layout into the source; what no longer exists is left out. */
+  private commitLayout(layout: DiagramLayout, done: string): void {
+    const document = this.document();
+    if (!document) return;
+    const exists = (type: DiagramRef['type'], id: string) =>
+      !!elementOf(document, { type, id });
+    const keep = (type: DiagramRef['type'], offsets: DiagramLayout['nodes']) =>
+      Object.fromEntries(
+        Object.entries(offsets).filter(([id]) => exists(type, id)),
+      );
+    const code = writeLayout(this.editor.shownCode(), {
+      nodes: keep('node', layout.nodes),
+      edges: keep('edge', layout.edges),
+    });
+    if (code === this.editor.shownCode()) return;
+    this.editor.edit(code);
+    void this.editor.renderNow();
+    this.announce(done);
+  }
+
+  /** Shows `layout` on the drawing as it is, without changing the source. */
+  private preview(layout: DiagramLayout, fit: boolean): void {
+    const rendered = this.editor.rendered();
+    const code = this.editor.renderedCode();
+    if (!rendered || code === null) return;
+    arrangeFlowchart(rendered.svg, code, layout, { fit });
+    this.redrawn.update((count) => count + 1);
+  }
+
+  /** Something on the canvas is dragged to another place. */
+  drag(drag: CanvasDrag): void {
+    switch (drag.phase) {
+      case 'start': {
+        const ref = this.refOf({ ...drag, additive: false });
+        if (!ref || !this.ready()) return;
+        this.editing.set(null);
+        if (!this.isSelected(ref)) this.picked.set([ref]);
+        this.moving = { refs: this.movableSelection(), base: this.layout() };
+        return;
+      }
+      case 'move':
+        if (this.moving) {
+          const { refs, base } = this.moving;
+          this.preview(this.shifted(base, refs, drag.dx, drag.dy), false);
+        }
+        return;
+      case 'end': {
+        const moving = this.moving;
+        this.moving = null;
+        if (!moving) return;
+        if (Math.hypot(drag.dx, drag.dy) < 1 || !this.usable()) {
+          this.preview(moving.base, true);
+          return;
+        }
+        this.commitLayout(
+          this.shifted(moving.base, moving.refs, drag.dx, drag.dy),
+          this.t('Moved'),
+        );
+        return;
+      }
+      case 'cancel':
+        if (this.moving) this.preview(this.moving.base, true);
+        this.moving = null;
+        return;
+    }
+  }
+
+  /** Moves what is selected by (dx, dy), from the keyboard. */
+  nudge(dx: number, dy: number): boolean {
+    const refs = this.movableSelection();
+    if (refs.length === 0 || !this.ready()) return false;
+    this.commitLayout(
+      this.shifted(this.layout(), refs, dx, dy),
+      this.t('Moved'),
+    );
+    return true;
+  }
+
+  /** Puts what is selected back where Mermaid draws it. */
+  resetPlace(): void {
+    const refs = this.movableSelection();
+    if (refs.length === 0) return;
+    const layout = this.layout();
+    const nodes = { ...layout.nodes };
+    const edges = { ...layout.edges };
+    for (const ref of refs) {
+      if (ref.type === 'edge') delete edges[ref.id];
+      for (const id of this.nodesOf(ref)) delete nodes[id];
+    }
+    this.commitLayout({ nodes, edges }, this.t('Put back in place'));
+  }
+
   // --- Changing ----------------------------------------------------------------------------
   /** Carries out an action. False if it could not be (and says why). */
   run(action: VisualAction, done?: string): boolean {
@@ -424,6 +606,19 @@ export class VisualEditor {
         if (!this.usable() || !this.selected()?.canEditText) return false;
         this.editText();
         return true;
+      case 'ArrowLeft':
+      case 'ArrowRight':
+      case 'ArrowUp':
+      case 'ArrowDown': {
+        if (!event.shiftKey) return false;
+        const step = {
+          ArrowLeft: [-NUDGE, 0],
+          ArrowRight: [NUDGE, 0],
+          ArrowUp: [0, -NUDGE],
+          ArrowDown: [0, NUDGE],
+        }[event.key];
+        return this.nudge(step[0], step[1]);
+      }
       case 'Escape':
         if (this.picked().length === 0) return false;
         this.select([]);

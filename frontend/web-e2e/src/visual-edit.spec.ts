@@ -103,10 +103,128 @@ function pointBeside(line: Locator, by = 5): Promise<{ x: number; y: number }> {
   }, by);
 }
 
+/** A line of a flowchart, by its id. */
+const lineOf = (page: Page, id: string): Locator =>
+  drawing(page).locator(`path[data-edge="true"][data-id="${id}"]`);
+
+/** Where a line starts or ends, on the screen. */
+function endOf(
+  page: Page,
+  id: string,
+  which: 'start' | 'end',
+): Promise<{ x: number; y: number }> {
+  return lineOf(page, id).evaluate((element, which) => {
+    const path = element as SVGGeometryElement;
+    const length = path.getTotalLength();
+    const p = path.getPointAtLength(which === 'start' ? 0 : length);
+    const m = path.getScreenCTM();
+    if (!m) throw new Error('the line is not drawn');
+    return { x: m.a * p.x + m.c * p.y + m.e, y: m.b * p.x + m.d * p.y + m.f };
+  }, which);
+}
+
+/**
+ * Whether a point is on (or just beside) something drawn. False also while
+ * the drawing is being replaced: the question is asked again.
+ */
+async function isNear(
+  point: Promise<{ x: number; y: number }>,
+  near: Locator,
+  slack = 16,
+): Promise<boolean> {
+  try {
+    const at = await point;
+    const box = await near.boundingBox();
+    return (
+      !!box &&
+      at.x >= box.x - slack &&
+      at.x <= box.x + box.width + slack &&
+      at.y >= box.y - slack &&
+      at.y <= box.y + box.height + slack
+    );
+  } catch {
+    return false;
+  }
+}
+
 test.describe('visual editor', () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page, newIdentity());
     await createFromTemplate(page, 'Flowchart');
+  });
+
+  test('nodes and lines are moved by hand, and the lines stay attached', async ({
+    page,
+  }) => {
+    await setSource(
+      page,
+      [
+        'flowchart TD',
+        '    plan[Plan] -->|then| build[Build]',
+        '    build --> ship[Ship it]',
+        '',
+      ].join('\n'),
+    );
+    await expect(drawing(page)).toContainText('Ship it');
+    await expect(tool(page, 'Add node')).toBeEnabled();
+    /** That a line ends at a node, once the drawing has settled. */
+    const attached = (id: string, which: 'start' | 'end', text: string) =>
+      expect
+        .poll(() => isNear(endOf(page, id, which), nodeSaying(page, text)))
+        .toBe(true);
+    const line = (id: string) => lineOf(page, id);
+
+    // A label has no box behind it: the canvas shows through.
+    await expect(
+      drawing(page).locator('g.edgeLabel p').filter({ hasText: 'then' }),
+    ).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+    // --- drag a node: it goes where it is put, its lines go with it --------
+    const before = await centreOf(nodeSaying(page, 'Build'));
+    await drag(page, before, { x: before.x + 220, y: before.y + 10 });
+    await expect(source(page)).toContainText(
+      '%% freagram:layout {"nodes":{"build":[',
+    );
+    await expect
+      .poll(async () => {
+        const box = await nodeSaying(page, 'Build').boundingBox();
+        return box ? box.x + box.width / 2 : 0;
+      })
+      .toBeGreaterThan(before.x + 150);
+    await attached('L_plan_build_0', 'end', 'Build');
+    await attached('L_build_ship_0', 'start', 'Build');
+    // Its label stays on its line.
+    await expect
+      .poll(() =>
+        isNear(
+          centreOf(
+            drawing(page).locator('g.edgeLabel').filter({ hasText: 'then' }),
+          ),
+          drawing(page).locator('path[data-id="L_plan_build_0"]'),
+          4,
+        ),
+      )
+      .toBe(true);
+    await expectSaved(page);
+
+    // --- drag a line: it bends through where it is put -----------------------
+    const middle = await pointBeside(line('L_build_ship_0'), 0);
+    await drag(page, middle, { x: middle.x - 120, y: middle.y });
+    await expect(source(page)).toContainText('"edges":{"L_build_ship_0":[');
+    await attached('L_build_ship_0', 'end', 'Ship it');
+
+    // --- from the keyboard, and back in place --------------------------------
+    await nodeSaying(page, 'Build').click();
+    await canvas(page).focus();
+    const code = await source(page).textContent();
+    const was = /"build":\[(-?\d+),(-?\d+)\]/.exec(code ?? '');
+    await page.keyboard.press('Shift+ArrowRight');
+    await expect(source(page)).toContainText(
+      `"build":[${Number(was?.[1]) + 10},${was?.[2]}]`,
+    );
+    await tool(page, 'Put back in place').click();
+    await expect(source(page)).not.toContainText('"build"');
+    await expect(source(page)).toContainText('L_build_ship_0');
   });
 
   test('a flowchart is edited on the canvas, and the code follows', async ({

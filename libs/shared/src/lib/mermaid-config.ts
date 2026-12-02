@@ -340,6 +340,11 @@ export interface MermaidRenderOptions extends DiagramStyle {
  * in labels and disables click handlers. Mermaid treats it (and the size
  * limits) as "secure" keys, so diagram source cannot override them.
  */
+const LABEL_CSS = [
+  '.edgeLabel, .edgeLabel p, .labelBkg, .cluster-label p { background-color: transparent !important; }',
+  '.edgeLabel rect, .edgeLabel .background { opacity: 0 !important; }',
+].join('\n');
+
 export function buildMermaidConfig(
   options: MermaidRenderOptions,
 ): Record<string, unknown> {
@@ -369,6 +374,9 @@ export function buildMermaidConfig(
       dropShadow: 'none',
       fontFamily,
     },
+    // Labels have no box behind them: the surface shows through, and lines
+    // stop short of them instead (see diagram-render's clearLabels).
+    themeCSS: LABEL_CSS,
     ...(options.htmlLabels === false && {
       htmlLabels: false,
       flowchart: { htmlLabels: false },

@@ -53,6 +53,28 @@ export interface CanvasPick {
   additive: boolean;
 }
 
+/** Something on the diagram being dragged to another place. */
+export interface CanvasDrag {
+  phase: 'start' | 'move' | 'end' | 'cancel';
+  /** What was under the pointer when it went down. */
+  target: Element;
+  /** Where that was, in the window. */
+  x: number;
+  y: number;
+  /** How far it has been dragged, in the diagram's own pixels. */
+  dx: number;
+  dy: number;
+}
+
+/** Where the drawing starts (its viewBox origin), to keep it still across renders. */
+function originOf(svg: SVGSVGElement): { x: number; y: number } {
+  const [x, y] = (svg.getAttribute('viewBox') ?? '')
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number);
+  return { x: Number.isFinite(x) ? x : 0, y: Number.isFinite(y) ? y : 0 };
+}
+
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
@@ -92,6 +114,12 @@ export class DiagramCanvas {
   readonly picked = output<CanvasPick>();
   /** A double click. */
   readonly opened = output<CanvasPick>();
+  /**
+   * Whether what is at `target` can be dragged to another place. If it
+   * can, a drag that starts on it moves it (`dragged`) instead of the view.
+   */
+  readonly movable = input<((target: Element) => boolean) | null>(null);
+  readonly dragged = output<CanvasDrag>();
 
   protected readonly icons = {
     zoomOut: Minus,
@@ -137,6 +165,16 @@ export class DiagramCanvas {
   private readonly pointers = new Map<number, { x: number; y: number }>();
   /** The press that may turn out to be a click. */
   private press: { x: number; y: number; target: Element } | null = null;
+  /** Something on the diagram that the pressed pointer may move. */
+  private grab: {
+    target: Element;
+    x: number;
+    y: number;
+    moving: boolean;
+    last: { dx: number; dy: number };
+  } | null = null;
+  /** Where the drawing shown last started. */
+  private origin: { x: number; y: number } | null = null;
   /** What the last click was on. */
   private lastClicked: Element | null = null;
   private animationTimer: ReturnType<typeof setTimeout> | undefined;
@@ -173,8 +211,19 @@ export class DiagramCanvas {
         const surface = this.surface().nativeElement;
         if (!diagram) {
           surface.replaceChildren();
+          this.origin = null;
           return;
         }
+        // A drawing that grew to the left or upwards (something was moved
+        // there) stays where it was on the screen.
+        const origin = originOf(diagram.svg);
+        const previous = this.origin;
+        if (previous && !this.autoFit) {
+          const scale = this.scale();
+          this.x.update((x) => x + (origin.x - previous.x) * scale);
+          this.y.update((y) => y + (origin.y - previous.y) * scale);
+        }
+        this.origin = origin;
         surface.replaceChildren(diagram.svg);
         if (this.autoFit) this.applyFit(false);
       });
@@ -254,6 +303,13 @@ export class DiagramCanvas {
       this.pointers.size === 1 && event.target instanceof Element
         ? { x: event.clientX, y: event.clientY, target: event.target }
         : null;
+    const movable = this.movable();
+    if (this.press && movable?.(this.press.target)) {
+      this.grab = { ...this.press, moving: false, last: { dx: 0, dy: 0 } };
+      this.animating.set(false);
+      return;
+    }
+    this.cancelGrab();
     this.panning.set(true);
     this.animating.set(false);
   }
@@ -273,6 +329,29 @@ export class DiagramCanvas {
     ) {
       this.press = null;
     }
+
+    const grab = this.grab;
+    if (grab && this.pointers.size === 1) {
+      this.pointers.set(event.pointerId, current);
+      if (!grab.moving && this.press) return;
+      const scale = this.scale() || 1;
+      const drag = {
+        target: grab.target,
+        x: grab.x,
+        y: grab.y,
+        dx: (current.x - grab.x) / scale,
+        dy: (current.y - grab.y) / scale,
+      };
+      if (!grab.moving) {
+        grab.moving = true;
+        this.autoFit = false;
+        this.dragged.emit({ ...drag, phase: 'start' });
+      }
+      grab.last = { dx: drag.dx, dy: drag.dy };
+      this.dragged.emit({ ...drag, phase: 'move' });
+      return;
+    }
+    if (grab) this.cancelGrab();
 
     if (this.pointers.size === 1) {
       const dx = current.x - previous.x;
@@ -305,6 +384,19 @@ export class DiagramCanvas {
 
   protected onPointerUp(event: PointerEvent): void {
     const press = this.pointers.has(event.pointerId) ? this.press : null;
+    const grab = this.grab;
+    this.grab = null;
+    if (grab?.moving) {
+      this.release(event);
+      this.dragged.emit({
+        phase: 'end',
+        target: grab.target,
+        x: grab.x,
+        y: grab.y,
+        ...grab.last,
+      });
+      return;
+    }
     this.release(event);
     // Pressed and let go in one place: a click on whatever is there.
     if (press) {
@@ -319,7 +411,24 @@ export class DiagramCanvas {
   }
 
   protected onPointerCancel(event: PointerEvent): void {
+    this.cancelGrab();
     this.release(event);
+  }
+
+  /** A drag of something on the diagram ends without moving it. */
+  private cancelGrab(): void {
+    const grab = this.grab;
+    this.grab = null;
+    if (grab?.moving) {
+      this.dragged.emit({
+        phase: 'cancel',
+        target: grab.target,
+        x: grab.x,
+        y: grab.y,
+        dx: 0,
+        dy: 0,
+      });
+    }
   }
 
   private release(event: PointerEvent): void {
@@ -366,6 +475,8 @@ export class DiagramCanvas {
     // Keys pressed in something on the canvas (a text field, a button)
     // are meant for that.
     if (event.target !== this.viewport().nativeElement) return;
+    // Shift and an arrow moves what is selected (the visual editor's).
+    if (event.shiftKey && event.key.startsWith('Arrow')) return;
     const pan = (dx: number, dy: number) => {
       this.autoFit = false;
       this.glide();

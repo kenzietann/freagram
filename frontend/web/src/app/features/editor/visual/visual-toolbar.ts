@@ -18,6 +18,7 @@ import {
   Info,
   MousePointer2,
   Pencil,
+  RotateCcw,
   Plus,
   Shapes,
   SquarePlus,
@@ -168,6 +169,19 @@ import { I18n, msg } from '../../../core/i18n/i18n.service';
             (click)="group()"
           >
             <fg-icon [icon]="icons.group" />
+          </button>
+        }
+
+        @if (visual.canResetPlace()) {
+          <button
+            type="button"
+            class="tool"
+            [attr.aria-label]="t('Put back in place')"
+            [title]="t('Put back where it was drawn')"
+            [disabled]="idle"
+            (click)="visual.resetPlace()"
+          >
+            <fg-icon [icon]="icons.reset" />
           </button>
         }
 
@@ -365,6 +379,7 @@ export class VisualToolbar {
     group: Group,
     ungroup: Ungroup,
     delete: Trash2,
+    reset: RotateCcw,
     chevron: ChevronDown,
     info: Info,
   };

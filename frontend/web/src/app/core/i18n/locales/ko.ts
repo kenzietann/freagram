@@ -1074,4 +1074,9 @@ export const ko: Messages = {
     '이전 버전을 (새 버전으로) 다시 현재 버전으로 만듭니다.',
   'Create a link that shows a diagram to anyone who has it.':
     '링크를 가진 누구에게나 다이어그램을 보여 주는 링크를 만듭니다.',
+  Moved: '이동했습니다',
+  'Put back in place': '원래 자리로',
+  'Put back where it was drawn': '그려진 자리로 되돌리기',
+  'Drag a node, a line or a group to move it; Shift and an arrow key moves what is selected.':
+    '노드, 선, 그룹은 드래그해서 옮길 수 있습니다. Shift와 화살표 키로 선택한 것을 옮깁니다.',
 };

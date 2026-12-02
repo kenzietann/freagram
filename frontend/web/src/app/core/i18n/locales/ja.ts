@@ -1080,4 +1080,9 @@ export const ja: Messages = {
     '過去のバージョンを（新しいバージョンとして）現在のものに戻します。',
   'Create a link that shows a diagram to anyone who has it.':
     'リンクを持つ誰にでもダイアグラムを見せるリンクを作成します。',
+  Moved: '移動しました',
+  'Put back in place': '元の位置に戻す',
+  'Put back where it was drawn': '描かれた位置に戻す',
+  'Drag a node, a line or a group to move it; Shift and an arrow key moves what is selected.':
+    'ノード、線、グループはドラッグで移動できます。Shift と矢印キーで選択中のものを動かせます。',
 };

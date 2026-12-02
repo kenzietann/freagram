@@ -2,6 +2,7 @@ export * from './lib/text';
 export * from './lib/model';
 export * from './lib/labels';
 export * from './lib/registry';
+export * from './lib/layout';
 export {
   type FlowEdge,
   type FlowModel,
