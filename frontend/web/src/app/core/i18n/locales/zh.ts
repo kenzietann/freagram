@@ -762,6 +762,8 @@ export const zh: Messages = {
   'That username or email and password do not match.':
     '用户名或邮箱与密码不匹配。',
   'This username is taken. Try another one.': '此用户名已被占用。请换一个。',
+  'An email went to this address a short while ago. Look for it, spam included, or try again later.':
+    '不久前已向此地址发送过一封邮件。请查看收件箱（包括垃圾邮件），或稍后再试。',
   'Confirm your email address first: follow the link we sent when you signed up.':
     '请先确认你的邮箱地址：打开注册时我们发送的链接。',
   'Sign-in was cancelled. Nothing was shared with Freagram.':

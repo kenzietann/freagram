@@ -13,6 +13,10 @@ services:
     depends_on:
       - web
     command: tunnel --no-autoupdate run
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Set TUNNEL_TOKEN in .env (from the Cloudflare dashboard)}
     logging:

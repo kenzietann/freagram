@@ -781,6 +781,8 @@ export const ja: Messages = {
     'ユーザー名またはメールアドレスとパスワードが一致しません。',
   'This username is taken. Try another one.':
     'このユーザー名は使われています。別の名前をお試しください。',
+  'An email went to this address a short while ago. Look for it, spam included, or try again later.':
+    '少し前にこのアドレスへメールを送りました。迷惑メールも含めて確認するか、しばらくしてからもう一度お試しください。',
   'Confirm your email address first: follow the link we sent when you signed up.':
     '先にメールアドレスを確認してください。登録時に送ったリンクを開いてください。',
   'Sign-in was cancelled. Nothing was shared with Freagram.':

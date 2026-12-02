@@ -772,6 +772,8 @@ export const ko: Messages = {
     '사용자 이름 또는 이메일과 비밀번호가 일치하지 않습니다.',
   'This username is taken. Try another one.':
     '이 사용자 이름은 사용 중입니다. 다른 이름을 써 보세요.',
+  'An email went to this address a short while ago. Look for it, spam included, or try again later.':
+    '조금 전에 이 주소로 이메일을 보냈습니다. 스팸함까지 확인하거나 잠시 후 다시 시도하세요.',
   'Confirm your email address first: follow the link we sent when you signed up.':
     '먼저 이메일 주소를 확인하세요. 가입할 때 보낸 링크를 여세요.',
   'Sign-in was cancelled. Nothing was shared with Freagram.':

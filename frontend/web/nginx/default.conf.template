@@ -133,7 +133,7 @@ server {
     add_header Cache-Control "public, max-age=86400" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header Strict-Transport-Security $hsts always;
-    return 200 "Contact: mailto:privacy@freagram.app\nExpires: 2027-12-01T00:00:00.000Z\nPreferred-Languages: en, ja\nCanonical: https://freagram.app/.well-known/security.txt\n";
+    return 200 "Contact: mailto:contact@freagram.app\nExpires: 2027-12-01T00:00:00.000Z\nPreferred-Languages: en, ja\nCanonical: https://freagram.app/.well-known/security.txt\n";
   }
 
   # Where this visit comes from, nothing more; empty when not known.

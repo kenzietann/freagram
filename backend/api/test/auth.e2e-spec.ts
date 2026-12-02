@@ -462,15 +462,24 @@ describe('Authentication (e2e)', () => {
       expect(await redis.keys('signup:token:*')).toEqual([]);
     });
 
-    it('mails an address once a minute at most, and keeps the first link working', async () => {
+    it('mails an address once a minute at most, says so, and keeps the first link working', async () => {
       const email = 'flood@example.com';
-      for (let i = 0; i < 4; i++) {
-        await signUp({
+      await signUp({
+        ...body,
+        email,
+        username: 'flood0',
+        acceptPrivacy: true,
+      }).expect(201);
+      for (let i = 1; i < 4; i++) {
+        const refused = await signUp({
           ...body,
           email,
           username: `flood${i}`,
           acceptPrivacy: true,
-        }).expect(201);
+        }).expect(429);
+        expect(refused.body).toMatchObject({ code: 'signup_mail_wait' });
+        expect(refused.body.retryAfterSeconds).toBeGreaterThan(0);
+        expect(refused.body.retryAfterSeconds).toBeLessThanOrEqual(60);
       }
       const mails = await mailsTo(email);
       expect(mails).toHaveLength(1);
@@ -484,6 +493,31 @@ describe('Authentication (e2e)', () => {
       expect(await users().findOneByOrFail({ email })).toMatchObject({
         username: 'flood0',
       });
+    });
+
+    it('says how long to wait once an address had its emails for the hour', async () => {
+      const email = 'hourly@example.com';
+      const redis = await testApp.app.get(RedisService).client();
+      for (let i = 0; i < 5; i++) {
+        // As if a minute had passed since the last one.
+        await redis.del(`signup:mailed:${email}`);
+        await signUp({
+          ...body,
+          email,
+          username: `hourly${i}`,
+          acceptPrivacy: true,
+        }).expect(201);
+      }
+      await redis.del(`signup:mailed:${email}`);
+      const refused = await signUp({
+        ...body,
+        email,
+        username: 'hourly5',
+        acceptPrivacy: true,
+      }).expect(429);
+      expect(refused.body).toMatchObject({ code: 'signup_mail_wait' });
+      expect(refused.body.retryAfterSeconds).toBeGreaterThan(60);
+      expect(await mailsTo(email, 5)).toHaveLength(5);
     });
 
     it('makes the account only for whoever knows the password chosen', async () => {
