@@ -5,6 +5,8 @@ import {
   detectDiagramKind,
 } from '@freagram/shared';
 import type { Mermaid, MermaidConfig } from 'mermaid';
+import { readLayout } from '@freagram/diagram-edit';
+import { arrangeFlowchart, clearLabels } from './arrange';
 import { toDiagramError } from './diagram-error';
 import { sanitizeSvg } from './sanitize-svg';
 
@@ -83,6 +85,15 @@ export async function renderDiagram(
     const result = await mermaid.render(id, code, scratch);
     const svg = sanitizeSvg(result.svg);
     if (!svg) throw new Error('Mermaid produced no drawing.');
+    // What was moved by hand goes where it was put; lines stop short of
+    // their labels. (Measured in the page, so for a moment it is in it.)
+    scratch.appendChild(svg);
+    if (result.diagramType.startsWith('flowchart')) {
+      arrangeFlowchart(svg, code, readLayout(code));
+    } else {
+      clearLabels(svg);
+    }
+    svg.remove();
     const { width, height } = naturalSize(svg);
     return { ok: true, svg, width, height, diagramType: result.diagramType };
   } catch (error) {

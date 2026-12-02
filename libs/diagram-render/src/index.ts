@@ -6,3 +6,4 @@ export * from './lib/sanitize-svg';
 export * from './lib/source-map';
 export * from './lib/standalone-svg';
 export * from './lib/locate';
+export * from './lib/arrange';

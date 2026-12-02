@@ -353,7 +353,11 @@ export class VisualLayer {
     y2: number;
     over: DiagramRef | null;
   } | null>(null);
-  private hits: { index: DiagramIndex; strokes: Stroke[] } | null = null;
+  private hits: {
+    index: DiagramIndex;
+    redrawn: number;
+    strokes: Stroke[];
+  } | null = null;
   /** What the dragged connection is over right now. */
   protected readonly dropKey = computed(() => {
     const over = this.drag()?.over;
@@ -527,8 +531,10 @@ export class VisualLayer {
   private measure(): Geometry {
     const index = this.visual.index();
     const document = this.visual.document();
-    // (Read so that zooming measures again: the numbers depend on it.)
+    // (Read so that zooming measures again: the numbers depend on it. So
+    // they do on a drawing changed in place, while something is dragged.)
     this.canvas.zoom();
+    const redrawn = this.visual.redrawn();
     if (!index || !document) return NOTHING;
 
     const selection = this.visual.selection();
@@ -565,12 +571,17 @@ export class VisualLayer {
 
     if (ready) {
       // The same for as long as the drawing is: they move and scale with it.
-      if (this.hits?.index !== index || this.hits.strokes.length === 0) {
+      if (
+        this.hits?.index !== index ||
+        this.hits.redrawn !== redrawn ||
+        this.hits.strokes.length === 0
+      ) {
         // Every thin line there is: an edge, a message's arrow, the
         // lifeline below a participant.
         const toMine = this.toMine();
         this.hits = {
           index,
+          redrawn,
           strokes: index.elements
             .flatMap((located) =>
               located.parts.map((_, part) =>

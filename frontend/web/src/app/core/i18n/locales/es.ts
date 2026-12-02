@@ -1084,4 +1084,9 @@ export const es: Messages = {
     'Vuelve a hacer actual una versión anterior (como versión nueva).',
   'Create a link that shows a diagram to anyone who has it.':
     'Crea un enlace que muestra un diagrama a cualquiera que lo tenga.',
+  Moved: 'Movido',
+  'Put back in place': 'Devolver a su sitio',
+  'Put back where it was drawn': 'Devolver adonde se dibujó',
+  'Drag a node, a line or a group to move it; Shift and an arrow key moves what is selected.':
+    'Arrastra un nodo, una línea o un grupo para moverlo; Mayús y una flecha mueven lo seleccionado.',
 };

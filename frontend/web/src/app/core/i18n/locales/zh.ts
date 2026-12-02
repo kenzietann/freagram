@@ -1056,4 +1056,9 @@ export const zh: Messages = {
     '让过去的版本重新成为当前版本（作为新版本）。',
   'Create a link that shows a diagram to anyone who has it.':
     '创建一个链接，任何持有者都能看到图表。',
+  Moved: '已移动',
+  'Put back in place': '放回原处',
+  'Put back where it was drawn': '放回绘制时的位置',
+  'Drag a node, a line or a group to move it; Shift and an arrow key moves what is selected.':
+    '拖动节点、连线或分组即可移动；按住 Shift 加方向键可移动所选内容。',
 };
