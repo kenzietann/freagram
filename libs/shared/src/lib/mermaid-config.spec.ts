@@ -142,6 +142,21 @@ describe('buildMermaidConfig', () => {
   });
 });
 
+describe('node shadows', () => {
+  it('are off in every theme', () => {
+    for (const theme of DIAGRAM_THEMES) {
+      const config = buildMermaidConfig({
+        theme,
+        layout: 'elk',
+        kind: 'flowchart',
+      });
+      expect(
+        (config['themeVariables'] as Record<string, unknown>)['dropShadow'],
+      ).toBe('none');
+    }
+  });
+});
+
 describe('themeForMode', () => {
   it('keeps a theme that already suits the page', () => {
     expect(themeForMode('blueline', false)).toBe('blueline');
