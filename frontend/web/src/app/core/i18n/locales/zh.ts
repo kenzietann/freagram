@@ -33,7 +33,10 @@ export const zh: Messages = {
   'The fastest and cheapest.': '最快，也最便宜。',
   'Claude Fable 5.2': 'Claude Fable 5.2',
   'The most capable, and the most expensive.': '能力最强，也最贵。',
-  'Paste your Anthropic API key.': '请粘贴你的 Anthropic API 密钥。',
+  'Open weights, answered very fast.': '开放权重，响应非常快。',
+  'OpenRouter picks a model for each request.':
+    'OpenRouter 为每个请求选择模型。',
+  'Paste your API key.': '请粘贴你的 API 密钥。',
   'An API key has no spaces or line breaks in it.':
     'API 密钥中不含空格或换行。',
   'That does not look like an API key.': '这看起来不像 API 密钥。',
@@ -58,6 +61,24 @@ export const zh: Messages = {
     '回答被截断：此图表太长，助手无法一次写完。',
   'The assistant could not be loaded. Check your connection and try again.':
     '无法加载助手。请检查网络后重试。',
+  'Could not reach {provider}. Check your connection; a browser extension or a company network may be blocking it.':
+    '无法连接 {provider}。请检查网络；浏览器扩展或公司网络可能屏蔽了它。',
+  '{provider} did not accept this API key. Check that it is complete and still active.':
+    '{provider} 不接受此 API 密钥。请检查它是否完整且仍然有效。',
+  '{provider} reports a billing problem for this key. Check the plan and the credit of its account.':
+    '{provider} 报告此密钥存在计费问题。请检查其账户的套餐和余额。',
+  '{provider} does not allow this with your key. {detail}':
+    '{provider} 不允许你的密钥执行此操作。{detail}',
+  'The model “{model}” is not available from {provider} for this key. Choose another model.':
+    '此密钥无法在 {provider} 使用模型“{model}”。请选择其他模型。',
+  '{provider} is turning requests for this key away for now (a rate or spending limit). Try again later.':
+    '{provider} 暂时拒绝此密钥的请求（频率或花费上限）。请稍后再试。',
+  '{provider} is having trouble at the moment. Try again shortly.':
+    '{provider} 目前遇到问题。请稍后再试。',
+  '{provider} could not take this request. {detail}':
+    '{provider} 无法处理此请求。{detail}',
+  '{provider} declined this request.': '{provider} 拒绝了此请求。',
+  '{provider} gave no answer. Try again.': '{provider} 没有给出回答。请重试。',
   'Something went wrong. Please try again.': '出了点问题，请重试。',
   'Cannot reach Freagram. Check your connection and try again.':
     '无法连接 Freagram。请检查网络后重试。',
@@ -275,6 +296,11 @@ export const zh: Messages = {
   'Blank diagram': '空白图表',
   'A small flowchart to start from.': '一个小流程图，作为起点。',
   'No template matches “{query}”.': '没有与“{query}”匹配的模板。',
+  'Asking {model}…': '正在询问 {model}…',
+  '{model} is writing…': '{model} 正在编写…',
+  'Checking that the diagram draws…': '正在检查图表能否绘制…',
+  'It did not draw. Asking {model} to fix it…':
+    '无法绘制。正在请 {model} 修复…',
   'Diagram assistant': '图表助手',
   '{n} characters': '{n} 个字符',
   Dismiss: '关闭',
@@ -285,11 +311,17 @@ export const zh: Messages = {
   'Model: {model}': '模型：{model}',
   'Stop (Esc)': '停止 (Esc)',
   'Ask (Enter)': '提问 (Enter)',
-  "Your request and this diagram's code go straight to Anthropic, with your key. Enter sends; Shift + Enter starts a new line.":
-    '你的请求和此图表的代码会用你的密钥直接发送给 Anthropic。按 Enter 发送，Shift + Enter 换行。',
+  "Your request and this diagram's code go straight to {provider}, with your key. Enter sends; Shift + Enter starts a new line.":
+    '你的请求和此图表的代码会用你的密钥直接发送给 {provider}。按 Enter 发送，Shift + Enter 换行。',
+  'The assistant uses your own {provider} API key.':
+    '助手使用你自己的 {provider} API 密钥。',
   'Add it in Settings': '在设置中添加',
   Model: '模型',
   'AI settings…': 'AI 设置…',
+  'Add your {provider} API key in Settings to use the assistant.':
+    '请在设置中添加你的 {provider} API 密钥以使用助手。',
+  'This diagram is too large for the assistant: it writes the whole diagram out again, and this one would not fit in an answer.':
+    '此图表对助手来说太大：助手会重写整个图表，而这个图表无法放进一次回答中。',
   'Both are empty.': '两者都是空的。',
   Added: '新增',
   Removed: '删除',
@@ -666,22 +698,24 @@ export const zh: Messages = {
     '你将无法再用 {provider} 登录 Freagram。以后可以重新关联。',
   '{provider} disconnected': '已取消关联 {provider}',
   'AI assistant': 'AI 助手',
-  'Let Claude draft and change diagrams for you, using your own Anthropic API key. The assistant is the prompt box on the canvas of every diagram you can edit.':
-    '使用你自己的 Anthropic API 密钥，让 Claude 为你起草和修改图表。助手就是你可编辑的每个图表画布上的输入框。',
-  'Your Anthropic API key': '你的 Anthropic API 密钥',
+  'Let an AI model draft and change diagrams for you, with your own API key from the provider you choose. The assistant is the prompt box on the canvas of every diagram you can edit.':
+    '使用你所选服务商的 API 密钥，让 AI 模型为你起草和修改图表。助手就是你可编辑的每个图表画布上的输入框。',
+  Provider: '服务商',
+  'Who answers': '由谁回答',
+  'Key saved': '已保存密钥',
+  'Your {provider} API key': '你的 {provider} API 密钥',
   'A key is saved in this browser:': '此浏览器中已保存一个密钥：',
   'Check key': '检查密钥',
   'Remove key': '移除密钥',
-  'Asking Anthropic…': '正在询问 Anthropic…',
+  'Asking {provider}…': '正在询问 {provider}…',
   'Replace it with another key': '换成另一个密钥',
   'API key': 'API 密钥',
-  'Create a key in the {*}. What the assistant uses is billed by Anthropic to that account.':
-    '在 {*} 中创建密钥。助手的用量由 Anthropic 向该账户计费。',
-  'Claude Console': 'Claude Console',
+  'Create a key in the {*}. What the assistant uses is billed by {provider} to that account.':
+    '在 {*} 中创建密钥。助手的用量由 {provider} 向该账户计费。',
   '(opens in a new tab)': '（在新标签页中打开）',
   'Save key': '保存密钥',
-  "The key is stored in this browser only. It is never sent to Freagram's servers, and neither are your requests or Claude's answers.":
-    '密钥只保存在此浏览器中。它不会被发送到 Freagram 的服务器，你的请求和 Claude 的回答也不会。',
+  "The key is stored in this browser only. It is never sent to Freagram's servers, and neither are your requests or the model's answers.":
+    '密钥只保存在此浏览器中。它不会被发送到 Freagram 的服务器，你的请求和模型的回答也不会。',
   'When you use the assistant, this page sends your request and the Mermaid source of the diagram you are working on straight to {*}, with your key.':
     '使用助手时，此页面会用你的密钥，把请求和当前图表的 Mermaid 源码直接发送到 {*}。',
   'Anyone who can use this browser profile can read the key. Remove it when you are done on a computer that is not yours.':
@@ -691,11 +725,16 @@ export const zh: Messages = {
   'Another model': '其他模型',
   'Any model id your key can use.': '你的密钥可用的任意模型 ID。',
   'Model id': '模型 ID',
+  'Models your key can use': '你的密钥可用的模型',
+  'Show the models your key can use': '显示你的密钥可用的模型',
   'This browser did not keep the key. Check that it allows this site to store data.':
     '此浏览器没有保存密钥。请检查它是否允许此网站存储数据。',
   'Key saved in this browser': '密钥已保存在此浏览器中',
   'Key removed from this browser': '密钥已从此浏览器移除',
+  'The key could not be checked.': '无法检查密钥。',
   'The key works, and can use {model}.': '密钥可用，并且可以使用 {model}。',
+  'A model id is one word, like {example}: letters, digits, dots, slashes and dashes.':
+    '模型 ID 是一个词，例如 {example}：字母、数字、点、斜杠和短横线。',
   'API keys': 'API 密钥',
   'Keys let AI agents and scripts work with your diagrams through the REST API and the MCP server, as you. Give each agent its own key, so you can revoke one without disturbing the others.':
     '密钥让 AI 智能体和脚本以你的身份，通过 REST API 和 MCP 服务器操作你的图表。为每个智能体单独创建密钥，这样撤销其中一个不会影响其他。',

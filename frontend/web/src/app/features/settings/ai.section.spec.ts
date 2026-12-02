@@ -242,9 +242,9 @@ describe('AiSection', () => {
 
   it('offers the models, Claude Sonnet 5.5 chosen until another is', async () => {
     await render();
-    const names = [...element.querySelectorAll('.model__name')].map((name) =>
-      name.textContent?.replace(/\s+/g, ' ').trim(),
-    );
+    const names = [
+      ...element.querySelectorAll('fieldset:not(.providers) .model__name'),
+    ].map((name) => name.textContent?.replace(/\s+/g, ' ').trim());
     expect(names).toEqual([
       'Claude Sonnet 5.5 Default',
       'Claude Opus 5.5',
@@ -261,6 +261,38 @@ describe('AiSection', () => {
     expect(radio('claude-haiku-5-5').closest('.model')?.classList).toContain(
       'is-selected',
     );
+  });
+
+  it('offers other providers, each with its own key and models', async () => {
+    await render();
+    const providers = [
+      ...element.querySelectorAll('.providers .model__name'),
+    ].map((name) => name.textContent?.trim());
+    expect(providers).toEqual([
+      'Anthropic',
+      'OpenAI',
+      'Google Gemini',
+      'xAI Grok',
+      'Mistral',
+      'DeepSeek',
+      'Groq',
+      'OpenRouter',
+    ]);
+
+    element
+      .querySelector<HTMLInputElement>(
+        'input[name="ai-provider"][value="mistral"]',
+      )
+      ?.click();
+    await settle();
+    expect(localStorage.getItem('freagram.ai.provider')).toBe('mistral');
+    expect(element.querySelector('#ai-key-title')?.textContent).toContain(
+      'Your Mistral API key',
+    );
+    expect(radio('mistral-medium-latest').checked).toBe(true);
+    expect(
+      element.querySelector<HTMLInputElement>('#ai-key')?.placeholder,
+    ).toBe('…');
   });
 
   it('takes any other model id, and refuses what cannot be one', async () => {

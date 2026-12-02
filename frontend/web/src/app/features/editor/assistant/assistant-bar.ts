@@ -20,24 +20,24 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ArrowUp, ChevronDown, Sparkles, Square, Wrench, X } from 'lucide';
-import { AI_MODELS, AiSettings } from '../../../core/ai/ai-settings';
+import { AiSettings } from '../../../core/ai/ai-settings';
 import { Icon } from '../../../core/ui/icon';
 import { EditorStore } from '../editor.store';
 import { AssistantStore } from './assistant.store';
 import { ProposalDialog } from './proposal-dialog';
-import { I18n } from '../../../core/i18n/i18n.service';
+import { I18n, msg } from '../../../core/i18n/i18n.service';
 
 /** What is said while an answer is on its way. */
 const STEPS = {
-  asking: 'Asking Claude…',
-  writing: 'Claude is writing…',
-  checking: 'Checking that the diagram draws…',
-  fixing: 'It did not draw. Asking Claude to fix it…',
+  asking: msg('Asking {model}…'),
+  writing: msg('{model} is writing…'),
+  checking: msg('Checking that the diagram draws…'),
+  fixing: msg('It did not draw. Asking {model} to fix it…'),
 } as const;
 
 /**
  * The assistant's prompt box, on the canvas: describe a diagram or a change,
- * and Claude writes the Mermaid for it — with the person's own Anthropic
+ * and the chosen model writes the Mermaid for it — with the person's own
  * key, straight from this page (see `AssistantStore`).
  *
  * What comes back is never applied by itself: it opens as a proposal, a
@@ -64,7 +64,9 @@ const STEPS = {
           @if (phase.name === 'working') {
             <p class="note">
               <span class="fg-spinner" aria-hidden="true"></span>
-              <span>{{ steps[phase.step] }}</span>
+              <span>{{
+                t(steps[phase.step], { model: settings.modelLabel() })
+              }}</span>
               @if (phase.written > 0) {
                 <!-- (Counting is for the eyes; read out, it would never stop.) -->
                 <span class="note__count" aria-hidden="true">{{
@@ -169,11 +171,16 @@ const STEPS = {
           @if (settings.hasKey()) {
             {{
               t(
-                "Your request and this diagram's code go straight to Anthropic, with your key. Enter sends; Shift + Enter starts a new line."
+                "Your request and this diagram's code go straight to {provider}, with your key. Enter sends; Shift + Enter starts a new line.",
+                { provider: settings.providerInfo().name }
               )
             }}
           } @else {
-            The assistant uses your own Anthropic API key.
+            {{
+              t('The assistant uses your own {provider} API key.', {
+                provider: settings.providerInfo().name,
+              })
+            }}
             <a class="hint__link" routerLink="/settings/ai">{{
               t('Add it in Settings')
             }}</a>
@@ -497,13 +504,17 @@ export class AssistantBar {
   /** The models on offer, and the chosen one if it is none of them. */
   protected readonly offered = computed(() => {
     const chosen = this.settings.model();
-    return AI_MODELS.some((model) => model.id === chosen)
-      ? AI_MODELS
-      : [...AI_MODELS, { id: chosen, label: chosen, short: chosen, hint: '' }];
+    const models = this.settings.models();
+    return models.some((model) => model.id === chosen)
+      ? models
+      : [...models, { id: chosen, label: chosen, short: chosen, hint: '' }];
   });
   protected readonly modelName = computed(() => {
     const chosen = this.settings.model();
-    return AI_MODELS.find((model) => model.id === chosen)?.short ?? chosen;
+    return (
+      this.settings.models().find((model) => model.id === chosen)?.short ??
+      chosen
+    );
   });
 
   private review: DialogRef<void, ProposalDialog> | null = null;

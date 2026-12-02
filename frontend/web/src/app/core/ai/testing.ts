@@ -79,4 +79,10 @@ export class FakeAssistant extends DiagramAssistant {
     this.checked.push({ key, model });
     return Promise.resolve(model);
   }
+
+  /** The models a key "can use", for the settings page's list. */
+  available: string[] = [];
+  models(): Promise<string[]> {
+    return Promise.resolve(this.available);
+  }
 }

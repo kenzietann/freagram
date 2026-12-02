@@ -214,7 +214,7 @@ describe('AssistantBar', () => {
     await type('Add a review step');
     await press('Enter');
 
-    expect(status()).toContain('Claude is writing…');
+    expect(status()).toContain('Claude Sonnet 5.5 is writing…');
     // The count is for the eyes only: read out, it would never stop.
     const count = element.querySelector('.note__count');
     expect(count?.textContent).toContain('1,280 characters');

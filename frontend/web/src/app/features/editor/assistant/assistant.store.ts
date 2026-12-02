@@ -22,6 +22,7 @@ import {
   type RenderedDiagram,
 } from '../../../core/mermaid/mermaid-renderer';
 import { EditorStore } from '../editor.store';
+import { I18n } from '../../../core/i18n/i18n.service';
 
 /** A change the assistant suggests, waiting to be accepted or rejected. */
 export interface Proposal {
@@ -86,6 +87,7 @@ function withNewlinesOf(code: string, original: string): string {
 export class AssistantStore {
   private readonly editor = inject(EditorStore);
   private readonly settings = inject(AiSettings);
+  private readonly t = inject(I18n).t;
   private readonly assistant = inject(DiagramAssistant);
   private readonly renderer = inject(MermaidRenderer);
 
@@ -167,7 +169,12 @@ export class AssistantStore {
     if (!key) {
       this.fail(
         'no-key',
-        'Add your Anthropic API key in Settings to use the assistant.',
+        this.t(
+          'Add your {provider} API key in Settings to use the assistant.',
+          {
+            provider: this.settings.providerInfo().name,
+          },
+        ),
       );
       return;
     }
@@ -177,7 +184,9 @@ export class AssistantStore {
     if (code.length > MAX_ASSISTANT_CODE) {
       this.fail(
         'too-large',
-        'This diagram is too large for the assistant: it writes the whole diagram out again, and this one would not fit in an answer.',
+        this.t(
+          'This diagram is too large for the assistant: it writes the whole diagram out again, and this one would not fit in an answer.',
+        ),
       );
       return;
     }
@@ -189,6 +198,7 @@ export class AssistantStore {
     this.proposal.set(null);
     this.phase.set({ name: 'working', step: 'asking', written: 0 });
     const options = {
+      provider: this.settings.provider(),
       key,
       signal: control.signal,
       onProgress: (written: number) => {
@@ -293,9 +303,12 @@ export class AssistantStore {
       if (this.running !== control) return;
       if (error instanceof AssistantError) {
         if (error.kind === 'stopped') this.phase.set({ name: 'idle' });
-        else this.fail(error.kind, error.message);
+        else this.fail(error.kind, this.t(error.message, error.params));
       } else {
-        this.fail('other', 'The assistant failed unexpectedly. Try again.');
+        this.fail(
+          'other',
+          this.t('The assistant failed unexpectedly. Try again.'),
+        );
       }
     } finally {
       if (this.running === control) this.running = null;

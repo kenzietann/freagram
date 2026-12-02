@@ -48,7 +48,8 @@ be shared, versioned and exported.
 - Real-time collaboration (Yjs): live cursors, presence, autosave, offline merge.
 - Version history with preview and restore; export as SVG, PNG, PDF or code, made in the browser.
 - Sharing with people by email (view or edit) and by link, with optional expiry.
-- AI assistant that uses the person's own Anthropic key; every answer is a proposal shown as a
+- AI assistant that uses the person's own key from Anthropic, OpenAI, Google Gemini, xAI,
+  Mistral, DeepSeek, Groq or OpenRouter; every answer is a proposal shown as a
   diff and applied only when accepted.
 - Sign-in with a username or email and a password, or with Google or GitHub. Freagram sends no
   email, so a password account's address counts as unverified until a provider vouches for it.

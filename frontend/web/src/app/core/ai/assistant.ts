@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { detectDiagramKind } from '@freagram/shared';
 import { msg } from '../i18n/i18n.service';
+import { type AiProviderId, aiProvider } from './ai-providers';
 
 /**
  * The diagram assistant: what it is asked, and what it answers.
@@ -59,9 +60,14 @@ export type AssistantFailure =
 
 /** An answer that did not come, with a sentence that can be shown. */
 export class AssistantError extends Error {
+  /**
+   * `message` is English, to be shown through `t()`; `params` fill its
+   * `{provider}`, `{model}`.
+   */
   constructor(
     readonly kind: AssistantFailure,
     message: string,
+    readonly params?: Readonly<Record<string, string>>,
   ) {
     super(message);
     this.name = 'AssistantError';
@@ -69,7 +75,9 @@ export class AssistantError extends Error {
 }
 
 export interface AskOptions {
-  /** The person's API key. */
+  /** Who is asked. Anthropic when not said. */
+  provider?: AiProviderId;
+  /** The person's API key for that provider. */
   key: string;
   /** Aborting it stops the request. */
   signal?: AbortSignal;
@@ -188,38 +196,68 @@ export abstract class DiagramAssistant {
    * Finds out whether the key works and may use the model, without having
    * anything written (and so without cost). Resolves to the model's name.
    */
-  abstract check(key: string, model: string): Promise<string>;
+  abstract check(
+    key: string,
+    model: string,
+    provider?: AiProviderId,
+  ): Promise<string>;
+
+  /** The ids of the models the key can use, for choosing one. */
+  abstract models(key: string, provider?: AiProviderId): Promise<string[]>;
 }
 
-/** Loads Anthropic's SDK when the assistant is first used, not with the app. */
+/**
+ * Loads what speaks to the provider when the assistant is first used, not
+ * with the app: Anthropic's SDK, or the small client for the OpenAI API.
+ */
 class LazyAssistant extends DiagramAssistant {
-  private loaded: Promise<DiagramAssistant> | null = null;
+  private readonly loaded = new Map<string, Promise<DiagramAssistant>>();
 
-  private load(): Promise<DiagramAssistant> {
-    this.loaded ??= import('./anthropic-assistant').then(
-      (module) => new module.AnthropicAssistant(),
-      () => {
+  private load(
+    provider: AiProviderId = 'anthropic',
+  ): Promise<DiagramAssistant> {
+    const info = aiProvider(provider);
+    let loading = this.loaded.get(provider);
+    if (!loading) {
+      loading = (
+        info.api === 'anthropic'
+          ? import('./anthropic-assistant').then(
+              (module) => new module.AnthropicAssistant(),
+            )
+          : import('./openai-assistant').then(
+              (module) => new module.OpenAiAssistant(info),
+            )
+      ).catch(() => {
         // (Offline, or a new version was deployed: try again next time.)
-        this.loaded = null;
+        this.loaded.delete(provider);
         throw new AssistantError(
           'network',
           msg(
             'The assistant could not be loaded. Check your connection and try again.',
           ),
         );
-      },
-    );
-    return this.loaded;
+      });
+      this.loaded.set(provider, loading);
+    }
+    return loading;
   }
 
   async ask(
     request: AssistantRequest,
     options: AskOptions,
   ): Promise<AssistantReply> {
-    return (await this.load()).ask(request, options);
+    return (await this.load(options.provider)).ask(request, options);
   }
 
-  async check(key: string, model: string): Promise<string> {
-    return (await this.load()).check(key, model);
+  async check(
+    key: string,
+    model: string,
+    provider?: AiProviderId,
+  ): Promise<string> {
+    return (await this.load(provider)).check(key, model, provider);
+  }
+
+  async models(key: string, provider?: AiProviderId): Promise<string[]> {
+    return (await this.load(provider)).models(key, provider);
   }
 }

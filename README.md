@@ -395,8 +395,10 @@ contains a high-resolution image of the diagram, not selectable text.
 ## AI assistant (bring your own key)
 
 On the canvas of every diagram you can edit there is a prompt box: _describe
-a diagram or a change_. Claude writes the Mermaid for it, using **your own
-Anthropic API key**.
+a diagram or a change_. An AI model writes the Mermaid for it, using **your
+own API key** from the provider you choose: **Anthropic** (Claude), **OpenAI**,
+**Google Gemini**, **xAI Grok**, **Mistral**, **DeepSeek**, **Groq** or
+**OpenRouter** (which reaches many more).
 
 - **Three things it does:** draft a new diagram from a description, change
   the one you have ("add a review step before shipping"), and fix a syntax
@@ -416,18 +418,29 @@ Anthropic API key**.
 
 ### Setting it up
 
-**Settings → AI assistant**: paste a key (create one in the
-[Claude Console](https://platform.claude.com/settings/keys)), and choose a
-model. **Check key** asks Anthropic whether the key works and may use that
-model; it writes nothing and costs nothing.
+**Settings → AI assistant**: choose a provider, paste a key from its console,
+and choose a model. Each provider keeps its own key and model, so switching
+back and forth loses nothing. **Check key** asks the provider whether the key
+works and may use that model; **Show the models your key can use** lists them
+all to choose from. Neither writes anything or costs anything.
 
-| Model               | Id                  |                                        |
-| ------------------- | ------------------- | -------------------------------------- |
-| Claude Sonnet 5.5   | `claude-sonnet-5-5` | The default                            |
-| Claude Opus 5.5     | `claude-opus-5-5`   | For large or intricate diagrams        |
-| Claude Haiku 5.5    | `claude-haiku-5-5`  | The fastest and cheapest               |
-| Claude Fable 5.2    | `claude-fable-5-2`  | The most capable, and the most expensive |
-| Another model       | any id              | Whatever your key can use              |
+| Provider      | Key from                                                     | Suggested model        | Spoken to through          |
+| ------------- | ------------------------------------------------------------ | ---------------------- | -------------------------- |
+| Anthropic     | [Claude Console](https://platform.claude.com/settings/keys)  | `claude-sonnet-5-5`    | Anthropic's SDK            |
+| OpenAI        | [OpenAI Platform](https://platform.openai.com/api-keys)      | `gpt-6.2-sol`          | OpenAI chat API            |
+| Google Gemini | [Google AI Studio](https://aistudio.google.com/apikey)       | `gemini-3.8-flash`     | Gemini's OpenAI-style API  |
+| xAI Grok      | [xAI Console](https://console.x.ai)                          | `grok-4.7`             | OpenAI-style API           |
+| Mistral       | [Mistral console](https://console.mistral.ai/api-keys)       | `mistral-medium-latest`| OpenAI-style API           |
+| DeepSeek      | [DeepSeek Platform](https://platform.deepseek.com/api_keys)  | `deepseek-v4-pro`      | OpenAI-style API           |
+| Groq          | [GroqCloud](https://console.groq.com/keys)                   | `openai/gpt-oss-120b`  | OpenAI-style API           |
+| OpenRouter    | [OpenRouter](https://openrouter.ai/settings/keys)            | `openrouter/auto`      | OpenAI-style API           |
+
+Model names change often: the suggested ones are those current when this was
+written, and any model id the key can use can be chosen or typed in. Every
+provider listed accepts requests from a web page, so the key goes from the
+browser to the provider directly. The provider list is
+`frontend/web/src/app/core/ai/ai-providers.ts`; a new OpenAI-compatible one is
+an entry there plus its host in the Content Security Policy.
 
 The model can also be switched from the prompt box itself.
 
@@ -436,10 +449,10 @@ The model can also be switched from the prompt box itself.
 | What                                   | Where it is                                                                                         |
 | -------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | The API key                            | In this browser's `localStorage`, under your account. Nowhere else.                                |
-| A request                              | Straight from the page to `api.anthropic.com`, through Anthropic's own SDK (`@anthropic-ai/sdk`).   |
+| A request                              | Straight from the page to the chosen provider (for example `api.anthropic.com` through Anthropic's own SDK, or `api.openai.com`). |
 | What a request contains                | Your key, what you typed, the Mermaid source of the diagram, and Mermaid's error message if any.    |
-| Freagram's server                      | Takes no part. It never sees the key, what you asked, or what Claude answered.                      |
-| The bill                               | Anthropic's, to the account the key belongs to. The review shows the tokens each answer took.       |
+| Freagram's server                      | Takes no part. It never sees the key, what you asked, or what the model answered.                   |
+| The bill                               | The provider's, to the account the key belongs to. The review shows the tokens each answer took.    |
 
 Things worth knowing before you paste a key:
 
@@ -449,10 +462,11 @@ Things worth knowing before you paste a key:
   yours. Deleting your account removes it too; signing out does not.
 - The key is kept per account: somebody else who signs in to Freagram in the
   same browser does not get yours.
-- The page may connect to exactly one other origin, `api.anthropic.com`
+- The page may connect to exactly the providers' hosts listed above
   (`connect-src` in the [Content Security Policy](#rendering-and-security-in-the-browser)).
-  Remove it from `frontend/web/csp.txt` (and the two places that repeat it)
-  to run an installation on which the assistant cannot be used at all.
+  Remove one from `frontend/web/csp.txt` (and the two places that repeat it)
+  to turn that provider off on an installation, or all of them to run one on
+  which the assistant cannot be used at all.
 - What a collaborator wrote in a shared diagram is sent to Claude as part of
   that diagram. It can influence what Claude proposes — which is why a
   proposal is always something you look at, never something applied by

@@ -6,18 +6,14 @@ import {
   signal,
 } from '@angular/core';
 import { CircleCheck, ExternalLink, ShieldCheck } from 'lucide';
-import {
-  AI_MODELS,
-  AiSettings,
-  DEFAULT_AI_MODEL,
-  keyProblem,
-} from '../../core/ai/ai-settings';
+import { AI_PROVIDERS, type AiProviderId } from '../../core/ai/ai-providers';
+import { AiSettings, keyProblem } from '../../core/ai/ai-settings';
 import { AssistantError, DiagramAssistant } from '../../core/ai/assistant';
 import { Icon } from '../../core/ui/icon';
 import { ToastService } from '../../core/ui/toast';
 import { I18n, msg } from '../../core/i18n/i18n.service';
 
-/** What checking the key with Anthropic came to. */
+/** What checking the key with the provider came to. */
 type Check =
   | { state: 'idle' }
   | { state: 'running' }
@@ -25,10 +21,10 @@ type Check =
   | { state: 'failed'; message: string };
 
 /**
- * The person's own Anthropic API key, and the model the assistant uses.
+ * Which AI provider answers, the person's own key for it, and the model.
  *
  * Nothing on this page goes to Freagram's server: the key is kept in this
- * browser (`AiSettings`), and "Check" asks Anthropic directly.
+ * browser (`AiSettings`), and "Check" asks the provider directly.
  */
 @Component({
   selector: 'fg-ai-section',
@@ -40,15 +36,45 @@ type Check =
       <p class="section__lead">
         {{
           t(
-            'Let Claude draft and change diagrams for you, using your own Anthropic API key. The assistant is the prompt box on the canvas of every diagram you can edit.'
+            'Let an AI model draft and change diagrams for you, with your own API key from the provider you choose. The assistant is the prompt box on the canvas of every diagram you can edit.'
           )
         }}
       </p>
     </header>
 
+    @let provider = settings.providerInfo();
+    <section class="fg-card section__card" aria-labelledby="ai-provider-title">
+      <h3 class="card__title" id="ai-provider-title">{{ t('Provider') }}</h3>
+      <fieldset class="models providers">
+        <legend class="fg-visually-hidden">{{ t('Who answers') }}</legend>
+        @for (option of providers; track option.id) {
+          <label
+            class="model"
+            [class.is-selected]="settings.provider() === option.id"
+          >
+            <input
+              class="model__input"
+              type="radio"
+              name="ai-provider"
+              [value]="option.id"
+              [checked]="settings.provider() === option.id"
+              (change)="chooseProvider(option.id)"
+            />
+            <span class="model__name">
+              {{ option.name }}
+              @if (hasKeyFor(option.id)) {
+                <span class="fg-badge">{{ t('Key saved') }}</span>
+              }
+            </span>
+            <code class="model__id">{{ hostOf(option.baseUrl) }}</code>
+          </label>
+        }
+      </fieldset>
+    </section>
+
     <section class="fg-card section__card" aria-labelledby="ai-key-title">
       <h3 class="card__title" id="ai-key-title">
-        {{ t('Your Anthropic API key') }}
+        {{ t('Your {provider} API key', { provider: provider.name }) }}
       </h3>
 
       @if (settings.maskedKey(); as masked) {
@@ -87,7 +113,7 @@ type Check =
       @let checked = check();
       <p class="check" role="status" [attr.data-state]="checked.state">
         @if (checked.state === 'running') {
-          {{ t('Asking Anthropic…') }}
+          {{ t('Asking {provider}…', { provider: provider.name }) }}
         } @else if (checked.state === 'works' || checked.state === 'failed') {
           {{ t(checked.message) }}
         }
@@ -107,14 +133,14 @@ type Check =
             id="ai-key"
             class="fg-input key"
             type="password"
-            name="anthropic-api-key"
+            [attr.name]="provider.id + '-api-key'"
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"
             data-1p-ignore
             data-lpignore="true"
             data-bwignore
-            placeholder="sk-ant-…"
+            [placeholder]="provider.keyHint"
             [value]="draft()"
             [attr.aria-invalid]="error() ? 'true' : null"
             [attr.aria-describedby]="
@@ -125,14 +151,15 @@ type Check =
           <span class="fg-field__hint" id="ai-key-hint">
             @let console =
               i18n.parts(
-                'Create a key in the {*}. What the assistant uses is billed by Anthropic to that account.'
+                'Create a key in the {*}. What the assistant uses is billed by {provider} to that account.',
+                { provider: provider.name }
               );
             {{ console[0]
             }}<a
-              href="https://platform.claude.com/settings/keys"
+              [href]="provider.consoleUrl"
               target="_blank"
               rel="noopener noreferrer"
-              >{{ t('Claude Console') }}
+              >{{ provider.consoleName }}
               <fg-icon [icon]="icons.external" [size]="14" /><span
                 class="fg-visually-hidden"
               >
@@ -163,7 +190,7 @@ type Check =
           <li>
             {{
               t(
-                "The key is stored in this browser only. It is never sent to Freagram's servers, and neither are your requests or Claude's answers."
+                "The key is stored in this browser only. It is never sent to Freagram's servers, and neither are your requests or the model's answers."
               )
             }}
           </li>
@@ -172,7 +199,8 @@ type Check =
               i18n.parts(
                 'When you use the assistant, this page sends your request and the Mermaid source of the diagram you are working on straight to {*}, with your key.'
               );
-            {{ sends[0] }}<code>api.anthropic.com</code>{{ sends[1] }}
+            {{ sends[0] }}<code>{{ hostOf(provider.baseUrl) }}</code
+            >{{ sends[1] }}
           </li>
           <li>
             {{
@@ -191,7 +219,7 @@ type Check =
         <legend class="fg-visually-hidden">
           {{ t('Model the assistant uses') }}
         </legend>
-        @for (model of models; track model.id) {
+        @for (model of models(); track model.id) {
           <label class="model" [class.is-selected]="choice() === model.id">
             <input
               class="model__input"
@@ -203,7 +231,7 @@ type Check =
             />
             <span class="model__name">
               {{ model.label }}
-              @if (model.id === defaultModel) {
+              @if (model.id === settings.defaultModel()) {
                 <span class="fg-badge">{{ t('Default') }}</span>
               }
             </span>
@@ -240,7 +268,7 @@ type Check =
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"
-            placeholder="claude-…"
+            [placeholder]="settings.defaultModel()"
             [value]="otherId()"
             [attr.aria-invalid]="otherError() ? 'true' : null"
             [attr.aria-describedby]="otherError() ? 'ai-model-error' : null"
@@ -255,11 +283,72 @@ type Check =
           }
         </div>
       }
+
+      @if (settings.hasKey()) {
+        <div class="available">
+          @if (available(); as ids) {
+            <div class="fg-field">
+              <label class="fg-field__label" for="ai-available">{{
+                t('Models your key can use')
+              }}</label>
+              <select
+                #availableField
+                id="ai-available"
+                class="fg-select"
+                [value]="settings.model()"
+                (change)="choose(availableField.value)"
+              >
+                @if (!ids.includes(settings.model())) {
+                  <option [value]="settings.model()" selected>
+                    {{ settings.model() }}
+                  </option>
+                }
+                @for (id of ids; track id) {
+                  <option [value]="id" [selected]="id === settings.model()">
+                    {{ id }}
+                  </option>
+                }
+              </select>
+            </div>
+          } @else {
+            <button
+              type="button"
+              class="fg-btn"
+              [disabled]="listing()"
+              (click)="listModels()"
+            >
+              @if (listing()) {
+                <span class="fg-spinner" aria-hidden="true"></span>
+              }
+              {{ t('Show the models your key can use') }}
+            </button>
+          }
+          @if (listError(); as message) {
+            <span class="fg-field__error" role="alert">{{ message }}</span>
+          }
+        </div>
+      }
     </section>
   `,
   styles: `
     @use './section';
     @include section.section;
+
+    .providers {
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    }
+
+    .available {
+      display: grid;
+      justify-items: start;
+      gap: var(--fg-space-2);
+      max-width: 24rem;
+      margin-top: var(--fg-space-4);
+
+      .fg-field {
+        width: 100%;
+      }
+    }
 
     .card__title {
       font-size: var(--fg-text-lg);
@@ -413,6 +502,10 @@ type Check =
       font-size: var(--fg-text-sm);
     }
 
+    .model__id {
+      overflow-wrap: anywhere;
+    }
+
     .other {
       max-width: 24rem;
     }
@@ -436,8 +529,13 @@ export class AiSection {
     external: ExternalLink,
     shield: ShieldCheck,
   };
-  protected readonly models = AI_MODELS;
-  protected readonly defaultModel = DEFAULT_AI_MODEL;
+  protected readonly providers = AI_PROVIDERS;
+  protected readonly models = computed(() => this.settings.models());
+
+  /** The models the key can use, once asked for. */
+  protected readonly available = signal<string[] | null>(null);
+  protected readonly listing = signal(false);
+  protected readonly listError = signal<string | null>(null);
 
   /** What is being typed into the key field. Never shown, never kept. */
   protected readonly draft = signal('');
@@ -451,17 +549,15 @@ export class AiSection {
 
   /** Set while "Another model" is chosen and its id is still being typed. */
   private readonly typingOther = signal(false);
-  protected readonly otherId = signal(
-    AI_MODELS.some((model) => model.id === this.settings.model())
-      ? ''
-      : this.settings.model(),
-  );
+  protected readonly otherId = signal(this.customModel());
   protected readonly otherError = signal<string | null>(null);
   /** Which of the cards is selected. */
   protected readonly choice = computed(() => {
     if (this.typingOther()) return 'other';
     const model = this.settings.model();
-    return AI_MODELS.some((known) => known.id === model) ? model : 'other';
+    return this.settings.models().some((known) => known.id === model)
+      ? model
+      : 'other';
   });
 
   protected save(event: Event): void {
@@ -493,7 +589,59 @@ export class AiSection {
     this.toasts.success(msg('Key removed from this browser'));
   }
 
-  /** Asks Anthropic whether the key works. Nothing is written, nothing billed. */
+  /** The model in use, when it is not one of those offered by name. */
+  private customModel(): string {
+    const model = this.settings.model();
+    return this.settings.models().some((known) => known.id === model)
+      ? ''
+      : model;
+  }
+
+  protected hostOf(url: string): string {
+    return new URL(url).host;
+  }
+
+  protected hasKeyFor(provider: AiProviderId): boolean {
+    return this.settings.hasKeyFor(provider);
+  }
+
+  /** Another provider: its own key, model and list of models. */
+  protected chooseProvider(provider: AiProviderId): void {
+    this.settings.setProvider(provider);
+    this.typingOther.set(false);
+    this.otherId.set(this.customModel());
+    this.otherError.set(null);
+    this.draft.set('');
+    this.error.set(null);
+    this.available.set(null);
+    this.listError.set(null);
+    this.forgetCheck();
+  }
+
+  /** Asks the provider which models the key can use. Nothing is billed. */
+  protected async listModels(): Promise<void> {
+    const key = this.settings.key();
+    if (!key) return;
+    const provider = this.settings.provider();
+    this.listing.set(true);
+    this.listError.set(null);
+    try {
+      const ids = await this.assistant.models(key, provider);
+      if (this.settings.provider() === provider) this.available.set(ids);
+    } catch (error) {
+      if (this.settings.provider() === provider) {
+        this.listError.set(
+          error instanceof AssistantError
+            ? this.t(error.message, error.params)
+            : this.t('The key could not be checked.'),
+        );
+      }
+    } finally {
+      this.listing.set(false);
+    }
+  }
+
+  /** Asks the provider whether the key works. Nothing is written, nothing billed. */
   protected async checkKey(): Promise<void> {
     const key = this.settings.key();
     if (!key) return;
@@ -501,7 +649,11 @@ export class AiSection {
     const asked = ++this.checks;
     this.check.set({ state: 'running' });
     try {
-      const name = await this.assistant.check(key, model);
+      const name = await this.assistant.check(
+        key,
+        model,
+        this.settings.provider(),
+      );
       // (Answered for a key or a model that is no longer the one in use.)
       if (asked !== this.checks) return;
       this.check.set({
@@ -514,8 +666,8 @@ export class AiSection {
         state: 'failed',
         message:
           error instanceof AssistantError
-            ? error.message
-            : 'The key could not be checked.',
+            ? this.t(error.message, error.params)
+            : this.t('The key could not be checked.'),
       });
     }
   }
@@ -546,13 +698,18 @@ export class AiSection {
     if (id === '') return;
     if (!this.settings.setModel(id)) {
       this.otherError.set(
-        'A model id is one word, like claude-sonnet-5-5: letters, digits, dots and dashes.',
+        this.t(
+          'A model id is one word, like {example}: letters, digits, dots, slashes and dashes.',
+          { example: this.settings.defaultModel() },
+        ),
       );
       return;
     }
     this.otherError.set(null);
     this.forgetCheck();
     // (Typed in an id that is on offer by name: its card is the choice.)
-    this.typingOther.set(!AI_MODELS.some((model) => model.id === id));
+    this.typingOther.set(
+      !this.settings.models().some((model) => model.id === id),
+    );
   }
 }

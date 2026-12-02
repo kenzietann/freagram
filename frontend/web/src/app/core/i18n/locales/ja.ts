@@ -34,8 +34,11 @@ export const ja: Messages = {
   'The fastest and cheapest.': '最も速く、最も安価。',
   'Claude Fable 5.2': 'Claude Fable 5.2',
   'The most capable, and the most expensive.': '最も高性能で、最も高価。',
-  'Paste your Anthropic API key.':
-    'Anthropic の API キーを貼り付けてください。',
+  'Open weights, answered very fast.':
+    'オープンウェイト。とても速く応答します。',
+  'OpenRouter picks a model for each request.':
+    'OpenRouter がリクエストごとにモデルを選びます。',
+  'Paste your API key.': 'API キーを貼り付けてください。',
   'An API key has no spaces or line breaks in it.':
     'API キーにスペースや改行は含まれません。',
   'That does not look like an API key.': 'API キーの形式ではないようです。',
@@ -61,6 +64,26 @@ export const ja: Messages = {
     '回答が途中で切れました。このダイアグラムは長すぎて、アシスタントが一度に書き出せません。',
   'The assistant could not be loaded. Check your connection and try again.':
     'アシスタントを読み込めませんでした。接続を確認して、もう一度お試しください。',
+  'Could not reach {provider}. Check your connection; a browser extension or a company network may be blocking it.':
+    '{provider} に接続できませんでした。接続を確認してください。ブラウザー拡張機能や社内ネットワークがブロックしている可能性があります。',
+  '{provider} did not accept this API key. Check that it is complete and still active.':
+    '{provider} はこの API キーを受け付けませんでした。キーが完全で、まだ有効か確認してください。',
+  '{provider} reports a billing problem for this key. Check the plan and the credit of its account.':
+    '{provider} からこのキーの支払いに問題があると報告されています。アカウントのプランとクレジットを確認してください。',
+  '{provider} does not allow this with your key. {detail}':
+    '{provider} はあなたのキーでこの操作を許可していません。{detail}',
+  'The model “{model}” is not available from {provider} for this key. Choose another model.':
+    'モデル「{model}」は、このキーでは {provider} で利用できません。別のモデルを選んでください。',
+  '{provider} is turning requests for this key away for now (a rate or spending limit). Try again later.':
+    '{provider} は現在このキーのリクエストを受け付けていません（回数または利用額の上限）。後でもう一度お試しください。',
+  '{provider} is having trouble at the moment. Try again shortly.':
+    '{provider} で現在問題が発生しています。少ししてからもう一度お試しください。',
+  '{provider} could not take this request. {detail}':
+    '{provider} はこのリクエストを処理できませんでした。{detail}',
+  '{provider} declined this request.':
+    '{provider} はこのリクエストを断りました。',
+  '{provider} gave no answer. Try again.':
+    '{provider} から回答がありませんでした。もう一度お試しください。',
   'Something went wrong. Please try again.':
     '問題が発生しました。もう一度お試しください。',
   'Cannot reach Freagram. Check your connection and try again.':
@@ -241,10 +264,10 @@ export const ja: Messages = {
   'The folder and its sub-folders will be deleted. The diagrams inside are moved to the trash, where they can be restored for 30 days.':
     'フォルダーとサブフォルダーが削除されます。中のダイアグラムはゴミ箱に移動し、30 日間は復元できます。',
   'Delete folder': 'フォルダーを削除',
-  'deleted {when}': '削除: {when}',
+  'deleted {when}': '{when}に削除',
   '{n} day left': '残り {n} 日',
   '{n} days left': '残り {n} 日',
-  'edited {when}': '編集: {when}',
+  'edited {when}': '{when}に編集',
   'shared by {name}': '{name} さんが共有',
   'in {folder}': '{folder} 内',
   'Can edit': '編集可能',
@@ -284,6 +307,11 @@ export const ja: Messages = {
   'A small flowchart to start from.': '始めるための小さなフローチャート。',
   'No template matches “{query}”.':
     '「{query}」に一致するテンプレートはありません。',
+  'Asking {model}…': '{model} に問い合わせ中…',
+  '{model} is writing…': '{model} が書いています…',
+  'Checking that the diagram draws…': 'ダイアグラムが描画できるか確認中…',
+  'It did not draw. Asking {model} to fix it…':
+    '描画できませんでした。{model} に修正を依頼中…',
   'Diagram assistant': 'ダイアグラム アシスタント',
   '{n} characters': '{n} 文字',
   Dismiss: '閉じる',
@@ -294,11 +322,17 @@ export const ja: Messages = {
   'Model: {model}': 'モデル: {model}',
   'Stop (Esc)': '停止 (Esc)',
   'Ask (Enter)': '質問 (Enter)',
-  "Your request and this diagram's code go straight to Anthropic, with your key. Enter sends; Shift + Enter starts a new line.":
-    'リクエストとこのダイアグラムのコードは、あなたのキーで Anthropic に直接送られます。Enter で送信、Shift + Enter で改行します。',
+  "Your request and this diagram's code go straight to {provider}, with your key. Enter sends; Shift + Enter starts a new line.":
+    'リクエストとこのダイアグラムのコードは、あなたのキーで {provider} に直接送られます。Enter で送信、Shift + Enter で改行します。',
+  'The assistant uses your own {provider} API key.':
+    'アシスタントはあなた自身の {provider} API キーを使います。',
   'Add it in Settings': '設定で追加',
   Model: 'モデル',
   'AI settings…': 'AI 設定…',
+  'Add your {provider} API key in Settings to use the assistant.':
+    'アシスタントを使うには、設定で {provider} の API キーを追加してください。',
+  'This diagram is too large for the assistant: it writes the whole diagram out again, and this one would not fit in an answer.':
+    'このダイアグラムはアシスタントには大きすぎます。アシスタントはダイアグラム全体を書き直すため、回答に収まりません。',
   'Both are empty.': 'どちらも空です。',
   Added: '追加',
   Removed: '削除',
@@ -682,22 +716,24 @@ export const ja: Messages = {
     '{provider} で Freagram にサインインできなくなります。後で再び連携できます。',
   '{provider} disconnected': '{provider} の連携を解除しました',
   'AI assistant': 'AI アシスタント',
-  'Let Claude draft and change diagrams for you, using your own Anthropic API key. The assistant is the prompt box on the canvas of every diagram you can edit.':
-    'あなた自身の Anthropic API キーを使い、Claude にダイアグラムの下書きや変更を任せられます。アシスタントは、編集できるすべてのダイアグラムのキャンバスにある入力欄です。',
-  'Your Anthropic API key': 'Anthropic API キー',
+  'Let an AI model draft and change diagrams for you, with your own API key from the provider you choose. The assistant is the prompt box on the canvas of every diagram you can edit.':
+    '選んだプロバイダーのあなた自身の API キーで、AI モデルにダイアグラムの下書きや変更を任せられます。アシスタントは、編集できるすべてのダイアグラムのキャンバスにある入力欄です。',
+  Provider: 'プロバイダー',
+  'Who answers': '回答するサービス',
+  'Key saved': 'キー保存済み',
+  'Your {provider} API key': '{provider} API キー',
   'A key is saved in this browser:': 'このブラウザーにキーが保存されています:',
   'Check key': 'キーを確認',
   'Remove key': 'キーを削除',
-  'Asking Anthropic…': 'Anthropic に問い合わせ中…',
+  'Asking {provider}…': '{provider} に問い合わせ中…',
   'Replace it with another key': '別のキーに置き換える',
   'API key': 'API キー',
-  'Create a key in the {*}. What the assistant uses is billed by Anthropic to that account.':
-    '{*} でキーを作成してください。アシスタントの利用料は Anthropic からそのアカウントに請求されます。',
-  'Claude Console': 'Claude Console',
+  'Create a key in the {*}. What the assistant uses is billed by {provider} to that account.':
+    '{*} でキーを作成してください。アシスタントの利用料は {provider} からそのアカウントに請求されます。',
   '(opens in a new tab)': '（新しいタブで開きます）',
   'Save key': 'キーを保存',
-  "The key is stored in this browser only. It is never sent to Freagram's servers, and neither are your requests or Claude's answers.":
-    'キーはこのブラウザーにのみ保存されます。Freagram のサーバーに送られることはなく、リクエストや Claude の回答も同様です。',
+  "The key is stored in this browser only. It is never sent to Freagram's servers, and neither are your requests or the model's answers.":
+    'キーはこのブラウザーにのみ保存されます。Freagram のサーバーに送られることはなく、リクエストやモデルの回答も同様です。',
   'When you use the assistant, this page sends your request and the Mermaid source of the diagram you are working on straight to {*}, with your key.':
     'アシスタントを使うと、このページはリクエストと作業中のダイアグラムの Mermaid ソースを、あなたのキーで {*} に直接送ります。',
   'Anyone who can use this browser profile can read the key. Remove it when you are done on a computer that is not yours.':
@@ -707,11 +743,16 @@ export const ja: Messages = {
   'Another model': '別のモデル',
   'Any model id your key can use.': 'キーで使える任意のモデル ID。',
   'Model id': 'モデル ID',
+  'Models your key can use': 'キーで使えるモデル',
+  'Show the models your key can use': 'キーで使えるモデルを表示',
   'This browser did not keep the key. Check that it allows this site to store data.':
     'このブラウザーはキーを保存しませんでした。このサイトのデータ保存が許可されているか確認してください。',
   'Key saved in this browser': 'キーをこのブラウザーに保存しました',
   'Key removed from this browser': 'キーをこのブラウザーから削除しました',
+  'The key could not be checked.': 'キーを確認できませんでした。',
   'The key works, and can use {model}.': 'キーは有効で、{model} を使えます。',
+  'A model id is one word, like {example}: letters, digits, dots, slashes and dashes.':
+    'モデル ID は {example} のような 1 語です。英数字、ドット、スラッシュ、ダッシュが使えます。',
   'API keys': 'API キー',
   'Keys let AI agents and scripts work with your diagrams through the REST API and the MCP server, as you. Give each agent its own key, so you can revoke one without disturbing the others.':
     'キーを使うと、AI エージェントやスクリプトが REST API と MCP サーバーを通じて、あなたとしてダイアグラムを扱えます。エージェントごとに別のキーを使えば、他に影響を与えずに 1 つだけ取り消せます。',
@@ -730,7 +771,7 @@ export const ja: Messages = {
   'Could not load your API keys.': 'API キーを読み込めませんでした。',
   'No keys yet. Without a key, nothing but you in this browser can reach your diagrams.':
     'キーはまだありません。キーがなければ、このブラウザーのあなた以外はダイアグラムにアクセスできません。',
-  'created {when}': '作成: {when}',
+  'created {when}': '{when}に作成',
   'last used {when}': '最終使用 {when}',
   'never used': '未使用',
   'Revoke the key {name}': 'キー {name} を取り消す',
