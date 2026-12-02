@@ -33,6 +33,7 @@ import {
   type CollabEnd,
   type CollabSession,
 } from '../../core/collab/collab-session';
+import type { CanvasRef } from '../../core/collab/collab-session';
 import {
   MermaidRenderer,
   type RenderedDiagram,
@@ -145,6 +146,16 @@ export class EditorStore {
   readonly people = computed(() =>
     this.liveState() === 'on' ? (this.session()?.people() ?? []) : [],
   );
+  /** What the others have selected on the canvas. */
+  readonly remoteSelections = computed(() =>
+    this.liveState() === 'on' ? (this.session()?.selections() ?? []) : [],
+  );
+
+  /** Tells the others what is selected here on the canvas. */
+  shareSelection(refs: CanvasRef[]): void {
+    if (this.liveState() === 'on') this.session()?.shareSelection(refs);
+  }
+
   /**
    * What the code editor binds to while editing live. Not while a past
    * version is shown: the editor then holds that version's text, which must

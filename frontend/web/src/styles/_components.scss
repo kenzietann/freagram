@@ -546,17 +546,3 @@
     background-color: var(--fg-highlight);
   }
 }
-
-// A collaborator's name on their caret in the code editor: there while the
-// caret moves (each move redraws it), gone a moment later so that it does not
-// cover the line above. Hovering the caret brings it back.
-@keyframes fg-caret-name {
-  0%,
-  80% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-  }
-}

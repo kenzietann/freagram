@@ -1,5 +1,6 @@
 import * as Y from 'yjs';
 import {
+  cleanCanvasSelection,
   cleanCursor,
   decodeAwarenessUpdate,
   encodeAwarenessEntries,
@@ -34,6 +35,38 @@ describe('collaboration protocol helpers', () => {
       expect(() =>
         decodeAwarenessUpdate(encodeAwarenessEntries(crowd)),
       ).toThrow(/Too many/);
+    });
+  });
+
+  describe('cleanCanvasSelection', () => {
+    it('keeps type and id of each selected element, and nothing else', () => {
+      expect(
+        cleanCanvasSelection([
+          { type: 'node', id: 'launch', extra: '<b>' },
+          { type: 'edge', id: 'launch->done' },
+        ]),
+      ).toEqual([
+        { type: 'node', id: 'launch' },
+        { type: 'edge', id: 'launch->done' },
+      ]);
+    });
+
+    it('keeps at most fifty', () => {
+      const many = Array.from({ length: 80 }, (_, i) => ({
+        type: 'node',
+        id: `n${i}`,
+      }));
+      expect(cleanCanvasSelection(many)).toHaveLength(50);
+    });
+
+    it.each([
+      ['nothing', []],
+      ['not a list', { type: 'node', id: 'a' }],
+      ['a number id', [{ type: 'node', id: 3 }]],
+      ['an empty type', [{ type: '', id: 'a' }]],
+      ['a huge id', [{ type: 'node', id: 'x'.repeat(300) }]],
+    ])('refuses %s', (_, value) => {
+      expect(cleanCanvasSelection(value)).toBeNull();
     });
   });
 

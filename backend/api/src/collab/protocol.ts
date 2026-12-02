@@ -171,3 +171,32 @@ export function cleanCursor(value: unknown): Record<string, unknown> | null {
   const head = cleanRelativePosition(value.head);
   return anchor && head ? { anchor, head } : null;
 }
+
+/** The most canvas elements one person is shown to have selected. */
+const MOST_SELECTED = 50;
+
+/**
+ * What somebody has selected on the canvas (`[{ type, id }]`), rebuilt from
+ * short strings only — or null if it is anything else, or nothing.
+ */
+export function cleanCanvasSelection(
+  value: unknown,
+): Array<{ type: string; id: string }> | null {
+  if (!Array.isArray(value) || value.length === 0) return null;
+  const clean: Array<{ type: string; id: string }> = [];
+  for (const item of value.slice(0, MOST_SELECTED)) {
+    if (
+      !isRecord(item) ||
+      typeof item.type !== 'string' ||
+      typeof item.id !== 'string' ||
+      item.type.length === 0 ||
+      item.type.length > 32 ||
+      item.id.length === 0 ||
+      item.id.length > 256
+    ) {
+      return null;
+    }
+    clean.push({ type: item.type, id: item.id });
+  }
+  return clean;
+}

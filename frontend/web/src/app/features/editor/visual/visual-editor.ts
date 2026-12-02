@@ -170,6 +170,12 @@ export class VisualEditor {
         }
       });
     });
+
+    // The others see what is selected here (in their colour for this person).
+    effect(() => {
+      const refs = this.selection().map((element) => element.ref);
+      untracked(() => this.editor.shareSelection(refs));
+    });
   }
 
   // --- Selecting -------------------------------------------------------------------------

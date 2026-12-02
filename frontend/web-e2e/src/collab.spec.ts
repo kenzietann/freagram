@@ -138,6 +138,56 @@ test.describe('editing together, live', () => {
     await expect(others(alice)).toBeHidden();
   });
 
+  test('each sees where the other is: name on the caret, and on what is selected', async ({
+    page: alice,
+    browser,
+  }) => {
+    const id = await aliceWithPlan(alice);
+    const bob = await newPerson(browser, 'Bob Builder');
+    await share(alice, id, bob, 'editor');
+    await bob.page.goto(`/d/${id}`);
+    await expect(drawing(bob.page)).toContainText('Launch day');
+
+    // Bob's caret in the code: his name stays on it, not just while typing.
+    await typeAtEnd(bob.page, '    launch --> party[After party]');
+    const label = alice
+      .locator('.cm-ySelectionInfo')
+      .filter({ hasText: 'Bob Builder' });
+    await expect(label).toBeVisible();
+    await alice.waitForTimeout(4500);
+    await expect(label).toHaveCSS('opacity', '1');
+    await expect(caretOf(alice, 'Bob Builder')).toHaveCSS(
+      'border-left-width',
+      '2px',
+    );
+
+    // Bob selects a box on the canvas: Alice sees it in his colour, named.
+    await drawing(bob.page)
+      .locator('g.node')
+      .filter({ hasText: 'Launch day' })
+      .click();
+    const theirs = alice
+      .locator('fg-visual-layer .remote')
+      .filter({ hasText: 'Bob Builder' });
+    await expect(theirs).toBeVisible();
+    const box = await theirs.boundingBox();
+    const node = await drawing(alice)
+      .locator('g.node')
+      .filter({ hasText: 'Launch day' })
+      .boundingBox();
+    expect(
+      box &&
+        node &&
+        box.x <= node.x &&
+        box.x + box.width >= node.x + node.width,
+    ).toBe(true);
+
+    // He clicks away: the outline goes.
+    await bob.page.keyboard.press('Escape');
+    await expect(theirs).toBeHidden();
+    await bob.context.close();
+  });
+
   test('a viewer watches the diagram change, and cannot change it', async ({
     page: alice,
     browser,
