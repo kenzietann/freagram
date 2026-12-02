@@ -298,6 +298,23 @@ BACKUP_PING_URL=https://hc-ping.com/<uuid>
 with no network and counts users and diagrams: a restore test that leaves
 the running service alone.
 
+**Automatic deploys:** `deploy/auto-deploy.sh`, run from cron every two
+minutes, deploys `main` by itself once CI has passed for that exact commit.
+It takes a backup, runs `docker compose up -d --build --wait`, and checks
+`/api/health`; if that fails it goes back to the commit that was running and
+emails `DEPLOY_NOTIFY_TO` (from `.env`, sent through Resend). A commit that
+failed CI or its health check is not tried again; the next one is. The
+server only asks GitHub, so it needs no open port and GitHub holds no key to
+it.
+
+```bash
+mkdir -p ~/logs/freagram
+*/2 * * * * flock -n /tmp/freagram-deploy.lock $HOME/apps/freagram-prod/deploy/auto-deploy.sh >> $HOME/logs/freagram/deploy.log 2>&1
+```
+
+Going back restores the code, not the database: a migration that already
+ran stays, and the backup taken just before the deploy is the way back.
+
 **Upgrading:**
 
 ```bash
