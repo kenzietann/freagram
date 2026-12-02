@@ -14,8 +14,8 @@ test.describe('privacy policy', () => {
       page.getByRole('heading', { level: 2, name: /What we keep/ }),
     ).toBeVisible();
     await expect(
-      page.getByRole('link', { name: 'privacy@freagram.app' }),
-    ).toHaveAttribute('href', 'mailto:privacy@freagram.app');
+      page.getByRole('link', { name: 'contact@freagram.app' }),
+    ).toHaveAttribute('href', 'mailto:contact@freagram.app');
   });
 
   test('no account is made without agreeing to it', async ({ page }) => {

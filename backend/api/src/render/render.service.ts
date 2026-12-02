@@ -1,5 +1,10 @@
 import { createHash } from 'node:crypto';
-import { Injectable, UnprocessableEntityException } from '@nestjs/common';
+import {
+  HttpException,
+  HttpStatus,
+  Injectable,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import {
   DEFAULT_DIAGRAM_LAYOUT,
   DEFAULT_DIAGRAM_THEME,
@@ -39,9 +44,31 @@ function invalidDiagram(
  * Validating and rendering diagrams for API clients. The drawing happens in
  * the renderer service, with the same code the web app draws with.
  */
+/**
+ * Pictures one person may have being drawn at once. The renderer has only a
+ * few pages (RENDERER_POOL_SIZE, 2 by default) and a heavy diagram can hold
+ * one for most of its timeout: one at a time each means nobody can take them
+ * all. Counted in this API process (one per deployment).
+ */
+export const RENDERS_IN_FLIGHT_PER_USER = 1;
+
+function renderInProgress(): HttpException {
+  return new HttpException(
+    {
+      code: 'render_in_progress',
+      message:
+        'Another of your pictures is still being drawn. Try again when it is done.',
+      retryAfterSeconds: 2,
+    },
+    HttpStatus.TOO_MANY_REQUESTS,
+  );
+}
+
 @Injectable()
 export class RenderService {
   private readonly cache = new RenderCache();
+  /** Pictures being drawn, by person. */
+  private readonly drawing = new Map<string, number>();
 
   constructor(
     private readonly renderer: RendererClient,
@@ -54,10 +81,11 @@ export class RenderService {
 
   /** Draws Mermaid source that is not (or not yet) a stored diagram. */
   async renderCode(
+    principal: Principal,
     code: string,
     options: RenderOptionsDto,
   ): Promise<RenderedImage> {
-    return this.draw(this.job(code, options));
+    return this.draw(principal, this.job(code, options));
   }
 
   /**
@@ -97,7 +125,7 @@ export class RenderService {
 
     let image = this.cache.get(key);
     if (!image) {
-      image = await this.draw(job);
+      image = await this.draw(principal, job);
       this.cache.set(key, image);
     }
     return { image, etag: `"${key}"`, title: diagram.title };
@@ -116,8 +144,22 @@ export class RenderService {
     };
   }
 
-  private async draw(job: RendererJob): Promise<RenderedImage> {
-    const result = await this.renderer.render(job);
+  private async draw(
+    principal: Principal,
+    job: RendererJob,
+  ): Promise<RenderedImage> {
+    const who = principal.userId;
+    const busy = this.drawing.get(who) ?? 0;
+    if (busy >= RENDERS_IN_FLIGHT_PER_USER) throw renderInProgress();
+    this.drawing.set(who, busy + 1);
+    let result: Awaited<ReturnType<RendererClient['render']>>;
+    try {
+      result = await this.renderer.render(job);
+    } finally {
+      const left = (this.drawing.get(who) ?? 1) - 1;
+      if (left > 0) this.drawing.set(who, left);
+      else this.drawing.delete(who);
+    }
     if (!result.ok) throw invalidDiagram(result.error);
     return {
       mimeType: RENDER_MIME_TYPES[result.format],

@@ -1,7 +1,7 @@
 import { msg } from '../../core/i18n/i18n.service';
 
 /** Where people write about their data. */
-export const PRIVACY_CONTACT = 'privacy@freagram.app';
+export const PRIVACY_CONTACT = 'contact@freagram.app';
 
 /**
  * One part of the policy: a heading, and paragraphs or a list. Texts are

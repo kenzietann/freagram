@@ -101,11 +101,12 @@ export class RenderController {
   @ApiOperation({ summary: 'Render Mermaid code as SVG or PNG' })
   @ApiErrors(400, 403, 422, 503, 504)
   async render(
+    @CurrentPrincipal() principal: Principal,
     @Body() body: RenderBody,
     @Res() response: Response,
   ): Promise<void> {
     const { code, ...options } = body;
-    const image = await this.renders.renderCode(code, options);
+    const image = await this.renders.renderCode(principal, code, options);
     send(response, image, fileName('diagram', image.mimeType));
   }
 

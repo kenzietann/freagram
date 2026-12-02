@@ -1,5 +1,7 @@
 import {
   BadRequestException,
+  HttpException,
+  HttpStatus,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -84,8 +86,12 @@ export class PendingSignupService {
    * Freagram: an address that has one is mailed a note saying so instead.
    *
    * An address gets one email a minute and five an hour at most; past that
-   * the request is quietly dropped. Signing up again does not cancel an
-   * earlier link, so nobody can keep a person's link from working.
+   * the request is refused with `signup_mail_wait`, so that whoever signs up
+   * is told to look for the email already sent or to wait, never left waiting
+   * for one that will not come. (That says only that somebody signed up with
+   * the address lately, the same with or without an account.) Signing up
+   * again does not cancel an earlier link, so nobody can keep a person's link
+   * from working.
    */
   async start(body: PasswordSignUpDto): Promise<void> {
     const email = normalizeEmail(body.email);
@@ -103,7 +109,18 @@ export class PendingSignupService {
     // not tell an address with an account from one without.
     const passwordHash = await hashPassword(body.password);
 
-    if (!(await this.mayMail(email))) return;
+    const wait = await this.mailWait(email);
+    if (wait > 0) {
+      throw new HttpException(
+        {
+          code: 'signup_mail_wait',
+          message:
+            'An email went to this address a short while ago. Look for it, spam included, or try again later.',
+          retryAfterSeconds: wait,
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
 
     if (taken.email) {
       void this.email.send(
@@ -146,8 +163,11 @@ export class PendingSignupService {
     );
   }
 
-  /** Whether another sign-up email may go to the address now. */
-  private async mayMail(email: string): Promise<boolean> {
+  /**
+   * How many seconds until another sign-up email may go to the address: 0
+   * when one may go now (and it is counted).
+   */
+  private async mailWait(email: string): Promise<number> {
     const redis = await this.redis.client();
     const first = await redis.set(
       mailedKey(email),
@@ -156,10 +176,13 @@ export class PendingSignupService {
       SIGNUP_MAIL_COOLDOWN_SECONDS,
       'NX',
     );
-    if (first !== 'OK') return false;
+    if (first !== 'OK') {
+      return Math.max(1, await redis.ttl(mailedKey(email)));
+    }
     const count = await redis.incr(mailCountKey(email));
     if (count === 1) await redis.expire(mailCountKey(email), 3600);
-    return count <= SIGNUP_MAILS_PER_HOUR;
+    if (count <= SIGNUP_MAILS_PER_HOUR) return 0;
+    return Math.max(1, await redis.ttl(mailCountKey(email)));
   }
 
   /**

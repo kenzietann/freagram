@@ -549,7 +549,11 @@ export class McpServerFactory {
           args.id !== undefined
             ? (await this.renders.renderDiagram(principal, args.id, options))
                 .image
-            : await this.renders.renderCode(args.code as string, options);
+            : await this.renders.renderCode(
+                principal,
+                args.code as string,
+                options,
+              );
 
         const size = `${image.width} × ${image.height} px`;
         if (image.mimeType === 'image/png') {

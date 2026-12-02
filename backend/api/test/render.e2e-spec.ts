@@ -8,6 +8,7 @@ import {
   TINY_PNG,
   startFakeRenderer,
   startRealRenderer,
+  defaultAnswer,
 } from './support/renderer';
 
 const CODE = 'flowchart TD\n  Draft[Write draft] --> Review --> Publish\n';
@@ -238,6 +239,29 @@ describe('Validate and render (e2e, scripted renderer)', () => {
         code: 'renderer_busy',
         retryAfterSeconds: 2,
       });
+    });
+
+    it('draws one picture at a time per person, so nobody can take every page', async () => {
+      // A heavy diagram: the renderer takes a while over it.
+      renderer.answer = (call) => {
+        const answer = defaultAnswer(call);
+        return answer === 'drop' ? answer : { ...answer, delayMs: 700 };
+      };
+      const first = alice.post('/api/v1/render', { code: CODE }).then((r) => r);
+      // Let the first request reach the renderer.
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      const second = await alice
+        .post('/api/v1/render', { code: CODE })
+        .expect(429);
+      expect(second.body).toMatchObject({
+        code: 'render_in_progress',
+        retryAfterSeconds: 2,
+      });
+      // Somebody else is not held up by Alice's picture.
+      await mallory.post('/api/v1/render', { code: CODE }).expect(200);
+      expect((await first).status).toBe(200);
+      // Once hers is done, Alice may ask again.
+      await alice.post('/api/v1/render', { code: CODE }).expect(200);
     });
 
     it('says so when a diagram takes too long there', async () => {

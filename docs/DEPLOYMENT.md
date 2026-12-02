@@ -64,6 +64,7 @@ sed -i.bak \
   -e "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -hex 32)|" \
   -e "s|^RENDERER_TOKEN=.*|RENDERER_TOKEN=$(openssl rand -hex 32)|" \
   -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 24)|" \
+  -e "s|^REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -hex 24)|" \
   .env && rm .env.bak
 ```
 
@@ -274,7 +275,28 @@ docker compose start api
 ```
 
 Run the backup from cron and copy the file off the machine. Try a restore
-once before you need one.
+once before you need one. `deploy/backup.sh` does all of that: it dumps,
+checks the dump reads back, keeps 14 days of dumps, and, when
+`~/.config/freagram/restic.env` exists, sends each one with `.env`,
+encrypted, to a [restic](https://restic.net) repository (any S3 bucket, such
+as Cloudflare R2, works):
+
+```bash
+# Every night at 03:17
+17 3 * * * flock -n /tmp/freagram-backup.lock $HOME/apps/freagram-prod/deploy/backup.sh >> $HOME/backups/freagram/backup.log 2>&1
+
+# ~/.config/freagram/restic.env (chmod 600)
+RESTIC_REPOSITORY=s3:https://<account-id>.r2.cloudflarestorage.com/<bucket>
+RESTIC_PASSWORD=<openssl rand -hex 32; keep a copy away from the server>
+AWS_ACCESS_KEY_ID=<R2 token access key>
+AWS_SECRET_ACCESS_KEY=<R2 token secret>
+# Optional: pinged after each run, so a silent failure gets noticed
+BACKUP_PING_URL=https://hc-ping.com/<uuid>
+```
+
+`deploy/restore-test.sh` loads the newest dump into a throwaway database
+with no network and counts users and diagrams: a restore test that leaves
+the running service alone.
 
 **Upgrading:**
 
@@ -297,6 +319,7 @@ what they type meanwhile is merged when it is back.
 | `JWT_SECRET`        | Change it in `.env`, `docker compose up -d`                  | Expect everybody to have to sign in again. API keys keep working     |
 | `RENDERER_TOKEN`    | Change it in `.env`, `docker compose up -d` (restarts both)  | None for users                                                       |
 | OAuth client secret | New secret at the provider, then `.env`, `docker compose up -d` | None for people already signed in                                 |
+| `REDIS_PASSWORD`    | Change it in `.env`, `docker compose up -d`                  | Sign-ups waiting for their email link are lost                       |
 | `POSTGRES_PASSWORD` | `ALTER USER` in the database first, then `.env`, then `up -d` | Changing `.env` alone locks the API out of its database             |
 
 ## Capacity

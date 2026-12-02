@@ -61,7 +61,7 @@ function drawn(job: RendererJob): RendererResult {
   };
 }
 
-function defaultAnswer(call: RendererCall): FakeAnswer {
+export function defaultAnswer(call: RendererCall): FakeAnswer {
   if (call.path === '/validate') {
     return {
       status: 200,

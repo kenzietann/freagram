@@ -782,6 +782,8 @@ export const es: Messages = {
     'Ese nombre de usuario o correo y la contraseña no coinciden.',
   'This username is taken. Try another one.':
     'Este nombre de usuario ya está en uso. Prueba otro.',
+  'An email went to this address a short while ago. Look for it, spam included, or try again later.':
+    'Hace poco enviamos un correo a esta dirección. Búscalo, también en spam, o vuelve a intentarlo más tarde.',
   'Confirm your email address first: follow the link we sent when you signed up.':
     'Primero confirma tu correo: sigue el enlace que te enviamos al registrarte.',
   'Sign-in was cancelled. Nothing was shared with Freagram.':

@@ -40,6 +40,9 @@ const PASSWORD_ERRORS: Record<string, string> = {
   confirm_email_first: msg(
     'Confirm your email address first: follow the link we sent when you signed up.',
   ),
+  signup_mail_wait: msg(
+    'An email went to this address a short while ago. Look for it, spam included, or try again later.',
+  ),
 };
 
 /** Same rule the API applies: only same-site relative paths. */
