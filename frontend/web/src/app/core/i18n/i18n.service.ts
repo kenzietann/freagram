@@ -1,4 +1,5 @@
 import { Injectable, computed, effect, signal } from '@angular/core';
+import { countryLocale } from './country-locale';
 import { LOCALES, type Locale, type Messages } from './locales';
 
 /** Remembered per device, like the light or dark theme. */
@@ -18,14 +19,18 @@ function isLocale(value: unknown): value is Locale {
   return typeof value === 'string' && value in LOCALES;
 }
 
-/** The saved choice, else the first language of the browser we speak. */
-function initialLocale(): Locale {
+/** The language chosen on this device before, if any. */
+function savedLocale(): Locale | null {
   try {
     const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
-    if (isLocale(saved)) return saved;
+    return isLocale(saved) ? saved : null;
   } catch {
-    // No storage: fall through to the browser's languages.
+    return null; // No storage.
   }
+}
+
+/** The first language of the browser we speak, else English. */
+function browserLocale(): Locale {
   const wanted =
     typeof navigator === 'undefined'
       ? []
@@ -57,7 +62,9 @@ function fill(text: string, params?: MessageParams): string {
  */
 @Injectable({ providedIn: 'root' })
 export class I18n {
-  readonly locale = signal<Locale>(initialLocale());
+  /** A choice made on this device; otherwise the country decides (load()). */
+  private saved = savedLocale();
+  readonly locale = signal<Locale>(this.saved ?? browserLocale());
   /** The translations of the language in use, once they have arrived. */
   private readonly messages = signal<Messages>({});
   private loading: Promise<void> | null = null;
@@ -91,8 +98,23 @@ export class I18n {
    * page is drawn (see app.config.ts), so nothing flashes in English.
    */
   load(): Promise<void> {
-    this.loading ??= this.fetch(this.locale());
+    this.loading ??= this.start();
     return this.loading;
+  }
+
+  /**
+   * Someone who has not chosen gets the language of the country they are in,
+   * or English where we do not speak it. Where the country is not known, the
+   * browser's languages decide.
+   */
+  private async start(): Promise<void> {
+    if (!this.saved) {
+      const local = await countryLocale();
+      // (Unless a language was chosen while the server was asked.)
+      if (local && !this.saved && local !== this.locale())
+        this.locale.set(local);
+    }
+    await this.fetch(this.locale());
   }
 
   private async fetch(locale: Locale): Promise<void> {
@@ -106,6 +128,7 @@ export class I18n {
   }
 
   set(locale: Locale): void {
+    this.saved = locale;
     this.loading = this.fetch(locale);
     this.locale.set(locale);
     try {

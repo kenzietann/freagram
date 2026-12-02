@@ -35,6 +35,10 @@ test.describe('new diagrams, clearing and shortcuts', () => {
     await canvas(page).click({ position: { x: 8, y: 8 } });
     await canvas(page).press('n');
     await expect.poll(() => code(page)).toContain('New node');
+    // The new node is selected once it is drawn.
+    await expect(
+      page.getByRole('toolbar', { name: 'Edit the diagram' }),
+    ).toContainText('New node');
     await canvas(page).press('Shift+Digit4');
     await expect.poll(() => code(page)).toMatch(/\{New node\}/);
 

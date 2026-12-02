@@ -19,6 +19,14 @@ map $logged_path_full $logged_path {
   ~^(?<share_prefix>/api/v1/shared/|/s/)[^/]+(?<share_rest>.*)$ $share_prefix-$share_rest;
   default $logged_path_full;
 }
+# The visitor's country, as Cloudflare tells it (ISO 3166 alpha-2), for the
+# app to start in its language. Anything else is dropped: the header reaches
+# nginx unchecked where Cloudflare is not in front.
+map $http_cf_ipcountry $visitor_country {
+  "~^(?<country_code>[A-Za-z]{2})$" $country_code;
+  default                         '';
+}
+
 log_format freagram '$remote_addr [$time_iso8601] "$request_method $logged_path" '
                     '$status $body_bytes_sent $request_time "$http_user_agent"';
 
@@ -81,6 +89,14 @@ server {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_read_timeout 3600s;
+  }
+
+  # Where this visit comes from, nothing more; empty when not known.
+  location = /country {
+    default_type application/json;
+    add_header Cache-Control "no-store" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    return 200 '{"country":"$visitor_country"}';
   }
 
   # Fingerprinted build output can be cached forever.
