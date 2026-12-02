@@ -49,6 +49,50 @@ describe('I18n', () => {
     expect(service().locale()).toBe('ko');
   });
 
+  describe('for someone who has not chosen', () => {
+    const answer = (body: unknown, type = 'application/json') =>
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+        new Response(JSON.stringify(body), {
+          headers: { 'content-type': type },
+        }),
+      );
+    afterEach(() => vi.restoreAllMocks());
+
+    it('starts in the language of their country', async () => {
+      answer({ country: 'JP' });
+      const i18n = service();
+      await i18n.load();
+      expect(i18n.locale()).toBe('ja');
+      expect(i18n.t('Sign in')).toBe('サインイン');
+      // A guess, not a choice: the next visit asks again.
+      expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBeNull();
+    });
+
+    it('starts in English where we do not speak the language', async () => {
+      answer({ country: 'FR' });
+      const i18n = service();
+      await i18n.load();
+      expect(i18n.locale()).toBe('en');
+    });
+
+    it('lets a choice made before win over the country', async () => {
+      localStorage.setItem(LOCALE_STORAGE_KEY, 'ko');
+      const asked = answer({ country: 'JP' });
+      const i18n = service();
+      await i18n.load();
+      expect(i18n.locale()).toBe('ko');
+      expect(asked).not.toHaveBeenCalled();
+    });
+
+    it('goes by the browser when the country is not known', async () => {
+      answer('<!doctype html>', 'text/html');
+      const i18n = service();
+      const before = i18n.locale();
+      await i18n.load();
+      expect(i18n.locale()).toBe(before);
+    });
+  });
+
   it('marks texts without changing them', () => {
     expect(msg('Undo')).toBe('Undo');
   });
