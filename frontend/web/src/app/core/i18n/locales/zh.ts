@@ -138,6 +138,9 @@ export const zh: Messages = {
   Change: '修改',
   'Diagrams are also available as MCP resources ({*}), for clients that attach resources to a conversation. The same things are possible without MCP through the REST API.':
     '图表也以 MCP 资源（{*}）的形式提供，供会把资源附加到对话中的客户端使用。不用 MCP，也可以通过 REST API 做同样的事。',
+  'Open-source licenses': '开源许可',
+  'Freagram is built on open-source software, including Mermaid.':
+    'Freagram 基于 Mermaid 等开源软件构建。',
   'API reference': 'API 参考',
   'Draw a sequence diagram of our login flow in Freagram.':
     '在 Freagram 里画一张我们登录流程的时序图。',

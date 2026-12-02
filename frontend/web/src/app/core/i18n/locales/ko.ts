@@ -144,6 +144,9 @@ export const ko: Messages = {
   Change: '변경',
   'Diagrams are also available as MCP resources ({*}), for clients that attach resources to a conversation. The same things are possible without MCP through the REST API.':
     '다이어그램은 MCP 리소스({*})로도 제공되어, 리소스를 대화에 첨부하는 클라이언트에서 쓸 수 있습니다. MCP 없이도 REST API로 같은 일을 할 수 있습니다.',
+  'Open-source licenses': '오픈 소스 라이선스',
+  'Freagram is built on open-source software, including Mermaid.':
+    'Freagram은 Mermaid를 비롯한 오픈 소스 소프트웨어로 만들어졌습니다.',
   'API reference': 'API 참조',
   'Draw a sequence diagram of our login flow in Freagram.':
     'Freagram에서 우리 로그인 흐름을 시퀀스 다이어그램으로 그려 줘.',

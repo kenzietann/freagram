@@ -13,5 +13,7 @@ RUN npx nx build web --configuration=production
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS runtime
 COPY frontend/web/nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /repo/dist/frontend/web/browser /usr/share/nginx/html
+# The licenses of the libraries in the bundle, which they ask to travel with it.
+COPY --from=build /repo/dist/frontend/web/3rdpartylicenses.txt /usr/share/nginx/html/3rdpartylicenses.txt
 ENV API_UPSTREAM=api:3000
 EXPOSE 8080
