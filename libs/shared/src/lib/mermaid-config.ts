@@ -362,6 +362,11 @@ export function buildMermaidConfig(
       // not on a chip of its own: also in Mermaid's own themes.
       edgeLabelBackground: meta.background,
       ...(meta.themeVariables ?? {}),
+      // No shadow under nodes, in any theme. Mermaid's default is a CSS
+      // drop-shadow on every node: on a dark surface it shows as a grey
+      // halo, and zooming makes the browser redraw each filtered node at
+      // every step, which makes the whole page flicker on a large diagram.
+      dropShadow: 'none',
       fontFamily,
     },
     ...(options.htmlLabels === false && {
