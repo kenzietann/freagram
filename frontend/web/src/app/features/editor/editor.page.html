@@ -146,6 +146,18 @@
             <span class="actions__label">{{ t('History') }}</span>
           </button>
         }
+        @if (store.editable()) {
+          <button
+            type="button"
+            class="fg-btn fg-btn--ghost"
+            [attr.aria-label]="t('Clear all')"
+            [title]="t('Clear all') + shortcuts.hint('clearAll')"
+            [disabled]="!store.clearable()"
+            (click)="store.clearAll()"
+          >
+            <fg-icon [icon]="icons.clear" />
+          </button>
+        }
         @if (store.isOwner() && !diagram.deletedAt) {
           <button
             type="button"
@@ -289,8 +301,6 @@
             [highlight]="visual.selectedSource()"
             (caretMoved)="visual.hintAt($event)"
             (valueChange)="store.edit($event)"
-            (saveRequested)="store.save({ checkpoint: true })"
-            (togglePanelRequested)="toggleCode()"
           />
 
           @if (store.renderError(); as error) {
@@ -377,6 +387,7 @@
             (opened)="visual.open($event)"
             [movable]="visual.canMove"
             (dragged)="visual.drag($event)"
+            (pointed)="store.sharePointer($event)"
             (keydown)="onCanvasKey($event)"
           >
             <fg-visual-layer canvasOverlay />

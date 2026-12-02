@@ -32,6 +32,7 @@ import { ToastService } from '../../../core/ui/toast';
 import type { CanvasDrag, CanvasPick } from '../diagram-canvas';
 import { EditorStore } from '../editor.store';
 import { I18n, msg } from '../../../core/i18n/i18n.service';
+import { SHORTCUTS, Shortcuts } from '../../../core/shortcuts/shortcuts';
 
 /**
  * Whether the diagram can be edited on the canvas right now:
@@ -57,6 +58,11 @@ export const PART_ATTRIBUTE = 'data-visual-part';
 
 /** How far Shift and an arrow key move what is selected. */
 const NUDGE = 10;
+
+/** The shortcuts that work on the canvas (the view's are the canvas's own). */
+const CANVAS_SHORTCUTS = SHORTCUTS.filter(
+  (shortcut) => shortcut.group === 'canvas' || shortcut.group === 'shapes',
+).map((shortcut) => shortcut.id);
 /** What can be moved by hand, in a flowchart. */
 const MOVABLE: ReadonlyArray<DiagramRef['type']> = ['node', 'edge', 'group'];
 
@@ -83,6 +89,7 @@ export class VisualEditor {
   private readonly t = inject(I18n).t;
   private readonly editor = inject(EditorStore);
   private readonly toasts = inject(ToastService);
+  private readonly shortcuts = inject(Shortcuts);
 
   /** The source the drawing on the canvas was made from, read for editing. */
   readonly document = computed<VisualDocument | null>(() => {
@@ -476,6 +483,10 @@ export class VisualEditor {
   }
 
   // --- Changing ----------------------------------------------------------------------------
+  /** How to call an element, in the person's language: `ノード “Start”`. */
+  readonly nameOf = (element: VisualElement): string =>
+    this.t(element.naming.named, element.naming.values);
+
   /** Carries out an action. False if it could not be (and says why). */
   run(action: VisualAction, done?: string): boolean {
     if (!this.usable()) return false;
@@ -491,7 +502,7 @@ export class VisualEditor {
     }
     const result = document.apply(action);
     if (!result.ok) {
-      this.toasts.error(result.reason);
+      this.toasts.error(this.t(result.reason));
       return false;
     }
     this.editing.set(null);
@@ -552,7 +563,11 @@ export class VisualEditor {
     const from = connected ? this.selected()?.ref : undefined;
     const what = this.document()?.addLabel ?? 'element';
     this.run(
-      { type: 'add', ...(from && { from }) },
+      {
+        type: 'add',
+        ...(from && { from }),
+        text: this.t(what === 'participant' ? 'New participant' : 'New node'),
+      },
       this.t(what === 'participant' ? 'Added a participant' : 'Added a node'),
     );
   }
@@ -560,7 +575,12 @@ export class VisualEditor {
   connect(from: DiagramRef, to: DiagramRef): void {
     const what = this.document()?.connectionLabel ?? 'connection';
     this.run(
-      { type: 'connect', from, to },
+      {
+        type: 'connect',
+        from,
+        to,
+        ...(what === 'message' && { text: this.t('Message') }),
+      },
       this.t(what === 'message' ? 'Added a message' : 'Added an edge'),
     );
   }
@@ -581,7 +601,10 @@ export class VisualEditor {
       .filter((element) => element.canGroup)
       .map((element) => element.ref);
     if (targets.length === 0) return;
-    this.run({ type: 'group', targets }, this.t('Grouped'));
+    this.run(
+      { type: 'group', targets, text: this.t('Group') },
+      this.t('Grouped'),
+    );
   }
 
   ungroup(): void {
@@ -591,21 +614,54 @@ export class VisualEditor {
   }
 
   /**
+   * A menu of the toolbar that a shortcut asked for ("connect to…", "shape").
+   * The toolbar opens it; the number makes the same request twice a new one.
+   */
+  readonly menuRequest = signal<{
+    menu: 'connect' | 'variant';
+    n: number;
+  } | null>(null);
+
+  private requestMenu(menu: 'connect' | 'variant'): void {
+    this.menuRequest.update((last) => ({ menu, n: (last?.n ?? 0) + 1 }));
+  }
+
+  /** Selects the next (or previous) element of the diagram, round and round. */
+  private step(by: 1 | -1): boolean {
+    const elements = this.document()?.elements ?? [];
+    if (elements.length === 0) return false;
+    const current = this.selected();
+    const at = current
+      ? elements.findIndex(
+          (element) => refKey(element.ref) === refKey(current.ref),
+        )
+      : -1;
+    const next =
+      at === -1
+        ? by === 1
+          ? 0
+          : elements.length - 1
+        : (at + by + elements.length) % elements.length;
+    this.select([elements[next].ref]);
+    this.announcement.set(this.nameOf(elements[next]));
+    return true;
+  }
+
+  /**
    * Keys pressed on the canvas. True if the key did something here.
    */
   onKey(event: KeyboardEvent): boolean {
+    const id = this.shortcuts.match(event, CANVAS_SHORTCUTS);
+    if (id) return this.runShortcut(id);
+
+    // Keys that always do what they do, whatever the shortcuts say.
     if (event.metaKey || event.ctrlKey || event.altKey) return false;
     switch (event.key) {
-      case 'Delete':
       case 'Backspace':
-        if (!this.usable() || this.selection().length === 0) return false;
-        this.delete();
-        return true;
-      case 'Enter':
+      case 'Delete':
+        return this.runShortcut('delete');
       case 'F2':
-        if (!this.usable() || !this.selected()?.canEditText) return false;
-        this.editText();
-        return true;
+        return this.runShortcut('editText');
       case 'ArrowLeft':
       case 'ArrowRight':
       case 'ArrowUp':
@@ -619,7 +675,80 @@ export class VisualEditor {
         }[event.key];
         return this.nudge(step[0], step[1]);
       }
-      case 'Escape':
+      default:
+        return false;
+    }
+  }
+
+  /** Does what a shortcut stands for. True if it did something. */
+  runShortcut(id: string): boolean {
+    const usable = this.usable();
+    const one = this.selected();
+    if (id.startsWith('shape.')) {
+      const variant = id.slice('shape.'.length);
+      if (!usable || !one?.variants.some((entry) => entry.id === variant))
+        return false;
+      this.setVariant(variant);
+      return true;
+    }
+    switch (id) {
+      case 'add':
+        if (!usable) return false;
+        this.add();
+        return true;
+      case 'addConnected':
+        if (!usable || one?.ref.type !== 'node' || !one.canConnect)
+          return false;
+        this.add(true);
+        return true;
+      case 'editText':
+        if (!usable || !one?.canEditText) return false;
+        this.editText();
+        return true;
+      case 'connect':
+        if (!usable || !one?.canConnect) return false;
+        this.requestMenu('connect');
+        return true;
+      case 'shapeMenu':
+        if (!usable || !one?.variants.length) return false;
+        this.requestMenu('variant');
+        return true;
+      case 'selectAll': {
+        const elements = this.document()?.elements ?? [];
+        if (elements.length === 0) return false;
+        this.select(elements.map((element) => element.ref));
+        this.announcement.set(this.t('{n} selected', { n: elements.length }));
+        return true;
+      }
+      case 'selectNext':
+        return this.step(1);
+      case 'selectPrevious':
+        return this.step(-1);
+      case 'group': {
+        const selection = this.selection();
+        if (
+          !usable ||
+          !this.document()?.supportsGroups ||
+          selection.length === 0 ||
+          !selection.every((element) => element.canGroup)
+        )
+          return false;
+        this.group();
+        return true;
+      }
+      case 'ungroup':
+        if (!usable || !one?.canUngroup) return false;
+        this.ungroup();
+        return true;
+      case 'resetPlace':
+        if (!usable || !this.canResetPlace()) return false;
+        this.resetPlace();
+        return true;
+      case 'delete':
+        if (!usable || this.selection().length === 0) return false;
+        this.delete();
+        return true;
+      case 'deselect':
         if (this.picked().length === 0) return false;
         this.select([]);
         return true;

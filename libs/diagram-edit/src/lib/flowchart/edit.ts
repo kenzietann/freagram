@@ -257,12 +257,13 @@ export function setNodeShape(
 export function addNode(
   model: FlowModel,
   from?: string,
+  text = NEW_NODE_TEXT,
 ): Outcome & { id?: string } {
   if (from !== undefined && !model.nodes.has(from)) {
     return { reason: 'That node is no longer in the diagram.' };
   }
   const id = nextNodeId(model);
-  const node = `${id}[${encodeLabel(NEW_NODE_TEXT)}]`;
+  const node = `${id}[${encodeLabel(text.trim() || NEW_NODE_TEXT)}]`;
   const line = bodyIndent(model) + (from ? `${from} --> ${node}` : node);
   const outcome = finish(model, [
     insertLinesAfter(model.code, anchor(model), [line]),
@@ -630,6 +631,7 @@ export function remove(
 export function group(
   model: FlowModel,
   nodeIds: readonly string[],
+  title = NEW_GROUP_TEXT,
 ): Outcome & { id?: string } {
   const nodes = nodeIds.map((id) => model.nodes.get(id));
   if (nodes.length === 0 || nodes.some((node) => !node)) {
@@ -646,7 +648,7 @@ export function group(
   const id = nextGroupId(model);
   const unit = indentUnit(model);
   const lines = (indent: string) => [
-    `${indent}subgraph ${id} [${encodeLabel(NEW_GROUP_TEXT)}]`,
+    `${indent}subgraph ${id} [${encodeLabel(title.trim() || NEW_GROUP_TEXT)}]`,
     ...nodeIds.map((node) => `${indent}${unit}${node}`),
     `${indent}end`,
   ];

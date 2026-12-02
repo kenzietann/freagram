@@ -1,6 +1,7 @@
 import { type Locator, type Page, expect, test } from '@playwright/test';
 import { newIdentity, signIn } from './support/auth';
 import {
+  boxOf,
   createFromTemplate,
   csrfToken,
   diagramIdOf,
@@ -185,6 +186,39 @@ test.describe('editing together, live', () => {
     // He clicks away: the outline goes.
     await bob.page.keyboard.press('Escape');
     await expect(theirs).toBeHidden();
+
+    // His mouse: an arrow with his name, where he points on the drawing.
+    const idea = await boxOf(
+      drawing(bob.page).locator('g.node').filter({ hasText: 'Bright idea' }),
+    );
+    await bob.page.mouse.move(idea.x + 5, idea.y + 5);
+    await bob.page.mouse.move(
+      idea.x + idea.width / 2,
+      idea.y + idea.height / 2,
+      {
+        steps: 4,
+      },
+    );
+    const pointer = alice
+      .locator('fg-visual-layer .pointer')
+      .filter({ hasText: 'Bob Builder' });
+    await expect(pointer).toBeVisible();
+    const there = await boxOf(
+      drawing(alice).locator('g.node').filter({ hasText: 'Bright idea' }),
+    );
+    await expect
+      .poll(async () => {
+        const tip = await pointer.boundingBox();
+        return (
+          !!tip &&
+          Math.abs(tip.x - (there.x + there.width / 2)) < 12 &&
+          Math.abs(tip.y - (there.y + there.height / 2)) < 12
+        );
+      })
+      .toBe(true);
+    // He leaves the drawing: so does his arrow.
+    await bob.page.mouse.move(2, 2);
+    await expect(pointer).toHaveCount(0);
     await bob.context.close();
   });
 

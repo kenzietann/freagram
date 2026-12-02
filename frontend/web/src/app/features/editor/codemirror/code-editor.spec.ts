@@ -155,24 +155,23 @@ describe('CodeEditor', () => {
     await expect(settle()).resolves.toBeUndefined();
   });
 
-  it('asks to save on Ctrl/Cmd+S and to toggle the panel on Ctrl/Cmd+\\', async () => {
+  it('leaves Ctrl/Cmd+S and Ctrl/Cmd+\\ to the page, whose shortcuts can be changed', async () => {
     await render();
-    let saves = 0;
-    let toggles = 0;
-    fixture.componentInstance.saveRequested.subscribe(() => saves++);
-    fixture.componentInstance.togglePanelRequested.subscribe(() => toggles++);
-    const press = (key: string) =>
-      view().contentDOM.dispatchEvent(
-        new KeyboardEvent('keydown', {
-          key,
-          ctrlKey: true,
-          bubbles: true,
-          cancelable: true,
-        }),
-      );
-    press('s');
-    press('\\');
-    expect({ saves, toggles }).toEqual({ saves: 1, toggles: 1 });
+    const press = (key: string, code: string) => {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        code,
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      view().contentDOM.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect([press('s', 'KeyS'), press('\\', 'Backslash')]).toEqual([
+      false,
+      false,
+    ]);
   });
 
   describe('working with the canvas', () => {

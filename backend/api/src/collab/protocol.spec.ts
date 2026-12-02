@@ -1,6 +1,7 @@
 import * as Y from 'yjs';
 import {
   cleanCanvasSelection,
+  cleanPointer,
   cleanCursor,
   decodeAwarenessUpdate,
   encodeAwarenessEntries,
@@ -67,6 +68,24 @@ describe('collaboration protocol helpers', () => {
       ['a huge id', [{ type: 'node', id: 'x'.repeat(300) }]],
     ])('refuses %s', (_, value) => {
       expect(cleanCanvasSelection(value)).toBeNull();
+    });
+  });
+
+  describe('cleanPointer', () => {
+    it('keeps x and y, and nothing else', () => {
+      expect(cleanPointer({ x: 12.5, y: -3, name: '<b>' })).toEqual({
+        x: 12.5,
+        y: -3,
+      });
+    });
+
+    it.each([
+      ['nothing', null],
+      ['text', { x: '1', y: 2 }],
+      ['infinity', { x: Infinity, y: 0 }],
+      ['far away', { x: 1e9, y: 0 }],
+    ])('refuses %s', (_, value) => {
+      expect(cleanPointer(value)).toBeNull();
     });
   });
 

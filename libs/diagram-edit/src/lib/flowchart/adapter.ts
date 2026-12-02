@@ -7,6 +7,7 @@ import {
   type VisualDocument,
   type VisualElement,
   failed,
+  naming,
 } from '../model';
 import {
   EDGE_ARROWS,
@@ -55,8 +56,6 @@ export const EDGE_STYLES: readonly Variant[] = [
   { id: 'thick', label: 'Thick arrow' },
 ];
 
-const quote = (text: string) => `“${text.replace(/\s+/g, ' ')}”`;
-
 function describe(model: FlowModel): VisualElement[] {
   const elements: VisualElement[] = [];
   const isGroup = (id: string) =>
@@ -74,7 +73,7 @@ function describe(model: FlowModel): VisualElement[] {
     elements.push({
       ref: { type: 'node', id: node.id },
       text: node.text,
-      name: `Node ${quote(node.text)}`,
+      ...naming('Node “{text}”', { text: node.text }),
       source: (node.defining ?? node.tokens[0]).range,
       variant: node.shape === 'other' ? null : node.shape,
       variants: NODE_SHAPES,
@@ -93,9 +92,16 @@ function describe(model: FlowModel): VisualElement[] {
       text: label,
       // (With what it says, where it says something: two edges between the
       // same nodes can then be told apart in a list.)
-      name:
-        `Edge ${label ? `${quote(label)} ` : ''}` +
-        `from ${quote(textOf(edge.from))} to ${quote(textOf(edge.to))}`,
+      ...(label
+        ? naming('Edge “{text}” from “{from}” to “{to}”', {
+            text: label,
+            from: textOf(edge.from),
+            to: textOf(edge.to),
+          })
+        : naming('Edge from “{from}” to “{to}”', {
+            from: textOf(edge.from),
+            to: textOf(edge.to),
+          })),
       source: link.range,
       variant: arrowOf(link.plain),
       variants: EDGE_STYLES,
@@ -113,7 +119,7 @@ function describe(model: FlowModel): VisualElement[] {
     elements.push({
       ref: { type: 'group', id: subgraph.id },
       text: subgraph.title,
-      name: `Group ${quote(subgraph.title || subgraph.id)}`,
+      ...naming('Group “{text}”', { text: subgraph.title || subgraph.id }),
       source: model.statements[subgraph.open].range,
       variant: null,
       variants: [],
@@ -175,7 +181,7 @@ function apply(model: FlowModel, action: VisualAction): EditResult {
     }
     case 'add': {
       if (action.from && action.from.type !== 'node') break;
-      const outcome = addNode(model, action.from?.id);
+      const outcome = addNode(model, action.from?.id, action.text);
       const added: ElementRef = { type: 'node', id: outcome.id ?? '' };
       return result(outcome, [added], added);
     }
@@ -204,6 +210,7 @@ function apply(model: FlowModel, action: VisualAction): EditResult {
       const outcome = group(
         model,
         action.targets.map((target) => target.id),
+        action.text,
       );
       const made: ElementRef = { type: 'group', id: outcome.id ?? '' };
       return result(outcome, [made], made);

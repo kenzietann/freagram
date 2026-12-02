@@ -7,6 +7,7 @@ import {
   type VisualDocument,
   type VisualElement,
   failed,
+  naming,
 } from '../model';
 import {
   MESSAGE_ARROWS,
@@ -43,8 +44,6 @@ export const MESSAGE_STYLES: readonly Variant[] = [
   { id: 'dashed-line', label: 'Dashed line' },
 ];
 
-const quote = (text: string) => `“${text.replace(/\s+/g, ' ')}”`;
-
 function describe(model: SequenceModel): VisualElement[] {
   const elements: VisualElement[] = [];
   const textOf = (id: string) =>
@@ -55,7 +54,7 @@ function describe(model: SequenceModel): VisualElement[] {
     elements.push({
       ref: { type: 'participant', id: participant.id },
       text: participant.text,
-      name: `Participant ${quote(participant.text)}`,
+      ...naming('Participant “{text}”', { text: participant.text }),
       source: participant.declaration?.range ?? participant.uses[0].range,
       // Never declared, it is drawn as a box.
       variant: configured ? null : (participant.keyword ?? 'participant'),
@@ -70,18 +69,30 @@ function describe(model: SequenceModel): VisualElement[] {
     const style = Object.keys(MESSAGE_ARROWS).find(
       (name) => MESSAGE_ARROWS[name] === message.arrow,
     );
-    const first = quote(textOf(message.from.id));
-    const second = quote(textOf(message.to.id));
+    const first = textOf(message.from.id);
+    const second = textOf(message.to.id);
     // `A<<->>B` points both ways, `A/|-B` back at A.
-    const ends = message.arrow.startsWith('<<')
-      ? `between ${first} and ${second}`
+    const named = message.arrow.startsWith('<<')
+      ? naming('Message “{text}” between “{from}” and “{to}”', {
+          text: message.text,
+          from: first,
+          to: second,
+        })
       : /^[/\\]/.test(message.arrow)
-        ? `from ${second} to ${first}`
-        : `from ${first} to ${second}`;
+        ? naming('Message “{text}” from “{from}” to “{to}”', {
+            text: message.text,
+            from: second,
+            to: first,
+          })
+        : naming('Message “{text}” from “{from}” to “{to}”', {
+            text: message.text,
+            from: first,
+            to: second,
+          });
     elements.push({
       ref: { type: 'message', id: String(index) },
       text: message.text,
-      name: `Message ${quote(message.text)} ${ends}`,
+      ...named,
       source: message.range,
       variant: style ?? null,
       variants: MESSAGE_STYLES,
@@ -97,7 +108,7 @@ function describe(model: SequenceModel): VisualElement[] {
     elements.push({
       ref: { type: 'note', id: String(index) },
       text: note.text,
-      name: `Note ${quote(note.text)}`,
+      ...naming('Note “{text}”', { text: note.text }),
       source: note.range,
       variant: null,
       variants: [],
@@ -159,7 +170,7 @@ function apply(model: SequenceModel, action: VisualAction): EditResult {
       break;
     }
     case 'add': {
-      const outcome = addParticipant(model);
+      const outcome = addParticipant(model, action.text);
       const added: ElementRef = { type: 'participant', id: outcome.id ?? '' };
       return result(outcome, [added], added);
     }
@@ -170,7 +181,12 @@ function apply(model: SequenceModel, action: VisualAction): EditResult {
       ) {
         break;
       }
-      const outcome = addMessage(model, action.from.id, action.to.id);
+      const outcome = addMessage(
+        model,
+        action.from.id,
+        action.to.id,
+        action.text,
+      );
       const added: ElementRef = {
         type: 'message',
         id: String(outcome.index ?? 0),

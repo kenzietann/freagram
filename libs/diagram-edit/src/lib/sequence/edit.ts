@@ -201,8 +201,9 @@ export function setParticipantKind(
 
 export function addParticipant(
   model: SequenceModel,
+  text = NEW_PARTICIPANT_TEXT,
 ): Outcome & { id?: string } {
-  const id = freeName(model, NEW_PARTICIPANT_TEXT);
+  const id = freeName(model, text.trim() || NEW_PARTICIPANT_TEXT);
   // Declared last, it is drawn last: at the right.
   const outcome = finish(model, [
     insertLinesAfter(model.code, lastLine(model), [
@@ -218,13 +219,14 @@ export function addMessage(
   model: SequenceModel,
   from: string,
   to: string,
+  text = NEW_MESSAGE_TEXT,
 ): Outcome & { index?: number } {
   if (!participantOf(model, from) || !participantOf(model, to)) {
     return { reason: 'One of the two is no longer in the diagram.' };
   }
   const outcome = finish(model, [
     insertLinesAfter(model.code, lastLine(model), [
-      `${bodyIndent(model)}${from}->>${to}: ${NEW_MESSAGE_TEXT}`,
+      `${bodyIndent(model)}${from}->>${to}: ${text.replace(/[\n;#]/g, ' ').trim() || NEW_MESSAGE_TEXT}`,
     ]),
   ]);
   return 'code' in outcome

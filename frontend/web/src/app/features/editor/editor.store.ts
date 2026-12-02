@@ -24,6 +24,7 @@ import {
   textHash,
   themeForMode,
   themeMeta,
+  clearedDiagramCode,
 } from '@freagram/shared';
 import { apiErrorCode, apiErrorMessage } from '../../core/api/api-error';
 import { DiagramsApi } from '../../core/api/diagrams.api';
@@ -33,12 +34,13 @@ import {
   type CollabEnd,
   type CollabSession,
 } from '../../core/collab/collab-session';
-import type { CanvasRef } from '../../core/collab/collab-session';
+import type { CanvasPoint, CanvasRef } from '../../core/collab/collab-session';
 import {
   MermaidRenderer,
   type RenderedDiagram,
 } from '../../core/mermaid/mermaid-renderer';
 import { ThemeService } from '../../core/theme/theme.service';
+import { ConfirmService } from '../../core/ui/confirm-dialog';
 import { ToastService } from '../../core/ui/toast';
 import { msg } from '../../core/i18n/i18n.service';
 
@@ -102,6 +104,7 @@ export class EditorStore {
   private readonly api = inject(DiagramsApi);
   private readonly renderer = inject(MermaidRenderer);
   private readonly toasts = inject(ToastService);
+  private readonly confirm = inject(ConfirmService);
   private readonly page = inject(ThemeService);
   private readonly connector = inject(CollabConnector, { optional: true });
 
@@ -154,6 +157,15 @@ export class EditorStore {
   /** Tells the others what is selected here on the canvas. */
   shareSelection(refs: CanvasRef[]): void {
     if (this.liveState() === 'on') this.session()?.shareSelection(refs);
+  }
+
+  /** Where the others' mice are over the drawing. */
+  readonly remotePointers = computed(() =>
+    this.liveState() === 'on' ? (this.session()?.pointers() ?? []) : [],
+  );
+
+  sharePointer(point: CanvasPoint | null): void {
+    if (this.liveState() === 'on') this.session()?.sharePointer(point);
   }
 
   /**
@@ -499,6 +511,31 @@ export class EditorStore {
       this.saveState.set(code === this.savedCode ? 'saved' : 'unsaved');
       this.scheduleSave();
     }
+  }
+
+  /** Whether there is anything to clear away. */
+  readonly clearable = computed(
+    () =>
+      this.editable() &&
+      clearedDiagramCode(this.code()).trim() !== this.code().trim(),
+  );
+
+  /**
+   * Takes everything off the diagram, keeping its type and settings, once the
+   * user has said so. It is one edit: Undo, or the history, brings it back.
+   */
+  async clearAll(): Promise<void> {
+    if (!this.clearable()) return;
+    const sure = await this.confirm.confirm({
+      title: msg('Clear the whole diagram?'),
+      message: msg(
+        'Every node, line, label and group goes, for everyone editing it. Undo (Ctrl/⌘ + Z) or the version history brings it back.',
+      ),
+      confirmLabel: msg('Clear all'),
+      danger: true,
+    });
+    if (!sure) return;
+    this.edit(clearedDiagramCode(this.code()));
   }
 
   setDirection(direction: FlowDirection): void {

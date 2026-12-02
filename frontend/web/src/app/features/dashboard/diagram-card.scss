@@ -43,6 +43,23 @@
   mask-image: linear-gradient(to bottom, #000 55%, transparent);
 }
 
+// The drawing itself, scaled to fit the sheet below its tab.
+.preview__picture {
+  position: absolute;
+  inset: var(--fg-space-6) var(--fg-space-3) var(--fg-space-3);
+  width: calc(100% - 2 * var(--fg-space-3));
+  height: calc(100% - var(--fg-space-6) - var(--fg-space-3));
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity var(--fg-duration) var(--fg-ease);
+  user-select: none;
+  pointer-events: none;
+
+  &.is-loaded {
+    opacity: 1;
+  }
+}
+
 // The kind of diagram, on a tab, as the sheets of the homepage carry theirs.
 .preview__kind {
   position: absolute;

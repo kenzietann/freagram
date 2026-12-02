@@ -200,3 +200,23 @@ export function cleanCanvasSelection(
   }
   return clean;
 }
+
+/** Further from the drawing than this is not a place on it. */
+const FARTHEST_POINTER = 1_000_000;
+
+/** Where somebody's mouse is (`{ x, y }`), as numbers only — or null. */
+export function cleanPointer(value: unknown): { x: number; y: number } | null {
+  if (!isRecord(value)) return null;
+  const { x, y } = value;
+  if (
+    typeof x !== 'number' ||
+    typeof y !== 'number' ||
+    !Number.isFinite(x) ||
+    !Number.isFinite(y) ||
+    Math.abs(x) > FARTHEST_POINTER ||
+    Math.abs(y) > FARTHEST_POINTER
+  ) {
+    return null;
+  }
+  return { x, y };
+}

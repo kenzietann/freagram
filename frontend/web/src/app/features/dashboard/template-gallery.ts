@@ -8,16 +8,20 @@ import {
   signal,
 } from '@angular/core';
 import { DIAGRAM_TEMPLATES, type DiagramTemplate } from '@freagram/shared';
-import { FilePlus2, Search, X } from 'lucide';
+import { File, FilePlus2, Search, X } from 'lucide';
 import { firstValueFrom } from 'rxjs';
 import { Icon } from '../../core/ui/icon';
 import { KIND_ICONS } from '../../core/ui/kind-icon';
 import { focusOrigin } from '../../core/ui/dialog-focus';
 import { I18n } from '../../core/i18n/i18n.service';
 
-/** `template: null` means "start blank". */
+/**
+ * `template: null` means "start blank": with a small flowchart, or with
+ * nothing at all when `empty` is set.
+ */
 export interface TemplateChoice {
   template: DiagramTemplate | null;
+  empty?: boolean;
 }
 
 @Component({
@@ -84,6 +88,21 @@ export interface TemplateChoice {
                 }}</span>
               </button>
             </li>
+            <li>
+              <button
+                type="button"
+                class="template template--blank"
+                (click)="chooseEmpty()"
+              >
+                <span class="template__icon"
+                  ><fg-icon [icon]="icons.empty" [size]="20"
+                /></span>
+                <span class="template__name">{{ t('Empty diagram') }}</span>
+                <span class="template__description">{{
+                  t('Nothing on it at all: a flowchart to fill from scratch.')
+                }}</span>
+              </button>
+            </li>
           }
           @for (template of matches(); track template.id) {
             <li>
@@ -91,9 +110,9 @@ export interface TemplateChoice {
                 <span class="template__icon"
                   ><fg-icon [icon]="kindIcons[template.kind]" [size]="20"
                 /></span>
-                <span class="template__name">{{ template.name }}</span>
+                <span class="template__name">{{ t(template.name) }}</span>
                 <span class="template__description">{{
-                  template.description
+                  t(template.description)
                 }}</span>
               </button>
             </li>
@@ -225,14 +244,19 @@ export class TemplateGallery {
       optional: true,
     }) ?? DIAGRAM_TEMPLATES;
 
-  protected readonly icons = { close: X, search: Search, blank: FilePlus2 };
+  protected readonly icons = {
+    close: X,
+    search: Search,
+    blank: FilePlus2,
+    empty: File,
+  };
   protected readonly kindIcons = KIND_ICONS;
   protected readonly query = signal('');
   protected readonly matches = computed(() => {
     const query = this.query().trim().toLowerCase();
     if (!query) return this.templates;
     return this.templates.filter((template) =>
-      `${template.name} ${template.description} ${template.kind}`
+      `${template.name} ${template.description} ${template.kind} ${this.t(template.name)} ${this.t(template.description)}`
         .toLowerCase()
         .includes(query),
     );
@@ -240,6 +264,10 @@ export class TemplateGallery {
 
   protected choose(template: DiagramTemplate | null): void {
     this.ref.close({ template });
+  }
+
+  protected chooseEmpty(): void {
+    this.ref.close({ template: null, empty: true });
   }
 }
 

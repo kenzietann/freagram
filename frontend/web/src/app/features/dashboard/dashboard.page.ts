@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  HostListener,
   Component,
   computed,
   effect,
@@ -29,6 +30,7 @@ import {
 } from './dashboard.store';
 import { DiagramCard } from './diagram-card';
 import { FolderSidebar } from './folder-sidebar';
+import { Shortcuts, isTyping } from '../../core/shortcuts/shortcuts';
 import { I18n, msg } from '../../core/i18n/i18n.service';
 
 export type DashboardViewKind = DashboardView['kind'];
@@ -57,6 +59,7 @@ export class DashboardPage {
   readonly folderId = input<string>();
 
   protected readonly store = inject(DashboardStore);
+  private readonly shortcuts = inject(Shortcuts);
   protected readonly sortOptions = SORT_OPTIONS;
   protected readonly icons = {
     search: Search,
@@ -72,6 +75,20 @@ export class DashboardPage {
     shared: Users,
   };
   protected readonly skeletons = Array.from({ length: 8 }, (_, index) => index);
+
+  /** "New diagram" from the keyboard, when nothing else wants the key. */
+  @HostListener('document:keydown', ['$event'])
+  protected onKeyDown(event: KeyboardEvent): void {
+    if (
+      event.defaultPrevented ||
+      isTyping(event) ||
+      document.querySelector('.cdk-overlay-pane') ||
+      !this.shortcuts.is(event, 'newDiagram')
+    )
+      return;
+    event.preventDefault();
+    void this.store.newDiagram();
+  }
 
   protected readonly title = computed(() => {
     const view = this.store.view();

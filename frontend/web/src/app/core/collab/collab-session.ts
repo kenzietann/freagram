@@ -30,6 +30,32 @@ export interface RemoteSelection {
   refs: CanvasRef[];
 }
 
+/** Where somebody's mouse is over the drawing, in the drawing's own units. */
+export interface CanvasPoint {
+  x: number;
+  y: number;
+}
+
+/** Somebody else's mouse over the drawing (one entry per tab). */
+export interface RemotePointer extends CanvasPoint {
+  /** The tab it is in: two tabs of one person are two pointers. */
+  key: number;
+  user: CollabUser;
+}
+
+function isCanvasPoint(value: unknown): value is CanvasPoint {
+  const point = value as Partial<CanvasPoint> | null;
+  return (
+    typeof point === 'object' &&
+    point !== null &&
+    Number.isFinite(point.x) &&
+    Number.isFinite(point.y)
+  );
+}
+
+/** A pointer is sent at most this often: about twenty times a second. */
+const POINTER_EVERY_MS = 50;
+
 function isCanvasRefs(value: unknown): value is CanvasRef[] {
   return (
     Array.isArray(value) &&
@@ -65,6 +91,10 @@ export interface CollabSession extends CollabBinding {
   readonly selections: Signal<RemoteSelection[]>;
   /** Tells the others what this tab has selected on the canvas. */
   shareSelection(refs: CanvasRef[]): void;
+  /** Where the others' mice are over the drawing. */
+  readonly pointers: Signal<RemotePointer[]>;
+  /** Tells the others where this tab's mouse is (null: not over the drawing). */
+  sharePointer(point: CanvasPoint | null): void;
   /** Set when the session is over (see {@link CollabEnd}). */
   readonly ended: Signal<CollabEnd | null>;
   /** Changes the text to `code` by one minimal edit, which can be undone. */
@@ -114,7 +144,11 @@ export class CollabDocument implements CollabBinding {
   });
   readonly people = signal<CollabUser[]>([]);
   readonly selections = signal<RemoteSelection[]>([]);
+  readonly pointers = signal<RemotePointer[]>([]);
   private sharedSelection = '[]';
+  private sharedPointer: string | null = null;
+  private pendingPointer: CanvasPoint | null = null;
+  private pointerTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(protected readonly me: CollabUser) {
     this.announce();
@@ -135,6 +169,27 @@ export class CollabDocument implements CollabBinding {
     this.awareness.setLocalStateField('canvas', plain);
   }
 
+  sharePointer(point: CanvasPoint | null): void {
+    this.pendingPointer = point && {
+      x: Math.round(point.x),
+      y: Math.round(point.y),
+    };
+    // At once, then at most every POINTER_EVERY_MS: the last place counts.
+    if (this.pointerTimer) return;
+    this.sendPointer();
+    this.pointerTimer = setTimeout(() => {
+      this.pointerTimer = null;
+      this.sendPointer();
+    }, POINTER_EVERY_MS);
+  }
+
+  private sendPointer(): void {
+    const json = JSON.stringify(this.pendingPointer);
+    if (json === this.sharedPointer) return;
+    this.sharedPointer = json;
+    this.awareness.setLocalStateField('pointer', this.pendingPointer);
+  }
+
   replaceText(code: string): void {
     const change = textChange(this.text.toString(), code);
     if (!change) return;
@@ -150,6 +205,7 @@ export class CollabDocument implements CollabBinding {
 
   destroy(): void {
     this.awareness.off('change', this.onPresenceChange);
+    if (this.pointerTimer) clearTimeout(this.pointerTimer);
     this.undoManager.destroy();
     this.awareness.destroy();
     this.doc.destroy();
@@ -158,6 +214,7 @@ export class CollabDocument implements CollabBinding {
   private readonly onPresenceChange = (): void => {
     const others = new Map<string, CollabUser>();
     const selections: RemoteSelection[] = [];
+    const pointers: RemotePointer[] = [];
     for (const [clientId, state] of this.awareness.getStates()) {
       if (clientId === this.doc.clientID) continue;
       const user: unknown = state['user'];
@@ -167,12 +224,24 @@ export class CollabDocument implements CollabBinding {
       if (isCanvasRefs(canvas) && canvas.length > 0) {
         selections.push({ user, refs: canvas });
       }
+      const pointer: unknown = state['pointer'];
+      if (isCanvasPoint(pointer)) {
+        pointers.push({ key: clientId, user, x: pointer.x, y: pointer.y });
+      }
       const known = others.get(user.id);
       if (!known || (user.canEdit && !known.canEdit)) others.set(user.id, user);
     }
-    this.people.set(
-      [...others.values()].sort((a, b) => a.name.localeCompare(b.name)),
+    // (Presence changes with every move of somebody's mouse: what did not
+    // change is not set again.)
+    const people = [...others.values()].sort((a, b) =>
+      a.name.localeCompare(b.name),
     );
-    this.selections.set(selections);
+    if (JSON.stringify(people) !== JSON.stringify(this.people())) {
+      this.people.set(people);
+    }
+    if (JSON.stringify(selections) !== JSON.stringify(this.selections())) {
+      this.selections.set(selections);
+    }
+    this.pointers.set(pointers);
   };
 }

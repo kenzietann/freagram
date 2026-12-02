@@ -369,18 +369,12 @@ export const ko: Messages = {
     '끌어서 이동, 스크롤로 확대/축소. 키보드: 화살표 키로 이동, 더하기와 빼기로 확대/축소, 0은 화면에 맞춤, 1은 실제 크기, F는 전체 화면 전환.',
   'Canvas view': '캔버스 보기',
   'Zoom out': '축소',
-  'Zoom out (−)': '축소 (−)',
   'Zoom {percent}%. Show at actual size': '{percent}%. 실제 크기로 보기',
-  'Actual size (1)': '실제 크기 (1)',
   'Zoom in': '확대',
-  'Zoom in (+)': '확대 (+)',
   'Fit to screen': '화면에 맞춤',
-  'Fit to screen (0)': '화면에 맞춤 (0)',
   'Actual size, 1:1': '실제 크기, 1:1',
   'Exit full screen': '전체 화면 종료',
   'Full screen': '전체 화면',
-  'Exit full screen (F)': '전체 화면 종료 (F)',
-  'Full screen (F)': '전체 화면 (F)',
   'Back to diagrams shared with you': '공유받은 다이어그램으로 돌아가기',
   'Diagram title': '다이어그램 제목',
   Status: '상태',
@@ -547,7 +541,6 @@ export const ko: Messages = {
   Group: '그룹',
   'Put into a group': '그룹으로 묶기',
   Delete: '삭제',
-  'Delete (Del)': '삭제 (Del)',
   'Add participant': '참여자 추가',
   'Add node': '노드 추가',
   Shape: '모양',
@@ -1079,4 +1072,545 @@ export const ko: Messages = {
   'Put back where it was drawn': '그려진 자리로 되돌리기',
   'Drag a node, a line or a group to move it; Shift and an arrow key moves what is selected.':
     '노드, 선, 그룹은 드래그해서 옮길 수 있습니다. Shift와 화살표 키로 선택한 것을 옮깁니다.',
+  'New participant': '새 참여자',
+  'New node': '새 노드',
+  Message: '메시지',
+  '{n} selected': '{n}개 선택됨',
+  'Connect to… (or drag from a handle on the participant)':
+    '연결 대상…(또는 참여자의 핸들에서 드래그)',
+  'Connect to… (or drag from a handle on the group)':
+    '연결 대상…(또는 그룹의 핸들에서 드래그)',
+  'Connect to… (or drag from a handle on the node)':
+    '연결 대상…(또는 노드의 핸들에서 드래그)',
+  'Node “{text}”': '노드 “{text}”',
+  'Edge “{text}” from “{from}” to “{to}”':
+    '“{from}”에서 “{to}”(으)로 가는 선 “{text}”',
+  'Edge from “{from}” to “{to}”': '“{from}”에서 “{to}”(으)로 가는 선',
+  'Group “{text}”': '그룹 “{text}”',
+  'Only nodes can be put into a group.': '그룹에는 노드만 넣을 수 있습니다.',
+  'That cannot be done to this part of a flowchart.':
+    '순서도의 이 부분에는 그렇게 할 수 없습니다.',
+  'That change could not be written into the code.':
+    '그 변경을 코드에 쓸 수 없었습니다.',
+  'Participant “{text}”': '참여자 “{text}”',
+  'Message “{text}” between “{from}” and “{to}”':
+    '“{from}”와(과) “{to}” 사이의 메시지 “{text}”',
+  'Message “{text}” from “{from}” to “{to}”':
+    '“{from}”에서 “{to}”(으)로 가는 메시지 “{text}”',
+  'Note “{text}”': '메모 “{text}”',
+  'Sequence diagrams have no groups to edit here.':
+    '시퀀스 다이어그램에는 여기서 편집할 그룹이 없습니다.',
+  'That cannot be done to this part of a sequence diagram.':
+    '시퀀스 다이어그램의 이 부분에는 그렇게 할 수 없습니다.',
+  'That node is no longer in the diagram.':
+    '그 노드는 더 이상 다이어그램에 없습니다.',
+  'A node needs some text.': '노드에는 텍스트가 필요합니다.',
+  'That is not a shape to choose.': '선택할 수 있는 모양이 아닙니다.',
+  'One of the two is no longer in the diagram.':
+    '둘 중 하나가 더 이상 다이어그램에 없습니다.',
+  'That edge is no longer in the diagram.':
+    '그 선은 더 이상 다이어그램에 없습니다.',
+  'Select the nodes to group first.': '먼저 그룹으로 묶을 노드를 선택하세요.',
+  'These nodes are in different groups. Ungroup them first, or pick nodes from one group.':
+    '이 노드들은 서로 다른 그룹에 있습니다. 먼저 그룹을 해제하거나 한 그룹에서 노드를 고르세요.',
+  'That group is no longer in the diagram.':
+    '그 그룹은 더 이상 다이어그램에 없습니다.',
+  'A group needs a title.': '그룹에는 제목이 필요합니다.',
+  'That participant is no longer in the diagram.':
+    '그 참여자는 더 이상 다이어그램에 없습니다.',
+  'A participant needs a name.': '참여자에게는 이름이 필요합니다.',
+  "That name has characters a participant's name cannot have. Try letters, digits and spaces.":
+    '그 이름에는 참여자 이름에 쓸 수 없는 문자가 있습니다. 글자, 숫자, 공백을 사용해 보세요.',
+  'This participant has a look set in the code.':
+    '이 참여자의 모양은 코드에서 설정되어 있습니다.',
+  'That message is no longer in the diagram.':
+    '그 메시지는 더 이상 다이어그램에 없습니다.',
+  'That note is no longer in the diagram.':
+    '그 메모는 더 이상 다이어그램에 없습니다.',
+  'A note needs some text.': '메모에는 텍스트가 필요합니다.',
+  'Steps, decisions and the paths between them.':
+    '단계, 판단, 그리고 그 사이의 경로.',
+  'Request flow': '요청 흐름',
+  'Who talks to whom, and in what order.':
+    '누가 누구와 어떤 순서로 주고받는지.',
+  'Saving a diagram': '다이어그램 저장',
+  'Types, their members and how they relate.':
+    '타입, 멤버, 그리고 서로의 관계.',
+  'Domain model': '도메인 모델',
+  'The states something can be in and what moves it on.':
+    '무언가가 가질 수 있는 상태와 다음으로 넘어가게 하는 것.',
+  'Document lifecycle': '문서 수명 주기',
+  'Tables, columns and the relationships between them.':
+    '테이블, 열, 그리고 그 사이의 관계.',
+  'Data model': '데이터 모델',
+  'A schedule: tasks, durations and dependencies.':
+    '일정: 작업, 기간, 의존 관계.',
+  'Launch plan': '출시 계획',
+  'How a whole divides into parts.': '전체가 어떻게 나뉘는지.',
+  'Where the time goes': '시간은 어디에 쓰이나',
+  'The steps a person takes and how each one feels.':
+    '사람이 거치는 단계와 각 단계의 느낌.',
+  'A first diagram': '첫 다이어그램',
+  'Commits, branches and merges.': '커밋, 브랜치, 병합.',
+  'Release branches': '릴리스 브랜치',
+  'Ideas branching out from a central topic.':
+    '중심 주제에서 뻗어 나가는 아이디어.',
+  'Product map': '제품 맵',
+  'Events in the order they happen.': '일어난 순서대로 나열한 사건.',
+  'Project milestones': '프로젝트 마일스톤',
+  'Items placed on two axes, in four quadrants.':
+    '두 축과 네 사분면에 배치한 항목.',
+  'Feature prioritisation': '기능 우선순위',
+  'Requirements and the elements that satisfy them.':
+    '요구 사항과 이를 충족하는 요소.',
+  'Product requirements': '제품 요구 사항',
+  'C4 context': 'C4 컨텍스트',
+  'A system, its users and the systems around it.':
+    '시스템, 그 사용자, 그리고 주변 시스템.',
+  'System context': '시스템 컨텍스트',
+  'Flows between stages, sized by quantity.':
+    '단계 사이의 흐름을 양에 따른 굵기로.',
+  'Sign-up funnel': '가입 퍼널',
+  'Bars and lines on a pair of axes.': '두 축 위의 막대와 선.',
+  'Diagrams per month': '월별 다이어그램 수',
+  'Blocks arranged on a grid, with links.': '격자에 배치한 블록과 연결.',
+  'System blocks': '시스템 블록',
+  'The bit layout of a network packet or binary format.':
+    '네트워크 패킷이나 바이너리 형식의 비트 배치.',
+  'Message frame': '메시지 프레임',
+  'Services, groups and how they connect.': '서비스, 그룹, 그리고 연결 방식.',
+  'Service architecture': '서비스 아키텍처',
+  'Work items moving through columns.': '열을 따라 이동하는 작업 항목.',
+  'Team board': '팀 보드',
+  'Several measures compared around a circle.':
+    '원 둘레에서 비교하는 여러 지표.',
+  'Release comparison': '릴리스 비교',
+  'Nested rectangles sized by value.': '값에 따라 크기가 정해진 중첩 사각형.',
+  'Storage breakdown': '저장 공간 내역',
+  'Possible causes of a problem, grouped by category.':
+    '문제의 가능한 원인을 범주별로.',
+  'Slow page load': '느린 페이지 로딩',
+  'Actors and the things they can do.': '액터와 그들이 할 수 있는 일.',
+  'Use cases': '유스 케이스',
+  'Screens, commands, events and read models over time.':
+    '시간에 따른 화면, 명령, 이벤트, 읽기 모델.',
+  'Sharing a diagram': '다이어그램 공유',
+  'Sets and where they overlap.': '집합과 겹치는 부분.',
+  'A good diagram tool': '좋은 다이어그램 도구',
+  'A file or folder hierarchy.': '파일 또는 폴더 계층.',
+  'Repository layout': '저장소 구조',
+  'A value chain plotted against evolution.':
+    '진화 단계에 따라 그린 가치 사슬.',
+  'Diagramming service': '다이어그램 서비스',
+  'Sorting problems by how predictable they are.':
+    '예측 가능성에 따라 문제를 분류하기.',
+  'Triage for incoming work': '들어온 업무 분류',
+  'A grammar drawn as tracks (EBNF).': '선로처럼 그린 문법(EBNF).',
+  'Version number grammar': '버전 번호 문법',
+  'A flow split into lanes by who does each step.':
+    '단계별 담당자에 따라 레인으로 나눈 흐름.',
+  'Review workflow': '리뷰 흐름',
+  Start: '시작',
+  'Do the thing': '실행하기',
+  'Skip it': '건너뛰기',
+  Yes: '예',
+  No: '아니요',
+  'Request received': '요청 수신',
+  'Signed in?': '로그인했나요?',
+  'Load diagram': '다이어그램 불러오기',
+  'Redirect to sign-in': '로그인으로 이동',
+  'Render on canvas': '캔버스에 그리기',
+  User: '사용자',
+  'Web app': '웹 앱',
+  'Edit diagram': '다이어그램 편집',
+  'Save new version': '새 버전 저장',
+  Updated: '업데이트됨',
+  'Conflicting edits return 409': '충돌하는 편집에는 409 반환',
+  submit: '제출',
+  'request changes': '변경 요청',
+  approve: '승인',
+  publish: '게시',
+  'reviewer opens': '리뷰어가 열기',
+  'Product launch': '제품 출시',
+  Design: '디자인',
+  Research: '조사',
+  Wireframes: '와이어프레임',
+  Build: '개발',
+  Backend: '백엔드',
+  Frontend: '프런트엔드',
+  Launch: '출시',
+  Beta: '베타',
+  'Public release': '정식 출시',
+  Building: '개발',
+  Reviewing: '리뷰',
+  Meetings: '회의',
+  Planning: '계획',
+  Support: '지원',
+  'Getting started': '시작하기',
+  'Pick a template': '템플릿 고르기',
+  'Write Mermaid': 'Mermaid 작성',
+  'See it render live': '실시간으로 그려지는 모습 보기',
+  Sharing: '공유',
+  'Invite a teammate': '팀원 초대',
+  'Edit together': '함께 편집',
+  Visitor: '방문자',
+  Author: '작성자',
+  Teammate: '팀원',
+  Editor: '편집기',
+  'Code panel': '코드 패널',
+  'Live canvas': '실시간 캔버스',
+  'Visual editing': '시각적 편집',
+  Collaboration: '공동 작업',
+  'Live cursors': '실시간 커서',
+  Agents: '에이전트',
+  Foundation: '기반',
+  'Week 1': '1주 차',
+  'Week 2': '2주 차',
+  'Week 3': '3주 차',
+  'Week 4': '4주 차',
+  'Week 5': '5주 차',
+  'Week 6': '6주 차',
+  Workspace: '작업 공간',
+  'Sign-in': '로그인',
+  Sessions: '세션',
+  Product: '제품',
+  Dashboard: '대시보드',
+  Reach: '확장',
+  'Agent API': '에이전트 API',
+  'Low effort': '노력 적음',
+  'High effort': '노력 많음',
+  'Low impact': '효과 작음',
+  'High impact': '효과 큼',
+  'Plan carefully': '신중히 계획',
+  'Do first': '먼저 하기',
+  'Maybe later': '나중에',
+  Reconsider: '재검토',
+  'Live preview': '실시간 미리보기',
+  'Visual editor': '시각적 편집기',
+  'Custom fonts': '사용자 글꼴',
+  'Plugin system': '플러그인 시스템',
+  'Users can create any number of diagrams':
+    '사용자는 다이어그램을 몇 개든 만들 수 있다',
+  'Agents can do everything a person can':
+    '에이전트는 사람이 할 수 있는 모든 일을 할 수 있다',
+  'System context for Freagram': 'Freagram의 시스템 컨텍스트',
+  'Writes and shares diagrams': '다이어그램을 작성하고 공유',
+  'AI agent': 'AI 에이전트',
+  'Creates and edits diagrams through the API':
+    'API로 다이어그램을 만들고 편집',
+  'Mermaid diagramming with real-time collaboration':
+    '실시간 공동 작업이 가능한 Mermaid 다이어그램',
+  'Identity provider': 'ID 공급자',
+  'Google or GitHub sign-in': 'Google 또는 GitHub 로그인',
+  'Edits diagrams in': '다이어그램 편집',
+  Calls: '호출',
+  'Authenticates with': '인증에 사용',
+  'Diagrams created per month': '월별로 만든 다이어그램',
+  Browser: '브라우저',
+  Renderer: '렌더러',
+  Version: '버전',
+  Type: '유형',
+  Length: '길이',
+  'Sequence number': '시퀀스 번호',
+  Checksum: '체크섬',
+  'Payload (variable)': '페이로드 (가변)',
+  Backlog: '백로그',
+  'More diagram themes': '다이어그램 테마 추가',
+  'In progress': '진행 중',
+  'Visual editor for sequence diagrams': '시퀀스 다이어그램용 시각적 편집기',
+  'In review': '리뷰 중',
+  'PDF export': 'PDF 내보내기',
+  Speed: '속도',
+  'Ease of use': '사용 편의성',
+  Themes: '테마',
+  'This release': '이번 릴리스',
+  'Last release': '지난 릴리스',
+  Storage: '저장 공간',
+  Flowcharts: '순서도',
+  Sequence: '시퀀스',
+  Class: '클래스',
+  Versions: '버전',
+  Exports: '내보내기',
+  'Large bundle': '큰 번들',
+  'Unoptimised images': '최적화되지 않은 이미지',
+  'Slow queries': '느린 쿼리',
+  'No caching': '캐시 없음',
+  Network: '네트워크',
+  'High latency': '높은 지연 시간',
+  'No compression': '압축 없음',
+  Process: '프로세스',
+  'No performance budget': '성능 예산 없음',
+  Viewer: '뷰어',
+  'Create a diagram': '다이어그램 만들기',
+  'Edit a diagram': '다이어그램 편집',
+  'Share a diagram': '다이어그램 공유',
+  'View a diagram': '다이어그램 보기',
+  'What makes a good diagram tool': '좋은 다이어그램 도구의 조건',
+  'Pleasant to use together': '함께 쓰기 편함',
+  'Works with agents': '에이전트와 함께 작동',
+  'Fits in a pipeline': '파이프라인에 넣을 수 있음',
+  'The goal': '목표',
+  'Explore with a prototype': '프로토타입으로 탐색',
+  'Run a small experiment': '작은 실험 하기',
+  'Ask a specialist': '전문가에게 묻기',
+  'Analyse the data': '데이터 분석',
+  'Follow the checklist': '체크리스트 따르기',
+  'Apply the known fix': '알려진 해결책 적용',
+  'Stabilise first': '먼저 안정시키기',
+  'Break the problem down': '문제를 나누기',
+  'Version number': '버전 번호',
+  'Draft diagram': '다이어그램 초안',
+  Revise: '수정',
+  Review: '리뷰',
+  'Validate syntax': '구문 검사',
+  Valid: '유효',
+  Errors: '오류',
+  'Changes requested': '변경 요청됨',
+  'Untitled diagram': '제목 없는 다이어그램',
+  'User guide — Freagram': '사용자 가이드 — Freagram',
+  'Keyboard shortcuts — Freagram': '키보드 단축키 — Freagram',
+  Help: '도움말',
+  'Keyboard shortcuts': '키보드 단축키',
+  Shortcuts: '단축키',
+  'Use the light theme': '라이트 테마 사용',
+  'Use the dark theme': '다크 테마 사용',
+  'Follow this device’s theme': '이 기기의 테마 따르기',
+  'AI assistant settings': 'AI 어시스턴트 설정',
+  'Keyboard shortcut settings': '키보드 단축키 설정',
+  'Press the new keys… (Esc to cancel)': '새 키를 누르세요… (Esc로 취소)',
+  'No shortcut': '단축키 없음',
+  'Change the keys for “{action}”': '“{action}”의 키 변경',
+  'Listening…': '입력 대기 중…',
+  'Remove the keys for “{action}”': '“{action}”의 키 제거',
+  'Put back the keys for “{action}”': '“{action}”의 키 되돌리기',
+  'Same keys as “{action}”: only one of them will work.':
+    '“{action}”와(과) 같은 키입니다. 둘 중 하나만 작동합니다.',
+  Always: '항상',
+  'These keys cannot be changed.': '이 키는 변경할 수 없습니다.',
+  'Work without reaching for the mouse. You can change any of these keys.':
+    '마우스 없이 작업하세요. 어떤 키든 바꿀 수 있습니다.',
+  'Open the user guide': '사용자 가이드 열기',
+  'Change shortcuts': '단축키 변경',
+  'Editing on the canvas': '캔버스에서 편집',
+  'When the diagram has the focus (click on it first).':
+    '다이어그램에 포커스가 있을 때(먼저 클릭하세요).',
+  Shapes: '모양',
+  'Give the selected node a shape.': '선택한 노드에 모양을 지정합니다.',
+  'Moving around': '이동과 보기',
+  'Zoom and fit the drawing, when it has the focus.':
+    '그림에 포커스가 있을 때 확대·축소하고 화면에 맞춥니다.',
+  'Anywhere in the editor, even while typing code.':
+    '편집기 어디서나, 코드를 입력하는 중에도.',
+  Everywhere: '어디서나',
+  'On any page, when you are not typing.': '입력 중이 아닐 때 모든 페이지에서.',
+  'Add a node connected from the selected one':
+    '선택한 노드에서 연결된 노드 추가',
+  'Edit the text of what is selected': '선택한 항목의 텍스트 편집',
+  'Connect the selected one to…': '선택한 항목을 연결…',
+  'Choose a shape or line style': '모양 또는 선 스타일 선택',
+  'Select everything': '모두 선택',
+  'Select the next thing': '다음 항목 선택',
+  'Select the previous thing': '이전 항목 선택',
+  'Put the selection into a group': '선택 항목을 그룹으로 묶기',
+  'Delete what is selected': '선택한 항목 삭제',
+  'Select nothing': '선택 해제',
+  'Fit the drawing to the window': '그림을 창에 맞추기',
+  'Actual size': '실제 크기',
+  'Save a version now': '지금 버전 저장',
+  'Show or hide the code': '코드 표시 또는 숨기기',
+  'Clear the whole diagram': '다이어그램 전체 지우기',
+  'Show or hide the version history': '버전 기록 표시 또는 숨기기',
+  'Show the keyboard shortcuts': '키보드 단축키 보기',
+  'New diagram (on the diagrams page)': '새 다이어그램 (다이어그램 페이지에서)',
+  'Move what is selected': '선택한 항목 이동',
+  'Pan the drawing': '그림 이동',
+  'Select more than one': '여러 개 선택',
+  'Empty diagram': '빈 다이어그램(내용 없음)',
+  'Nothing on it at all: a flowchart to fill from scratch.':
+    '아무것도 없는 상태: 처음부터 채우는 순서도.',
+  'Clear all': '모두 지우기',
+  'Clear the whole diagram?': '다이어그램 전체를 지울까요?',
+  'Every node, line, label and group goes, for everyone editing it. Undo (Ctrl/⌘ + Z) or the version history brings it back.':
+    '모든 노드, 선, 레이블, 그룹이 편집 중인 모두에게서 사라집니다. 실행 취소(Ctrl/⌘ + Z)나 버전 기록으로 되돌릴 수 있습니다.',
+  'Freagram turns text into diagrams. You write Mermaid code (or draw on the canvas), and the picture updates as you go.':
+    'Freagram은 텍스트를 다이어그램으로 바꿉니다. Mermaid 코드를 쓰거나 캔버스에 그리면 그림이 바로 바뀝니다.',
+  'Press “New diagram” on the diagrams page and pick a starting point: a template for any kind of Mermaid diagram, a small starter flowchart, or an empty diagram.':
+    '다이어그램 페이지에서 “새 다이어그램”을 누르고 시작점을 고르세요. 모든 종류의 Mermaid 다이어그램 템플릿, 작은 시작용 순서도, 또는 빈 다이어그램이 있습니다.',
+  'Templates in your language': '내 언어로 된 템플릿',
+  'Templates and starter diagrams are written in the language you chose for Freagram, so the labels on a new diagram are ready to read.':
+    '템플릿과 시작용 다이어그램은 Freagram에서 고른 언어로 작성되므로, 새 다이어그램의 레이블을 바로 읽을 수 있습니다.',
+  'Everything is saved for you': '모든 것이 자동 저장됩니다',
+  'Changes are saved automatically a moment after you stop typing. The status next to the title tells you when everything is saved.':
+    '입력을 멈추면 잠시 후 변경 사항이 자동으로 저장됩니다. 제목 옆의 상태로 저장 여부를 알 수 있습니다.',
+  'Choose your language': '언어 선택',
+  'Freagram is available in English, Japanese, Chinese, Korean and Spanish. Change it in Settings → Appearance.':
+    'Freagram은 영어, 일본어, 중국어, 한국어, 스페인어로 사용할 수 있습니다. 설정 → 화면에서 바꿀 수 있습니다.',
+  'Appearance settings': '화면 설정',
+  'Your diagrams': '내 다이어그램',
+  'The diagrams page keeps your work organised and easy to find.':
+    '다이어그램 페이지에서 작업을 정리하고 쉽게 찾을 수 있습니다.',
+  Previews: '미리보기',
+  'Each card shows a small picture of the diagram, so you can recognise it at a glance. A diagram that cannot be drawn shows its first lines of code instead.':
+    '각 카드에 다이어그램의 작은 그림이 보여 한눈에 알아볼 수 있습니다. 그릴 수 없는 다이어그램은 대신 코드의 처음 몇 줄을 보여 줍니다.',
+  'Create folders in the sidebar, then drag a diagram onto a folder, or use “Move to…” in its menu. Folders can hold other folders.':
+    '사이드바에서 폴더를 만든 뒤 다이어그램을 폴더로 끌어다 놓거나 메뉴의 “이동…”을 사용하세요. 폴더 안에 폴더를 둘 수 있습니다.',
+  'Click the star on a diagram to keep it in Favourites, one click away in the sidebar.':
+    '다이어그램의 별을 누르면 즐겨찾기에 추가되어 사이드바에서 한 번에 열 수 있습니다.',
+  'Search, sort and view': '검색, 정렬, 보기',
+  'Search by title or by text in the code, sort by last edited, newest, oldest or title, and switch between a grid and a list.':
+    '제목이나 코드 속 텍스트로 검색하고, 최근 편집·최신·오래된 순·제목 순으로 정렬하며, 격자와 목록 보기를 바꿀 수 있습니다.',
+  'A diagram you delete goes to the Trash for 30 days. Restore it from there, or delete it for good.':
+    '삭제한 다이어그램은 30일 동안 휴지통에 있습니다. 거기서 복원하거나 영구 삭제할 수 있습니다.',
+  'Diagrams other people shared with you are listed under “Shared with me”. Make a copy of your own if you want to change one freely.':
+    '다른 사람이 공유한 다이어그램은 “공유받은 항목”에 있습니다. 마음대로 바꾸고 싶다면 내 사본을 만드세요.',
+  'The editor': '편집기',
+  'The code is on the left and the drawing on the right. Both always show the same diagram.':
+    '왼쪽은 코드, 오른쪽은 그림입니다. 둘은 항상 같은 다이어그램을 보여 줍니다.',
+  'Write Mermaid code': 'Mermaid 코드 작성',
+  'Type in the code panel and the drawing follows. Suggestions appear as you type; press Enter to take one.':
+    '코드 패널에 입력하면 그림이 따라옵니다. 입력 중에 제안이 나타나며 Enter로 선택합니다.',
+  'Fix mistakes quickly': '실수를 빠르게 고치기',
+  'When the code has an error, a message under the code says what is wrong. Click the line number to jump to it.':
+    '코드에 오류가 있으면 코드 아래에 무엇이 잘못됐는지 표시됩니다. 줄 번호를 누르면 그 줄로 이동합니다.',
+  'Make room': '공간 확보',
+  'Drag the border between code and drawing to resize them, or hide the code to give the drawing the whole window.':
+    '코드와 그림 사이의 경계를 끌어 크기를 바꾸거나, 코드를 숨겨 그림을 창 전체에 표시하세요.',
+  'Click the title at the top of the editor to change it.':
+    '편집기 위쪽의 제목을 눌러 바꿀 수 있습니다.',
+  'Removes every node, line and label at once, keeping only the diagram type. You are asked first, and Undo brings everything back.':
+    '다이어그램 종류만 남기고 모든 노드, 선, 레이블을 한 번에 지웁니다. 먼저 확인을 묻고, 실행 취소로 모두 되돌릴 수 있습니다.',
+  'Undo and redo': '실행 취소와 다시 실행',
+  'Undo works for everything, whether you typed it or changed it on the canvas.':
+    '입력한 것이든 캔버스에서 바꾼 것이든 모두 실행 취소할 수 있습니다.',
+  'Flowcharts and sequence diagrams can also be edited directly on the drawing, with the toolbar above it. Every change is written into the code for you.':
+    '순서도와 시퀀스 다이어그램은 위쪽 도구 모음으로 그림에서 바로 편집할 수도 있습니다. 모든 변경은 코드에 자동으로 기록됩니다.',
+  'Click a node, line or group to select it. Hold Shift to select more than one, or use the Select menu in the toolbar.':
+    '노드, 선, 그룹을 눌러 선택합니다. Shift를 누른 채로 여러 개를 선택하거나 도구 모음의 선택 메뉴를 사용하세요.',
+  'Add nodes': '노드 추가',
+  'Press “Add node” to place a new node. With a node selected, “Add a connected node” adds one already linked to it.':
+    '“노드 추가”를 눌러 새 노드를 놓습니다. 노드를 선택한 상태에서 “연결된 노드 추가”를 누르면 이미 연결된 노드가 추가됩니다.',
+  'Double-click something, or select it and press Enter, to change its text. Enter saves it, Escape cancels.':
+    '항목을 두 번 누르거나 선택 후 Enter를 눌러 텍스트를 바꿉니다. Enter는 저장, Esc는 취소입니다.',
+  'Shapes and line styles': '모양과 선 스타일',
+  'Open the shape menu to see each shape drawn next to its name: rectangle, decision, database and more. For lines, choose arrows, dotted or thick lines.':
+    '모양 메뉴를 열면 직사각형, 판단, 데이터베이스 등 각 모양의 그림이 이름 옆에 보입니다. 선은 화살표, 점선, 굵은 선 중에서 고르세요.',
+  'Drag from one of the small handles on the edge of a node to another node, or choose “Connect to…” from the toolbar.':
+    '노드 가장자리의 작은 핸들에서 다른 노드로 끌거나, 도구 모음에서 “연결 대상…”을 고르세요.',
+  'Move things around': '자유롭게 옮기기',
+  'Drag nodes, lines and groups to where you want them; lines stay attached. Shift and an arrow key moves the selection a little. “Put back in place” returns it to where Mermaid drew it.':
+    '노드, 선, 그룹을 원하는 곳으로 끌어 옮기세요. 선은 연결된 채로 유지됩니다. Shift와 화살표 키로 선택 항목을 조금씩 움직입니다. “원래 자리로”는 Mermaid가 그린 자리로 되돌립니다.',
+  Groups: '그룹',
+  'Select nodes and press “Group” to put them in a box with a title. “Ungroup” takes the box away and keeps what was inside.':
+    '노드를 선택하고 “그룹”을 누르면 제목이 있는 상자에 넣습니다. “그룹 해제”는 상자를 없애고 안의 내용은 남깁니다.',
+  'Select what you want to remove and press Delete.':
+    '지울 항목을 선택하고 Delete 키를 누르세요.',
+  'Moving around the drawing': '그림 둘러보기',
+  'Big diagrams are easy to explore.':
+    '큰 다이어그램도 쉽게 둘러볼 수 있습니다.',
+  Zoom: '확대/축소',
+  'Scroll the mouse wheel over the drawing, pinch on a trackpad, or use the buttons in the corner of the canvas.':
+    '그림 위에서 마우스 휠을 굴리거나, 트랙패드에서 손가락을 모으거나 벌리거나, 캔버스 모서리의 버튼을 사용하세요.',
+  Pan: '이동',
+  'Drag an empty part of the canvas, or use the arrow keys.':
+    '캔버스의 빈 곳을 끌거나 화살표 키를 사용하세요.',
+  'Fit and actual size': '화면 맞춤과 실제 크기',
+  'Fit shows the whole diagram in the window; 1:1 shows it at its real size.':
+    '화면 맞춤은 다이어그램 전체를 창에 보여 주고, 1:1은 실제 크기로 보여 줍니다.',
+  'Show only the drawing, using the whole screen.':
+    '화면 전체를 써서 그림만 보여 줍니다.',
+  'Look and layout': '모양과 레이아웃',
+  'Change how a diagram looks without touching its content.':
+    '내용은 그대로 두고 다이어그램의 모양을 바꿉니다.',
+  'Diagram theme': '다이어그램 테마',
+  'Pick a theme from the palette button above the drawing. The theme is saved with the diagram and used in exports.':
+    '그림 위의 팔레트 버튼에서 테마를 고르세요. 테마는 다이어그램과 함께 저장되고 내보내기에도 쓰입니다.',
+  'For flowcharts, class, state and similar diagrams, choose between Dagre and ELK to arrange the drawing in different ways.':
+    '순서도, 클래스, 상태 등의 다이어그램은 Dagre와 ELK 중에서 골라 다른 방식으로 배치할 수 있습니다.',
+  'Flowcharts can run top to bottom, bottom to top, left to right or right to left.':
+    '순서도는 위에서 아래, 아래에서 위, 왼쪽에서 오른쪽, 오른쪽에서 왼쪽으로 흐를 수 있습니다.',
+  'Light and dark': '라이트와 다크',
+  'Switch the whole app between light and dark with the sun and moon button, or follow your device in Settings.':
+    '해와 달 버튼으로 앱 전체를 라이트와 다크로 바꾸거나, 설정에서 기기를 따르게 하세요.',
+  'Working together': '함께 작업하기',
+  'Share a diagram and edit it at the same time as others, like a shared document.':
+    '다이어그램을 공유하고 공유 문서처럼 다른 사람과 동시에 편집하세요.',
+  'Press Share to invite people by email, and decide whether each person can edit or only view. You can also create a link that anyone can open.':
+    '“공유”를 눌러 이메일로 사람을 초대하고, 각자 편집할 수 있는지 보기만 할 수 있는지 정하세요. 누구나 열 수 있는 링크도 만들 수 있습니다.',
+  'Live editing': '실시간 편집',
+  'Everyone’s changes appear for everyone at once, in the code and on the canvas.':
+    '모두의 변경 사항이 코드와 캔버스에 즉시 모두에게 나타납니다.',
+  'See who is there': '누가 있는지 보기',
+  'The faces at the top show who has the diagram open. Their mouse pointers, cursors in the code and selections on the canvas are shown with their names.':
+    '위쪽의 얼굴로 누가 다이어그램을 열고 있는지 알 수 있습니다. 그들의 마우스 포인터, 코드 속 커서, 캔버스의 선택이 이름과 함께 표시됩니다.',
+  'Freagram keeps earlier versions, so nothing is ever lost.':
+    'Freagram은 이전 버전을 보관하므로 아무것도 잃어버리지 않습니다.',
+  'Browse versions': '버전 둘러보기',
+  'Open History to see earlier versions with who made them and when. Click one to preview it.':
+    '“기록”을 열면 이전 버전과 만든 사람, 시각을 볼 수 있습니다. 하나를 누르면 미리 봅니다.',
+  'Restoring a version makes it current again as a new version; the newer ones stay in the history.':
+    '버전을 복원하면 새 버전으로 다시 현재 상태가 되며, 더 최근 버전도 기록에 남습니다.',
+  'Mark the current state as a version you can come back to.':
+    '현재 상태를 나중에 돌아올 수 있는 버전으로 남깁니다.',
+  'Take your diagram anywhere.': '다이어그램을 어디로든 가져가세요.',
+  'Pictures and documents': '그림과 문서',
+  'Export as SVG (sharp at any size), PNG (an image for slides and chats) or PDF (for printing), from the Export menu.':
+    '내보내기 메뉴에서 SVG(어떤 크기에서도 선명), PNG(슬라이드와 채팅용 이미지), PDF(인쇄용)로 내보낼 수 있습니다.',
+  'Copy the code': '코드 복사',
+  'Copy the Mermaid code to paste it into GitHub, Notion, Markdown files and other tools that understand Mermaid.':
+    'Mermaid 코드를 복사해 GitHub, Notion, Markdown 파일 등 Mermaid를 지원하는 도구에 붙여 넣으세요.',
+  'Describe what you want in plain words and let AI draw or change the diagram.':
+    '원하는 것을 평범한 말로 설명하면 AI가 다이어그램을 그리거나 바꿉니다.',
+  'Type a request in the assistant bar under the drawing, such as “add a step for payment”. The result goes into the code like any other edit.':
+    '그림 아래의 어시스턴트 막대에 “결제 단계 추가”처럼 요청을 입력하세요. 결과는 다른 편집처럼 코드에 들어갑니다.',
+  'Fix errors': '오류 고치기',
+  'When the code has an error, “Fix the error with AI” suggests a correction.':
+    '코드에 오류가 있으면 “AI로 오류 수정”가 수정안을 제안합니다.',
+  'Your own key': '내 키',
+  'The assistant uses your own AI provider API key, kept in this browser. Add it in Settings → AI assistant.':
+    '어시스턴트는 이 브라우저에 저장된 내 AI 제공업체 API 키를 사용합니다. 설정 → AI 어시스턴트에서 추가하세요.',
+  'AI agents and the API': 'AI 에이전트와 API',
+  'Agents and scripts can do everything you can: create, read, edit and share diagrams.':
+    '에이전트와 스크립트는 다이어그램 만들기, 읽기, 편집, 공유 등 사용자가 할 수 있는 모든 일을 할 수 있습니다.',
+  'Follow the steps on the “Connect an AI agent” page to use Freagram from tools that support MCP.':
+    '“AI 에이전트 연결” 페이지의 안내를 따르면 MCP를 지원하는 도구에서 Freagram을 쓸 수 있습니다.',
+  'Create keys with only the access they need, and remove a key at any time.':
+    '필요한 권한만 가진 키를 만들고 언제든 삭제할 수 있습니다.',
+  'Almost everything has a shortcut, and you can change any of them to keys you like.':
+    '거의 모든 작업에 단축키가 있으며 원하는 키로 바꿀 수 있습니다.',
+  'See every shortcut': '모든 단축키 보기',
+  'Press ? on any page to see the list.':
+    '어느 페이지에서나 ?를 누르면 목록을 볼 수 있습니다.',
+  'Shapes from the keyboard': '키보드로 모양 바꾸기',
+  'With a node selected, Shift and a number gives it a shape: 1 rectangle, 2 rounded, 3 pill, 4 decision, and so on.':
+    '노드를 선택한 상태에서 Shift와 숫자를 누르면 모양이 바뀝니다. 1 직사각형, 2 둥근 모서리, 3 알약형, 4 판단 등입니다.',
+  'Choose your own keys': '원하는 키 고르기',
+  'In Settings → Keyboard shortcuts, press “Change” next to an action and then the keys you want. Freagram warns you when two actions share the same keys.':
+    '설정 → 키보드 단축키에서 작업 옆의 “변경”을 누른 뒤 원하는 키를 누르세요. 두 작업이 같은 키를 쓰면 Freagram이 알려 줍니다.',
+  'Jump anywhere and do anything by typing.':
+    '입력만으로 어디든 이동하고 무엇이든 할 수 있습니다.',
+  'Open it': '여는 방법',
+  'Press Ctrl/⌘ + K, type a few letters of a page or an action, and press Enter.':
+    'Ctrl/⌘ + K를 누르고 페이지나 작업 이름 몇 글자를 입력한 뒤 Enter를 누르세요.',
+  'Pages by number': '번호로 페이지 이동',
+  'Every page has a number, like the sheets of a drawing set. Type the number in the palette to go there.':
+    '모든 페이지에는 도면 묶음의 각 장처럼 번호가 있습니다. 팔레트에 번호를 입력하면 그곳으로 이동합니다.',
+  'Open Settings from the menu under your picture.':
+    '내 사진 아래 메뉴에서 설정을 여세요.',
+  'Profile and sign-in': '프로필과 로그인',
+  'Change the name others see, set a password, and link your Google or GitHub account.':
+    '다른 사람에게 보이는 이름을 바꾸고, 비밀번호를 설정하고, Google 또는 GitHub 계정을 연결하세요.',
+  'Theme and language, kept on this device.':
+    '테마와 언어, 이 기기에 저장됩니다.',
+  'Deleting your account removes your diagrams for good. This cannot be undone.':
+    '계정을 삭제하면 다이어그램이 영구히 지워집니다. 되돌릴 수 없습니다.',
+  'User guide': '사용자 가이드',
+  'Everything Freagram can do, and how to do it. Shortcuts shown here follow your own settings.':
+    'Freagram으로 할 수 있는 모든 것과 그 방법입니다. 여기 표시된 단축키는 내 설정을 따릅니다.',
+  'Search the guide': '가이드 검색',
+  Contents: '목차',
+  'Nothing in the guide matches “{query}”.':
+    '가이드에 “{query}”와(과) 일치하는 내용이 없습니다.',
+  'Choose the keys for what you do most. They are kept on this device. Press ? anywhere to see them.':
+    '자주 하는 작업의 키를 고르세요. 이 기기에 저장됩니다. 어디서나 ?를 누르면 볼 수 있습니다.',
+  'Put back every shortcut': '모든 단축키 되돌리기',
 };

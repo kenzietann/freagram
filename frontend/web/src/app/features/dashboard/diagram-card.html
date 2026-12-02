@@ -1,7 +1,21 @@
 @let item = diagram();
 
 <div class="preview" aria-hidden="true">
-  <pre class="preview__code">{{ item.excerpt }}</pre>
+  @if (pictureFailed()) {
+    <pre class="preview__code">{{ item.excerpt }}</pre>
+  } @else {
+    <img
+      class="preview__picture"
+      [class.is-loaded]="pictureLoaded()"
+      [src]="pictureUrl()"
+      alt=""
+      loading="lazy"
+      decoding="async"
+      draggable="false"
+      (load)="pictureLoaded.set(true)"
+      (error)="pictureFailed.set(true)"
+    />
+  }
   <span class="preview__kind fg-lettering">{{ t(kindLabel()) }}</span>
 </div>
 

@@ -266,10 +266,6 @@ export class CodeEditor {
   readonly highlight = input<{ from: number; to: number } | null>(null);
 
   readonly valueChange = output<string>();
-  /** Cmd/Ctrl+S. */
-  readonly saveRequested = output<void>();
-  /** Cmd/Ctrl+\\ */
-  readonly togglePanelRequested = output<void>();
   /** Where the caret is, whenever the person moves it in the editor. */
   readonly caretMoved = output<number>();
 
@@ -368,23 +364,9 @@ export class CodeEditor {
           indentUnit.of('    '),
           mermaid(),
           autocompletion({ override: [mermaidCompletions], icons: true }),
+          // Save and the other editor shortcuts are the page's: they can be
+          // changed in the settings.
           keymap.of([
-            {
-              key: 'Mod-s',
-              preventDefault: true,
-              run: () => {
-                this.saveRequested.emit();
-                return true;
-              },
-            },
-            {
-              key: 'Mod-\\',
-              preventDefault: true,
-              run: () => {
-                this.togglePanelRequested.emit();
-                return true;
-              },
-            },
             ...closeBracketsKeymap,
             ...completionKeymap,
             ...searchKeymap,
@@ -393,7 +375,7 @@ export class CodeEditor {
           ]),
           theme,
           EditorView.contentAttributes.of({
-            'aria-label': 'Mermaid source',
+            'aria-label': this.t('Mermaid source'),
             'aria-describedby': 'code-editor-help',
             spellcheck: 'false',
             autocapitalize: 'off',

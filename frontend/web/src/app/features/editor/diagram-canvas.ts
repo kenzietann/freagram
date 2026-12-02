@@ -18,6 +18,15 @@ import { Maximize, Minimize, Minus, Plus, Scan } from 'lucide';
 import type { RenderedDiagram } from '../../core/mermaid/mermaid-renderer';
 import { Icon } from '../../core/ui/icon';
 import { I18n } from '../../core/i18n/i18n.service';
+import { Shortcuts } from '../../core/shortcuts/shortcuts';
+
+const VIEW_SHORTCUTS = [
+  'zoomIn',
+  'zoomOut',
+  'fit',
+  'actualSize',
+  'fullscreen',
+] as const;
 
 /**
  * Small enough that a diagram of hundreds of steps in one long chain (tens
@@ -100,6 +109,7 @@ function clamp(value: number, min: number, max: number): number {
 })
 export class DiagramCanvas {
   protected readonly t = inject(I18n).t;
+  protected readonly shortcuts = inject(Shortcuts);
   /** The last successful render. */
   readonly diagram = input<RenderedDiagram | null>(null);
   /** Whether the diagram theme is a dark one (decides the surface colours). */
@@ -120,6 +130,11 @@ export class DiagramCanvas {
    */
   readonly movable = input<((target: Element) => boolean) | null>(null);
   readonly dragged = output<CanvasDrag>();
+  /**
+   * Where the mouse is over the drawing, in the drawing's own units (its
+   * viewBox) — the same for everybody who has it open. Null when it leaves.
+   */
+  readonly pointed = output<{ x: number; y: number } | null>();
 
   protected readonly icons = {
     zoomOut: Minus,
@@ -319,6 +334,7 @@ export class DiagramCanvas {
   }
 
   protected onPointerMove(event: PointerEvent): void {
+    if (event.pointerType === 'mouse') this.point(event);
     const previous = this.pointers.get(event.pointerId);
     if (!previous) return;
     const current = { x: event.clientX, y: event.clientY };
@@ -410,6 +426,25 @@ export class DiagramCanvas {
     }
   }
 
+  /** Where the mouse is on the drawing, for the others to see. */
+  private point(event: PointerEvent): void {
+    const svg = this.diagram()?.svg;
+    // (Not where there is no layout, as in tests: nothing to share then.)
+    const matrix =
+      svg?.isConnected && typeof svg.getScreenCTM === 'function'
+        ? svg.getScreenCTM()
+        : null;
+    if (!matrix) return;
+    const at = new DOMPoint(event.clientX, event.clientY).matrixTransform(
+      matrix.inverse(),
+    );
+    this.pointed.emit({ x: at.x, y: at.y });
+  }
+
+  protected onPointerLeave(): void {
+    this.pointed.emit(null);
+  }
+
   protected onPointerCancel(event: PointerEvent): void {
     this.cancelGrab();
     this.release(event);
@@ -471,12 +506,35 @@ export class DiagramCanvas {
 
   // --- Keyboard (when the canvas has focus) --------------------------------------
   protected onKeyDown(event: KeyboardEvent): void {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
     // Keys pressed in something on the canvas (a text field, a button)
     // are meant for that.
     if (event.target !== this.viewport().nativeElement) return;
-    // Shift and an arrow moves what is selected (the visual editor's).
-    if (event.shiftKey && event.key.startsWith('Arrow')) return;
+    const view = this.shortcuts.match(event, VIEW_SHORTCUTS);
+    if (view) {
+      switch (view) {
+        case 'zoomIn':
+          this.zoomIn();
+          break;
+        case 'zoomOut':
+          this.zoomOut();
+          break;
+        case 'fit':
+          this.fit();
+          break;
+        case 'actualSize':
+          this.actualSize();
+          break;
+        case 'fullscreen':
+          void this.toggleFullscreen();
+          break;
+      }
+      event.preventDefault();
+      return;
+    }
+    // The arrows pan; Shift and an arrow moves what is selected (the
+    // visual editor's).
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)
+      return;
     const pan = (dx: number, dy: number) => {
       this.autoFit = false;
       this.glide();
@@ -495,24 +553,6 @@ export class DiagramCanvas {
         break;
       case 'ArrowDown':
         pan(0, -KEY_PAN_STEP);
-        break;
-      case '+':
-      case '=':
-        this.zoomIn();
-        break;
-      case '-':
-      case '_':
-        this.zoomOut();
-        break;
-      case '0':
-        this.fit();
-        break;
-      case '1':
-        this.actualSize();
-        break;
-      case 'f':
-      case 'F':
-        void this.toggleFullscreen();
         break;
       default:
         return;

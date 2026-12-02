@@ -118,6 +118,49 @@ for (const [file, field] of [
   for (const m of source.matchAll(pattern)) add(m[1] ?? m[2] ?? m[3], file);
 }
 
+// What the visual editor's library writes for the interface: the names of
+// elements (`naming('Node “{text}”', …)`) and why a change could not be made.
+for (const file of [
+  'libs/diagram-edit/src/lib/flowchart/adapter.ts',
+  'libs/diagram-edit/src/lib/sequence/adapter.ts',
+  'libs/diagram-edit/src/lib/flowchart/edit.ts',
+  'libs/diagram-edit/src/lib/sequence/edit.ts',
+  'libs/diagram-edit/src/lib/model.ts',
+]) {
+  const source = readFileSync(join(root, file), 'utf8');
+  const pattern = new RegExp(
+    String.raw`(?:\b(?:naming|failed)\(|\breason:)\s*\n?\s*(?:${STRING})`,
+    'g',
+  );
+  for (const m of source.matchAll(pattern)) add(m[1] ?? m[2] ?? m[3], file);
+}
+
+// The templates: what the gallery shows, the title a new diagram gets, and
+// the texts in each starter that are written in the reader's language.
+{
+  const file = 'libs/shared/src/lib/templates.ts';
+  const source = readFileSync(join(root, file), 'utf8');
+  for (const m of source.matchAll(
+    new RegExp(
+      String.raw`\b(?:name|description|title):\s*\n?\s*(?:${STRING})`,
+      'g',
+    ),
+  ))
+    add(m[1] ?? m[2] ?? m[3], file);
+  for (const m of source.matchAll(
+    /\bphrases:\s*\[([^\]]*)\]|PHRASES[^=]*=\s*\[([^\]]*)\]/g,
+  )) {
+    for (const s of (m[1] ?? m[2]).matchAll(new RegExp(STRING, 'g')))
+      add(s[1] ?? s[2] ?? s[3], file);
+  }
+  const diagram = 'libs/shared/src/lib/diagram.ts';
+  const title = /DEFAULT_DIAGRAM_TITLE\s*=\s*'([^']*)'/.exec(
+    readFileSync(join(root, diagram), 'utf8'),
+  );
+  if (!title) throw new Error(`No DEFAULT_DIAGRAM_TITLE in ${diagram}`);
+  add(title[1], diagram);
+}
+
 const args = process.argv.slice(2);
 if (args[0] === '--list') {
   console.log(JSON.stringify([...keys.keys()], null, 2));

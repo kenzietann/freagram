@@ -40,6 +40,7 @@ import {
   ChevronDown,
   Copy,
   Download,
+  Eraser,
   FileText,
   History,
   Image as ImageIcon,
@@ -83,6 +84,7 @@ import { VisualLayer } from './visual/visual-layer';
 import { VisualToolbar } from './visual/visual-toolbar';
 import { I18n, msg } from '../../core/i18n/i18n.service';
 import { LocalDatePipe } from '../../core/i18n/local-date.pipe';
+import { Shortcuts, isTyping } from '../../core/shortcuts/shortcuts';
 
 const WIDTH_KEY = 'freagram.editor.codeWidth';
 const COLLAPSED_KEY = 'freagram.editor.codeCollapsed';
@@ -166,6 +168,7 @@ export class EditorPage {
   private readonly exportDialog = inject(ExportDialogService);
   private readonly shareDialog = inject(ShareDialogService);
   private readonly toasts = inject(ToastService);
+  protected readonly shortcuts = inject(Shortcuts);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly workspace = viewChild<ElementRef<HTMLElement>>('workspace');
@@ -191,6 +194,7 @@ export class EditorPage {
     document: FileText,
     copy: Copy,
     close: X,
+    clear: Eraser,
   };
   protected readonly maxTitleLength = MAX_TITLE_LENGTH;
   protected readonly kindIcons = KIND_ICONS;
@@ -480,13 +484,8 @@ export class EditorPage {
     const target = event.target as Element;
     const onTool = !!target.closest('fg-visual-toolbar');
     if (!onTool && !target.classList.contains('viewport')) return;
-    // Enter, Space and Escape are a button's own.
-    if (
-      onTool &&
-      !['Delete', 'Backspace', 'F2', 'z', 'Z', 'y', 'Y'].includes(event.key)
-    ) {
-      return;
-    }
+    // Enter, Space, Escape and Tab are a button's own.
+    if (onTool && ['Enter', ' ', 'Escape', 'Tab'].includes(event.key)) return;
     const mod = event.metaKey || event.ctrlKey;
     const letter = mod && !event.altKey ? event.key.toLowerCase() : '';
     if (letter === 'z' || letter === 'y') {
@@ -570,21 +569,35 @@ export class EditorPage {
     this.setWidth(DEFAULT_CODE_WIDTH);
   }
 
-  // --- Page-wide shortcuts (the code editor handles them itself when focused) ---
+  // --- Page-wide shortcuts (work while typing code too) ------------------------
   @HostListener('document:keydown', ['$event'])
   protected onKeyDown(event: KeyboardEvent): void {
-    if (
-      event.defaultPrevented ||
-      !(event.metaKey || event.ctrlKey) ||
-      event.altKey
-    )
+    if (event.defaultPrevented) return;
+    const id = this.shortcuts.match(event, [
+      'save',
+      'toggleCode',
+      'clearAll',
+      'history',
+    ] as const);
+    if (!id) return;
+    // A plain key is a letter while typing.
+    if (isTyping(event) && !(event.metaKey || event.ctrlKey || event.altKey))
       return;
-    if (event.key.toLowerCase() === 's') {
-      event.preventDefault();
-      void this.store.save({ checkpoint: true });
-    } else if (event.key === '\\') {
-      event.preventDefault();
-      this.toggleCode();
+    event.preventDefault();
+    switch (id) {
+      case 'save':
+        void this.store.save({ checkpoint: true });
+        break;
+      case 'toggleCode':
+        this.toggleCode();
+        break;
+      case 'clearAll':
+        void this.store.clearAll();
+        break;
+      case 'history':
+        if (this.store.canEdit() || this.store.diagram()?.deletedAt)
+          this.history.toggle();
+        break;
     }
   }
 

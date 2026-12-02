@@ -143,6 +143,12 @@ export const appRoutes: Route[] = [
         loadComponent: loadDashboard,
       },
       {
+        path: 'guide',
+        title: msg('User guide — Freagram'),
+        loadComponent: () =>
+          import('./features/guide/guide.page').then((m) => m.GuidePage),
+      },
+      {
         path: 'connect',
         title: msg('Connect an AI agent — Freagram'),
         loadComponent: () =>
@@ -170,6 +176,14 @@ export const appRoutes: Route[] = [
             loadComponent: () =>
               import('./features/settings/appearance.section').then(
                 (m) => m.AppearanceSection,
+              ),
+          },
+          {
+            path: 'shortcuts',
+            title: msg('Keyboard shortcuts — Freagram'),
+            loadComponent: () =>
+              import('./features/settings/shortcuts.section').then(
+                (m) => m.ShortcutsSection,
               ),
           },
           {

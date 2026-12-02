@@ -17,6 +17,7 @@ export const SHEETS: readonly Sheet[] = [
   { number: '04', name: msg('Trash'), url: '/trash' },
   { number: '05', name: msg('Connect an AI agent'), url: '/connect' },
   { number: '06', name: msg('Settings'), url: '/settings' },
+  { number: '07', name: msg('User guide'), url: '/guide' },
 ];
 
 /** The sheet an address belongs to (a folder is part of "All diagrams"). */
