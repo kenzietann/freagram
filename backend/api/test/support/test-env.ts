@@ -6,11 +6,16 @@ export const TEST_DATABASE_URL =
   process.env.TEST_DATABASE_URL ??
   'postgres://freagram:freagram@127.0.0.1:5434/freagram_test';
 
+/** The disposable Redis of docker-compose.test.yml, never a developer's own. */
+export const TEST_REDIS_URL =
+  process.env.TEST_REDIS_URL ?? 'redis://127.0.0.1:6380';
+
 export const TEST_APP_URL = 'http://localhost:4200';
 
 export function applyTestEnv(): void {
   process.env.NODE_ENV = 'test';
   process.env.DATABASE_URL = TEST_DATABASE_URL;
+  process.env.REDIS_URL = TEST_REDIS_URL;
   process.env.DB_RUN_MIGRATIONS = 'false';
   process.env.DB_SSL = 'false';
   process.env.APP_URL = TEST_APP_URL;
