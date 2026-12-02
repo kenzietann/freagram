@@ -33,6 +33,7 @@ import { OAuthExceptionFilter } from './oauth-exception.filter';
 import { OAuthFlowError, type OAuthRequest } from './oauth.types';
 import {
   ChangePasswordBody,
+  ConfirmSignupBody,
   ForgotPasswordBody,
   PasswordSignInBody,
   PasswordSignUpBody,
@@ -153,15 +154,18 @@ export class AuthController {
     return { status: 'created' };
   }
 
-  /** Makes the account from the link mailed at sign-up, and signs in. */
+  /**
+   * Makes the account from the link mailed at sign-up and the password
+   * chosen then, and signs in.
+   */
   @Public()
   @Post('signup/confirm')
   @HttpCode(200)
   async confirmSignUp(
-    @Body() body: VerifyEmailBody,
+    @Body() body: ConfirmSignupBody,
     @Res({ passthrough: true }) response: Response,
   ): Promise<{ ok: true }> {
-    const user = await this.pending.confirm(body.token);
+    const user = await this.pending.confirm(body.token, body.password);
     setSessionCookies(
       response,
       await this.sessions.create(user.id),

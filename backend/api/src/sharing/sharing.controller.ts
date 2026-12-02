@@ -73,6 +73,8 @@ export class SharingController {
 
   /** Collaborators, pending invitations and share links in one call. */
   @Get('sharing')
+  // Share-link tokens and people's addresses: as much as sharing itself.
+  @RequireScope('diagrams:share')
   @ApiDiagramId()
   @ApiOperation({ summary: 'See who a diagram is shared with' })
   @ApiErrors(400, 403, 404)
@@ -177,6 +179,8 @@ export class SharingController {
 
   /** The diagram's links that have not been revoked, oldest first. */
   @Get('share-links')
+  // Share-link tokens and people's addresses: as much as sharing itself.
+  @RequireScope('diagrams:share')
   @ApiDiagramId()
   @ApiOperation({ summary: "List a diagram's share links" })
   @ApiErrors(400, 403, 404)

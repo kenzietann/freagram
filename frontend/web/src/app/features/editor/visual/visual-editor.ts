@@ -334,11 +334,16 @@ export class VisualEditor {
   }
 
   // --- Moving by hand ------------------------------------------------------------------------
-  /** Whether what is at `target` on the canvas can be dragged somewhere else. */
+  /**
+   * Whether what is at `target` on the canvas can be dragged somewhere else.
+   * A line only once it is selected: lines are thin and run everywhere, so a
+   * drag to move the view would otherwise keep catching one and bending it.
+   */
   readonly canMove = (target: Element): boolean => {
     if (!this.ready() || this.document()?.kind !== 'flowchart') return false;
     const ref = this.refAt(target);
-    return !!ref && MOVABLE.includes(ref.type);
+    if (!ref || !MOVABLE.includes(ref.type)) return false;
+    return ref.type !== 'edge' || this.isSelected(ref);
   };
 
   /** What is selected that can be moved. */

@@ -432,6 +432,12 @@ describe('Sharing (e2e)', () => {
       expect(await repo(Collaborator).count()).toBe(0);
 
       const dave = await h.user('Dave', 'github', { email: NEWCOMER });
+      // Signing in alone tells Alice nothing: the invitation still waits…
+      expect(await repo(Collaborator).count()).toBe(0);
+      expect(
+        (await alice.get(`${base()}/sharing`)).body.invitations,
+      ).toHaveLength(1);
+      // …until Dave opens the diagram.
       expect((await dave.get(base()).expect(200)).body.role).toBe('editor');
       expect(await repo(DiagramInvitation).count()).toBe(0);
 

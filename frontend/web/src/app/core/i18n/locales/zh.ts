@@ -713,7 +713,6 @@ export const zh: Messages = {
   'New password': '新密码',
   'At least {n} characters.': '至少 {n} 个字符。',
   'Save and sign in': '保存并登录',
-  'Creating your account': '正在创建你的账户',
   'Confirming your address': '正在确认你的地址',
   'Sign up again': '重新注册',
   'Send a new link from Settings': '从设置中发送新链接',
@@ -1124,8 +1123,8 @@ export const zh: Messages = {
   Moved: '已移动',
   'Put back in place': '放回原处',
   'Put back where it was drawn': '放回绘制时的位置',
-  'Drag a node, a line or a group to move it; Shift and an arrow key moves what is selected.':
-    '拖动节点、连线或分组即可移动；按住 Shift 加方向键可移动所选内容。',
+  'Drag a node or a group to move it, or a line once it is selected; Shift and an arrow key moves what is selected.':
+    '拖动节点或分组即可移动，连线需先选中再拖动；按住 Shift 加方向键可移动所选内容。',
   'New participant': '新参与者',
   'New node': '新节点',
   Message: '消息',
@@ -1648,4 +1647,9 @@ export const zh: Messages = {
   'Invite people to diagrams, change their role and make share links.':
     '邀请他人查看图表、更改其权限并创建共享链接。',
   'Read, change and share diagrams': '读取、修改和共享图表',
+  'Create your account': '创建你的账户',
+  'Type the password you chose when you signed up. It shows that the sign-up was yours.':
+    '请输入注册时设置的密码，以确认这次注册是你本人。',
+  'That is not the password you chose when you signed up. Try again.':
+    '这不是你注册时设置的密码。请再试一次。',
 };

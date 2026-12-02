@@ -207,8 +207,15 @@ test.describe('visual editor', () => {
       .toBe(true);
     await expectSaved(page);
 
-    // --- drag a line: it bends through where it is put -----------------------
+    // --- a drag that starts on a line not selected moves the view instead ----
+    const unbent = await source(page).textContent();
+    const start = await pointBeside(line('L_build_ship_0'), 0);
+    await drag(page, start, { x: start.x - 60, y: start.y });
+    await expect(source(page)).toHaveText(unbent ?? '');
+
+    // --- drag a selected line: it bends through where it is put --------------
     const middle = await pointBeside(line('L_build_ship_0'), 0);
+    await page.mouse.click(middle.x, middle.y);
     await drag(page, middle, { x: middle.x - 120, y: middle.y });
     await expect(source(page)).toContainText('"edges":{"L_build_ship_0":[');
     await attached('L_build_ship_0', 'end', 'Ship it');

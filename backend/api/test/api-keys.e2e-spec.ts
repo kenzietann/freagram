@@ -274,7 +274,6 @@ describe('API keys (e2e)', () => {
       await reader.get(`/api/v1/diagrams/${diagramId}`).expect(200);
       await reader.get(`/api/v1/diagrams/${diagramId}/versions`).expect(200);
       await reader.get('/api/v1/folders').expect(200);
-      await reader.get(`/api/v1/diagrams/${diagramId}/sharing`).expect(200);
 
       const attempts: Array<[string, () => request.Test]> = [
         ['create', () => reader.post('/api/v1/diagrams', { title: 'x' })],
@@ -354,7 +353,7 @@ describe('API keys (e2e)', () => {
         });
       }
       expect(
-        (await writer.get(`/api/v1/diagrams/${diagramId}/sharing`)).body.links,
+        (await alice.get(`/api/v1/diagrams/${diagramId}/sharing`)).body.links,
       ).toEqual([]);
 
       const sharer = await createApiKey(h.testApp, alice, [
@@ -386,18 +385,41 @@ describe('API keys (e2e)', () => {
       expect(refused.body.code).toBe('invalid_api_key');
     });
 
-    it('lets a write-only key change things but not browse', async () => {
-      const writer = await createApiKey(h.testApp, alice, ['diagrams:write']);
-      await writer
-        .patch(`/api/v1/diagrams/${diagramId}`, { title: 'Renamed' })
-        .expect(200);
-      const denied = await writer.get('/api/v1/diagrams').expect(403);
-      expect(denied.body).toMatchObject({
-        code: 'insufficient_scope',
-        requiredScope: 'diagrams:read',
-      });
+    it('gives a key that may change diagrams the right to read them', async () => {
+      // Every change answers with the diagram: a write-only key would read
+      // what it writes to anyway, so it says so.
+      const response = await alice
+        .post('/api/v1/api-keys', {
+          name: 'Writer',
+          scopes: ['diagrams:write'],
+        })
+        .expect(201);
+      expect(response.body.scopes).toEqual(['diagrams:read', 'diagrams:write']);
+      const sharer = await alice
+        .post('/api/v1/api-keys', {
+          name: 'Sharer',
+          scopes: ['diagrams:share'],
+        })
+        .expect(201);
+      expect(sharer.body.scopes).toEqual(['diagrams:read', 'diagrams:share']);
+    });
+
+    it('shows share-link tokens and addresses only to a key that may share', async () => {
+      await alice
+        .post(`/api/v1/diagrams/${diagramId}/share-links`, { role: 'editor' })
+        .expect(201);
+      const reader = await createApiKey(h.testApp, alice, [
+        'diagrams:read',
+        'diagrams:write',
+      ]);
+      for (const path of ['sharing', 'share-links']) {
+        const response = await reader
+          .get(`/api/v1/diagrams/${diagramId}/${path}`)
+          .expect(403);
+        expect(response.body.requiredScope).toBe('diagrams:share');
+      }
       // Asking who the key belongs to needs no scope at all.
-      await writer.get('/api/v1/me').expect(200);
+      await reader.get('/api/v1/me').expect(200);
     });
 
     it("does not widen what the key's owner may do", async () => {

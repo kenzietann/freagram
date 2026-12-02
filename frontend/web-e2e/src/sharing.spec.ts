@@ -310,6 +310,10 @@ test.describe('sharing', () => {
     await signIn(visitor.page, newcomer, 'github');
     await visitor.page.getByRole('link', { name: 'Shared with me' }).click();
     await expect(card(visitor.page, 'Welcome pack')).toContainText('Can edit');
+    await card(visitor.page, 'Welcome pack')
+      .getByRole('link', { name: 'Welcome pack' })
+      .click();
+    await expect(drawing(visitor.page)).toBeVisible();
 
     // For Alice she is now a person, not a pending address.
     await dialog.getByRole('button', { name: 'Done' }).click();

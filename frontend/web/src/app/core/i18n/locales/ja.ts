@@ -730,7 +730,6 @@ export const ja: Messages = {
   'New password': '新しいパスワード',
   'At least {n} characters.': '{n} 文字以上。',
   'Save and sign in': '保存してサインイン',
-  'Creating your account': 'アカウントを作成中',
   'Confirming your address': 'アドレスを確認中',
   'Sign up again': 'もう一度登録する',
   'Send a new link from Settings': '設定から新しいリンクを送る',
@@ -1149,8 +1148,8 @@ export const ja: Messages = {
   Moved: '移動しました',
   'Put back in place': '元の位置に戻す',
   'Put back where it was drawn': '描かれた位置に戻す',
-  'Drag a node, a line or a group to move it; Shift and an arrow key moves what is selected.':
-    'ノード、線、グループはドラッグで移動できます。Shift と矢印キーで選択中のものを動かせます。',
+  'Drag a node or a group to move it, or a line once it is selected; Shift and an arrow key moves what is selected.':
+    'ノードやグループはドラッグで移動できます。線は選択してからドラッグします。Shift と矢印キーで選択中のものを動かせます。',
   'New participant': '新しい参加者',
   'New node': '新しいノード',
   Message: 'メッセージ',
@@ -1701,4 +1700,9 @@ export const ja: Messages = {
   'Invite people to diagrams, change their role and make share links.':
     'ダイアグラムへの招待、権限の変更、共有リンクの作成。',
   'Read, change and share diagrams': 'ダイアグラムの閲覧・変更・共有',
+  'Create your account': 'アカウントを作成',
+  'Type the password you chose when you signed up. It shows that the sign-up was yours.':
+    '登録のときに決めたパスワードを入力してください。この登録があなたのものだと確認するためです。',
+  'That is not the password you chose when you signed up. Try again.':
+    '登録のときに決めたパスワードと違います。もう一度お試しください。',
 };

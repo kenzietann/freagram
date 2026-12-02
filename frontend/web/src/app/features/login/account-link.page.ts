@@ -22,7 +22,8 @@ type Mode = 'forgot' | 'reset' | 'confirm' | 'verify';
  * The pages a mailed link opens, and the one that asks for it:
  *  - `/forgot-password`: an address, for a reset link;
  *  - `/reset-password?token=`: a new password;
- *  - `/confirm-signup?token=`: makes the account a sign-up waited for;
+ *  - `/confirm-signup?token=`: makes the account a sign-up waited for, with
+ *    the password chosen then;
  *  - `/verify-email?token=`: confirms the address of an existing account.
  */
 @Component({
@@ -145,26 +146,58 @@ type Mode = 'forgot' | 'reset' | 'confirm' | 'verify';
               </form>
             }
 
-            @default {
-              <h1 class="panel__title">
+            @case ('confirm') {
+              <h1 class="panel__title">{{ t('Create your account') }}</h1>
+              <p class="panel__lead">
                 {{
-                  mode() === 'confirm'
-                    ? t('Creating your account')
-                    : t('Confirming your address')
+                  t(
+                    'Type the password you chose when you signed up. It shows that the sign-up was yours.'
+                  )
                 }}
-              </h1>
+              </p>
+              <form class="form" novalidate (submit)="confirm($event)">
+                <div class="fg-field">
+                  <label class="fg-field__label" for="confirm-password">{{
+                    t('Password')
+                  }}</label>
+                  <input
+                    class="fg-input"
+                    id="confirm-password"
+                    type="password"
+                    name="password"
+                    autocomplete="current-password"
+                    required
+                    [attr.maxlength]="maxPassword"
+                  />
+                </div>
+                @if (error(); as message) {
+                  <div class="fg-notice fg-notice--danger" role="alert">
+                    {{ message }}
+                  </div>
+                }
+                <button
+                  type="submit"
+                  class="fg-btn fg-btn--primary fg-btn--lg fg-btn--block"
+                  [disabled]="busy() || !hasToken()"
+                >
+                  {{ t('Create account') }}
+                </button>
+              </form>
+              <p class="switch">
+                <a routerLink="/signup">{{ t('Sign up again') }}</a>
+              </p>
+            }
+
+            @default {
+              <h1 class="panel__title">{{ t('Confirming your address') }}</h1>
               @if (error(); as message) {
                 <div class="fg-notice fg-notice--danger" role="alert">
                   {{ message }}
                 </div>
                 <p class="switch">
-                  @if (mode() === 'confirm') {
-                    <a routerLink="/signup">{{ t('Sign up again') }}</a>
-                  } @else {
-                    <a routerLink="/settings/password">{{
-                      t('Send a new link from Settings')
-                    }}</a>
-                  }
+                  <a routerLink="/settings/password">{{
+                    t('Send a new link from Settings')
+                  }}</a>
                 </p>
               } @else if (done()) {
                 <div class="sent" role="status">
@@ -202,7 +235,9 @@ export class AccountLinkPage implements OnInit {
   protected readonly busy = signal(false);
   protected readonly done = signal(false);
   protected readonly error = signal<string | null>(null);
-  private readonly hasToken = computed(() => (this.token() ?? '').length >= 20);
+  protected readonly hasToken = computed(
+    () => (this.token() ?? '').length >= 20,
+  );
 
   ngOnInit(): void {
     const mode = this.mode();
@@ -215,13 +250,18 @@ export class AccountLinkPage implements OnInit {
       );
       return;
     }
-    if (mode === 'confirm') void this.run(() => this.confirm());
     if (mode === 'verify') void this.run(() => this.verify());
   }
 
-  private async confirm(): Promise<void> {
-    await this.auth.confirmSignUp(this.token() ?? '');
-    await this.router.navigateByUrl('/');
+  protected confirm(event: SubmitEvent): void {
+    event.preventDefault();
+    const form = event.target as HTMLFormElement;
+    if (!form.reportValidity()) return;
+    const password = String(new FormData(form).get('password') ?? '');
+    void this.run(async () => {
+      await this.auth.confirmSignUp(this.token() ?? '', password);
+      await this.router.navigateByUrl('/');
+    });
   }
 
   private async verify(): Promise<void> {
@@ -265,6 +305,11 @@ export class AccountLinkPage implements OnInit {
   }
 
   private describe(error: unknown): string {
+    if (apiErrorCode(error) === 'wrong_password') {
+      return this.t(
+        'That is not the password you chose when you signed up. Try again.',
+      );
+    }
     if (apiErrorCode(error) === 'link_invalid') {
       return this.t(
         'This link has expired or was already used. Ask for a new one.',

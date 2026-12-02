@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type { PasswordSignUpDto } from '@freagram/shared';
 import { randomToken, sha256Hex } from '../common/crypto';
 import { AppConfig } from '../config/app-config';
@@ -15,6 +19,14 @@ import { EmailService } from '../email/email.service';
 import { RedisService } from '../redis/redis.service';
 import { AuthService } from './auth.service';
 import { hashPassword, verifyPassword } from './passwords';
+
+function linkInvalid(): BadRequestException {
+  return new BadRequestException({
+    code: 'link_invalid',
+    message:
+      'This link has expired or was already used. Sign up again to get a new one.',
+  });
+}
 
 /** What waits in Redis until the address is confirmed. */
 interface PendingSignup {
@@ -83,19 +95,13 @@ export class PendingSignupService {
 
     const redis = await this.redis.client();
     const ttl = this.config.signupConfirmSeconds;
-    // The username is held for whoever asked for it first, until it expires.
-    if (!taken.email) {
-      const held = await redis.set(
-        usernameKey(username),
-        email,
-        'EX',
-        ttl,
-        'NX',
-      );
-      if (held !== 'OK' && (await redis.get(usernameKey(username))) !== email) {
-        throw this.auth.taken('username');
-      }
-    }
+    // A username held by a sign-up from another address is taken, whether or
+    // not this address has an account: the answer must not depend on that.
+    const holder = await redis.get(usernameKey(username));
+    if (holder && holder !== email) throw this.auth.taken('username');
+    // The password is hashed either way, so the time the answer takes does
+    // not tell an address with an account from one without.
+    const passwordHash = await hashPassword(body.password);
 
     if (!(await this.mayMail(email))) return;
 
@@ -110,12 +116,18 @@ export class PendingSignupService {
       return;
     }
 
+    // The username is held for whoever asked for it first, until it expires.
+    const held = await redis.set(usernameKey(username), email, 'EX', ttl, 'NX');
+    if (held !== 'OK' && (await redis.get(usernameKey(username))) !== email) {
+      throw this.auth.taken('username');
+    }
+
     const token = randomToken(32);
     const pending: PendingSignup = {
       name: body.name.trim().slice(0, 200),
       username,
       email,
-      passwordHash: await hashPassword(body.password),
+      passwordHash,
       privacyAcceptedAt: new Date().toISOString(),
     };
     await redis
@@ -150,19 +162,29 @@ export class PendingSignupService {
     return count <= SIGNUP_MAILS_PER_HOUR;
   }
 
-  /** Makes the account from a confirmation link. Works once. */
-  async confirm(token: string): Promise<User> {
+  /**
+   * Makes the account from a confirmation link and the password chosen with
+   * it. Works once. The password is what shows that whoever follows the link
+   * also signed up: without it, someone could sign up with another person's
+   * address and a password of their own, wait for that person to click the
+   * link, and sign in to the account it made. A wrong password leaves the
+   * link working (the auth rate limit bounds the guesses).
+   */
+  async confirm(token: string, password: string): Promise<User> {
     const redis = await this.redis.client();
     const hash = sha256Hex(token);
-    // GETDEL: two clicks on one link cannot both make an account.
-    const stored = await redis.getdel(tokenKey(hash));
-    if (!stored) {
-      throw new BadRequestException({
-        code: 'link_invalid',
-        message:
-          'This link has expired or was already used. Sign up again to get a new one.',
+    const waiting = await redis.get(tokenKey(hash));
+    if (!waiting) throw linkInvalid();
+    const { passwordHash } = JSON.parse(waiting) as PendingSignup;
+    if (!(await verifyPassword(password, passwordHash))) {
+      throw new UnauthorizedException({
+        code: 'wrong_password',
+        message: 'That is not the password chosen when signing up.',
       });
     }
+    // GETDEL: two confirmations of one link cannot both make an account.
+    const stored = await redis.getdel(tokenKey(hash));
+    if (!stored) throw linkInvalid();
     const pending = JSON.parse(stored) as PendingSignup;
     if ((await redis.get(emailKey(pending.email))) === hash) {
       await redis.del(emailKey(pending.email));

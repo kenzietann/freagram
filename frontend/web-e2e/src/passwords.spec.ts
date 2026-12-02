@@ -31,9 +31,19 @@ async function signUpAndConfirm(
   await signUp(page, person);
   await expect(page.getByText('Check your inbox')).toBeVisible();
   await page.goto(await linkMailedTo(person.email, /Confirm your email/));
+  await confirmWith(page, person.password);
   await expect(
     page.getByRole('button', { name: `Account menu for ${person.name}` }),
   ).toBeVisible();
+}
+
+/** On the page the mailed link opens: the password chosen at sign-up. */
+async function confirmWith(page: Page, password: string) {
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page
+    .getByRole('main')
+    .getByRole('button', { name: 'Create account' })
+    .click();
 }
 
 async function signOut(page: Page, name: string) {
@@ -125,11 +135,18 @@ test.describe('username or email, and a password', () => {
     // The link makes the account, once.
     const link = await linkMailedTo(grace.email, /Confirm your email/);
     await page.goto(link);
+    // Only with the password chosen at sign-up.
+    await confirmWith(page, 'somebody else’s guess');
+    await expect(page.locator('main').getByRole('alert')).toContainText(
+      'not the password you chose',
+    );
+    await confirmWith(page, grace.password);
     await expect(
       page.getByRole('button', { name: `Account menu for ${grace.name}` }),
     ).toBeVisible();
     await signOut(page, grace.name);
     await page.goto(link);
+    await confirmWith(page, grace.password);
     await expect(page.locator('main').getByRole('alert')).toContainText(
       'expired or was already used',
     );

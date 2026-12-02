@@ -91,7 +91,9 @@ server {
   proxy_hide_header Cross-Origin-Opener-Policy;
   proxy_hide_header Strict-Transport-Security;
 
-  location /api/ {
+  # `^~`: these win over the regex for static files below, so the API's own
+  # .js and .css (the API reference page) reach the API, not the disk.
+  location ^~ /api/ {
     proxy_pass http://${API_UPSTREAM};
     proxy_http_version 1.1;
     proxy_set_header Host $host;
@@ -101,7 +103,7 @@ server {
     proxy_read_timeout 60s;
   }
 
-  location /mcp {
+  location ^~ /mcp {
     proxy_pass http://${API_UPSTREAM};
     proxy_http_version 1.1;
     proxy_set_header Host $host;
@@ -113,7 +115,7 @@ server {
     proxy_read_timeout 300s;
   }
 
-  location /ws/ {
+  location ^~ /ws/ {
     proxy_pass http://${API_UPSTREAM};
     proxy_http_version 1.1;
     proxy_set_header Upgrade $http_upgrade;
@@ -123,6 +125,15 @@ server {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $visitor_scheme;
     proxy_read_timeout 3600s;
+  }
+
+  # Where to report a security problem (RFC 9116).
+  location = /.well-known/security.txt {
+    default_type text/plain;
+    add_header Cache-Control "public, max-age=86400" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Strict-Transport-Security $hsts always;
+    return 200 "Contact: mailto:privacy@freagram.app\nExpires: 2027-12-01T00:00:00.000Z\nPreferred-Languages: en, ja\nCanonical: https://freagram.app/.well-known/security.txt\n";
   }
 
   # Where this visit comes from, nothing more; empty when not known.

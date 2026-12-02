@@ -452,27 +452,13 @@ describe('Validate and render (e2e, scripted renderer)', () => {
       await alice.get(renderPath()).expect(404);
     });
 
-    it('accepts a read-only API key and refuses a write-only one', async () => {
+    it('accepts a read-only API key', async () => {
       const reader: KeyClient = await createApiKey(h.testApp, alice, [
         'diagrams:read',
       ]);
       await reader.post('/api/v1/validate', { code: CODE }).expect(200);
       await reader.post('/api/v1/render', { code: CODE }).expect(200);
       await reader.get(renderPath()).expect(200);
-
-      const writer = await createApiKey(h.testApp, alice, ['diagrams:write']);
-      for (const attempt of [
-        () => writer.post('/api/v1/validate', { code: CODE }),
-        () => writer.post('/api/v1/render', { code: CODE }),
-        () => writer.get(renderPath()),
-      ]) {
-        const response = await attempt();
-        expect(response.status).toBe(403);
-        expect(response.body).toMatchObject({
-          code: 'insufficient_scope',
-          requiredScope: 'diagrams:read',
-        });
-      }
     });
   });
 });

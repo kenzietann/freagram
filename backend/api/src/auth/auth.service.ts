@@ -15,7 +15,6 @@ import {
   normalizeEmail,
   normalizeUsername,
 } from '../database/entities';
-import { claimInvitations } from '../sharing/claim-invitations';
 import { OAuthFlowError, type OAuthProfile } from './oauth.types';
 import { burnPasswordCheck, hashPassword, verifyPassword } from './passwords';
 
@@ -136,7 +135,6 @@ export class AuthService {
             privacyVersion: PRIVACY_POLICY_VERSION,
           }),
         );
-        if (verified) await claimInvitations(manager, user.id, [user.email]);
         return user;
       });
     } catch (error) {
@@ -263,10 +261,6 @@ export class AuthService {
       user.emailVerified = true;
       await this.dataSource.getRepository(User).save(user);
     }
-    await claimInvitations(this.dataSource.manager, userId, [
-      profile.email,
-      user?.emailVerified ? user.email : null,
-    ]);
   }
 
   private assertUsable(profile: OAuthProfile, mode: 'login' | 'link'): void {
@@ -298,10 +292,6 @@ export class AuthService {
           known.user.avatarUrl = profile.avatarUrl;
           await users.save(known.user);
         }
-        await claimInvitations(manager, known.user.id, [
-          known.user.emailVerified ? known.user.email : null,
-          known.email,
-        ]);
         return known.user;
       }
 
@@ -336,9 +326,6 @@ export class AuthService {
         providerUserId: profile.providerUserId,
         email,
       });
-      // Diagrams shared with this address before the person had an account
-      // (or before they connected this provider) become theirs to open now.
-      await claimInvitations(manager, user.id, [user.email, email]);
       return user;
     });
   }

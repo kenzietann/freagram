@@ -476,11 +476,24 @@ export class ApiKeysSection {
     }
   }
 
+  /**
+   * A key that changes or shares diagrams also reads them (the server adds
+   * it anyway): ticking either ticks reading, and unticking reading unticks
+   * them.
+   */
   protected toggle(scope: ApiScope, on: boolean): void {
     this.chosen.update((chosen) => {
       const next = new Set(chosen);
-      if (on) next.add(scope);
-      else next.delete(scope);
+      if (on) {
+        next.add(scope);
+        if (scope !== 'diagrams:read') next.add('diagrams:read');
+      } else {
+        next.delete(scope);
+        if (scope === 'diagrams:read') {
+          next.delete('diagrams:write');
+          next.delete('diagrams:share');
+        }
+      }
       return next;
     });
     this.createError.set(null);

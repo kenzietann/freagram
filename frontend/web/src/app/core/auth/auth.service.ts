@@ -109,8 +109,10 @@ export class AuthService {
   }
 
   /** Makes the account from the link mailed at sign-up, and signs in. */
-  async confirmSignUp(token: string): Promise<void> {
-    await firstValueFrom(this.http.post('/api/auth/signup/confirm', { token }));
+  async confirmSignUp(token: string, password: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post('/api/auth/signup/confirm', { token, password }),
+    );
     await this.load();
   }
 
