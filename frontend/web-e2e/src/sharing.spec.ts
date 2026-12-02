@@ -1,5 +1,10 @@
 import { type Locator, type Page, expect, test } from '@playwright/test';
-import { answerConsent, newIdentity, signIn } from './support/auth';
+import {
+  agreeAndContinue,
+  answerConsent,
+  newIdentity,
+  signIn,
+} from './support/auth';
 import { mailTo } from './support/mail';
 import {
   createFromTemplate,
@@ -331,6 +336,8 @@ test.describe('sharing', () => {
       .getByRole('link', { name: 'Continue with Google' })
       .click();
     await answerConsent(carol.page, identity);
+    // New here: the privacy policy first, then on to the diagram.
+    await agreeAndContinue(carol.page, identity);
     await expect(carol.page).toHaveURL(/\/d\/[0-9a-f-]{36}$/);
     await expect(drawing(carol.page)).toContainText('Bright idea');
     await expect(source(carol.page)).toHaveAttribute('contenteditable', 'true');

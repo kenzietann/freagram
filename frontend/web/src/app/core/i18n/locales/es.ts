@@ -147,6 +147,76 @@ export const es: Messages = {
   'Open-source licenses': 'Licencias de código abierto',
   'Freagram is built on open-source software, including Mermaid.':
     'Freagram está hecho con software de código abierto, como Mermaid.',
+  'Privacy policy — Freagram': 'Política de privacidad — Freagram',
+  'Privacy policy': 'Política de privacidad',
+  'I have read and agree to the {*}.': 'He leído y acepto la {*}.',
+  'privacy policy': 'política de privacidad',
+  'Tick the privacy policy box above to continue with these, too.':
+    'Para continuar con Google o GitHub, marca también la casilla de la política de privacidad de arriba.',
+  'You are new to Freagram: tick the privacy policy box, then continue with Google or GitHub again.':
+    'Eres nuevo en Freagram: marca la casilla de la política de privacidad y vuelve a continuar con Google o GitHub.',
+  'In effect from {date}': 'En vigor desde el {date}',
+  'What Freagram keeps about you, why, and what you can do about it, in plain words.':
+    'Qué guarda Freagram sobre ti, para qué y qué puedes hacer al respecto, en palabras sencillas.',
+  'Questions or requests about your data:':
+    'Preguntas o solicitudes sobre tus datos:',
+  'Who runs Freagram': 'Quién gestiona Freagram',
+  'Freagram is run by Kenzie Tandera, an individual developer in Japan. For anything about your data, write to {email}.':
+    'Freagram lo gestiona Kenzie Tandera, un desarrollador independiente en Japón. Para cualquier cosa sobre tus datos, escribe a {email}.',
+  'What we keep': 'Qué guardamos',
+  'Your account': 'Tu cuenta',
+  'Your name and email address. If you sign up with a password, also your username and a scrambled (hashed) form of the password: we never keep the password itself.':
+    'Tu nombre y tu dirección de correo. Si te registras con contraseña, también tu nombre de usuario y una forma cifrada (hash) de la contraseña: nunca guardamos la contraseña en sí.',
+  'Google and GitHub': 'Google y GitHub',
+  'If you sign in with them: your account id there, the email address and name they share, and the address of your profile picture.':
+    'Si inicias sesión con ellos: tu identificador de cuenta allí, el correo y el nombre que comparten, y la dirección de tu foto de perfil.',
+  'Your diagrams and folders, their version history, and who you share them with, including the email addresses you invite.':
+    'Tus diagramas y carpetas, su historial de versiones y con quién los compartes, incluidas las direcciones de correo a las que invitas.',
+  'Signing in': 'Inicio de sesión',
+  'Your sessions and the API keys you create. Only scrambled forms of their secrets are stored.':
+    'Tus sesiones y las claves de API que creas. De sus secretos solo se guarda una forma cifrada.',
+  'While you are in a shared diagram, the people in it see your name, your cursor and what you select. This is passed on live and not stored.':
+    'Mientras estás en un diagrama compartido, las personas que están en él ven tu nombre, tu cursor y lo que seleccionas. Esto se transmite en directo y no se guarda.',
+  'Server logs': 'Registros del servidor',
+  'Each request is logged with its time, the page asked for and the type of browser. Your IP address is used for a short time to stop repeated sign-in attempts. Logs are overwritten after a short time.':
+    'Cada solicitud se registra con su hora, la página pedida y el tipo de navegador. Tu dirección IP se usa durante poco tiempo para frenar intentos repetidos de inicio de sesión. Los registros se sobrescriben al poco tiempo.',
+  'What stays in your browser': 'Lo que se queda en tu navegador',
+  'Your theme, language and keyboard shortcuts, and the keys you enter for the AI assistant, are kept in your browser, not on our servers.':
+    'Tu tema, idioma y atajos de teclado, y las claves que introduces para el asistente de IA, se guardan en tu navegador, no en nuestros servidores.',
+  'When you use the AI assistant, your browser sends your request and the diagram straight to the AI provider you chose (such as Anthropic, OpenAI or Google). It never passes through Freagram, and that provider’s own privacy policy applies.':
+    'Cuando usas el asistente de IA, tu navegador envía tu petición y el diagrama directamente al proveedor de IA que elegiste (como Anthropic, OpenAI o Google). Nunca pasa por Freagram, y se aplica la política de privacidad de ese proveedor.',
+  'Why we use it': 'Para qué lo usamos',
+  'To run Freagram: to sign you in, save and show your diagrams, let you share them and work on them together, and send the emails you need (confirming your address, resetting your password, invitations).':
+    'Para que Freagram funcione: iniciar tu sesión, guardar y mostrar tus diagramas, permitirte compartirlos y trabajar en ellos con otros, y enviarte los correos necesarios (confirmar tu dirección, restablecer la contraseña, invitaciones).',
+  'To keep Freagram and the people using it safe from abuse and attacks.':
+    'Para proteger Freagram y a quienes lo usan frente a abusos y ataques.',
+  'We do not sell your data, show ads, or use tracking or analytics tools.':
+    'No vendemos tus datos, no mostramos anuncios ni usamos herramientas de seguimiento o analítica.',
+  'Who else handles it': 'Quién más los trata',
+  'Carries and protects all traffic to Freagram. It tells us which country a visit comes from; we use that only to choose the language Freagram starts in.':
+    'Transporta y protege todo el tráfico hacia Freagram. Nos indica desde qué país llega una visita; lo usamos solo para elegir el idioma con el que empieza Freagram.',
+  'Sends our emails, so it receives your email address and what the email says.':
+    'Envía nuestros correos, así que recibe tu dirección de correo y el contenido del mensaje.',
+  'Only when you choose to sign in with them.':
+    'Solo si eliges iniciar sesión con ellos.',
+  'Cloudflare and Resend are companies in the United States, so what they handle may be processed outside Japan. Apart from them, we share your data only when the law requires it.':
+    'Cloudflare y Resend son empresas de Estados Unidos, así que lo que tratan puede procesarse fuera de Japón. Aparte de ellos, solo compartimos tus datos cuando la ley lo exige.',
+  'How long we keep it': 'Cuánto tiempo los guardamos',
+  'As long as you have an account. Deleting your account (Settings → Delete account) removes it and the diagrams you own straight away.':
+    'Mientras tengas una cuenta. Al eliminar tu cuenta (Ajustes → Eliminar cuenta) se borran de inmediato la cuenta y los diagramas que te pertenecen.',
+  'A sign-up that is never confirmed is removed when its link expires.':
+    'Un registro que nunca se confirma se elimina cuando caduca su enlace.',
+  'Your choices': 'Tus opciones',
+  'In Settings you can change your name, connect or disconnect Google and GitHub, and delete your account at any time.':
+    'En Ajustes puedes cambiar tu nombre, conectar o desconectar Google y GitHub, y eliminar tu cuenta cuando quieras.',
+  'You can also ask us what we keep about you, to correct it, to stop using it, or to delete it. Write to {email} and we will answer as soon as we can.':
+    'También puedes pedirnos qué guardamos sobre ti, que lo corrijamos, que dejemos de usarlo o que lo eliminemos. Escribe a {email} y te responderemos lo antes posible.',
+  'Keeping it safe': 'Cómo lo protegemos',
+  'Passwords and secrets are stored only in hashed form, every connection is encrypted (HTTPS), and only the operator can reach the servers. No system is perfectly safe: if something puts your data at risk, we will tell you.':
+    'Las contraseñas y los secretos solo se guardan cifrados (hash), todas las conexiones van cifradas (HTTPS) y solo el responsable puede acceder a los servidores. Ningún sistema es totalmente seguro: si algo pone en riesgo tus datos, te avisaremos.',
+  'Changes to this policy': 'Cambios en esta política',
+  'If this policy changes, the date at the top changes too. For a change that matters, we will tell you in Freagram before it applies.':
+    'Si esta política cambia, la fecha de arriba también cambia. Si el cambio es importante, te lo diremos en Freagram antes de que se aplique.',
   'API reference': 'Referencia de la API',
   'Draw a sequence diagram of our login flow in Freagram.':
     'Dibuja en Freagram un diagrama de secuencia de nuestro flujo de inicio de sesión.',

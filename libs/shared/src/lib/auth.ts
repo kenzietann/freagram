@@ -23,6 +23,8 @@ export const OAUTH_ERROR_CODES = [
   'account_in_use',
   'provider_already_connected',
   'rate_limited',
+  // A first Google or GitHub sign-in, without agreeing to the privacy policy.
+  'privacy_required',
 ] as const;
 export type OAuthErrorCode = (typeof OAUTH_ERROR_CODES)[number];
 
@@ -54,7 +56,18 @@ export interface PasswordSignUpDto {
   username: string;
   email: string;
   password: string;
+  /** Must be true: the box "I agree to the privacy policy" was ticked. */
+  acceptPrivacy: boolean;
 }
+
+/**
+ * The privacy policy now in force, by the date it took effect. Stored with
+ * each account that agrees to it; a new date means a new policy.
+ */
+export const PRIVACY_POLICY_VERSION = '2026-12-02';
+
+/** The query a sign-up's Google or GitHub button adds once the box is ticked. */
+export const PRIVACY_ACCEPTED_PARAM = 'privacy';
 
 export interface PasswordSignInDto {
   /** The username or the email address. */

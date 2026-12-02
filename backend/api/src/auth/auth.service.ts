@@ -4,7 +4,10 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import type { PasswordSignUpDto } from '@freagram/shared';
+import {
+  PRIVACY_POLICY_VERSION,
+  type PasswordSignUpDto,
+} from '@freagram/shared';
 import { DataSource, type EntityManager, QueryFailedError } from 'typeorm';
 import {
   OAuthAccount,
@@ -43,13 +46,18 @@ export class AuthService {
    *     to that user (the same person signing in with a second provider).
    *  4. Otherwise a new user is created.
    */
-  async signInWithOAuth(profile: OAuthProfile): Promise<User> {
+  async signInWithOAuth(
+    profile: OAuthProfile,
+    /** Whether the sign-up page's privacy box was ticked before leaving. */
+    acceptedPrivacy = false,
+  ): Promise<User> {
     try {
-      return await this.resolveUser(profile);
+      return await this.resolveUser(profile, acceptedPrivacy);
     } catch (error) {
       // Two first-time sign-ins racing for the same email: the loser retries
       // and finds the row the winner just created.
-      if (isUniqueViolation(error)) return this.resolveUser(profile);
+      if (isUniqueViolation(error))
+        return this.resolveUser(profile, acceptedPrivacy);
       throw error;
     }
   }
@@ -71,6 +79,7 @@ export class AuthService {
         passwordHash: await hashPassword(body.password),
       },
       false,
+      new Date(),
     );
   }
 
@@ -94,6 +103,8 @@ export class AuthService {
       passwordHash: string;
     },
     verified: boolean,
+    /** When the person agreed to the privacy policy. */
+    privacyAcceptedAt: Date,
   ): Promise<User> {
     try {
       return await this.dataSource.transaction(async (manager) => {
@@ -106,6 +117,8 @@ export class AuthService {
             passwordHash: account.passwordHash,
             emailVerified: verified,
             avatarUrl: null,
+            privacyAcceptedAt,
+            privacyVersion: PRIVACY_POLICY_VERSION,
           }),
         );
         if (verified) await claimInvitations(manager, user.id, [user.email]);
@@ -250,7 +263,10 @@ export class AuthService {
     }
   }
 
-  private resolveUser(profile: OAuthProfile): Promise<User> {
+  private resolveUser(
+    profile: OAuthProfile,
+    acceptedPrivacy: boolean,
+  ): Promise<User> {
     return this.dataSource.transaction(async (manager) => {
       const accounts = manager.getRepository(OAuthAccount);
       const users = manager.getRepository(User);
@@ -279,11 +295,16 @@ export class AuthService {
 
       let user = await users.findOne({ where: { email } });
       if (!user) {
+        // A new account only with the privacy policy agreed to: the sign-in
+        // page sends first-timers to the sign-up page's box.
+        if (!acceptedPrivacy) throw new OAuthFlowError('privacy_required');
         user = await users.save(
           users.create({
             email,
             name: (profile.name ?? email.split('@')[0]).slice(0, 200),
             avatarUrl: profile.avatarUrl,
+            privacyAcceptedAt: new Date(),
+            privacyVersion: PRIVACY_POLICY_VERSION,
           }),
         );
       } else {

@@ -184,3 +184,33 @@
     padding: var(--fg-space-10) var(--fg-space-6) var(--fg-space-8);
   }
 }
+
+// The privacy policy box, on the sign-up page.
+.agree {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fg-space-2);
+  color: var(--fg-text);
+  font-size: var(--fg-text-sm);
+  line-height: 1.5;
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin: 2px 0 0;
+    accent-color: var(--fg-primary);
+  }
+
+  a {
+    color: var(--fg-primary);
+    font-weight: 600;
+  }
+
+  // Sent back from Google or GitHub for want of it.
+  &.is-asked {
+    padding: var(--fg-space-2) var(--fg-space-3);
+    outline: 1px solid var(--fg-danger);
+  }
+}

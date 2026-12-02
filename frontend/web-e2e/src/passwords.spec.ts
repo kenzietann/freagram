@@ -1,5 +1,5 @@
 import { type Page, expect, test } from '@playwright/test';
-import { answerConsent, newIdentity } from './support/auth';
+import { agreeAndContinue, answerConsent, newIdentity } from './support/auth';
 import { linkMailedTo, mailTo } from './support/mail';
 
 /** A made-up person who signs up with a password. */
@@ -19,6 +19,7 @@ async function signUp(page: Page, person: ReturnType<typeof newPerson>) {
   await page.getByLabel('Username', { exact: true }).fill(person.username);
   await page.getByLabel('Email', { exact: true }).fill(person.email);
   await page.getByLabel('Password', { exact: true }).fill(person.password);
+  await page.getByRole('checkbox', { name: /privacy policy/ }).check();
   await page.getByRole('button', { name: 'Create account' }).click();
 }
 
@@ -146,6 +147,7 @@ test.describe('username or email, and a password', () => {
     await page.goto('/login');
     await page.getByRole('link', { name: 'Continue with Google' }).click();
     await answerConsent(page, ada);
+    await agreeAndContinue(page, ada);
     await expect(
       page.getByRole('button', { name: `Account menu for ${ada.name}` }),
     ).toBeVisible();
@@ -223,6 +225,7 @@ test.describe('username or email, and a password', () => {
     await page.goto('/login');
     await page.getByRole('link', { name: 'Continue with Google' }).click();
     await answerConsent(page, ada);
+    await agreeAndContinue(page, ada);
     await page.goto('/settings/password');
     await expect(
       page.getByRole('heading', { name: 'Set a password' }),

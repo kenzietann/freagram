@@ -15,6 +15,7 @@ import {
   type OAuthProvider,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  PRIVACY_ACCEPTED_PARAM,
 } from '@freagram/shared';
 import { apiErrorCode } from '../../core/api/api-error';
 import { AuthService } from '../../core/auth/auth.service';
@@ -95,6 +96,12 @@ export class LoginPage {
   /** Where the confirmation link went, once a sign-up waits for it. */
   protected readonly sentTo = signal<string | null>(null);
   protected readonly formError = signal<string | null>(null);
+  /** The privacy policy box, on the sign-up page. */
+  protected readonly agreed = signal(false);
+  /** A Google or GitHub sign-up came back for want of the box. */
+  protected readonly privacyAsked = computed(
+    () => this.query()?.get('error') === 'privacy_required',
+  );
 
   /**
    * The API was unreachable. If it is back, the visitor may well still be
@@ -106,11 +113,14 @@ export class LoginPage {
 
   /** A full-page navigation: the API redirects to the provider. */
   protected signInUrl(provider: OAuthProvider): string {
+    const query = new URLSearchParams();
     const returnTo = this.returnTo();
-    return (
-      `/api/auth/${provider}` +
-      (returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : '')
-    );
+    if (returnTo) query.set('returnTo', returnTo);
+    // Lets a first Google or GitHub sign-in make an account (see the API).
+    if (this.signingUp() && this.agreed()) {
+      query.set(PRIVACY_ACCEPTED_PARAM, 'accepted');
+    }
+    return `/api/auth/${provider}` + (query.size ? `?${query}` : '');
   }
 
   protected async submit(event: SubmitEvent): Promise<void> {
@@ -130,6 +140,7 @@ export class LoginPage {
           username: value('username').trim().toLowerCase(),
           email: value('email'),
           password: value('password'),
+          acceptPrivacy: data.get('acceptPrivacy') === 'on',
         });
         if (status === 'pending') {
           this.sentTo.set(value('email').trim());

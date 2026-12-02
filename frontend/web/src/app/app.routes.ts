@@ -106,6 +106,13 @@ export const appRoutes: Route[] = [
       import('./features/login/login.page').then((m) => m.LoginPage),
   },
   {
+    // Open to everyone: the sign-up page's box links here.
+    path: 'privacy',
+    title: msg('Privacy policy — Freagram'),
+    loadComponent: () =>
+      import('./features/privacy/privacy.page').then((m) => m.PrivacyPage),
+  },
+  {
     // Full-screen: the editor brings its own top bar instead of the shell's.
     path: 'd/:id',
     title: msg('Diagram — Freagram'),

@@ -1,6 +1,7 @@
-import { CSRF_COOKIE_NAME } from '@freagram/shared';
+import { CSRF_COOKIE_NAME, PRIVACY_POLICY_VERSION } from '@freagram/shared';
 import request from 'supertest';
 import { OAuthAccount, RefreshToken, User } from '../src/database/entities';
+import { RedisService } from '../src/redis/redis.service';
 import { as, signIn } from './support/auth-helpers';
 import { CookieJar } from './support/cookie-jar';
 import {
@@ -108,6 +109,44 @@ describe('Authentication (e2e)', () => {
       ]);
       expect(me.body.auth).toEqual({ kind: 'session' });
       expect(await users().count()).toBe(1);
+    });
+
+    it('records that a new account agreed to the privacy policy', async () => {
+      await signIn(testApp, 'google', ada);
+      const user = await users().findOneByOrFail({});
+      expect(user.privacyVersion).toBe(PRIVACY_POLICY_VERSION);
+      expect(user.privacyAcceptedAt).toBeInstanceOf(Date);
+    });
+
+    it('makes no account for a first sign-in without the privacy box', async () => {
+      const { landedOn, jar } = await signIn(testApp, 'google', ada, {
+        withoutPrivacy: true,
+      });
+      expect(landedOn).toBe('/signup?error=privacy_required');
+      expect(jar.value('fg_access')).toBeUndefined();
+      expect(await users().count()).toBe(0);
+      expect(await accounts().count()).toBe(0);
+    });
+
+    it('keeps where a first-timer was heading while asking', async () => {
+      const { landedOn } = await signIn(testApp, 'google', ada, {
+        withoutPrivacy: true,
+        returnTo: '/d/abc',
+      });
+      expect(landedOn).toBe(
+        '/signup?error=privacy_required&returnTo=%2Fd%2Fabc',
+      );
+    });
+
+    it('signs a returning user in without asking again', async () => {
+      const first = await signIn(testApp, 'google', ada);
+      const again = await signIn(testApp, 'google', ada, {
+        withoutPrivacy: true,
+      });
+      expect(again.landedOn).toBe('/');
+      const a = await as(testApp, first.jar, 'get', '/api/v1/me').expect(200);
+      const b = await as(testApp, again.jar, 'get', '/api/v1/me').expect(200);
+      expect(b.body.user.id).toBe(a.body.user.id);
     });
 
     it('sets hardened cookie attributes', async () => {
@@ -354,6 +393,42 @@ describe('Authentication (e2e)', () => {
     it('does not require a CSRF token for reads', async () => {
       const { jar } = await signIn(testApp, 'google', ada);
       await as(testApp, jar, 'get', '/api/v1/me', { csrf: false }).expect(200);
+    });
+  });
+
+  describe('password sign-up', () => {
+    const body = {
+      name: 'Grace Hopper',
+      username: 'grace',
+      email: 'grace@example.com',
+      password: 'a long enough password',
+    };
+    const signUp = (fields: object) =>
+      request(testApp.app.getHttpServer())
+        .post('/api/auth/password/signup')
+        .send(fields);
+
+    it('refuses an account without agreeing to the privacy policy', async () => {
+      for (const acceptPrivacy of [undefined, false, 'true']) {
+        const response = await signUp({ ...body, acceptPrivacy }).expect(400);
+        expect(response.body.code).toBe('validation_failed');
+      }
+      expect(await users().count()).toBe(0);
+    });
+
+    it('keeps the agreement with the sign-up until it is confirmed', async () => {
+      const response = await signUp({ ...body, acceptPrivacy: true }).expect(
+        201,
+      );
+      // Email can be sent here: the sign-up waits for its address.
+      expect(response.body.status).toBe('pending');
+      const redis = await testApp.app.get(RedisService).client();
+      const [key] = await redis.keys('signup:token:*');
+      const pending = JSON.parse((await redis.get(key)) as string);
+      expect(Date.parse(pending.privacyAcceptedAt)).toBeGreaterThan(
+        Date.now() - 60_000,
+      );
+      await redis.del(key);
     });
   });
 

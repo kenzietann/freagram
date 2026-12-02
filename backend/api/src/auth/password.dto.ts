@@ -7,6 +7,8 @@ import {
 } from '@freagram/shared';
 import { Transform } from 'class-transformer';
 import {
+  Equals,
+  IsBoolean,
   IsEmail,
   IsOptional,
   IsString,
@@ -42,6 +44,11 @@ export class PasswordSignUpBody implements PasswordSignUpDto {
   @Length(PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH)
   @NoNullCharacters()
   password!: string;
+
+  /** No account without agreeing to the privacy policy. */
+  @IsBoolean()
+  @Equals(true, { message: 'acceptPrivacy must be true' })
+  acceptPrivacy!: boolean;
 }
 
 export class PasswordSignInBody implements PasswordSignInDto {

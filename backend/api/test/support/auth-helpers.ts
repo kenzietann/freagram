@@ -18,6 +18,11 @@ export interface SignInOptions {
   overrideState?: string;
   /** Drop the state cookie before the callback (a different browser). */
   dropStateCookie?: boolean;
+  /**
+   * Leave the sign-up page's privacy box unticked (a sign-in from the
+   * sign-in page). A first sign-in then makes no account.
+   */
+  withoutPrivacy?: boolean;
 }
 
 export interface SignInResult {
@@ -48,11 +53,13 @@ export async function signIn(
   const jar = options.jar ?? new CookieJar();
   const server = testApp.app.getHttpServer();
 
+  const query = new URLSearchParams();
+  if (options.returnTo) query.set('returnTo', options.returnTo);
+  if (!options.link && !options.withoutPrivacy)
+    query.set('privacy', 'accepted');
   const startPath =
     `/api/auth/${provider}${options.link ? '/link' : ''}` +
-    (options.returnTo
-      ? `?returnTo=${encodeURIComponent(options.returnTo)}`
-      : '');
+    (query.size ? `?${query}` : '');
   const start = await request(server)
     .get(startPath)
     .set('Cookie', jar.header(startPath));

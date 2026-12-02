@@ -123,6 +123,26 @@
             }
           </div>
 
+          @if (signingUp()) {
+            @let agree = i18n.parts('I have read and agree to the {*}.');
+            <label class="agree" [class.is-asked]="privacyAsked()">
+              <input
+                type="checkbox"
+                name="acceptPrivacy"
+                required
+                [checked]="agreed()"
+                (change)="agreed.set($any($event.target).checked)"
+              />
+              <span
+                >{{ agree[0]
+                }}<a routerLink="/privacy" target="_blank" rel="noopener">{{
+                  t('privacy policy')
+                }}</a
+                >{{ agree[1] }}</span
+              >
+            </label>
+          }
+
           @if (formError(); as message) {
             <div class="fg-notice fg-notice--danger" role="alert">{{ t(message) }}</div>
           }
@@ -173,10 +193,28 @@
           </div>
         } @else {
           @for (provider of providers.value(); track provider) {
-            <a class="fg-btn fg-btn--lg fg-btn--block provider" [href]="signInUrl(provider)">
-              <fg-provider-icon [provider]="provider" />
-              {{ t('Continue with {provider}', { provider: labels[provider] }) }}
-            </a>
+            @if (signingUp() && !agreed()) {
+              <!-- No account without the box: the buttons wait for it. -->
+              <button
+                type="button"
+                class="fg-btn fg-btn--lg fg-btn--block provider"
+                disabled
+                aria-describedby="agree-first"
+              >
+                <fg-provider-icon [provider]="provider" />
+                {{ t('Continue with {provider}', { provider: labels[provider] }) }}
+              </button>
+            } @else {
+              <a class="fg-btn fg-btn--lg fg-btn--block provider" [href]="signInUrl(provider)">
+                <fg-provider-icon [provider]="provider" />
+                {{ t('Continue with {provider}', { provider: labels[provider] }) }}
+              </a>
+            }
+          }
+          @if (signingUp() && !agreed()) {
+            <p class="panel__fine" id="agree-first">
+              {{ t('Tick the privacy policy box above to continue with these, too.') }}
+            </p>
           }
         }
       </div>
@@ -187,6 +225,9 @@
             'If the same verified email is used with Google, GitHub and a password, they sign in to the same Freagram account.'
           )
         }}
+      </p>
+      <p class="panel__fine">
+        <a routerLink="/privacy">{{ t('Privacy policy') }}</a>
       </p>
       <span class="fg-sheet__mark fg-lettering" aria-hidden="true">{{ t('Sheet 00') }}</span>
     </div>
