@@ -381,7 +381,8 @@ visitor's is in the proxy's own log.
 - [ ] The host gets security updates; `docker compose build --pull && docker compose up -d` now and then picks up fixes in the base images
 
 What the application takes care of itself: a strict Content Security Policy
-(no inline scripts, nothing loaded from other sites), Mermaid in `strict`
+(no inline scripts; the only script from another site is Cloudflare Web
+Analytics, which Cloudflare adds when it is turned on for the domain), Mermaid in `strict`
 mode with every drawing sanitised, `httpOnly` `Secure` `SameSite=Lax` session
 cookies with CSRF tokens, hashed API keys and refresh tokens, parameterised
 SQL throughout, and a renderer that runs unprivileged, read-only and without

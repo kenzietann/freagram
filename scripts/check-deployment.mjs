@@ -149,8 +149,10 @@ await section('The page and its protections', async () => {
     );
   } else {
     check(
-      "Content-Security-Policy allows scripts from 'self' only",
-      /script-src 'self'(;|$)/.test(csp),
+      "Content-Security-Policy allows scripts from 'self' (and Cloudflare Web Analytics) only",
+      /script-src 'self'( https:\/\/static\.cloudflareinsights\.com)?(;|$)/.test(
+        csp,
+      ),
       csp,
     );
   }

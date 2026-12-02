@@ -67,7 +67,7 @@ export const PRIVACY_POLICY: readonly PrivacySection[] = [
       {
         term: msg('Server logs'),
         text: msg(
-          'Each request is logged with its time, the page asked for and the type of browser. Your IP address is used for a short time to stop repeated sign-in attempts. Logs are overwritten after a short time.',
+          'Each request is logged with its time, the page asked for and the type of browser, and the logs are deleted after 14 days. Your IP address is used for a short time to stop repeated sign-in attempts; it is not written to the logs.',
         ),
       },
     ],
@@ -95,7 +95,7 @@ export const PRIVACY_POLICY: readonly PrivacySection[] = [
         'To keep Freagram and the people using it safe from abuse and attacks.',
       ),
       msg(
-        'We do not sell your data, show ads, or use tracking or analytics tools.',
+        'We do not sell your data, show ads, or track you. The only analytics are the visit counts from Cloudflare described below, which use no cookies.',
       ),
     ],
   },
@@ -106,7 +106,7 @@ export const PRIVACY_POLICY: readonly PrivacySection[] = [
       {
         term: 'Cloudflare',
         text: msg(
-          'Carries and protects all traffic to Freagram. It tells us which country a visit comes from; we use that only to choose the language Freagram starts in.',
+          'Carries and protects all traffic to Freagram. It tells us which country a visit comes from; we use that only to choose the language Freagram starts in. It also counts visits and how fast pages load for us (Cloudflare Web Analytics), without cookies and without telling us who you are.',
         ),
       },
       {

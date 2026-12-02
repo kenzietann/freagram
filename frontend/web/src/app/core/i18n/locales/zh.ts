@@ -171,8 +171,8 @@ export const zh: Messages = {
   'While you are in a shared diagram, the people in it see your name, your cursor and what you select. This is passed on live and not stored.':
     '当你在共享的图表中时，其中的其他人可以看到你的名字、光标和选中的内容。这些信息只实时传递，不会被保存。',
   'Server logs': '服务器日志',
-  'Each request is logged with its time, the page asked for and the type of browser. Your IP address is used for a short time to stop repeated sign-in attempts. Logs are overwritten after a short time.':
-    '每个请求都会记录时间、访问的页面和浏览器类型。你的 IP 地址会被短暂使用，以阻止反复的登录尝试。日志会在短时间后被覆盖。',
+  'Each request is logged with its time, the page asked for and the type of browser, and the logs are deleted after 14 days. Your IP address is used for a short time to stop repeated sign-in attempts; it is not written to the logs.':
+    '每个请求都会记录时间、访问的页面和浏览器类型，记录在 14 天后删除。你的 IP 地址只会短时间用于阻止反复的登录尝试，不会写入记录。',
   'What stays in your browser': '只留在你浏览器中的信息',
   'Your theme, language and keyboard shortcuts, and the keys you enter for the AI assistant, are kept in your browser, not on our servers.':
     '你的主题、语言和键盘快捷键，以及你为 AI 助手输入的密钥，都保存在你的浏览器中，而不是我们的服务器上。',
@@ -183,11 +183,11 @@ export const zh: Messages = {
     '为了运营 Freagram：让你登录、保存和显示你的图表、让你共享并一起编辑，以及发送你需要的邮件（确认邮箱地址、重置密码、邀请）。',
   'To keep Freagram and the people using it safe from abuse and attacks.':
     '为了保护 Freagram 及其用户免受滥用和攻击。',
-  'We do not sell your data, show ads, or use tracking or analytics tools.':
-    '我们不出售你的数据，不展示广告，也不使用任何跟踪或分析工具。',
+  'We do not sell your data, show ads, or track you. The only analytics are the visit counts from Cloudflare described below, which use no cookies.':
+    '我们不出售你的数据，不展示广告，也不追踪你。唯一的统计是下文所述 Cloudflare 的访问计数，它不使用 Cookie。',
   'Who else handles it': '还有谁会处理这些信息',
-  'Carries and protects all traffic to Freagram. It tells us which country a visit comes from; we use that only to choose the language Freagram starts in.':
-    '承载并保护所有访问 Freagram 的流量。它会告诉我们访问来自哪个国家，我们只用它来选择 Freagram 初始显示的语言。',
+  'Carries and protects all traffic to Freagram. It tells us which country a visit comes from; we use that only to choose the language Freagram starts in. It also counts visits and how fast pages load for us (Cloudflare Web Analytics), without cookies and without telling us who you are.':
+    '承载并保护所有访问 Freagram 的流量。它会告诉我们访问来自哪个国家；我们只用它来选择 Freagram 初始显示的语言。它还会为我们统计访问次数和页面加载速度（Cloudflare Web Analytics），不使用 Cookie，也不会告诉我们你是谁。',
   'Sends our emails, so it receives your email address and what the email says.':
     '为我们发送邮件，因此会收到你的电子邮件地址和邮件内容。',
   'Only when you choose to sign in with them.': '仅当你选择使用它们登录时。',
