@@ -8,6 +8,7 @@ import { CreateDiagramCollabStates1796515200000 } from './1796515200000-CreateDi
 import { AddPasswordSignIn1796601600000 } from './1796601600000-AddPasswordSignIn';
 import { CreateEmailTokens1796688000000 } from './1796688000000-CreateEmailTokens';
 import { AddPrivacyConsent1796774400000 } from './1796774400000-AddPrivacyConsent';
+import { AddShareScope1796860800000 } from './1796860800000-AddShareScope';
 
 /**
  * Ordered list of every migration. Add new migrations to the end.
@@ -24,4 +25,5 @@ export const MIGRATIONS = [
   AddPasswordSignIn1796601600000,
   CreateEmailTokens1796688000000,
   AddPrivacyConsent1796774400000,
+  AddShareScope1796860800000,
 ] as const;

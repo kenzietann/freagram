@@ -7,11 +7,14 @@ import {
   normalizeEmail,
   normalizeUsername,
 } from '../database/entities';
-import { confirmSignupEmail } from '../email/email-templates';
+import {
+  accountExistsEmail,
+  confirmSignupEmail,
+} from '../email/email-templates';
 import { EmailService } from '../email/email.service';
 import { RedisService } from '../redis/redis.service';
 import { AuthService } from './auth.service';
-import { hashPassword } from './passwords';
+import { hashPassword, verifyPassword } from './passwords';
 
 /** What waits in Redis until the address is confirmed. */
 interface PendingSignup {
@@ -26,6 +29,13 @@ interface PendingSignup {
 const tokenKey = (hash: string) => `signup:token:${hash}`;
 const emailKey = (email: string) => `signup:email:${email}`;
 const usernameKey = (username: string) => `signup:username:${username}`;
+const mailedKey = (email: string) => `signup:mailed:${email}`;
+const mailCountKey = (email: string) => `signup:mails:${email}`;
+
+/** At most one sign-up email to an address in this many seconds… */
+export const SIGNUP_MAIL_COOLDOWN_SECONDS = 60;
+/** …and at most this many in an hour, whoever asks. */
+export const SIGNUP_MAILS_PER_HOUR = 5;
 
 /**
  * Sign-ups wait in Redis, not in the database, until the address is
@@ -37,6 +47,10 @@ const usernameKey = (username: string) => `signup:username:${username}`;
  *   signup:token:<sha256 of the link's token>  the details (password hashed)
  *   signup:email:<address>                     that token's hash
  *   signup:username:<name>                     the address that holds the name
+ *
+ * and, to keep sign-up from being used to flood an inbox:
+ *   signup:mailed:<address>                    set for a minute after a mail
+ *   signup:mails:<address>                     mails this hour
  */
 @Injectable()
 export class PendingSignupService {
@@ -53,34 +67,47 @@ export class PendingSignupService {
   }
 
   /**
-   * Keeps the sign-up and mails the link. Signing up again with the same
-   * address replaces the earlier one (and its link).
+   * Keeps the sign-up and mails the link. The answer is the same whether or
+   * not the address has an account, so that sign-up cannot tell who uses
+   * Freagram: an address that has one is mailed a note saying so instead.
+   *
+   * An address gets one email a minute and five an hour at most; past that
+   * the request is quietly dropped. Signing up again does not cancel an
+   * earlier link, so nobody can keep a person's link from working.
    */
   async start(body: PasswordSignUpDto): Promise<void> {
     const email = normalizeEmail(body.email);
     const username = normalizeUsername(body.username);
-    await this.auth.assertAvailable(email, username);
+    const taken = await this.auth.whichTaken(email, username);
+    if (taken.username) throw this.auth.taken('username');
 
     const redis = await this.redis.client();
     const ttl = this.config.signupConfirmSeconds;
     // The username is held for whoever asked for it first, until it expires.
-    const held = await redis.set(usernameKey(username), email, 'EX', ttl, 'NX');
-    if (held !== 'OK' && (await redis.get(usernameKey(username))) !== email) {
-      throw this.auth.taken('username');
+    if (!taken.email) {
+      const held = await redis.set(
+        usernameKey(username),
+        email,
+        'EX',
+        ttl,
+        'NX',
+      );
+      if (held !== 'OK' && (await redis.get(usernameKey(username))) !== email) {
+        throw this.auth.taken('username');
+      }
     }
 
-    // An earlier sign-up with this address gives way: its link stops working,
-    // and a username it held (if another) is free again.
-    const earlierHash = await redis.get(emailKey(email));
-    if (earlierHash) {
-      const earlier = await redis.get(tokenKey(earlierHash));
-      await redis.del(tokenKey(earlierHash));
-      if (earlier) {
-        const was = (JSON.parse(earlier) as PendingSignup).username;
-        if (was !== username && (await redis.get(usernameKey(was))) === email) {
-          await redis.del(usernameKey(was));
-        }
-      }
+    if (!(await this.mayMail(email))) return;
+
+    if (taken.email) {
+      void this.email.send(
+        email,
+        accountExistsEmail(
+          `${this.config.appUrl}/login`,
+          `${this.config.appUrl}/forgot-password`,
+        ),
+      );
+      return;
     }
 
     const token = randomToken(32);
@@ -105,6 +132,22 @@ export class PendingSignupService {
         Math.max(1, Math.round(ttl / 3600)),
       ),
     );
+  }
+
+  /** Whether another sign-up email may go to the address now. */
+  private async mayMail(email: string): Promise<boolean> {
+    const redis = await this.redis.client();
+    const first = await redis.set(
+      mailedKey(email),
+      '1',
+      'EX',
+      SIGNUP_MAIL_COOLDOWN_SECONDS,
+      'NX',
+    );
+    if (first !== 'OK') return false;
+    const count = await redis.incr(mailCountKey(email));
+    if (count === 1) await redis.expire(mailCountKey(email), 3600);
+    return count <= SIGNUP_MAILS_PER_HOUR;
   }
 
   /** Makes the account from a confirmation link. Works once. */
@@ -135,17 +178,27 @@ export class PendingSignupService {
     );
   }
 
-  /** Whether a name or an address belongs to a sign-up still waiting. */
-  async isWaiting(identifier: string): Promise<boolean> {
+  /**
+   * Whether the name or address and the password are those of a sign-up
+   * still waiting for its link. Only the person who signed up can learn
+   * that it waits; anyone else gets the usual wrong-password answer.
+   */
+  async isWaitingFor(identifier: string, password: string): Promise<boolean> {
     if (!this.enabled) return false;
     try {
       const redis = await this.redis.client();
-      const key = identifier.trim().toLowerCase();
-      return (
-        (await redis.exists(
-          key.includes('@') ? emailKey(key) : usernameKey(key),
-        )) === 1
-      );
+      const byEmail = identifier.includes('@');
+      const key = byEmail
+        ? normalizeEmail(identifier)
+        : normalizeUsername(identifier);
+      const email = byEmail ? key : await redis.get(usernameKey(key));
+      if (!email) return false;
+      const hash = await redis.get(emailKey(email));
+      const stored = hash ? await redis.get(tokenKey(hash)) : null;
+      if (!stored) return false;
+      const pending = JSON.parse(stored) as PendingSignup;
+      if (!byEmail && pending.username !== key) return false;
+      return await verifyPassword(password, pending.passwordHash);
     } catch {
       return false;
     }

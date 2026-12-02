@@ -189,16 +189,17 @@ test.describe('sharing', () => {
       bob.page.getByRole('heading', { name: 'Diagram not found' }),
     ).toBeVisible();
 
-    const dialog = await openShare(page);
+    let dialog = await openShare(page);
     await invite(dialog, bob.identity.email, 'Can view');
-    await expect(
-      page.getByText('Bob Builder can now view this diagram'),
-    ).toBeVisible();
+    // The same answer as for an address without an account: inviting does
+    // not tell Alice whether Bob uses Freagram.
+    await expect(page.getByText(/^Invitation saved\./)).toBeVisible();
     await expect(people(dialog)).toHaveCount(2);
     await expect(people(dialog).nth(0)).toContainText('Alice Owner (you)');
     await expect(people(dialog).nth(0)).toContainText('Owner');
-    await expect(people(dialog).nth(1)).toContainText('Bob Builder');
     await expect(people(dialog).nth(1)).toContainText(bob.identity.email);
+    await expect(people(dialog).nth(1)).toContainText('Invited');
+    await expect(people(dialog).nth(1)).not.toContainText('Bob Builder');
 
     // Bob finds it under "Shared with me", view only.
     await bob.page.goto('/');
@@ -224,6 +225,12 @@ test.describe('sharing', () => {
     await expect(
       bob.page.getByRole('button', { name: 'Version history' }),
     ).toHaveCount(0);
+
+    // Once Bob has opened it, Alice sees who he is.
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    dialog = await openShare(page);
+    await expect(people(dialog).nth(1)).toContainText('Bob Builder');
+    await expect(people(dialog).nth(1)).toContainText(bob.identity.email);
 
     // Alice lets him edit.
     await dialog.getByLabel('What Bob Builder can do').selectOption({
@@ -283,7 +290,8 @@ test.describe('sharing', () => {
       .poll(async () =>
         (await mailTo(newcomer.email)).map((mail) => mail.subject),
       )
-      .toEqual([expect.stringContaining('shared “Welcome pack” with you')]);
+      .toEqual(['A diagram was shared with you on Freagram']);
+    expect((await mailTo(newcomer.email))[0].text).toContain('“Welcome pack”');
     expect((await mailTo(newcomer.email))[0].text).toMatch(/\/d\/[0-9a-f-]+/);
     // Inviting her again with the same role sends nothing more.
     await invite(dialog, newcomer.email, 'Can edit');

@@ -104,6 +104,9 @@
               class="fg-select"
               (change)="setAccess(accessSelect.value)"
             >
+              <option value="share" [selected]="access() === 'share'">
+                {{ t('Read, change and share diagrams') }}
+              </option>
               <option value="read-write" [selected]="access() === 'read-write'">
                 {{ t('Read and change diagrams') }}
               </option>
@@ -229,6 +232,17 @@
         <h3 class="tools__group">{{ t('Change') }} <span class="fg-badge">diagrams:write</span></h3>
         <ul class="tool-list">
           @for (tool of writeTools; track tool.name) {
+            <li>
+              <code>{{ tool.name }}</code>
+              <span>{{ t(tool.summary) }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+      <div>
+        <h3 class="tools__group">{{ t('Share') }} <span class="fg-badge">diagrams:share</span></h3>
+        <ul class="tool-list">
+          @for (tool of shareTools; track tool.name) {
             <li>
               <code>{{ tool.name }}</code>
               <span>{{ t(tool.summary) }}</span>

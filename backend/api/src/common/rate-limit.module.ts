@@ -10,9 +10,19 @@ import { AppConfig } from '../config/app-config';
 
 const ONE_MINUTE_MS = 60_000;
 
+/**
+ * The path the way the router matches it: Express ignores letter case and a
+ * trailing slash, so `/api/AUTH/…` and `/api/v1/validate/` reach the same
+ * handlers and must count against the same limits.
+ */
+export function routedPath(path: string): string {
+  const lower = path.toLowerCase();
+  return lower.length > 1 ? lower.replace(/\/+$/, '') : lower;
+}
+
 function pathOf(context: ExecutionContext): string | null {
   if (context.getType() !== 'http') return null;
-  return context.switchToHttp().getRequest<Request>().path;
+  return routedPath(context.switchToHttp().getRequest<Request>().path);
 }
 
 function isAuthRoute(context: ExecutionContext): boolean {

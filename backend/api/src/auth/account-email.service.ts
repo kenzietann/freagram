@@ -9,6 +9,7 @@ import { DataSource, IsNull, MoreThan, Not, type Repository } from 'typeorm';
 import { randomToken, sha256Hex } from '../common/crypto';
 import { AppConfig } from '../config/app-config';
 import {
+  ApiKey,
   EmailToken,
   type EmailTokenPurpose,
   RefreshToken,
@@ -67,8 +68,8 @@ export class AccountEmailService {
 
   /**
    * Sets the new password from a reset link. Clicking the link proved the
-   * address is theirs, so it now counts as verified. Every session is ended:
-   * whoever knew the old password is signed out.
+   * address is theirs, so it now counts as verified. Every session is ended
+   * and every API key revoked: whoever knew the old password is shut out.
    */
   async resetPassword(token: string, password: string): Promise<User> {
     const passwordHash = await hashPassword(password);
@@ -86,6 +87,13 @@ export class AccountEmailService {
         await users.save(user);
         await manager
           .getRepository(RefreshToken)
+          .update(
+            { userId: user.id, revokedAt: IsNull() },
+            { revokedAt: new Date() },
+          );
+        // Nor does any API key: whoever took the account keeps nothing.
+        await manager
+          .getRepository(ApiKey)
           .update(
             { userId: user.id, revokedAt: IsNull() },
             { revokedAt: new Date() },
@@ -145,7 +153,7 @@ export class AccountEmailService {
   /**
    * Sets a password, or changes it. Changing one needs the current password;
    * somebody who signed up with Google or GitHub sets a first one without.
-   * Every other session is ended.
+   * Every other session is ended, and changing one revokes every API key.
    */
   async setPassword(
     userId: string,
@@ -172,6 +180,7 @@ export class AccountEmailService {
         });
       }
     }
+    const changing = !!user.passwordHash;
     user.passwordHash = await hashPassword(newPassword);
     await users.save(user);
     await this.dataSource
@@ -180,6 +189,13 @@ export class AccountEmailService {
         { userId, familyId: Not(sessionId), revokedAt: IsNull() },
         { revokedAt: new Date() },
       );
+    // A changed password usually means the old one may be known to someone:
+    // the keys made with it stop working too. (Not for a first password.)
+    if (changing) {
+      await this.dataSource
+        .getRepository(ApiKey)
+        .update({ userId, revokedAt: IsNull() }, { revokedAt: new Date() });
+    }
   }
 
   /** A new token for the account, mailed by the caller; null to wait. */

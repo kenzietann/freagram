@@ -913,7 +913,8 @@ export const ko: Messages = {
     '계정에 아직 비밀번호가 없습니다. {how}(으)로 로그인하고 있습니다. 비밀번호를 정하면 {email}(으)로도 로그인할 수 있습니다.',
   'Google or GitHub': 'Google 또는 GitHub',
   'Current password': '현재 비밀번호',
-  'Your other sessions are signed out.': '다른 세션은 로그아웃됩니다.',
+  'Your other sessions are signed out and your API keys are revoked.':
+    '다른 세션은 로그아웃되고 API 키는 취소됩니다.',
   'Change password': '비밀번호 변경',
   'Set password': '비밀번호 설정',
   'Email address': '이메일 주소',
@@ -922,8 +923,8 @@ export const ko: Messages = {
   'Diagrams shared with this address reach your account once you confirm it is yours.':
     '이 주소가 내 것임을 확인하면, 이 주소로 공유된 다이어그램이 계정에 들어옵니다.',
   'Send the confirmation link': '확인 링크 보내기',
-  'Password changed. Your other sessions are signed out.':
-    '비밀번호를 바꿨습니다. 다른 세션은 로그아웃되었습니다.',
+  'Password changed. Your other sessions are signed out and your API keys are revoked.':
+    '비밀번호를 바꿨습니다. 다른 세션은 로그아웃되고 API 키는 취소되었습니다.',
   'Password set. You can now sign in with it too.':
     '비밀번호를 정했습니다. 이제 비밀번호로도 로그인할 수 있습니다.',
   'The current password is not right.': '현재 비밀번호가 맞지 않습니다.',
@@ -1071,8 +1072,8 @@ export const ko: Messages = {
   'Create and change diagrams': '다이어그램 생성 및 변경',
   'List, search, open, validate and render diagrams and folders.':
     '다이어그램과 폴더를 나열, 검색, 열기, 검증, 렌더링합니다.',
-  'Create, edit, move, delete, restore and share diagrams and folders.':
-    '다이어그램과 폴더를 생성, 편집, 이동, 삭제, 복원, 공유합니다.',
+  'Create, edit, move, delete and restore diagrams and folders.':
+    '다이어그램과 폴더를 생성, 편집, 이동, 삭제, 복원합니다.',
   Rectangle: '사각형',
   Rounded: '둥근 모서리',
   Pill: '알약형',
@@ -1685,4 +1686,8 @@ export const ko: Messages = {
   'Choose the keys for what you do most. They are kept on this device. Press ? anywhere to see them.':
     '자주 하는 작업의 키를 고르세요. 이 기기에 저장됩니다. 어디서나 ?를 누르면 볼 수 있습니다.',
   'Put back every shortcut': '모든 단축키 되돌리기',
+  'Share diagrams': '다이어그램 공유',
+  'Invite people to diagrams, change their role and make share links.':
+    '다이어그램에 사람을 초대하고, 권한을 바꾸고, 공유 링크를 만듭니다.',
+  'Read, change and share diagrams': '다이어그램 읽기, 변경, 공유',
 };

@@ -82,6 +82,16 @@ export function verifyEmail(url: string): Email {
   };
 }
 
+/** Shortens what someone typed, so it cannot fill an email with a message. */
+function clip(value: string, max: number): string {
+  const flat = value.replace(/\s+/g, ' ').trim();
+  return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
+}
+
+/**
+ * The name and the title are typed by the person who shares, so they stay
+ * out of the subject, are kept short, and the email says who wrote them.
+ */
 export function invitationEmail(options: {
   inviter: string;
   title: string;
@@ -89,18 +99,21 @@ export function invitationEmail(options: {
   url: string;
   hasAccount: boolean;
 }): Email {
+  const inviter = clip(options.inviter, 60) || 'Someone';
+  const title = clip(options.title, 80) || 'Untitled';
   const can = options.canEdit ? 'view and edit' : 'view';
-  const heading = `${options.inviter} shared a diagram with you`;
+  const heading = 'A diagram was shared with you';
   const lines = [
-    `${options.inviter} shared “${options.title}” with you on Freagram. You can ${can} it.`,
+    `${inviter} shared the diagram “${title}” with you on Freagram. You can ${can} it.`,
     options.hasAccount
       ? 'It is under “Shared with me” in your diagrams.'
       : 'Sign in or create a free account with this email address, and it will be under “Shared with me”.',
+    'The name and the title above were written by the person who shared the diagram, not by Freagram. Freagram never asks for your password or payment by email.',
   ];
   const footer =
     'You get this email because somebody typed this address into Freagram. Freagram sends no other email about it.';
   return {
-    subject: `${options.inviter} shared “${options.title}” with you`,
+    subject: 'A diagram was shared with you on Freagram',
     html: sheet(
       heading,
       lines,
@@ -128,5 +141,21 @@ export function confirmSignupEmail(url: string, hours: number): Email {
       footer,
     ),
     text: plain(heading, lines, url, footer),
+  };
+}
+
+/** For an address that tried to sign up but has an account already. */
+export function accountExistsEmail(signInUrl: string, resetUrl: string): Email {
+  const heading = 'You already have an account';
+  const lines = [
+    'Somebody tried to sign up for Freagram with this address, but it already has an account. If it was you, sign in with the link below.',
+    `Forgot your password? Choose a new one here: ${resetUrl}`,
+  ];
+  const footer =
+    'If you did not try to sign up, ignore this email: nothing has changed.';
+  return {
+    subject: 'You already have a Freagram account',
+    html: sheet(heading, lines, { label: 'Sign in', url: signInUrl }, footer),
+    text: plain(heading, lines, signInUrl, footer),
   };
 }

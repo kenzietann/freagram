@@ -54,6 +54,8 @@ async function setUpAgent(page: Page): Promise<{ url: string; key: string }> {
     `claude mcp add --transport http freagram ${url} --header "Authorization: Bearer YOUR_API_KEY"`,
   );
 
+  // Sharing is a scope of its own; this agent gets it.
+  await page.locator('#connect-key-access').selectOption('share');
   await page.getByRole('button', { name: 'Create key' }).click();
   const created = page.locator('.created');
   await expect(created).toContainText('“Claude Code” is filled in below');

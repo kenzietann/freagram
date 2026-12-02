@@ -182,7 +182,8 @@ export class AuthController {
       user = await this.auth.signInWithPassword(body.identifier, body.password);
     } catch (error) {
       // No account yet, because its sign-up still waits for the email link.
-      if (await this.pending.isWaiting(body.identifier)) {
+      // (Said only to whoever knows the password they signed up with.)
+      if (await this.pending.isWaitingFor(body.identifier, body.password)) {
         throw new ForbiddenException({
           code: 'confirm_email_first',
           message:

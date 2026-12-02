@@ -22,9 +22,10 @@ import { ToastService } from '../../core/ui/toast';
 import { KEY_PLACEHOLDER, clientSetups } from './snippets';
 import { I18n, msg } from '../../core/i18n/i18n.service';
 
-type Access = 'read-write' | 'read';
+type Access = 'share' | 'read-write' | 'read';
 
 const ACCESS_SCOPES: Record<Access, ApiScope[]> = {
+  share: ['diagrams:read', 'diagrams:write', 'diagrams:share'],
   'read-write': ['diagrams:read', 'diagrams:write'],
   read: ['diagrams:read'],
 };
@@ -65,6 +66,9 @@ export class ConnectPage {
   protected readonly writeTools = MCP_TOOLS.filter(
     (tool) => tool.scope === 'diagrams:write',
   );
+  protected readonly shareTools = MCP_TOOLS.filter(
+    (tool) => tool.scope === 'diagrams:share',
+  );
   protected readonly examples = [
     msg('Draw a sequence diagram of our login flow in Freagram.'),
     msg('Find my checkout diagram in Freagram and add a refund path to it.'),
@@ -79,7 +83,9 @@ export class ConnectPage {
 
   /** From the select, which only knows strings. */
   protected setAccess(value: string): void {
-    this.access.set(value === 'read' ? 'read' : 'read-write');
+    this.access.set(
+      value === 'read' || value === 'share' ? value : 'read-write',
+    );
   }
   protected readonly creating = signal(false);
   protected readonly createError = signal<string | null>(null);

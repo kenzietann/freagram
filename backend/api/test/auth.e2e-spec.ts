@@ -407,6 +407,102 @@ describe('Authentication (e2e)', () => {
       request(testApp.app.getHttpServer())
         .post('/api/auth/password/signup')
         .send(fields);
+    const signInWith = (identifier: string, password: string) =>
+      request(testApp.app.getHttpServer())
+        .post('/api/auth/password/signin')
+        .send({ identifier, password });
+
+    /** What the mock Resend got for an address, once it stops arriving. */
+    async function mailsTo(to: string, atLeast = 1) {
+      for (let tries = 0; ; tries++) {
+        const response = await fetch(
+          `${oauth.url}/resend/emails?to=${encodeURIComponent(to)}`,
+        );
+        const mails = (await response.json()) as Array<{
+          subject: string;
+          text: string;
+        }>;
+        if (mails.length >= atLeast || tries > 20) {
+          // A little longer, so that a mail that should not come has time to.
+          await new Promise((resolve) => setTimeout(resolve, 100));
+          return (await (
+            await fetch(
+              `${oauth.url}/resend/emails?to=${encodeURIComponent(to)}`,
+            )
+          ).json()) as typeof mails;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+    }
+
+    beforeEach(async () => {
+      const redis = await testApp.app.get(RedisService).client();
+      const keys = await redis.keys('signup:*');
+      if (keys.length > 0) await redis.del(...keys);
+    });
+
+    it('answers the same for an address that has an account, and tells its owner', async () => {
+      await signIn(testApp, 'google', {
+        sub: 'google-taken',
+        email: 'taken@example.com',
+        name: 'Taken',
+      });
+      const response = await signUp({
+        ...body,
+        email: 'taken@example.com',
+        username: 'not-taken',
+        acceptPrivacy: true,
+      }).expect(201);
+      expect(response.body).toEqual({ status: 'pending' });
+
+      const [mail, ...more] = await mailsTo('taken@example.com');
+      expect(more).toEqual([]);
+      expect(mail.subject).toBe('You already have a Freagram account');
+      const redis = await testApp.app.get(RedisService).client();
+      expect(await redis.keys('signup:token:*')).toEqual([]);
+    });
+
+    it('mails an address once a minute at most, and keeps the first link working', async () => {
+      const email = 'flood@example.com';
+      for (let i = 0; i < 4; i++) {
+        await signUp({
+          ...body,
+          email,
+          username: `flood${i}`,
+          acceptPrivacy: true,
+        }).expect(201);
+      }
+      const mails = await mailsTo(email);
+      expect(mails).toHaveLength(1);
+
+      const token = /confirm-signup\?token=([\w-]+)/.exec(mails[0].text)?.[1];
+      expect(token).toBeDefined();
+      await request(testApp.app.getHttpServer())
+        .post('/api/auth/signup/confirm')
+        .send({ token })
+        .expect(200);
+      expect(await users().findOneByOrFail({ email })).toMatchObject({
+        username: 'flood0',
+      });
+    });
+
+    it('says a sign-up waits only to whoever knows its password', async () => {
+      await signUp({
+        ...body,
+        email: 'waiting@example.com',
+        username: 'waiting',
+        acceptPrivacy: true,
+      }).expect(201);
+
+      for (const identifier of ['waiting@example.com', 'waiting']) {
+        const right = await signInWith(identifier, body.password).expect(403);
+        expect(right.body.code).toBe('confirm_email_first');
+        const wrong = await signInWith(identifier, 'not the password').expect(
+          401,
+        );
+        expect(wrong.body.code).not.toBe('confirm_email_first');
+      }
+    });
 
     it('refuses an account without agreeing to the privacy policy', async () => {
       for (const acceptPrivacy of [undefined, false, 'true']) {
@@ -741,6 +837,11 @@ describe('Authentication configuration (e2e)', () => {
       const retryAfter = Number(limited.headers['retry-after']);
       expect(retryAfter).toBeGreaterThanOrEqual(1);
       expect(retryAfter).toBeLessThanOrEqual(60);
+      // Express routes paths without regard to case or a trailing slash, so
+      // neither gets round the budget.
+      for (const path of ['/api/AUTH/providers', '/api/auth/providers/']) {
+        await request(server).get(path).expect(429);
+      }
       // The tight auth budget does not apply to the rest of the API.
       await request(server).get('/api/health/live').expect(200);
     } finally {

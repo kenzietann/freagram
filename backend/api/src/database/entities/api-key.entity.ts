@@ -21,7 +21,7 @@ import { User } from './user.entity';
 @Entity('api_keys')
 @Check(
   'ck_api_keys_scopes',
-  `cardinality("scopes") > 0 AND "scopes" <@ ARRAY['diagrams:read', 'diagrams:write']::text[]`,
+  `cardinality("scopes") > 0 AND "scopes" <@ ARRAY['diagrams:read', 'diagrams:write', 'diagrams:share']::text[]`,
 )
 export class ApiKey {
   @PrimaryGeneratedColumn('uuid')

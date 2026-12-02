@@ -45,7 +45,7 @@ export function keyClient(
 export async function createApiKey(
   testApp: TestApp,
   user: TestUser,
-  scopes: string[] = ['diagrams:read', 'diagrams:write'],
+  scopes: string[] = ['diagrams:read', 'diagrams:write', 'diagrams:share'],
   name = 'Test agent',
 ): Promise<KeyClient> {
   const response = await user.post('/api/v1/api-keys', { name, scopes });

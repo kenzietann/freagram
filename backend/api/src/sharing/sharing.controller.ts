@@ -22,6 +22,7 @@ import {
   CurrentPrincipal,
   OptionalPrincipal,
   Public,
+  RequireScope,
 } from '../auth/decorators';
 import type { Principal } from '../auth/principal';
 import { UuidPipe } from '../common/http';
@@ -83,12 +84,13 @@ export class SharingController {
   }
 
   /**
-   * Invites someone by email as viewer or editor. If the address belongs to
-   * an account they have access at once; otherwise the invitation waits for
-   * their first sign-in. Inviting the same address again changes the role.
-   * No email is sent.
+   * Invites someone by email as viewer or editor. The answer is an
+   * invitation whether or not the address has an account; someone with a
+   * verified address has access at once. Inviting the same address again
+   * changes the role. With an API key this needs the `diagrams:share` scope.
    */
   @Post('collaborators')
+  @RequireScope('diagrams:share')
   @ApiDiagramId()
   @ApiOperation({ summary: 'Invite a collaborator by email' })
   @ApiErrors(400, 403, 404)
@@ -101,6 +103,7 @@ export class SharingController {
   }
 
   @Patch('collaborators/:userId')
+  @RequireScope('diagrams:share')
   @ApiDiagramId()
   @ApiOperation({ summary: "Change a collaborator's role" })
   @ApiErrors(400, 403, 404)
@@ -140,6 +143,7 @@ export class SharingController {
   }
 
   @Patch('invitations/:invitationId')
+  @RequireScope('diagrams:share')
   @ApiDiagramId()
   @ApiOperation({ summary: 'Change the role of a pending invitation' })
   @ApiErrors(400, 403, 404)
@@ -189,6 +193,7 @@ export class SharingController {
    * Give it an `expiresAt` to make it temporary.
    */
   @Post('share-links')
+  @RequireScope('diagrams:share')
   @ApiDiagramId()
   @ApiOperation({ summary: 'Create a share link' })
   @ApiErrors(400, 403, 404)
