@@ -16,6 +16,7 @@ import {
 } from '@freagram/diagram-edit';
 import type { DiagramIndex, LocatedElement } from '@freagram/diagram-render';
 import { DiagramCanvas } from '../diagram-canvas';
+import { EditorStore } from '../editor.store';
 import { VisualEditor } from './visual-editor';
 import { I18n } from '../../../core/i18n/i18n.service';
 
@@ -44,6 +45,8 @@ interface Geometry {
   strokes: Array<Stroke & { hint: boolean }>;
   /** Boxes around what is selected or pointed out. */
   boxes: Array<Box & { key: string; hint: boolean }>;
+  /** What the others have selected: in their colour, with their name. */
+  others: Array<Box & { key: string; name: string; color: string }>;
   /** Where a new connection can be dragged from. */
   handles: Array<{ side: string; x: number; y: number }>;
   /** Where the text field for the element being renamed goes. */
@@ -54,6 +57,7 @@ const NOTHING: Geometry = {
   hits: [],
   strokes: [],
   boxes: [],
+  others: [],
   handles: [],
   field: null,
 };
@@ -102,6 +106,20 @@ const isLine = (element: Element) =>
           />
         }
       </svg>
+
+      @for (other of shown.others; track other.key) {
+        <div
+          class="remote"
+          aria-hidden="true"
+          [style.--_who]="other.color"
+          [style.left.px]="other.left"
+          [style.top.px]="other.top"
+          [style.width.px]="other.width"
+          [style.height.px]="other.height"
+        >
+          <span class="remote__name">{{ other.name }}</span>
+        </div>
+      }
 
       @for (box of shown.boxes; track box.key) {
         <div
@@ -226,6 +244,38 @@ const isLine = (element: Element) =>
       }
     }
 
+    // Somebody else's selection: their colour, their name on a tab above.
+    .remote {
+      position: absolute;
+      box-sizing: content-box;
+      margin: calc(-7px * var(--_unzoom));
+      padding: calc(7px * var(--_unzoom));
+      outline: calc(3px * var(--_unzoom)) solid var(--_who);
+      pointer-events: none;
+      transition:
+        left var(--fg-duration) var(--fg-ease),
+        top var(--fg-duration) var(--fg-ease),
+        width var(--fg-duration) var(--fg-ease),
+        height var(--fg-duration) var(--fg-ease);
+    }
+
+    .remote__name {
+      position: absolute;
+      right: calc(-3px * var(--_unzoom));
+      bottom: 100%;
+      margin-bottom: calc(5px * var(--_unzoom));
+      padding: 0 6px;
+      background: var(--_who);
+      color: #fff;
+      font-family: var(--fg-font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 20px;
+      white-space: nowrap;
+      transform: scale(var(--_unzoom));
+      transform-origin: bottom right;
+    }
+
     .handle {
       position: absolute;
       width: 14px;
@@ -284,6 +334,7 @@ export class VisualLayer {
   protected readonly t = inject(I18n).t;
   protected readonly visual = inject(VisualEditor);
   private readonly canvas = inject(DiagramCanvas);
+  private readonly editor = inject(EditorStore);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly vectors = viewChild<ElementRef<SVGSVGElement>>('vectors');
@@ -489,9 +540,28 @@ export class VisualLayer {
       hits: [],
       strokes: [],
       boxes: [],
+      others: [],
       handles: [],
       field: null,
     };
+
+    // What the others have selected, around the shape (or a line's bounds).
+    for (const { user, refs } of this.editor.remoteSelections()) {
+      for (const ref of refs) {
+        const key = `${user.id}:${ref.type}:${ref.id}`;
+        if (geometry.others.some((other) => other.key === key)) continue;
+        const located = index.find(ref as DiagramRef);
+        const box = located ? this.boxOf([located.shape]) : null;
+        if (box) {
+          geometry.others.push({
+            ...box,
+            key,
+            name: user.name,
+            color: user.color,
+          });
+        }
+      }
+    }
 
     if (ready) {
       // The same for as long as the drawing is: they move and scale with it.

@@ -185,12 +185,13 @@ const theme = EditorView.theme({
   '.cm-searchMatch.cm-searchMatch-selected': {
     backgroundColor: 'var(--fg-highlight)',
   },
-  // Other people's carets: a bar in their colour. Their name shows above it
-  // while the caret is moving and when it is pointed at (see the
-  // `fg-caret-name` keyframes): always there, it would hide the line above.
+  // Other people's carets: a bar in their colour, with their name on a tab
+  // above it, always shown (a 1px bar alone is lost on the dark panel).
   '.cm-ySelectionCaret': {
-    borderLeftWidth: '1px',
-    borderRightWidth: '1px',
+    borderLeftWidth: '2px',
+    borderRightWidth: '0',
+    marginLeft: '-1px',
+    marginRight: '-1px',
   },
   '.cm-ySelectionCaretDot': {
     width: '6px',
@@ -208,13 +209,10 @@ const theme = EditorView.theme({
     fontSize: '11px',
     fontWeight: '600',
     lineHeight: '1.4',
-    opacity: '0',
-    animation: 'fg-caret-name 3.5s var(--fg-ease)',
-    pointerEvents: 'none',
-  },
-  '.cm-ySelectionCaret:hover > .cm-ySelectionInfo': {
     opacity: '1',
-    animation: 'none',
+    transitionDelay: '0s',
+    pointerEvents: 'none',
+    zIndex: '2',
   },
   '.cm-ySelectionCaret:hover > .cm-ySelectionCaretDot': {
     transform: 'none',

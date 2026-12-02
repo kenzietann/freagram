@@ -27,6 +27,7 @@ import {
   MESSAGE_QUERY_AWARENESS,
   MESSAGE_SYNC,
   awarenessMessage,
+  cleanCanvasSelection,
   cleanCursor,
   type RawAwarenessEntry,
   decodeAwarenessUpdate,
@@ -366,7 +367,7 @@ export class Room {
   /**
    * Presence is believed only as far as it can be checked: a connection
    * speaks for its own tab, as the person the server knows it to be, and can
-   * say nothing beyond where its cursor is.
+   * say nothing beyond where its cursor is and what it has selected.
    */
   private receiveAwareness(connection: Connection, update: Uint8Array): void {
     const accepted: AwarenessEntry[] = [];
@@ -416,10 +417,16 @@ export class Room {
     entry: RawAwarenessEntry,
   ): Record<string, unknown> {
     const state: Record<string, unknown> = { user: connection.user };
-    const claimed = JSON.parse(entry.json) as { cursor?: unknown } | null;
-    // A cursor only means something from somebody who can type.
-    const cursor = connection.canEdit ? cleanCursor(claimed?.cursor) : null;
+    const claimed = JSON.parse(entry.json) as {
+      cursor?: unknown;
+      canvas?: unknown;
+    } | null;
+    // A cursor or a selection only means something from somebody who can edit.
+    if (!connection.canEdit) return state;
+    const cursor = cleanCursor(claimed?.cursor);
     if (cursor) state.cursor = cursor;
+    const canvas = cleanCanvasSelection(claimed?.canvas);
+    if (canvas) state.canvas = canvas;
     return state;
   }
 
