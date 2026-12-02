@@ -133,12 +133,27 @@ How it works:
 - **One person, one account**: if the same email arrives from both providers
   they are linked to one user — but only when the provider says the email is
   **verified**. Unverified addresses are refused.
-- **A password account's address is not verified.** Freagram sends no email,
-  so nothing shared with that address reaches the account (it stays an
-  invitation) until Google or GitHub vouches for it. If someone then signs in
-  with a provider that verified the address, they take the account over: its
-  password, sessions and API keys are cancelled, so that whoever signed up
-  under somebody else's address keeps nothing.
+- **Signing up waits for the email link.** The sign-up (name, username,
+  address, the password already hashed) is kept only in **Redis**, under keys
+  that expire after `SIGNUP_CONFIRM_HOURS` (24 by default), and a link is
+  mailed to the address. Following it makes the account in PostgreSQL and
+  signs in; a sign-up nobody confirms disappears with its keys. A username is
+  held for a pending sign-up until then. Signing in before confirming says to
+  confirm first.
+- **Forgot password**: `/forgot-password` mails a link (one use, one hour)
+  if the address has an account, and answers the same either way. Choosing the
+  new password signs out every session at once. **Settings → Password** sets a
+  first password (after signing up with Google or GitHub) or changes it, which
+  signs out the other sessions, and re-sends the address confirmation.
+- **Without email** (no `RESEND_API_KEY`), sign-ups are made at once instead,
+  their address unconfirmed: nothing shared with an unconfirmed address
+  reaches the account until Google or GitHub, or a confirmation link, vouches
+  for it. Someone who later signs in with a provider that verified the address
+  takes such an account over: its password, sessions and API keys are
+  cancelled.
+- **Sessions end at once**: every request checks that its session still exists
+  (remembered for ten seconds), so signing out, a password reset or a password
+  change takes effect immediately.
 - More providers can be connected (and disconnected) under
   *Settings → Connected accounts*; the last way in cannot be removed (a
   password counts).
@@ -153,6 +168,26 @@ npm run dev:mock-oauth        # a stand-in for Google and GitHub on :4010
 Then uncomment the "Development only" block in `.env` and restart the API.
 "Continue with Google/GitHub" now opens a local page where you choose who to
 sign in as. The API refuses this configuration when `NODE_ENV=production`.
+
+## Email
+
+Freagram mails four things: the link that confirms a sign-up, a password
+reset link, the link that confirms an existing account's address, and a note
+to somebody a diagram is shared with (only for a new invitation or a changed
+role, never twice for the same). It sends them through
+[Resend](https://resend.com), from a domain verified there.
+
+| Setting                | What it is                                                               |
+| ---------------------- | ------------------------------------------------------------------------ |
+| `RESEND_API_KEY`       | A Resend API key. Without it nothing is mailed (in development, the email is written to the API log instead, link included). |
+| `EMAIL_FROM`           | Who emails come from. Defaults to `Freagram <noreply@<APP_URL's domain>>`. |
+| `REDIS_URL`            | Where pending sign-ups wait (`redis://127.0.0.1:6379`; the Compose stack runs its own). |
+| `SIGNUP_CONFIRM_HOURS` | How long a sign-up waits for its link (24).                               |
+
+Docker Compose starts Redis (`redis`, kept in memory only) and passes
+`RESEND_API_KEY` and `EMAIL_FROM` from `.env` to the API. The test suites point
+`RESEND_API_URL` at the mock server, which keeps emails instead of sending
+them.
 
 ## Languages and themes
 

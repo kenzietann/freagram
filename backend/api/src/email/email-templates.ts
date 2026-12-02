@@ -1,0 +1,132 @@
+/** The emails Freagram sends. Plain words, one link, no tracking. */
+
+export interface Email {
+  subject: string;
+  html: string;
+  text: string;
+}
+
+function escape(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/** One sheet: a heading, a few lines, one button, and the link spelled out. */
+function sheet(
+  heading: string,
+  lines: string[],
+  action: { label: string; url: string },
+  footer: string,
+): string {
+  const paragraphs = lines
+    .map(
+      (line) =>
+        `<p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:#0c1440">${escape(line)}</p>`,
+    )
+    .join('');
+  return `<!doctype html><html><body style="margin:0;padding:32px 16px;background:#eef1f9;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#f8fafe;border:2px solid #1e33cc">
+<tr><td style="padding:12px 24px;border-bottom:2px solid #1e33cc;font-size:13px;font-weight:700;letter-spacing:0.08em;color:#1e33cc">FREAGRAM</td></tr>
+<tr><td style="padding:28px 24px 8px">
+<h1 style="margin:0 0 16px;font-size:24px;line-height:1.2;color:#1e33cc">${escape(heading)}</h1>
+${paragraphs}
+<p style="margin:24px 0"><a href="${escape(action.url)}" style="display:inline-block;padding:12px 20px;background:#1e33cc;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none">${escape(action.label)}</a></p>
+<p style="margin:0 0 24px;font-size:13px;line-height:1.5;color:#46507a">Or open this address: <a href="${escape(action.url)}" style="color:#1e33cc;word-break:break-all">${escape(action.url)}</a></p>
+</td></tr>
+<tr><td style="padding:12px 24px;border-top:1px solid #c9d0ec;font-size:12px;line-height:1.5;color:#46507a">${escape(footer)}</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+function plain(
+  heading: string,
+  lines: string[],
+  url: string,
+  footer: string,
+): string {
+  return [heading, '', ...lines, '', url, '', footer, ''].join('\n');
+}
+
+export function passwordResetEmail(url: string): Email {
+  const heading = 'Reset your password';
+  const lines = [
+    'Somebody asked to reset the password of the Freagram account with this address. If it was you, choose a new password with the link below. It works once, within an hour.',
+  ];
+  const footer =
+    'If you did not ask for this, ignore this email: your password stays as it is.';
+  return {
+    subject: 'Reset your Freagram password',
+    html: sheet(
+      heading,
+      lines,
+      { label: 'Choose a new password', url },
+      footer,
+    ),
+    text: plain(heading, lines, url, footer),
+  };
+}
+
+export function verifyEmail(url: string): Email {
+  const heading = 'Confirm your email address';
+  const lines = [
+    'Confirm that this address is yours, so that diagrams shared with it reach your Freagram account. The link works for two days.',
+  ];
+  const footer = 'If you did not create a Freagram account, ignore this email.';
+  return {
+    subject: 'Confirm your email address for Freagram',
+    html: sheet(heading, lines, { label: 'Confirm my address', url }, footer),
+    text: plain(heading, lines, url, footer),
+  };
+}
+
+export function invitationEmail(options: {
+  inviter: string;
+  title: string;
+  canEdit: boolean;
+  url: string;
+  hasAccount: boolean;
+}): Email {
+  const can = options.canEdit ? 'view and edit' : 'view';
+  const heading = `${options.inviter} shared a diagram with you`;
+  const lines = [
+    `${options.inviter} shared “${options.title}” with you on Freagram. You can ${can} it.`,
+    options.hasAccount
+      ? 'It is under “Shared with me” in your diagrams.'
+      : 'Sign in or create a free account with this email address, and it will be under “Shared with me”.',
+  ];
+  const footer =
+    'You get this email because somebody typed this address into Freagram. Freagram sends no other email about it.';
+  return {
+    subject: `${options.inviter} shared “${options.title}” with you`,
+    html: sheet(
+      heading,
+      lines,
+      { label: 'Open the diagram', url: options.url },
+      footer,
+    ),
+    text: plain(heading, lines, options.url, footer),
+  };
+}
+
+export function confirmSignupEmail(url: string, hours: number): Email {
+  const heading = 'Confirm your email to create your account';
+  const lines = [
+    'Somebody signed up for Freagram with this address. If it was you, confirm it with the link below and your account is made.',
+    `The link works for ${hours} ${hours === 1 ? 'hour' : 'hours'}. After that the sign-up is forgotten, and nothing about it is kept.`,
+  ];
+  const footer =
+    'If you did not sign up, ignore this email: no account is made.';
+  return {
+    subject: 'Confirm your email to create your Freagram account',
+    html: sheet(
+      heading,
+      lines,
+      { label: 'Confirm and create my account', url },
+      footer,
+    ),
+    text: plain(heading, lines, url, footer),
+  };
+}

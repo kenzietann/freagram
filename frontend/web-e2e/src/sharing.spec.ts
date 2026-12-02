@@ -1,5 +1,6 @@
 import { type Locator, type Page, expect, test } from '@playwright/test';
 import { answerConsent, newIdentity, signIn } from './support/auth';
+import { mailTo } from './support/mail';
 import {
   createFromTemplate,
   drawing,
@@ -271,6 +272,17 @@ test.describe('sharing', () => {
     await expect(page.getByText(/^Invitation saved\./)).toBeVisible();
     await expect(people(dialog).nth(1)).toContainText(newcomer.email);
     await expect(people(dialog).nth(1)).toContainText('Invited');
+
+    // Nina gets an email, with a link to the diagram.
+    await expect
+      .poll(async () =>
+        (await mailTo(newcomer.email)).map((mail) => mail.subject),
+      )
+      .toEqual([expect.stringContaining('shared “Welcome pack” with you')]);
+    expect((await mailTo(newcomer.email))[0].text).toMatch(/\/d\/[0-9a-f-]+/);
+    // Inviting her again with the same role sends nothing more.
+    await invite(dialog, newcomer.email, 'Can edit');
+    expect(await mailTo(newcomer.email)).toHaveLength(1);
 
     // An obviously wrong address is caught before it is sent anywhere.
     await dialog.getByLabel('Email address to invite').fill('not-an-address');

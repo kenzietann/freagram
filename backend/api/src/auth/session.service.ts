@@ -91,6 +91,31 @@ export class SessionService {
     return live > 0;
   }
 
+  /**
+   * `isActive`, remembered for a few seconds: asked on every request, so
+   * that ending a session (a password reset, signing out everywhere) takes
+   * effect at once rather than when its access token runs out.
+   */
+  async isActiveRecently(sessionId: string): Promise<boolean> {
+    const now = Date.now();
+    const known = this.recentlyActive.get(sessionId);
+    if (known && known.until > now) return known.active;
+    const active = await this.isActive(sessionId);
+    if (this.recentlyActive.size > 10_000) this.recentlyActive.clear();
+    this.recentlyActive.set(sessionId, { active, until: now + 10_000 });
+    return active;
+  }
+
+  /** Forgets what `isActiveRecently` remembered (after ending sessions here). */
+  forgetRecent(): void {
+    this.recentlyActive.clear();
+  }
+
+  private readonly recentlyActive = new Map<
+    string,
+    { active: boolean; until: number }
+  >();
+
   /** Which of these sessions still exist: the same test, for many at once. */
   async activeAmong(sessionIds: readonly string[]): Promise<Set<string>> {
     if (sessionIds.length === 0) return new Set();

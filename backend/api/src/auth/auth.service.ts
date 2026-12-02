@@ -62,27 +62,61 @@ export class AuthService {
   async signUpWithPassword(body: PasswordSignUpDto): Promise<User> {
     const email = normalizeEmail(body.email);
     const username = normalizeUsername(body.username);
-    const passwordHash = await hashPassword(body.password);
-    const users = this.dataSource.getRepository(User);
-    const taken = await users.findOne({
+    await this.assertAvailable(email, username);
+    return this.createPasswordUser(
+      {
+        email,
+        username,
+        name: body.name,
+        passwordHash: await hashPassword(body.password),
+      },
+      false,
+    );
+  }
+
+  /** Refuses an address or a username that an account already has. */
+  async assertAvailable(email: string, username: string): Promise<void> {
+    const taken = await this.dataSource.getRepository(User).findOne({
       where: [{ email }, { username }],
     });
     if (taken) throw this.taken(taken.email === email ? 'email' : 'username');
+  }
+
+  /**
+   * Makes the account. `verified` when the address was proved (a confirmed
+   * sign-up); then what was shared with it arrives too.
+   */
+  async createPasswordUser(
+    account: {
+      email: string;
+      username: string;
+      name: string;
+      passwordHash: string;
+    },
+    verified: boolean,
+  ): Promise<User> {
     try {
-      return await users.save(
-        users.create({
-          email,
-          username,
-          name: body.name.trim().slice(0, 200),
-          passwordHash,
-          emailVerified: false,
-          avatarUrl: null,
-        }),
-      );
+      return await this.dataSource.transaction(async (manager) => {
+        const users = manager.getRepository(User);
+        const user = await users.save(
+          users.create({
+            email: account.email,
+            username: account.username,
+            name: account.name.trim().slice(0, 200),
+            passwordHash: account.passwordHash,
+            emailVerified: verified,
+            avatarUrl: null,
+          }),
+        );
+        if (verified) await claimInvitations(manager, user.id, [user.email]);
+        return user;
+      });
     } catch (error) {
       // Two sign-ups racing for the same name or address.
       if (isUniqueViolation(error)) {
-        const again = await users.findOne({ where: { email } });
+        const again = await this.dataSource
+          .getRepository(User)
+          .findOne({ where: { email: account.email } });
         throw this.taken(again ? 'email' : 'username');
       }
       throw error;
@@ -115,7 +149,7 @@ export class AuthService {
     });
   }
 
-  private taken(what: 'email' | 'username'): ConflictException {
+  taken(what: 'email' | 'username'): ConflictException {
     return what === 'email'
       ? new ConflictException({
           code: 'email_taken',

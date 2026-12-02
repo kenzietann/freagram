@@ -16,6 +16,8 @@ import type { AddressInfo } from 'node:net';
  *   GET  /google/userinfo        OpenID Connect userinfo
  *   GET  /github/user            GitHub user
  *   GET  /github/user/emails     GitHub emails
+ *   POST /resend/emails          Resend's "send an email" (kept, not sent)
+ *   GET  /resend/emails?to=…     what was "sent" to an address, newest last
  *
  * It is stateless: the authorization code and the access token are simply
  * the chosen identity, base64url-encoded. NEVER deploy this anywhere.
@@ -234,13 +236,48 @@ export function mockOAuthEnv(baseUrl: string): Record<string, string> {
     GITHUB_TOKEN_URL: `${baseUrl}/github/token`,
     GITHUB_USER_URL: `${baseUrl}/github/user`,
     GITHUB_EMAILS_URL: `${baseUrl}/github/user/emails`,
+    RESEND_API_KEY: 're_mock_key',
+    RESEND_API_URL: `${baseUrl}/resend`,
+    EMAIL_FROM: 'Freagram <noreply@freagram.test>',
   };
 }
 
+/** An email the API asked Resend to send. */
+export interface MockEmail {
+  from: string;
+  to: string[];
+  subject: string;
+  html: string;
+  text: string;
+}
+
 export async function startMockOAuthServer(port = 0): Promise<MockOAuthServer> {
+  const emails: MockEmail[] = [];
   const server: Server = createServer((request, response) => {
     void (async () => {
       const url = new URL(request.url ?? '/', 'http://mock.invalid');
+      if (url.pathname === '/resend/emails' && request.method === 'POST') {
+        if (request.headers.authorization !== 'Bearer re_mock_key') {
+          send(response, 401, {
+            name: 'validation_error',
+            message: 'API key is invalid',
+          });
+          return;
+        }
+        const email = JSON.parse(await readBody(request)) as MockEmail;
+        emails.push({ ...email, to: [email.to].flat() });
+        send(response, 200, { id: `mock-${emails.length}` });
+        return;
+      }
+      if (url.pathname === '/resend/emails' && request.method === 'GET') {
+        const to = url.searchParams.get('to');
+        send(
+          response,
+          200,
+          emails.filter((email) => !to || email.to.includes(to)),
+        );
+        return;
+      }
       const match = /^\/(google|github)\/(authorize|token)$/.exec(url.pathname);
       if (match && match[2] === 'authorize' && request.method === 'GET') {
         handleAuthorize(match[1], url, response);

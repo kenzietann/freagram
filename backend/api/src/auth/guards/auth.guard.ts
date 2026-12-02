@@ -155,6 +155,8 @@ export class AuthGuard implements CanActivate {
     if (!accessToken) return null;
     const session = await this.sessions.verifyAccessToken(accessToken);
     if (!session) return null;
+    // An ended session (signed out, password reset) stops working at once.
+    if (!(await this.sessions.isActiveRecently(session.sessionId))) return null;
     return {
       kind: 'user',
       userId: session.userId,

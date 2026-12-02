@@ -21,6 +21,8 @@ import { DataSource, In, IsNull } from 'typeorm';
 import type { Principal } from '../auth/principal';
 import { randomToken } from '../common/crypto';
 import { AppConfig } from '../config/app-config';
+import { invitationEmail } from '../email/email-templates';
+import { EmailService } from '../email/email.service';
 import {
   Collaborator,
   type Diagram,
@@ -101,7 +103,35 @@ export class SharingService {
     private readonly access: DiagramAccessService,
     private readonly config: AppConfig,
     private readonly live: LiveDocuments,
+    private readonly email: EmailService,
   ) {}
+
+  /**
+   * Tells the person by email that a diagram was shared with them. Only for
+   * a new invitation or a changed role: inviting again with the same role
+   * sends nothing, so an address cannot be flooded through Freagram.
+   */
+  private async mailInvitation(
+    principal: Principal,
+    diagram: { id: string; title: string },
+    to: string,
+    role: ShareRole,
+    hasAccount: boolean,
+  ): Promise<void> {
+    const inviter = await this.dataSource
+      .getRepository(User)
+      .findOne({ where: { id: principal.userId } });
+    void this.email.send(
+      to,
+      invitationEmail({
+        inviter: inviter?.name ?? 'Someone',
+        title: diagram.title,
+        canEdit: role === 'editor',
+        url: `${this.config.appUrl}/d/${diagram.id}`,
+        hasAccount,
+      }),
+    );
+  }
 
   private get collaborators() {
     return this.dataSource.getRepository(Collaborator);
@@ -178,6 +208,9 @@ export class SharingService {
     }
 
     if (!user) {
+      const before = await this.invitations.findOne({
+        where: { diagramId, email },
+      });
       await this.invitations.upsert(
         {
           diagramId,
@@ -190,9 +223,15 @@ export class SharingService {
       const invitation = await this.invitations.findOneOrFail({
         where: { diagramId, email },
       });
+      if (before?.role !== body.role) {
+        await this.mailInvitation(principal, diagram, email, body.role, false);
+      }
       return { kind: 'invitation', invitation: toInvitationDto(invitation) };
     }
 
+    const before = await this.collaborators.findOne({
+      where: { diagramId, userId: user.id },
+    });
     await this.dataSource.transaction(async (manager) => {
       await manager.getRepository(Collaborator).upsert(
         {
@@ -211,6 +250,15 @@ export class SharingService {
     });
     // Inviting someone again can change their role.
     this.live.accessChanged(diagramId);
+    if (before?.role !== body.role) {
+      await this.mailInvitation(
+        principal,
+        diagram,
+        user.email,
+        body.role,
+        true,
+      );
+    }
     return {
       kind: 'collaborator',
       collaborator: await this.collaboratorDto(diagramId, user.id),

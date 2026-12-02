@@ -21,7 +21,7 @@ import { type DrawingOutcome, SheetDrawing } from './sheet-drawing';
 import { type SpecCursor, SpecEditor } from './spec-editor';
 import { namesIn } from './spec-tokens';
 import { HomeWays } from './ways.section';
-import { I18n } from '../../core/i18n/i18n.service';
+import { I18n, msg } from '../../core/i18n/i18n.service';
 import { LanguagePicker } from '../../core/i18n/language-picker';
 
 export { tokenize } from './spec-tokens';
@@ -95,8 +95,8 @@ export class HomePage {
     message: string;
   } | null>(null);
   protected readonly status = computed(() => {
-    if (this.code() !== this.drawnCode()) return 'Drawing';
-    return this.problem() ? 'Does not draw yet' : 'Drawn';
+    if (this.code() !== this.drawnCode()) return msg('Drawing…');
+    return this.problem() ? msg('Does not draw yet') : msg('Drawn');
   });
 
   /** The nodes of the line the reader points at, to mark on the drawing. */

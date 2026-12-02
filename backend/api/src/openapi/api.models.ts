@@ -311,6 +311,8 @@ export class UserModel implements UserDto {
   username!: string | null;
   /** Whether the person can sign in with a password. */
   hasPassword!: boolean;
+  /** Whether the address is confirmed. */
+  emailVerified!: boolean;
   avatarUrl!: string | null;
   createdAt!: string;
 }

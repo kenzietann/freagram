@@ -19,6 +19,28 @@ describe('AppConfig', () => {
     expect(config.enabledOAuthProviders).toEqual([]);
   });
 
+  it('sends no email without a key, and treats an empty key as none', () => {
+    const none = AppConfig.fromEnv({
+      ...base,
+      RESEND_API_KEY: '',
+      EMAIL_FROM: '',
+    });
+    expect(none.email.apiKey).toBeNull();
+    // (No address can be made up for localhost.)
+    expect(none.email.from).toBeNull();
+
+    const live = AppConfig.fromEnv({
+      ...base,
+      APP_URL: 'https://diagrams.example.com',
+      RESEND_API_KEY: 're_123',
+    });
+    expect(live.email).toEqual({
+      apiKey: 're_123',
+      apiUrl: 'https://api.resend.com',
+      from: 'Freagram <noreply@diagrams.example.com>',
+    });
+  });
+
   it('parses booleans and numbers from strings', () => {
     const config = AppConfig.fromEnv({
       ...base,

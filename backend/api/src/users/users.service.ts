@@ -20,6 +20,7 @@ export function toUserDto(user: User): UserDto {
     name: user.name,
     username: user.username,
     hasPassword: user.passwordHash != null,
+    emailVerified: user.emailVerified,
     avatarUrl: user.avatarUrl,
     createdAt: user.createdAt.toISOString(),
   };

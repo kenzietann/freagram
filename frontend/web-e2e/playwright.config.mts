@@ -81,6 +81,11 @@ export default defineConfig({
         GITHUB_TOKEN_URL: `${MOCK_OAUTH_URL}/github/token`,
         GITHUB_USER_URL: `${MOCK_OAUTH_URL}/github/user`,
         GITHUB_EMAILS_URL: `${MOCK_OAUTH_URL}/github/user/emails`,
+        // Email goes to the mock, which keeps it for the tests to read.
+        REDIS_URL: process.env['TEST_REDIS_URL'] ?? 'redis://127.0.0.1:6380',
+        RESEND_API_KEY: 're_mock_key',
+        RESEND_API_URL: `${MOCK_OAUTH_URL}/resend`,
+        EMAIL_FROM: 'Freagram <noreply@freagram.test>',
       },
     },
     {

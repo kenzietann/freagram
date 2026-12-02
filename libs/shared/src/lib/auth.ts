@@ -38,6 +38,8 @@ export interface UserDto {
   username: string | null;
   /** Whether they can sign in with a password. */
   hasPassword: boolean;
+  /** Whether the address is confirmed (by a provider, or by a link mailed to it). */
+  emailVerified: boolean;
   avatarUrl: string | null;
   createdAt: string;
 }
