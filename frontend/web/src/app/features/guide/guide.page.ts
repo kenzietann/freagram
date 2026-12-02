@@ -134,6 +134,12 @@ import { GUIDE, type GuideItem } from './guide-content';
               </p>
             </div>
           }
+          <p class="credits">
+            {{
+              t('Freagram is built on open-source software, including Mermaid.')
+            }}
+            <a href="/3rdpartylicenses.txt">{{ t('Open-source licenses') }}</a>
+          </p>
         </div>
       </div>
     </div>
@@ -317,6 +323,17 @@ import { GUIDE, type GuideItem } from './guide-content';
       color: var(--fg-primary);
       font-weight: 600;
       white-space: nowrap;
+    }
+
+    .credits {
+      color: var(--fg-text-subtle);
+      font-size: var(--fg-text-sm);
+
+      a {
+        margin-left: var(--fg-space-1);
+        color: var(--fg-primary);
+        font-weight: 600;
+      }
     }
 
     .empty {

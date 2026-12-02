@@ -144,6 +144,9 @@ export const es: Messages = {
   Change: 'Cambiar',
   'Diagrams are also available as MCP resources ({*}), for clients that attach resources to a conversation. The same things are possible without MCP through the REST API.':
     'Los diagramas también están disponibles como recursos MCP ({*}), para clientes que adjuntan recursos a una conversación. Sin MCP se puede hacer lo mismo a través de la API REST.',
+  'Open-source licenses': 'Licencias de código abierto',
+  'Freagram is built on open-source software, including Mermaid.':
+    'Freagram está hecho con software de código abierto, como Mermaid.',
   'API reference': 'Referencia de la API',
   'Draw a sequence diagram of our login flow in Freagram.':
     'Dibuja en Freagram un diagrama de secuencia de nuestro flujo de inicio de sesión.',

@@ -147,6 +147,9 @@ export const ja: Messages = {
   Change: '変更',
   'Diagrams are also available as MCP resources ({*}), for clients that attach resources to a conversation. The same things are possible without MCP through the REST API.':
     'ダイアグラムは MCP リソース（{*}）としても利用でき、リソースを会話に添付するクライアントで使えます。MCP を使わなくても、REST API で同じことができます。',
+  'Open-source licenses': 'オープンソースライセンス',
+  'Freagram is built on open-source software, including Mermaid.':
+    'Freagram は Mermaid をはじめとするオープンソースソフトウェアで作られています。',
   'API reference': 'API リファレンス',
   'Draw a sequence diagram of our login flow in Freagram.':
     'Freagram でログインの流れをシーケンス図にして。',
