@@ -12,14 +12,23 @@ import {
   InjectThrottlerStorage,
   type ThrottlerStorage,
 } from '@nestjs/throttler';
-import { type ApiScope, CSRF_HEADER_NAME } from '@freagram/shared';
+import {
+  type ApiScope,
+  CSRF_HEADER_NAME,
+  OAUTH_ACCESS_TOKEN_PATTERN,
+  OAUTH_DEFAULT_SCOPES,
+  OAUTH_PROTECTED_RESOURCE_METADATA_PATH,
+} from '@freagram/shared';
 import type { Response } from 'express';
+import { OAuthService } from '../../oauth/oauth.service';
 import { AppConfig } from '../../config/app-config';
 import { ApiKeysService } from '../api-keys.service';
 import { ACCESS_COOKIE, CSRF_COOKIE } from '../cookies';
 import { CsrfService } from '../csrf.service';
 import {
   IS_PUBLIC_KEY,
+  NO_AUTH_KEY,
+  OAUTH_RESOURCE_KEY,
   REQUIRED_SCOPE_KEY,
   SESSION_ONLY_KEY,
 } from '../decorators';
@@ -59,6 +68,7 @@ export class AuthGuard implements CanActivate {
     private readonly sessions: SessionService,
     private readonly csrf: CsrfService,
     private readonly apiKeys: ApiKeysService,
+    private readonly oauth: OAuthService,
     private readonly config: AppConfig,
     @InjectThrottlerStorage() private readonly throttling: ThrottlerStorage,
   ) {}
@@ -69,16 +79,31 @@ export class AuthGuard implements CanActivate {
     const http = context.switchToHttp();
     const request = http.getRequest<AuthenticatedRequest>();
     const targets = [context.getHandler(), context.getClass()];
+    if (this.reflector.getAllAndOverride<boolean>(NO_AUTH_KEY, targets)) {
+      return true;
+    }
     const isPublic = this.reflector.getAllAndOverride<boolean>(
       IS_PUBLIC_KEY,
       targets,
     );
+    const isOAuthResource =
+      this.reflector.getAllAndOverride<boolean>(OAUTH_RESOURCE_KEY, targets) ??
+      false;
 
-    const principal = await this.authenticate(request);
+    let principal: Principal | null;
+    try {
+      principal = await this.authenticate(request, isOAuthResource);
+    } catch (error) {
+      if (isOAuthResource && error instanceof UnauthorizedException) {
+        this.challenge(http.getResponse<Response>(), 'invalid_token');
+      }
+      throw error;
+    }
     request.principal = principal ?? undefined;
 
     if (!principal) {
       if (isPublic) return true;
+      if (isOAuthResource) this.challenge(http.getResponse<Response>());
       throw new UnauthorizedException({
         code: 'unauthenticated',
         message: 'Authentication required',
@@ -135,10 +160,40 @@ export class AuthGuard implements CanActivate {
     return true;
   }
 
+  /**
+   * Tells an app how to get a token for the MCP server (RFC 6750, RFC 9728):
+   * where the resource's metadata is, and the scopes to ask for.
+   */
+  private challenge(response: Response, error?: 'invalid_token'): void {
+    const metadata = `${this.config.oauthServer.issuer}${OAUTH_PROTECTED_RESOURCE_METADATA_PATH}${new URL(this.config.oauthServer.resource).pathname}`;
+    const parts = [
+      ...(error ? [`error="${error}"`] : []),
+      `resource_metadata="${metadata}"`,
+      `scope="${OAUTH_DEFAULT_SCOPES.join(' ')}"`,
+    ];
+    response.setHeader('WWW-Authenticate', `Bearer ${parts.join(', ')}`);
+  }
+
   private async authenticate(
     request: AuthenticatedRequest,
+    isOAuthResource: boolean,
   ): Promise<Principal | null> {
     const presented = bearerToken(request.get('authorization'));
+    if (presented !== null && OAUTH_ACCESS_TOKEN_PATTERN.test(presented)) {
+      // Issued for the MCP server, so good for nothing else (RFC 8707).
+      const principal = isOAuthResource
+        ? await this.oauth.authenticate(presented)
+        : null;
+      if (!principal) {
+        throw new UnauthorizedException({
+          code: 'invalid_token',
+          message: isOAuthResource
+            ? 'The access token is invalid, expired or revoked'
+            : 'This access token is for the MCP server only; use an API key here',
+        });
+      }
+      return principal;
+    }
     if (presented !== null) {
       const principal = await this.apiKeys.authenticate(presented);
       if (!principal) {

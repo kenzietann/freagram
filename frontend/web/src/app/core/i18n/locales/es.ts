@@ -104,15 +104,11 @@ export const es: Messages = {
   'just now': 'ahora mismo',
   'Dismiss notification': 'Cerrar aviso',
   'Connect an AI agent': 'Conectar un agente de IA',
-  'Freagram has an {*} server. Any agent that speaks MCP — Claude Code, Cursor, VS Code and many others — can list, read, create, edit, render and share your diagrams: everything you can do here, as you.':
-    'Freagram tiene un servidor {*}. Cualquier agente que hable MCP —Claude Code, Cursor, VS Code y muchos otros— puede listar, leer, crear, editar, dibujar y compartir tus diagramas: todo lo que puedes hacer aquí, en tu nombre.',
   'Model Context Protocol': 'Model Context Protocol',
   'The server': 'El servidor',
   'Copy the server address': 'Copiar la dirección del servidor',
   Copied: 'Copiado',
   Copy: 'Copiar',
-  'Streamable HTTP. It takes an API key in the {*} header, the same key the REST API takes.':
-    'Streamable HTTP. Recibe una clave de API en la cabecera {*}, la misma clave que usa la API REST.',
   'A key for the agent': 'Una clave para el agente',
   'The agent acts as you, limited to what its key allows. Give each agent its own key, so you can revoke one without disturbing the others.':
     'El agente actúa en tu nombre, limitado a lo que permite su clave. Da a cada agente su propia clave para poder revocar una sin afectar a las demás.',
@@ -240,8 +236,6 @@ export const es: Messages = {
     'VS Code pide la clave la primera vez y la guarda en su almacenamiento de secretos, así que la clave nunca acaba en el archivo.',
   'Claude Desktop starts MCP servers as local commands; the mcp-remote bridge (needs Node.js) connects it to Freagram:':
     'Claude Desktop inicia los servidores MCP como comandos locales; el puente mcp-remote (necesita Node.js) lo conecta a Freagram:',
-  'Open the file from Claude Desktop’s Settings → Developer → Edit Config, and restart Claude Desktop afterwards.':
-    'Abre el archivo desde Ajustes → Desarrollador → Editar configuración de Claude Desktop, y reinicia Claude Desktop después.',
   'Any client that speaks MCP over Streamable HTTP works: give it the server address and an Authorization header. To check the connection by hand:':
     'Sirve cualquier cliente que hable MCP sobre Streamable HTTP: dale la dirección del servidor y una cabecera Authorization. Para comprobar la conexión a mano:',
   'The answer lists the tools the key may use. The server is stateless: there is no session to open first.':
@@ -1718,6 +1712,84 @@ export const es: Messages = {
     'Escribe la contraseña que elegiste al registrarte. Así se comprueba que el registro era tuyo.',
   'That is not the password you chose when you signed up. Try again.':
     'Esa no es la contraseña que elegiste al registrarte. Inténtalo de nuevo.',
+  'Connect an app — Freagram': 'Conectar una app — Freagram',
+  'Connected apps — Freagram': 'Apps conectadas — Freagram',
+  'Freagram has an {*} server. Any AI that speaks MCP — claude.ai, ChatGPT, Claude Code, Cursor, VS Code and many others — can list, read, create, edit, render and share your diagrams: everything you can do here, as you.':
+    'Freagram tiene un servidor {*}. Cualquier IA que hable MCP —claude.ai, ChatGPT, Claude Code, Cursor, VS Code y muchas más— puede listar, leer, crear, editar, renderizar y compartir tus diagramas: todo lo que puedes hacer aquí, en tu nombre.',
+  'With an AI subscription: sign in, no key':
+    'Con una suscripción de IA: inicia sesión, sin clave',
+  'Have Claude (Pro, Max or Free) or ChatGPT? Add Freagram as a connector. Your AI app does the thinking on your own subscription; Freagram stores and draws. You approve the connection on Freagram once, and no API key is needed.':
+    '¿Usas Claude (Pro, Max o Free) o ChatGPT? Añade Freagram como conector. Tu app de IA piensa con tu propia suscripción; Freagram guarda y dibuja. Apruebas la conexión en Freagram una vez y no hace falta ninguna clave de API.',
+  'Claude (claude.ai, desktop and mobile)':
+    'Claude (claude.ai, escritorio y móvil)',
+  'In Claude, open Settings → Connectors and choose Add custom connector.':
+    'En Claude, abre Configuración → Conectores y elige Añadir conector personalizado.',
+  'Name it Freagram and paste the server address above. Leave the advanced OAuth settings empty.':
+    'Llámalo Freagram y pega la dirección del servidor de arriba. Deja vacía la configuración avanzada de OAuth.',
+  'Select Add, then Connect: Claude sends you here to approve, and back.':
+    'Selecciona Añadir y luego Conectar: Claude te envía aquí para aprobar, y de vuelta.',
+  'In a chat, turn Freagram on in the + menu, under Connectors.':
+    'En un chat, activa Freagram en el menú +, en Conectores.',
+  'Works on every Claude plan (the Free plan allows one custom connector). On Team and Enterprise plans an owner adds it once, in Organization settings → Connectors. A connector added on claude.ai appears in the desktop and mobile apps too.':
+    'Funciona en todos los planes de Claude (el plan Free permite un conector personalizado). En los planes Team y Enterprise, un propietario lo añade una vez en Configuración de la organización → Conectores. Un conector añadido en claude.ai aparece también en las apps de escritorio y móvil.',
+  'On chatgpt.com, open Settings → Apps. If your plan asks for it, turn on Developer mode under Advanced settings.':
+    'En chatgpt.com, abre Configuración → Apps. Si tu plan lo pide, activa el modo desarrollador en Configuración avanzada.',
+  'Create an app: name it Freagram, paste the server address above, and choose OAuth as the authentication.':
+    'Crea una app: llámala Freagram, pega la dirección del servidor de arriba y elige OAuth como autenticación.',
+  'ChatGPT sends you here to approve the connection. Then pick Freagram from the tools of a chat.':
+    'ChatGPT te envía aquí para aprobar la conexión. Después, elige Freagram entre las herramientas de un chat.',
+  'Which ChatGPT plans may add their own MCP apps, and where the setting is, changes from time to time: see OpenAI’s help on developer mode if the steps differ.':
+    'Qué planes de ChatGPT pueden añadir sus propias apps MCP, y dónde está el ajuste, cambia de vez en cuando: consulta la ayuda de OpenAI sobre el modo desarrollador si los pasos son distintos.',
+  'Then try the {*} prompt: paste any text, and your AI draws it 3–4 different ways for you to choose from. Claude Code and VS Code can connect this way too: add the server address without a key, and they open the browser to sign in.':
+    'Después prueba el prompt {*}: pega cualquier texto y tu IA lo dibuja de 3 o 4 maneras distintas para que elijas. Claude Code y VS Code también pueden conectarse así: añade la dirección del servidor sin clave y abrirán el navegador para iniciar sesión.',
+  'Connected apps': 'Apps conectadas',
+  'With an API key: Claude Code, Cursor, VS Code and scripts':
+    'Con una clave de API: Claude Code, Cursor, VS Code y scripts',
+  'Streamable HTTP. It takes an API key in the {*} header (the same key the REST API takes), or an OAuth sign-in for apps that connect that way.':
+    'Streamable HTTP. Acepta una clave de API en la cabecera {*} (la misma clave que acepta la API REST), o un inicio de sesión OAuth para las apps que se conectan así.',
+  Prompts: 'Prompts',
+  'Open the file from Claude Desktop’s Settings → Developer → Edit Config, and restart Claude Desktop afterwards. Simpler: add Freagram as a connector with a sign-in (above); no key or Node.js needed.':
+    'Abre el archivo desde Configuración → Desarrollador → Editar configuración de Claude Desktop y reinicia Claude Desktop después. Más sencillo: añade Freagram como conector con inicio de sesión (arriba); sin clave ni Node.js.',
+  'Connect {app} to Freagram?': '¿Conectar {app} a Freagram?',
+  '{app} will be able to work with your diagrams through Freagram’s MCP server, as you. Your AI does the thinking; Freagram only stores and draws.':
+    '{app} podrá trabajar con tus diagramas a través del servidor MCP de Freagram, en tu nombre. Tu IA piensa; Freagram solo guarda y dibuja.',
+  'Signed in as': 'Sesión iniciada como',
+  'Your answer goes to': 'Tu respuesta va a',
+  'Freagram has not checked this app: anyone can call an app anything. Only connect it if you started connecting {app} yourself, just now, and you trust {host}.':
+    'Freagram no ha verificado esta app: cualquiera puede ponerle a una app el nombre que quiera. Conéctala solo si acabas de empezar tú mismo a conectar {app} y confías en {host}.',
+  'What {app} may do': 'Qué puede hacer {app}',
+  'You can disconnect it at any time in':
+    'Puedes desconectarla cuando quieras en',
+  'Settings → Connected apps': 'Configuración → Apps conectadas',
+  'This request cannot be used': 'Esta solicitud no se puede usar',
+  'Nothing was connected. Go back to the app and connect Freagram again.':
+    'No se ha conectado nada. Vuelve a la app y conecta Freagram de nuevo.',
+  'Go to my diagrams': 'Ir a mis diagramas',
+  'Going back to the app': 'Volviendo a la app',
+  Loading: 'Cargando',
+  'Freagram does not know this app, or could not read what it says about itself.':
+    'Freagram no conoce esta app, o no ha podido leer lo que dice de sí misma.',
+  'The app sent an incomplete or incorrect connection request.':
+    'La app ha enviado una solicitud de conexión incompleta o incorrecta.',
+  'Choose at least one thing the app may do.':
+    'Elige al menos una cosa que pueda hacer la app.',
+  'This connection request cannot be used. Start again from the app.':
+    'Esta solicitud de conexión no se puede usar. Empieza de nuevo desde la app.',
+  'AI apps you connected by signing in, such as claude.ai or ChatGPT. They work with your diagrams through the MCP server, as you, until you disconnect them.':
+    'Apps de IA que conectaste iniciando sesión, como claude.ai o ChatGPT. Trabajan con tus diagramas a través del servidor MCP, en tu nombre, hasta que las desconectes.',
+  'Loading your connected apps': 'Cargando tus apps conectadas',
+  'Could not load your connected apps.':
+    'No se han podido cargar tus apps conectadas.',
+  'No apps connected.': 'No hay apps conectadas.',
+  'connected {when}': 'conectada {when}',
+  'Disconnect {name}': 'Desconectar {name}',
+  'Disconnect “{name}”?': '¿Desconectar «{name}»?',
+  'The app loses access to your diagrams at once. To use it with Freagram again, connect it again from the app.':
+    'La app pierde el acceso a tus diagramas al instante. Para volver a usarla con Freagram, conéctala de nuevo desde la app.',
+  'App disconnected': 'App desconectada',
+  'Could not disconnect the app.': 'No se ha podido desconectar la app.',
+  'Draw a text as 3–4 different kinds of diagram, then keep the one you pick.':
+    'Dibuja un texto como 3 o 4 tipos de diagrama distintos y quédate con el que elijas.',
   'Mind map': 'Mapa mental',
   'Best fit': 'El más adecuado',
   'From your text': 'Desde tu texto',

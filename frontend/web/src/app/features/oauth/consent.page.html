@@ -1,0 +1,121 @@
+<div class="consent">
+  <header class="top">
+    <a class="top__brand" routerLink="/" [attr.aria-label]="t('Freagram, home')">
+      <fg-logo [size]="28" [wordmark]="true" />
+    </a>
+    <fg-language-picker class="top__language" [quiet]="true" />
+  </header>
+
+  <main class="panel">
+    <div class="panel__inner" [attr.aria-busy]="status() === 'loading' || status() === 'leaving'">
+      @switch (status()) {
+        @case ('consent') {
+          @if (details(); as request) {
+            <h1 class="panel__title">{{ t('Connect {app} to Freagram?', { app: appName() }) }}</h1>
+            <p class="panel__lead">
+              {{
+                t(
+                  '{app} will be able to work with your diagrams through Freagram’s MCP server, as you. Your AI does the thinking; Freagram only stores and draws.',
+                  { app: appName() }
+                )
+              }}
+            </p>
+
+            <dl class="facts">
+              <div class="fact">
+                <dt>{{ t('Signed in as') }}</dt>
+                <dd>
+                  {{ user()?.name }} <span class="fact__muted">{{ user()?.email }}</span>
+                </dd>
+              </div>
+              <div class="fact">
+                <dt>{{ t('Your answer goes to') }}</dt>
+                <dd>
+                  <strong class="host" data-testid="redirect-host">{{
+                    request.client.redirectHost
+                  }}</strong>
+                </dd>
+              </div>
+            </dl>
+
+            <p class="warning">
+              <fg-icon [icon]="icons.warning" />
+              <span>
+                {{
+                  t(
+                    'Freagram has not checked this app: anyone can call an app anything. Only connect it if you started connecting {app} yourself, just now, and you trust {host}.',
+                    { app: appName(), host: request.client.redirectHost }
+                  )
+                }}
+              </span>
+            </p>
+
+            <fieldset class="scopes">
+              <legend class="fg-field__label">
+                {{ t('What {app} may do', { app: appName() }) }}
+              </legend>
+              @for (scope of scopes; track scope) {
+                <label class="scope">
+                  <input
+                    #box
+                    type="checkbox"
+                    [checked]="chosen().has(scope)"
+                    [disabled]="scope === 'diagrams:read' || busy()"
+                    (change)="toggle(scope, box.checked)"
+                  />
+                  <span>
+                    <strong>{{ t(labels[scope]) }}</strong>
+                    <span class="scope__hint">{{ t(hints[scope]) }}</span>
+                  </span>
+                </label>
+              }
+            </fieldset>
+
+            <div class="actions">
+              <button
+                type="button"
+                class="fg-btn fg-btn--ghost"
+                [disabled]="busy()"
+                (click)="answer(false)"
+              >
+                {{ t('Cancel') }}
+              </button>
+              <button
+                type="button"
+                class="fg-btn fg-btn--primary"
+                [disabled]="busy()"
+                (click)="answer(true)"
+              >
+                @if (busy()) {
+                  <span class="fg-spinner" aria-hidden="true"></span>
+                }
+                {{ t('Connect') }}
+              </button>
+            </div>
+            <p class="panel__fine">
+              {{ t('You can disconnect it at any time in') }}
+              <a routerLink="/settings/apps">{{ t('Settings → Connected apps') }}</a
+              >.
+            </p>
+          }
+        }
+        @case ('error') {
+          <h1 class="panel__title">{{ t('This request cannot be used') }}</h1>
+          <div class="fg-notice fg-notice--danger" role="alert">{{ t(problem()) }}</div>
+          <p class="panel__fine">
+            {{ t('Nothing was connected. Go back to the app and connect Freagram again.') }}
+          </p>
+          <a class="fg-btn fg-btn--ghost" routerLink="/">{{ t('Go to my diagrams') }}</a>
+        }
+        @default {
+          <div class="panel__loading" role="status">
+            <span class="fg-spinner" aria-hidden="true"></span>
+            <span class="fg-visually-hidden">{{
+              status() === 'leaving' ? t('Going back to the app') : t('Loading')
+            }}</span>
+          </div>
+        }
+      }
+    </div>
+  </main>
+</div>

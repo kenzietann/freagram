@@ -15,3 +15,4 @@ export * from './lib/sharing';
 export * from './lib/templates';
 export * from './lib/text-diff';
 export * from './lib/clear-diagram';
+export * from './lib/oauth';

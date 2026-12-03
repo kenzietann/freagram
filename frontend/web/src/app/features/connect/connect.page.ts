@@ -12,6 +12,7 @@ import {
   DIAGRAM_URI_TEMPLATE,
   MAX_API_KEY_NAME_LENGTH,
   MCP_PATH,
+  MCP_PROMPTS,
   MCP_TOOLS,
 } from '@freagram/shared';
 import { Check, Copy, KeyRound, TriangleAlert } from 'lucide';
@@ -69,6 +70,7 @@ export class ConnectPage {
   protected readonly shareTools = MCP_TOOLS.filter(
     (tool) => tool.scope === 'diagrams:share',
   );
+  protected readonly prompts = MCP_PROMPTS;
   protected readonly examples = [
     msg('Draw a sequence diagram of our login flow in Freagram.'),
     msg('Find my checkout diagram in Freagram and add a refund path to it.'),

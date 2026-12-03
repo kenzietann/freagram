@@ -98,15 +98,11 @@ export const zh: Messages = {
   'just now': '刚刚',
   'Dismiss notification': '关闭通知',
   'Connect an AI agent': '连接 AI 智能体',
-  'Freagram has an {*} server. Any agent that speaks MCP — Claude Code, Cursor, VS Code and many others — can list, read, create, edit, render and share your diagrams: everything you can do here, as you.':
-    'Freagram 提供 {*} 服务器。任何支持 MCP 的智能体——Claude Code、Cursor、VS Code 等——都能以你的身份列出、读取、创建、编辑、渲染和共享你的图表：凡是你在这里能做的，它都能做。',
   'Model Context Protocol': 'Model Context Protocol',
   'The server': '服务器',
   'Copy the server address': '复制服务器地址',
   Copied: '已复制',
   Copy: '复制',
-  'Streamable HTTP. It takes an API key in the {*} header, the same key the REST API takes.':
-    'Streamable HTTP。在 {*} 请求头中携带 API 密钥，与 REST API 使用的密钥相同。',
   'A key for the agent': '智能体的密钥',
   'The agent acts as you, limited to what its key allows. Give each agent its own key, so you can revoke one without disturbing the others.':
     '智能体以你的身份操作，权限仅限于密钥允许的范围。为每个智能体单独创建密钥，这样撤销其中一个不会影响其他。',
@@ -232,8 +228,6 @@ export const zh: Messages = {
     'VS Code 会在第一次时询问密钥并保存在其密钥存储中，因此密钥不会写入文件。',
   'Claude Desktop starts MCP servers as local commands; the mcp-remote bridge (needs Node.js) connects it to Freagram:':
     'Claude Desktop 以本地命令启动 MCP 服务器；mcp-remote 桥接（需要 Node.js）将其连接到 Freagram：',
-  'Open the file from Claude Desktop’s Settings → Developer → Edit Config, and restart Claude Desktop afterwards.':
-    '从 Claude Desktop 的 设置 → 开发者 → 编辑配置 打开文件，之后重启 Claude Desktop。',
   'Any client that speaks MCP over Streamable HTTP works: give it the server address and an Authorization header. To check the connection by hand:':
     '任何通过 Streamable HTTP 使用 MCP 的客户端都可以：提供服务器地址和 Authorization 请求头。手动检查连接：',
   'The answer lists the tools the key may use. The server is stateless: there is no session to open first.':
@@ -1654,6 +1648,81 @@ export const zh: Messages = {
     '请输入注册时设置的密码，以确认这次注册是你本人。',
   'That is not the password you chose when you signed up. Try again.':
     '这不是你注册时设置的密码。请再试一次。',
+  'Connect an app — Freagram': '连接应用 — Freagram',
+  'Connected apps — Freagram': '已连接的应用 — Freagram',
+  'Freagram has an {*} server. Any AI that speaks MCP — claude.ai, ChatGPT, Claude Code, Cursor, VS Code and many others — can list, read, create, edit, render and share your diagrams: everything you can do here, as you.':
+    'Freagram 提供 {*} 服务器。任何支持 MCP 的 AI（claude.ai、ChatGPT、Claude Code、Cursor、VS Code 等）都能以你的身份列出、读取、创建、编辑、渲染和分享你的图表：你在这里能做的一切。',
+  'With an AI subscription: sign in, no key':
+    '使用 AI 订阅：登录即可，无需密钥',
+  'Have Claude (Pro, Max or Free) or ChatGPT? Add Freagram as a connector. Your AI app does the thinking on your own subscription; Freagram stores and draws. You approve the connection on Freagram once, and no API key is needed.':
+    '在用 Claude（Pro、Max 或 Free）或 ChatGPT？把 Freagram 添加为连接器。思考由你自己订阅的 AI 完成，Freagram 负责保存和绘制。只需在 Freagram 上批准一次连接，无需 API 密钥。',
+  'Claude (claude.ai, desktop and mobile)':
+    'Claude（claude.ai、桌面版和移动版）',
+  'In Claude, open Settings → Connectors and choose Add custom connector.':
+    '在 Claude 中打开“设置”→“连接器”，选择“添加自定义连接器”。',
+  'Name it Freagram and paste the server address above. Leave the advanced OAuth settings empty.':
+    '命名为 Freagram，并粘贴上面的服务器地址。高级 OAuth 设置留空。',
+  'Select Add, then Connect: Claude sends you here to approve, and back.':
+    '选择“添加”，再选择“连接”：Claude 会把你带到这里进行批准，然后返回。',
+  'In a chat, turn Freagram on in the + menu, under Connectors.':
+    '在对话中，通过“+”菜单的“连接器”开启 Freagram。',
+  'Works on every Claude plan (the Free plan allows one custom connector). On Team and Enterprise plans an owner adds it once, in Organization settings → Connectors. A connector added on claude.ai appears in the desktop and mobile apps too.':
+    '适用于所有 Claude 方案（Free 方案可添加一个自定义连接器）。Team 和 Enterprise 方案由所有者在“组织设置”→“连接器”中添加一次。在 claude.ai 添加的连接器也会出现在桌面版和移动版中。',
+  'On chatgpt.com, open Settings → Apps. If your plan asks for it, turn on Developer mode under Advanced settings.':
+    '在 chatgpt.com 打开“设置”→“应用”。如果你的方案需要，在“高级设置”中开启开发者模式。',
+  'Create an app: name it Freagram, paste the server address above, and choose OAuth as the authentication.':
+    '创建应用：命名为 Freagram，粘贴上面的服务器地址，身份验证选择 OAuth。',
+  'ChatGPT sends you here to approve the connection. Then pick Freagram from the tools of a chat.':
+    'ChatGPT 会把你带到这里批准连接。之后在对话的工具中选择 Freagram。',
+  'Which ChatGPT plans may add their own MCP apps, and where the setting is, changes from time to time: see OpenAI’s help on developer mode if the steps differ.':
+    '哪些 ChatGPT 方案可以添加自己的 MCP 应用、设置位于何处，会不时变化：如果步骤不同，请参阅 OpenAI 关于开发者模式的帮助。',
+  'Then try the {*} prompt: paste any text, and your AI draws it 3–4 different ways for you to choose from. Claude Code and VS Code can connect this way too: add the server address without a key, and they open the browser to sign in.':
+    '然后试试 {*} 提示：粘贴任意文本，你的 AI 会用 3–4 种不同方式画出来供你挑选。Claude Code 和 VS Code 也能这样连接：不带密钥添加服务器地址，它们会打开浏览器让你登录。',
+  'Connected apps': '已连接的应用',
+  'With an API key: Claude Code, Cursor, VS Code and scripts':
+    '使用 API 密钥：Claude Code、Cursor、VS Code 和脚本',
+  'Streamable HTTP. It takes an API key in the {*} header (the same key the REST API takes), or an OAuth sign-in for apps that connect that way.':
+    'Streamable HTTP。它在 {*} 请求头中接受 API 密钥（与 REST API 相同的密钥），也接受以这种方式连接的应用的 OAuth 登录。',
+  Prompts: '提示',
+  'Open the file from Claude Desktop’s Settings → Developer → Edit Config, and restart Claude Desktop afterwards. Simpler: add Freagram as a connector with a sign-in (above); no key or Node.js needed.':
+    '在 Claude Desktop 的“设置”→“开发者”→“编辑配置”中打开该文件，然后重启 Claude Desktop。更简单的方法：把 Freagram 添加为通过登录连接的连接器（见上文），无需密钥或 Node.js。',
+  'Connect {app} to Freagram?': '将 {app} 连接到 Freagram？',
+  '{app} will be able to work with your diagrams through Freagram’s MCP server, as you. Your AI does the thinking; Freagram only stores and draws.':
+    '{app} 将能通过 Freagram 的 MCP 服务器以你的身份处理你的图表。思考由你的 AI 完成；Freagram 只负责保存和绘制。',
+  'Signed in as': '当前登录',
+  'Your answer goes to': '你的答复将发送到',
+  'Freagram has not checked this app: anyone can call an app anything. Only connect it if you started connecting {app} yourself, just now, and you trust {host}.':
+    'Freagram 未审核此应用：任何人都可以随意给应用起名。只有当你刚刚亲自开始连接 {app}，并且信任 {host} 时，才进行连接。',
+  'What {app} may do': '{app} 可以做什么',
+  'You can disconnect it at any time in': '你可以随时在此断开连接：',
+  'Settings → Connected apps': '设置 → 已连接的应用',
+  'This request cannot be used': '此请求无法使用',
+  'Nothing was connected. Go back to the app and connect Freagram again.':
+    '没有连接任何内容。请返回应用，重新连接 Freagram。',
+  'Go to my diagrams': '前往我的图表',
+  'Going back to the app': '正在返回应用',
+  Loading: '正在加载',
+  'Freagram does not know this app, or could not read what it says about itself.':
+    'Freagram 不认识此应用，或无法读取它对自身的描述。',
+  'The app sent an incomplete or incorrect connection request.':
+    '应用发送的连接请求不完整或不正确。',
+  'Choose at least one thing the app may do.': '请至少选择一项应用可以做的事。',
+  'This connection request cannot be used. Start again from the app.':
+    '此连接请求无法使用。请从应用重新开始。',
+  'AI apps you connected by signing in, such as claude.ai or ChatGPT. They work with your diagrams through the MCP server, as you, until you disconnect them.':
+    '你通过登录连接的 AI 应用，例如 claude.ai 或 ChatGPT。在你断开连接之前，它们会通过 MCP 服务器以你的身份处理你的图表。',
+  'Loading your connected apps': '正在加载已连接的应用',
+  'Could not load your connected apps.': '无法加载已连接的应用。',
+  'No apps connected.': '没有已连接的应用。',
+  'connected {when}': '连接于 {when}',
+  'Disconnect {name}': '断开 {name}',
+  'Disconnect “{name}”?': '断开“{name}”？',
+  'The app loses access to your diagrams at once. To use it with Freagram again, connect it again from the app.':
+    '该应用将立即失去对你图表的访问权限。若要再次与 Freagram 一起使用，请从应用重新连接。',
+  'App disconnected': '已断开应用',
+  'Could not disconnect the app.': '无法断开应用。',
+  'Draw a text as 3–4 different kinds of diagram, then keep the one you pick.':
+    '把一段文字画成 3–4 种不同的图表，然后只保留你选中的那个。',
   'Mind map': '思维导图',
   'Best fit': '最合适',
   'From your text': '从你的文字',

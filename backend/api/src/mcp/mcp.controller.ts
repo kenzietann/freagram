@@ -11,7 +11,11 @@ import {
 import { ApiExcludeController } from '@nestjs/swagger';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import type { Request, Response } from 'express';
-import { CurrentPrincipal, RequireScope } from '../auth/decorators';
+import {
+  CurrentPrincipal,
+  OAuthResource,
+  RequireScope,
+} from '../auth/decorators';
 import type { Principal } from '../auth/principal';
 import { McpServerFactory } from './mcp-server.factory';
 
@@ -34,12 +38,15 @@ function methodNotAllowed(response: Response): void {
 /**
  * The MCP endpoint (Streamable HTTP), at `/mcp`.
  *
- * Authentication is the same API key as the REST API, checked by the global
- * guard before anything here runs; what a key may do is decided per tool.
+ * Authentication is the same API key as the REST API — or an access token
+ * from Freagram's own OAuth server, for apps that connect by signing in
+ * (claude.ai, ChatGPT…). Either is checked by the global guard before
+ * anything here runs; what it may do is decided per tool.
  * The server keeps no sessions — each request is complete in itself — so it
  * needs no sticky routing and survives restarts unnoticed.
  */
 @ApiExcludeController()
+@OAuthResource()
 @Controller('mcp')
 export class McpController {
   constructor(private readonly servers: McpServerFactory) {}
@@ -57,7 +64,7 @@ export class McpController {
       throw new ForbiddenException({
         code: 'api_key_required',
         message:
-          'The MCP server is for agents: authenticate with an API key (Authorization: Bearer <key>).',
+          'The MCP server is for agents: authenticate with an API key (Authorization: Bearer <key>), or connect by signing in (OAuth).',
       });
     }
 

@@ -709,13 +709,52 @@ app, **Connect an agent** walks through it — the address, a key, and
 copy-paste setup for Claude Code, Cursor, VS Code, Claude Desktop and others.
 
 - **Address:** `<your Freagram URL>/mcp` (Streamable HTTP).
-- **Authentication:** an API key, `Authorization: Bearer <key>` — the same
-  keys as the REST API.
+- **Authentication:** either of
+  - **signing in (OAuth 2.1)** — for apps like claude.ai and ChatGPT: add
+    the address as a custom connector, and the app sends you to Freagram to
+    say yes. No API key and no AI bill from Freagram: your own subscription
+    does the thinking, Freagram only stores and draws;
+  - **an API key**, `Authorization: Bearer <key>` — the same keys as the
+    REST API, for tools you configure by hand.
 
 ```bash
 claude mcp add --transport http freagram http://localhost:4200/mcp \
   --header "Authorization: Bearer fgXXXXXXXXXX_…"
 ```
+
+### Signing in apps (OAuth)
+
+Freagram follows the
+[MCP authorization spec](https://modelcontextprotocol.io/specification/latest/basic/authorization):
+
+| What                              | Where                                                   |
+| --------------------------------- | ------------------------------------------------------- |
+| Protected-resource metadata       | `/.well-known/oauth-protected-resource/mcp` (RFC 9728)  |
+| Authorization-server metadata     | `/.well-known/oauth-authorization-server` (RFC 8414)    |
+| Authorization (the consent page)  | `/oauth/authorize`, in the web app                      |
+| Token, registration, revocation   | `/api/oauth/token`, `/api/oauth/register`, `/api/oauth/revoke` |
+
+- Apps are known by a **client ID metadata document** (an `https://` URL as
+  `client_id`, as claude.ai and ChatGPT use) or by **dynamic client
+  registration** (RFC 7591).
+- Authorization code with **PKCE (S256)** only; the `resource` parameter
+  (RFC 8707) must name this server's `/mcp`, and tokens are refused anywhere
+  else. Every answer carries `iss` (RFC 9207).
+- The person picks what the app may do on the consent page (reading always;
+  writing and sharing if ticked). A request from an app Freagram cannot
+  identify is never redirected.
+- Access tokens last an hour, refresh tokens 30 days and are replaced at each
+  use; using an old one again ends the connection. Tokens are stored only as
+  hashes, like API keys, and work only on `/mcp`.
+- **Settings → Connected apps** lists every app and disconnects it at once.
+- Changes are signed with the app's name, like an API key's.
+
+### Prompts
+
+`visualize_text` (needs `diagrams:write`) turns a text into a diagram the
+person chooses: the AI drafts 3–4 different kinds (flowchart, mindmap,
+timeline, the best fit), checks each with `validate_mermaid`, shows them with
+`render_diagram`, and saves only the one picked, with `create_diagram`.
 
 | Tool                  | What it does                                                    |
 | --------------------- | --------------------------------------------------------------- |
@@ -741,7 +780,7 @@ source.
 
 How it behaves:
 
-- **An agent is its key's owner, no more.** Tools call the same code as the
+- **An agent is its key's (or sign-in's) owner, no more.** Tools call the same code as the
   REST API and the web app, so the same access rules apply: a diagram the
   person cannot see does not exist for the agent either. A key without
   `diagrams:write` is simply not offered the tools that change things.

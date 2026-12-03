@@ -106,15 +106,11 @@ export const ja: Messages = {
   'just now': 'たった今',
   'Dismiss notification': '通知を閉じる',
   'Connect an AI agent': 'AI エージェントを接続',
-  'Freagram has an {*} server. Any agent that speaks MCP — Claude Code, Cursor, VS Code and many others — can list, read, create, edit, render and share your diagrams: everything you can do here, as you.':
-    'Freagram には {*} サーバーがあります。MCP に対応したエージェント（Claude Code、Cursor、VS Code など）は、あなたとして、ダイアグラムの一覧・閲覧・作成・編集・描画・共有ができます。ここでできることはすべて可能です。',
   'Model Context Protocol': 'Model Context Protocol',
   'The server': 'サーバー',
   'Copy the server address': 'サーバーのアドレスをコピー',
   Copied: 'コピーしました',
   Copy: 'コピー',
-  'Streamable HTTP. It takes an API key in the {*} header, the same key the REST API takes.':
-    'Streamable HTTP。{*} ヘッダーに API キーを指定します。REST API と同じキーです。',
   'A key for the agent': 'エージェント用のキー',
   'The agent acts as you, limited to what its key allows. Give each agent its own key, so you can revoke one without disturbing the others.':
     'エージェントはキーで許可された範囲で、あなたとして動作します。エージェントごとに別のキーを使えば、他に影響を与えずに 1 つだけ取り消せます。',
@@ -243,8 +239,6 @@ export const ja: Messages = {
     'VS Code は初回にキーを尋ね、シークレット ストレージに保管します。キーがファイルに書かれることはありません。',
   'Claude Desktop starts MCP servers as local commands; the mcp-remote bridge (needs Node.js) connects it to Freagram:':
     'Claude Desktop は MCP サーバーをローカル コマンドとして起動します。mcp-remote ブリッジ（Node.js が必要）で Freagram に接続します:',
-  'Open the file from Claude Desktop’s Settings → Developer → Edit Config, and restart Claude Desktop afterwards.':
-    'Claude Desktop の 設定 → 開発者 → 設定を編集 からファイルを開き、その後 Claude Desktop を再起動してください。',
   'Any client that speaks MCP over Streamable HTTP works: give it the server address and an Authorization header. To check the connection by hand:':
     'Streamable HTTP で MCP を使えるクライアントなら利用できます。サーバーのアドレスと Authorization ヘッダーを指定してください。手動で接続を確認するには:',
   'The answer lists the tools the key may use. The server is stateless: there is no session to open first.':
@@ -1707,6 +1701,84 @@ export const ja: Messages = {
     '登録のときに決めたパスワードを入力してください。この登録があなたのものだと確認するためです。',
   'That is not the password you chose when you signed up. Try again.':
     '登録のときに決めたパスワードと違います。もう一度お試しください。',
+  'Connect an app — Freagram': 'アプリを接続 — Freagram',
+  'Connected apps — Freagram': '接続済みのアプリ — Freagram',
+  'Freagram has an {*} server. Any AI that speaks MCP — claude.ai, ChatGPT, Claude Code, Cursor, VS Code and many others — can list, read, create, edit, render and share your diagrams: everything you can do here, as you.':
+    'Freagram には {*} サーバーがあります。MCP を話す AI なら（claude.ai、ChatGPT、Claude Code、Cursor、VS Code など）、あなたとしてダイアグラムの一覧・閲覧・作成・編集・描画・共有ができます。ここでできることすべてです。',
+  'With an AI subscription: sign in, no key':
+    'AI のサブスクリプションで：サインインするだけ、キーは不要',
+  'Have Claude (Pro, Max or Free) or ChatGPT? Add Freagram as a connector. Your AI app does the thinking on your own subscription; Freagram stores and draws. You approve the connection on Freagram once, and no API key is needed.':
+    'Claude（Pro、Max、Free）や ChatGPT を使っていますか？ Freagram をコネクタとして追加しましょう。考えるのはあなた自身のサブスクリプションの AI、Freagram は保存と描画を担当します。Freagram で一度接続を承認するだけで、API キーは要りません。',
+  'Claude (claude.ai, desktop and mobile)':
+    'Claude（claude.ai、デスクトップ、モバイル）',
+  'In Claude, open Settings → Connectors and choose Add custom connector.':
+    'Claude で「設定」→「コネクタ」を開き、「カスタムコネクタを追加」を選びます。',
+  'Name it Freagram and paste the server address above. Leave the advanced OAuth settings empty.':
+    '名前を Freagram にして、上のサーバーアドレスを貼り付けます。OAuth の詳細設定は空のままにします。',
+  'Select Add, then Connect: Claude sends you here to approve, and back.':
+    '「追加」、続いて「接続」を選ぶと、Claude がここへ承認のために案内し、また戻します。',
+  'In a chat, turn Freagram on in the + menu, under Connectors.':
+    'チャットの「+」メニューの「コネクタ」で Freagram をオンにします。',
+  'Works on every Claude plan (the Free plan allows one custom connector). On Team and Enterprise plans an owner adds it once, in Organization settings → Connectors. A connector added on claude.ai appears in the desktop and mobile apps too.':
+    'Claude のすべてのプランで使えます（Free プランはカスタムコネクタ 1 つまで）。Team と Enterprise プランでは、オーナーが「組織の設定」→「コネクタ」で一度追加します。claude.ai で追加したコネクタはデスクトップとモバイルのアプリにも表示されます。',
+  'On chatgpt.com, open Settings → Apps. If your plan asks for it, turn on Developer mode under Advanced settings.':
+    'chatgpt.com で「設定」→「アプリ」を開きます。プランによって必要な場合は、「詳細設定」で開発者モードをオンにします。',
+  'Create an app: name it Freagram, paste the server address above, and choose OAuth as the authentication.':
+    'アプリを作成します：名前を Freagram にし、上のサーバーアドレスを貼り付け、認証には OAuth を選びます。',
+  'ChatGPT sends you here to approve the connection. Then pick Freagram from the tools of a chat.':
+    'ChatGPT がここへ接続の承認のために案内します。あとはチャットのツールから Freagram を選びます。',
+  'Which ChatGPT plans may add their own MCP apps, and where the setting is, changes from time to time: see OpenAI’s help on developer mode if the steps differ.':
+    '独自の MCP アプリを追加できる ChatGPT のプランや設定の場所はときどき変わります。手順が違うときは、開発者モードについての OpenAI のヘルプをご覧ください。',
+  'Then try the {*} prompt: paste any text, and your AI draws it 3–4 different ways for you to choose from. Claude Code and VS Code can connect this way too: add the server address without a key, and they open the browser to sign in.':
+    'それから {*} プロンプトを試してください。好きなテキストを貼り付けると、AI がそれを 3〜4 通りに描き分け、あなたが選べます。Claude Code と VS Code もこの方法で接続できます。キーなしでサーバーアドレスを追加すると、サインインのためにブラウザーが開きます。',
+  'Connected apps': '接続済みのアプリ',
+  'With an API key: Claude Code, Cursor, VS Code and scripts':
+    'API キーで：Claude Code、Cursor、VS Code、スクリプト',
+  'Streamable HTTP. It takes an API key in the {*} header (the same key the REST API takes), or an OAuth sign-in for apps that connect that way.':
+    'Streamable HTTP です。{*} ヘッダーで API キー（REST API と同じキー）を受け付けるほか、その方法で接続するアプリには OAuth のサインインも使えます。',
+  Prompts: 'プロンプト',
+  'Open the file from Claude Desktop’s Settings → Developer → Edit Config, and restart Claude Desktop afterwards. Simpler: add Freagram as a connector with a sign-in (above); no key or Node.js needed.':
+    'Claude Desktop の「設定」→「開発者」→「構成を編集」でファイルを開き、そのあと Claude Desktop を再起動します。もっと簡単な方法：サインインでつなぐコネクタとして Freagram を追加します（上記）。キーも Node.js も不要です。',
+  'Connect {app} to Freagram?': '{app} を Freagram に接続しますか？',
+  '{app} will be able to work with your diagrams through Freagram’s MCP server, as you. Your AI does the thinking; Freagram only stores and draws.':
+    '{app} は Freagram の MCP サーバーを通じて、あなたとしてダイアグラムを扱えるようになります。考えるのはあなたの AI、Freagram は保存と描画だけを行います。',
+  'Signed in as': 'サインイン中のアカウント',
+  'Your answer goes to': '回答の送り先',
+  'Freagram has not checked this app: anyone can call an app anything. Only connect it if you started connecting {app} yourself, just now, and you trust {host}.':
+    'Freagram はこのアプリを確認していません。アプリの名前は誰でも自由に付けられます。いまご自身で {app} の接続を始めたところで、{host} を信頼できる場合にだけ接続してください。',
+  'What {app} may do': '{app} にできること',
+  'You can disconnect it at any time in':
+    '接続はいつでも次の場所で解除できます：',
+  'Settings → Connected apps': '設定 → 接続済みのアプリ',
+  'This request cannot be used': 'このリクエストは使えません',
+  'Nothing was connected. Go back to the app and connect Freagram again.':
+    '何も接続されていません。アプリに戻って、もう一度 Freagram を接続してください。',
+  'Go to my diagrams': 'ダイアグラムへ',
+  'Going back to the app': 'アプリに戻っています',
+  Loading: '読み込み中',
+  'Freagram does not know this app, or could not read what it says about itself.':
+    'Freagram はこのアプリを知らないか、アプリが自身について公開している情報を読み取れませんでした。',
+  'The app sent an incomplete or incorrect connection request.':
+    'アプリから届いた接続リクエストが不完全か、正しくありません。',
+  'Choose at least one thing the app may do.':
+    'アプリにできることを少なくとも 1 つ選んでください。',
+  'This connection request cannot be used. Start again from the app.':
+    'この接続リクエストは使えません。アプリからやり直してください。',
+  'AI apps you connected by signing in, such as claude.ai or ChatGPT. They work with your diagrams through the MCP server, as you, until you disconnect them.':
+    'claude.ai や ChatGPT など、サインインして接続した AI アプリです。接続を解除するまで、MCP サーバーを通じてあなたとしてダイアグラムを扱います。',
+  'Loading your connected apps': '接続済みのアプリを読み込み中',
+  'Could not load your connected apps.':
+    '接続済みのアプリを読み込めませんでした。',
+  'No apps connected.': '接続済みのアプリはありません。',
+  'connected {when}': '{when}に接続',
+  'Disconnect {name}': '{name} の接続を解除',
+  'Disconnect “{name}”?': '「{name}」の接続を解除しますか？',
+  'The app loses access to your diagrams at once. To use it with Freagram again, connect it again from the app.':
+    'アプリはただちにダイアグラムにアクセスできなくなります。再び Freagram で使うには、アプリからもう一度接続してください。',
+  'App disconnected': 'アプリの接続を解除しました',
+  'Could not disconnect the app.': 'アプリの接続を解除できませんでした。',
+  'Draw a text as 3–4 different kinds of diagram, then keep the one you pick.':
+    'テキストを 3〜4 種類のダイアグラムに描き、選んだものだけを残します。',
   'Mind map': 'マインドマップ',
   'Best fit': '最適な形',
   'From your text': 'テキストから',

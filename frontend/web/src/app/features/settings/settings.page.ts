@@ -4,11 +4,12 @@ import {
   KeyRound,
   Keyboard,
   Link2,
+  LockKeyhole,
   Palette,
+  Plug,
   Sparkles,
   TriangleAlert,
   UserRound,
-  LockKeyhole,
 } from 'lucide';
 import { Icon } from '../../core/ui/icon';
 import { I18n, msg } from '../../core/i18n/i18n.service';
@@ -49,6 +50,7 @@ export class SettingsPage {
     { path: 'password', label: msg('Password'), icon: LockKeyhole },
     { path: 'accounts', label: msg('Connected accounts'), icon: Link2 },
     { path: 'api-keys', label: msg('API keys'), icon: KeyRound },
+    { path: 'apps', label: msg('Connected apps'), icon: Plug },
     { path: 'ai', label: msg('AI assistant'), icon: Sparkles },
     { path: 'danger', label: msg('Delete account'), icon: TriangleAlert },
   ];

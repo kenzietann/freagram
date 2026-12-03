@@ -7,11 +7,103 @@
     <p class="intro__lead">
       @let lead =
         i18n.parts(
-          'Freagram has an {*} server. Any agent that speaks MCP — Claude Code, Cursor, VS Code and many others — can list, read, create, edit, render and share your diagrams: everything you can do here, as you.'
+          'Freagram has an {*} server. Any AI that speaks MCP — claude.ai, ChatGPT, Claude Code, Cursor, VS Code and many others — can list, read, create, edit, render and share your diagrams: everything you can do here, as you.'
         );
       {{ lead[0] }}<abbr [title]="t('Model Context Protocol')">MCP</abbr>{{ lead[1] }}
     </p>
   </header>
+
+  <section class="fg-card signin" aria-labelledby="signin-title">
+    <h2 class="signin__title" id="signin-title">
+      {{ t('With an AI subscription: sign in, no key') }}
+    </h2>
+    <p class="step__text">
+      {{
+        t(
+          'Have Claude (Pro, Max or Free) or ChatGPT? Add Freagram as a connector. Your AI app does the thinking on your own subscription; Freagram stores and draws. You approve the connection on Freagram once, and no API key is needed.'
+        )
+      }}
+    </p>
+    <div class="copy-row">
+      <code class="copy-row__value">{{ mcpUrl }}</code>
+      <button
+        type="button"
+        class="fg-btn"
+        [attr.aria-label]="t('Copy the server address')"
+        (click)="copy('signin-url', mcpUrl, 'Address copied')"
+      >
+        <fg-icon [icon]="copied() === 'signin-url' ? icons.check : icons.copy" />
+        {{ t(copied() === 'signin-url' ? 'Copied' : 'Copy') }}
+      </button>
+    </div>
+    <div class="signin__apps">
+      <div class="signin__app">
+        <h3 class="signin__app-title">{{ t('Claude (claude.ai, desktop and mobile)') }}</h3>
+        <ol class="signin__steps">
+          <li>{{ t('In Claude, open Settings → Connectors and choose Add custom connector.') }}</li>
+          <li>
+            {{
+              t(
+                'Name it Freagram and paste the server address above. Leave the advanced OAuth settings empty.'
+              )
+            }}
+          </li>
+          <li>{{ t('Select Add, then Connect: Claude sends you here to approve, and back.') }}</li>
+          <li>{{ t('In a chat, turn Freagram on in the + menu, under Connectors.') }}</li>
+        </ol>
+        <p class="hint">
+          {{
+            t(
+              'Works on every Claude plan (the Free plan allows one custom connector). On Team and Enterprise plans an owner adds it once, in Organization settings → Connectors. A connector added on claude.ai appears in the desktop and mobile apps too.'
+            )
+          }}
+        </p>
+      </div>
+      <div class="signin__app">
+        <h3 class="signin__app-title">ChatGPT</h3>
+        <ol class="signin__steps">
+          <li>
+            {{
+              t(
+                'On chatgpt.com, open Settings → Apps. If your plan asks for it, turn on Developer mode under Advanced settings.'
+              )
+            }}
+          </li>
+          <li>
+            {{
+              t(
+                'Create an app: name it Freagram, paste the server address above, and choose OAuth as the authentication.'
+              )
+            }}
+          </li>
+          <li>
+            {{
+              t(
+                'ChatGPT sends you here to approve the connection. Then pick Freagram from the tools of a chat.'
+              )
+            }}
+          </li>
+        </ol>
+        <p class="hint">
+          {{
+            t(
+              'Which ChatGPT plans may add their own MCP apps, and where the setting is, changes from time to time: see OpenAI’s help on developer mode if the steps differ.'
+            )
+          }}
+        </p>
+      </div>
+    </div>
+    <p class="hint">
+      @let visualize =
+        i18n.parts(
+          'Then try the {*} prompt: paste any text, and your AI draws it 3–4 different ways for you to choose from. Claude Code and VS Code can connect this way too: add the server address without a key, and they open the browser to sign in.'
+        );
+      {{ visualize[0] }}<code>visualize_text</code>{{ visualize[1] }}
+      <a class="link" routerLink="/settings/apps">{{ t('Connected apps') }}</a>
+    </p>
+  </section>
+
+  <h2 class="keyed__title">{{ t('With an API key: Claude Code, Cursor, VS Code and scripts') }}</h2>
 
   <ol class="steps">
     <li class="fg-card step">
@@ -33,7 +125,7 @@
       <p class="hint">
         @let http =
           i18n.parts(
-            'Streamable HTTP. It takes an API key in the {*} header, the same key the REST API takes.'
+            'Streamable HTTP. It takes an API key in the {*} header (the same key the REST API takes), or an OAuth sign-in for apps that connect that way.'
           );
         {{ http[0] }}<code>Authorization</code>{{ http[1] }}
       </p>
@@ -251,6 +343,15 @@
         </ul>
       </div>
     </div>
+    <h3 class="tools__group">{{ t('Prompts') }}</h3>
+    <ul class="prompt-list">
+      @for (prompt of prompts; track prompt.name) {
+        <li>
+          <code>{{ prompt.name }}</code>
+          <span>{{ t(prompt.summary) }}</span>
+        </li>
+      }
+    </ul>
     <p class="hint">
       @let resources =
         i18n.parts(

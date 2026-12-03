@@ -30,6 +30,59 @@
   }
 }
 
+// Connecting by signing in: the way for people with an AI subscription.
+.signin {
+  display: grid;
+  gap: var(--fg-space-3);
+  min-width: 0;
+  padding: var(--fg-space-5);
+  border: var(--fg-rule-width) solid var(--fg-primary);
+}
+
+.signin__title,
+.keyed__title {
+  font-family: var(--fg-font-display);
+  font-size: var(--fg-text-2xl);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.signin__apps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--fg-space-5);
+}
+
+.signin__app {
+  display: grid;
+  align-content: start;
+  gap: var(--fg-space-2);
+  min-width: 0;
+}
+
+.signin__app-title {
+  font-size: var(--fg-text-md);
+  font-weight: 700;
+}
+
+.signin__steps {
+  display: grid;
+  gap: var(--fg-space-1);
+  margin: 0;
+  padding-inline-start: var(--fg-space-5);
+  color: var(--fg-text);
+}
+
+.keyed__title {
+  margin-top: var(--fg-space-4);
+}
+
+@media (max-width: 44rem) {
+  .signin__apps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .steps {
   display: grid;
   gap: var(--fg-space-4);
@@ -282,7 +335,8 @@ code {
   font-weight: 600;
 }
 
-.tool-list {
+.tool-list,
+.prompt-list {
   display: grid;
   gap: var(--fg-space-3);
   margin: 0;

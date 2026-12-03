@@ -17,7 +17,7 @@ describe('safeReturnTo', () => {
     ['dashboard'],
     [''],
     ['/\n/evil'],
-    ['/' + 'a'.repeat(600)],
+    ['/' + 'a'.repeat(2100)],
   ])('rejects %j', (input) => {
     expect(safeReturnTo(input)).toBe('/');
   });

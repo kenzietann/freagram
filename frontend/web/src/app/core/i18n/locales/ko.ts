@@ -104,15 +104,11 @@ export const ko: Messages = {
   'just now': '방금',
   'Dismiss notification': '알림 닫기',
   'Connect an AI agent': 'AI 에이전트 연결',
-  'Freagram has an {*} server. Any agent that speaks MCP — Claude Code, Cursor, VS Code and many others — can list, read, create, edit, render and share your diagrams: everything you can do here, as you.':
-    'Freagram에는 {*} 서버가 있습니다. MCP를 지원하는 에이전트(Claude Code, Cursor, VS Code 등)는 사용자로서 다이어그램을 나열, 읽기, 생성, 편집, 렌더링, 공유할 수 있습니다. 여기서 할 수 있는 모든 것을요.',
   'Model Context Protocol': 'Model Context Protocol',
   'The server': '서버',
   'Copy the server address': '서버 주소 복사',
   Copied: '복사됨',
   Copy: '복사',
-  'Streamable HTTP. It takes an API key in the {*} header, the same key the REST API takes.':
-    'Streamable HTTP. {*} 헤더에 API 키를 넣습니다. REST API와 같은 키입니다.',
   'A key for the agent': '에이전트용 키',
   'The agent acts as you, limited to what its key allows. Give each agent its own key, so you can revoke one without disturbing the others.':
     '에이전트는 키가 허용하는 범위에서 사용자로서 동작합니다. 에이전트마다 별도의 키를 주면 다른 키에 영향 없이 하나만 취소할 수 있습니다.',
@@ -239,8 +235,6 @@ export const ko: Messages = {
     'VS Code는 처음에 키를 묻고 비밀 저장소에 보관하므로 키가 파일에 남지 않습니다.',
   'Claude Desktop starts MCP servers as local commands; the mcp-remote bridge (needs Node.js) connects it to Freagram:':
     'Claude Desktop은 MCP 서버를 로컬 명령으로 시작합니다. mcp-remote 브리지(Node.js 필요)가 Freagram에 연결합니다:',
-  'Open the file from Claude Desktop’s Settings → Developer → Edit Config, and restart Claude Desktop afterwards.':
-    'Claude Desktop의 설정 → 개발자 → 구성 편집에서 파일을 연 다음, Claude Desktop을 다시 시작하세요.',
   'Any client that speaks MCP over Streamable HTTP works: give it the server address and an Authorization header. To check the connection by hand:':
     'Streamable HTTP로 MCP를 쓰는 클라이언트라면 무엇이든 됩니다. 서버 주소와 Authorization 헤더를 넣으세요. 직접 연결을 확인하려면:',
   'The answer lists the tools the key may use. The server is stateless: there is no session to open first.':
@@ -1696,6 +1690,83 @@ export const ko: Messages = {
     '가입할 때 정한 비밀번호를 입력하세요. 본인의 가입인지 확인하기 위해서입니다.',
   'That is not the password you chose when you signed up. Try again.':
     '가입할 때 정한 비밀번호가 아닙니다. 다시 시도하세요.',
+  'Connect an app — Freagram': '앱 연결 — Freagram',
+  'Connected apps — Freagram': '연결된 앱 — Freagram',
+  'Freagram has an {*} server. Any AI that speaks MCP — claude.ai, ChatGPT, Claude Code, Cursor, VS Code and many others — can list, read, create, edit, render and share your diagrams: everything you can do here, as you.':
+    'Freagram에는 {*} 서버가 있습니다. MCP를 지원하는 AI라면(claude.ai, ChatGPT, Claude Code, Cursor, VS Code 등) 사용자로서 다이어그램을 나열하고, 읽고, 만들고, 편집하고, 렌더링하고, 공유할 수 있습니다. 여기서 할 수 있는 모든 것입니다.',
+  'With an AI subscription: sign in, no key':
+    'AI 구독으로: 로그인만, 키는 필요 없음',
+  'Have Claude (Pro, Max or Free) or ChatGPT? Add Freagram as a connector. Your AI app does the thinking on your own subscription; Freagram stores and draws. You approve the connection on Freagram once, and no API key is needed.':
+    'Claude(Pro, Max, Free)나 ChatGPT를 쓰시나요? Freagram을 커넥터로 추가하세요. 생각은 본인 구독의 AI가 하고, Freagram은 저장과 그리기를 맡습니다. Freagram에서 연결을 한 번 승인하면 되며 API 키는 필요 없습니다.',
+  'Claude (claude.ai, desktop and mobile)':
+    'Claude(claude.ai, 데스크톱, 모바일)',
+  'In Claude, open Settings → Connectors and choose Add custom connector.':
+    'Claude에서 설정 → 커넥터를 열고 사용자 지정 커넥터 추가를 선택합니다.',
+  'Name it Freagram and paste the server address above. Leave the advanced OAuth settings empty.':
+    '이름을 Freagram으로 하고 위의 서버 주소를 붙여 넣습니다. 고급 OAuth 설정은 비워 둡니다.',
+  'Select Add, then Connect: Claude sends you here to approve, and back.':
+    '추가, 이어서 연결을 선택하면 Claude가 승인을 위해 여기로 보냈다가 다시 돌려보냅니다.',
+  'In a chat, turn Freagram on in the + menu, under Connectors.':
+    '채팅의 + 메뉴에서 커넥터 아래의 Freagram을 켭니다.',
+  'Works on every Claude plan (the Free plan allows one custom connector). On Team and Enterprise plans an owner adds it once, in Organization settings → Connectors. A connector added on claude.ai appears in the desktop and mobile apps too.':
+    '모든 Claude 요금제에서 사용할 수 있습니다(Free 요금제는 사용자 지정 커넥터 1개). Team 및 Enterprise 요금제에서는 소유자가 조직 설정 → 커넥터에서 한 번 추가합니다. claude.ai에서 추가한 커넥터는 데스크톱과 모바일 앱에도 나타납니다.',
+  'On chatgpt.com, open Settings → Apps. If your plan asks for it, turn on Developer mode under Advanced settings.':
+    'chatgpt.com에서 설정 → 앱을 엽니다. 요금제에서 필요하다면 고급 설정에서 개발자 모드를 켭니다.',
+  'Create an app: name it Freagram, paste the server address above, and choose OAuth as the authentication.':
+    '앱을 만듭니다: 이름을 Freagram으로 하고, 위의 서버 주소를 붙여 넣고, 인증으로 OAuth를 선택합니다.',
+  'ChatGPT sends you here to approve the connection. Then pick Freagram from the tools of a chat.':
+    'ChatGPT가 연결 승인을 위해 여기로 보냅니다. 그다음 채팅의 도구에서 Freagram을 고릅니다.',
+  'Which ChatGPT plans may add their own MCP apps, and where the setting is, changes from time to time: see OpenAI’s help on developer mode if the steps differ.':
+    '자체 MCP 앱을 추가할 수 있는 ChatGPT 요금제와 설정 위치는 때때로 바뀝니다. 단계가 다르면 개발자 모드에 관한 OpenAI 도움말을 참고하세요.',
+  'Then try the {*} prompt: paste any text, and your AI draws it 3–4 different ways for you to choose from. Claude Code and VS Code can connect this way too: add the server address without a key, and they open the browser to sign in.':
+    '그런 다음 {*} 프롬프트를 사용해 보세요. 아무 텍스트나 붙여 넣으면 AI가 3–4가지 방식으로 그려서 고를 수 있게 해 줍니다. Claude Code와 VS Code도 이렇게 연결할 수 있습니다. 키 없이 서버 주소를 추가하면 로그인을 위해 브라우저가 열립니다.',
+  'Connected apps': '연결된 앱',
+  'With an API key: Claude Code, Cursor, VS Code and scripts':
+    'API 키로: Claude Code, Cursor, VS Code, 스크립트',
+  'Streamable HTTP. It takes an API key in the {*} header (the same key the REST API takes), or an OAuth sign-in for apps that connect that way.':
+    'Streamable HTTP입니다. {*} 헤더로 API 키(REST API와 같은 키)를 받으며, 그런 방식으로 연결하는 앱에는 OAuth 로그인도 받습니다.',
+  Prompts: '프롬프트',
+  'Open the file from Claude Desktop’s Settings → Developer → Edit Config, and restart Claude Desktop afterwards. Simpler: add Freagram as a connector with a sign-in (above); no key or Node.js needed.':
+    'Claude Desktop의 설정 → 개발자 → 구성 편집에서 파일을 열고, 그 후 Claude Desktop을 다시 시작하세요. 더 간단한 방법: 로그인으로 연결하는 커넥터로 Freagram을 추가하세요(위 참고). 키도 Node.js도 필요 없습니다.',
+  'Connect {app} to Freagram?': '{app}을(를) Freagram에 연결할까요?',
+  '{app} will be able to work with your diagrams through Freagram’s MCP server, as you. Your AI does the thinking; Freagram only stores and draws.':
+    '{app}은(는) Freagram의 MCP 서버를 통해 사용자로서 다이어그램을 다룰 수 있게 됩니다. 생각은 사용자의 AI가 하고, Freagram은 저장과 그리기만 합니다.',
+  'Signed in as': '로그인한 계정',
+  'Your answer goes to': '응답이 전달될 곳',
+  'Freagram has not checked this app: anyone can call an app anything. Only connect it if you started connecting {app} yourself, just now, and you trust {host}.':
+    'Freagram은 이 앱을 확인하지 않았습니다. 누구나 앱 이름을 마음대로 지을 수 있습니다. 방금 직접 {app} 연결을 시작했고 {host}을(를) 신뢰할 때만 연결하세요.',
+  'What {app} may do': '{app}이(가) 할 수 있는 일',
+  'You can disconnect it at any time in':
+    '연결은 언제든지 다음에서 해제할 수 있습니다:',
+  'Settings → Connected apps': '설정 → 연결된 앱',
+  'This request cannot be used': '이 요청은 사용할 수 없습니다',
+  'Nothing was connected. Go back to the app and connect Freagram again.':
+    '아무것도 연결되지 않았습니다. 앱으로 돌아가 Freagram을 다시 연결하세요.',
+  'Go to my diagrams': '내 다이어그램으로',
+  'Going back to the app': '앱으로 돌아가는 중',
+  Loading: '불러오는 중',
+  'Freagram does not know this app, or could not read what it says about itself.':
+    'Freagram이 이 앱을 모르거나, 앱이 자신에 대해 공개한 정보를 읽을 수 없습니다.',
+  'The app sent an incomplete or incorrect connection request.':
+    '앱이 보낸 연결 요청이 불완전하거나 올바르지 않습니다.',
+  'Choose at least one thing the app may do.':
+    '앱이 할 수 있는 일을 하나 이상 선택하세요.',
+  'This connection request cannot be used. Start again from the app.':
+    '이 연결 요청은 사용할 수 없습니다. 앱에서 다시 시작하세요.',
+  'AI apps you connected by signing in, such as claude.ai or ChatGPT. They work with your diagrams through the MCP server, as you, until you disconnect them.':
+    'claude.ai나 ChatGPT처럼 로그인으로 연결한 AI 앱입니다. 연결을 해제할 때까지 MCP 서버를 통해 사용자로서 다이어그램을 다룹니다.',
+  'Loading your connected apps': '연결된 앱을 불러오는 중',
+  'Could not load your connected apps.': '연결된 앱을 불러올 수 없습니다.',
+  'No apps connected.': '연결된 앱이 없습니다.',
+  'connected {when}': '{when}에 연결됨',
+  'Disconnect {name}': '{name} 연결 해제',
+  'Disconnect “{name}”?': '“{name}” 연결을 해제할까요?',
+  'The app loses access to your diagrams at once. To use it with Freagram again, connect it again from the app.':
+    '앱은 즉시 다이어그램에 접근할 수 없게 됩니다. Freagram과 다시 사용하려면 앱에서 다시 연결하세요.',
+  'App disconnected': '앱 연결을 해제했습니다',
+  'Could not disconnect the app.': '앱 연결을 해제할 수 없습니다.',
+  'Draw a text as 3–4 different kinds of diagram, then keep the one you pick.':
+    '텍스트를 3–4가지 다른 다이어그램으로 그린 뒤, 고른 것만 남깁니다.',
   'Mind map': '마인드맵',
   'Best fit': '가장 잘 맞는 형태',
   'From your text': '텍스트에서',
