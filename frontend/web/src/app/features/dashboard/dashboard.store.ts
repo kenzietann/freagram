@@ -34,6 +34,7 @@ import { ToastService } from '../../core/ui/toast';
 import { FolderPickerService } from './folder-picker-dialog';
 import { buildFolderTree, folderPath, subtreeIds } from './folder-tree';
 import { TemplateGalleryService } from './template-gallery';
+import { type VisualizeChoice, VisualizeService } from './visualize-dialog';
 import { I18n, msg } from '../../core/i18n/i18n.service';
 
 export type DashboardView =
@@ -103,6 +104,7 @@ export class DashboardStore {
   private readonly prompt = inject(PromptService);
   private readonly folderPicker = inject(FolderPickerService);
   private readonly gallery = inject(TemplateGalleryService);
+  private readonly visualize = inject(VisualizeService);
 
   // --- What is being looked at ----------------------------------------------
   // Structural equality: re-entering the same view must not reload the list.
@@ -315,22 +317,35 @@ export class DashboardStore {
   async newDiagram(): Promise<void> {
     const choice = await this.gallery.open();
     if (!choice || this.creating()) return;
+    let drawn: VisualizeChoice | undefined;
+    if (choice.visualize) {
+      drawn = await this.visualize.open();
+      if (!drawn || this.creating()) return;
+    }
     this.creating.set(true);
     try {
       const diagram = await this.diagramsApi.create({
         folderId: this.currentFolderId(),
-        ...(choice.template
-          ? localizeTemplate(choice.template, (text) => this.t(text))
-          : choice.empty
-            ? { title: this.t(DEFAULT_DIAGRAM_TITLE), code: EMPTY_DIAGRAM_CODE }
-            : {
-                title: this.t(DEFAULT_DIAGRAM_TITLE),
-                code: localizeCode(
-                  DEFAULT_DIAGRAM_CODE,
-                  DEFAULT_DIAGRAM_PHRASES,
-                  (text) => this.t(text),
-                ),
-              }),
+        ...(drawn
+          ? {
+              title: drawn.title || this.t(DEFAULT_DIAGRAM_TITLE),
+              code: drawn.code,
+            }
+          : choice.template
+            ? localizeTemplate(choice.template, (text) => this.t(text))
+            : choice.empty
+              ? {
+                  title: this.t(DEFAULT_DIAGRAM_TITLE),
+                  code: EMPTY_DIAGRAM_CODE,
+                }
+              : {
+                  title: this.t(DEFAULT_DIAGRAM_TITLE),
+                  code: localizeCode(
+                    DEFAULT_DIAGRAM_CODE,
+                    DEFAULT_DIAGRAM_PHRASES,
+                    (text) => this.t(text),
+                  ),
+                }),
       });
       await this.router.navigate(['/d', diagram.id]);
     } catch (error) {

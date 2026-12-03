@@ -1790,4 +1790,26 @@ export const es: Messages = {
   'Could not disconnect the app.': 'No se ha podido desconectar la app.',
   'Draw a text as 3–4 different kinds of diagram, then keep the one you pick.':
     'Dibuja un texto como 3 o 4 tipos de diagrama distintos y quédate con el que elijas.',
+  'Mind map': 'Mapa mental',
+  'Best fit': 'El más adecuado',
+  'From your text': 'Desde tu texto',
+  'Paste text and pick from diagrams the assistant draws of it.':
+    'Pega un texto y elige entre los diagramas que el asistente dibuja de él.',
+  'Diagram from your text': 'Diagrama a partir de tu texto',
+  'Paste notes, a paragraph or an article. The assistant draws it in several ways, and you pick the one that says it best.':
+    'Pega notas, un párrafo o un artículo. El asistente lo dibuja de varias formas y tú eliges la que mejor lo explica.',
+  'Pick the drawing that says it best.':
+    'Elige el dibujo que mejor lo explica.',
+  'Your text': 'Tu texto',
+  'Paste or write your text here': 'Pega o escribe tu texto aquí',
+  '{count} of {max} characters': '{count} de {max} caracteres',
+  'Add a key in Settings': 'Añadir una clave en Ajustes',
+  'Uses your own {provider} key. Freagram never sees your text.':
+    'Usa tu propia clave de {provider}. Freagram nunca ve tu texto.',
+  'Draw it': 'Dibujarlo',
+  'Use the {kind}': 'Usar: {kind}',
+  'Change the text': 'Cambiar el texto',
+  'Draw again': 'Dibujar de nuevo',
+  'This one could not be drawn. Try drawing again.':
+    'Este no se pudo dibujar. Prueba a dibujar de nuevo.',
 };
