@@ -15,12 +15,20 @@ export interface UserPrincipal {
   sessionId: string;
 }
 
-/** An agent or script calling with `Authorization: Bearer <api key>`. */
+/**
+ * An agent or script calling with `Authorization: Bearer <api key>` — or an
+ * AI app the person connected by signing in (OAuth), which is the same
+ * thing with a different credential: limited by scopes, named in history.
+ */
 export interface ApiKeyPrincipal {
   kind: 'apiKey';
   userId: string;
+  /** The key's id — or, for an app connected by OAuth, its grant's. */
   apiKeyId: string;
+  /** The key's name — or the app's. */
   apiKeyName: string;
+  /** Which credential it is. An API key unless said otherwise. */
+  credential?: 'apiKey' | 'oauth';
   scopes: readonly ApiScope[];
   /**
    * The door the key came in through: the REST API (the default) or the MCP

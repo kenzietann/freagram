@@ -26,7 +26,12 @@ function pathOf(context: ExecutionContext): string | null {
 }
 
 function isAuthRoute(context: ExecutionContext): boolean {
-  return pathOf(context)?.startsWith('/api/auth/') ?? false;
+  const path = pathOf(context);
+  // Registering an OAuth app is open to anyone, so it is held as tightly.
+  return (
+    path !== null &&
+    (path.startsWith('/api/auth/') || path === '/api/oauth/register')
+  );
 }
 
 /** Everything that makes the renderer work: validate, render, …/render. */

@@ -149,3 +149,57 @@ export const MCP_TOOLS = [
 ] as const satisfies readonly McpToolInfo[];
 
 export type McpToolName = (typeof MCP_TOOLS)[number]['name'];
+
+export interface McpPromptInfo {
+  /** The name clients list the prompt by (often as a slash command). */
+  name: string;
+  /** A few words, for lists and menus. */
+  title: string;
+  /** One sentence, for people deciding whether to connect an agent. */
+  summary: string;
+  /** What an API key or connected app needs for the server to offer it. */
+  scope: ApiScope;
+}
+
+/**
+ * Every prompt of the MCP server: ready-made instructions a person picks in
+ * their AI app (Claude shows them in the "+" menu, other clients as slash
+ * commands). Like the tools, the server offers exactly these.
+ */
+export const MCP_PROMPTS = [
+  {
+    name: 'visualize_text',
+    title: 'Visualize text',
+    summary:
+      'Draw a text as 3–4 different kinds of diagram, then keep the one you pick.',
+    scope: 'diagrams:write',
+  },
+] as const satisfies readonly McpPromptInfo[];
+
+export type McpPromptName = (typeof MCP_PROMPTS)[number]['name'];
+
+/**
+ * What `visualize_text` asks the agent to do with a text: draft several
+ * kinds of diagram, check and show each, and save only the one the person
+ * chooses. All the thinking is done by the person's own AI; Freagram
+ * checks, draws and keeps.
+ */
+export function visualizeTextPrompt(text: string): string {
+  return `Turn the text below into a diagram in Freagram. Let me choose between a few different ways of drawing it, then keep only the one I pick.
+
+1. Read the text and work out what it is really about: steps, causes and effects, ideas and how they branch, events in time, actors talking to each other, parts and how they relate.
+2. Draft 3 or 4 Mermaid diagrams of it, each of a different kind:
+   - a flowchart (the steps, decisions or causes);
+   - a mindmap (the main idea and how it branches);
+   - a timeline, if anything in the text happens in order over time (otherwise skip it);
+   - the kind that fits this text best, if it is none of the above (a sequence, state, class, entity-relationship, quadrant, journey or pie chart diagram…).
+   Keep each one to the essentials: short labels, in the language of the text, nothing invented that the text does not say.
+3. Check every draft with validate_mermaid and fix whatever it reports, until each one is valid.
+4. Show them to me: call render_diagram with each draft's code, so that I see the pictures (if you cannot show images, give me each draft's Mermaid code instead). Number them, and say in one line what each one shows best.
+5. Ask me which one to keep. I may also ask for changes first: redraw and show it again. Do not save anything before I have chosen.
+6. Save only the one I chose, with create_diagram and a short title taken from the text. Then give me its url.
+
+The text:
+
+${text}`;
+}

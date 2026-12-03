@@ -1,0 +1,201 @@
+// Saying yes or no to an AI app: one small sheet on the table, like signing in.
+.consent {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+  background: var(--fg-table);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fg-space-4);
+  height: var(--fg-space-16);
+  padding-inline: clamp(var(--fg-space-5), 5vw, var(--fg-space-16));
+}
+
+.top__brand {
+  display: inline-flex;
+  color: var(--fg-on-table);
+  text-decoration: none;
+
+  fg-logo {
+    color: inherit;
+  }
+
+  &:focus-visible {
+    outline-color: var(--fg-on-table);
+  }
+}
+
+.top__language {
+  color: var(--fg-on-table);
+}
+
+.panel {
+  display: grid;
+  place-items: center;
+  padding: var(--fg-space-6) var(--fg-space-4) var(--fg-space-16);
+}
+
+.panel__inner {
+  --_frame: var(--fg-space-3);
+
+  position: relative;
+  display: grid;
+  gap: var(--fg-space-5);
+  width: min(100%, 32rem);
+  padding: var(--fg-space-12) var(--fg-space-8);
+  background-color: var(--fg-surface-2);
+  background-image:
+    linear-gradient(var(--fg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--fg-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  box-shadow: var(--fg-shadow-sheet);
+  animation: fg-register var(--fg-duration-enter) var(--fg-ease) both;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: var(--_frame);
+    border: var(--fg-rule-width) solid var(--fg-rule);
+    pointer-events: none;
+  }
+
+  @media (max-width: 30rem) {
+    padding: var(--fg-space-10) var(--fg-space-5);
+  }
+}
+
+.panel__title {
+  color: var(--fg-primary);
+  font-size: var(--fg-text-3xl);
+  font-weight: 700;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.panel__lead {
+  margin-top: calc(var(--fg-space-2) * -1);
+  color: var(--fg-text);
+}
+
+.panel__fine {
+  color: var(--fg-text-muted);
+  font-size: var(--fg-text-sm);
+
+  a {
+    color: var(--fg-primary);
+    font-weight: 600;
+  }
+}
+
+.panel__loading {
+  display: grid;
+  place-items: center;
+  min-height: 10rem;
+  color: var(--fg-text-muted);
+}
+
+// --- Who, and where the answer goes ------------------------------------------
+.facts {
+  display: grid;
+  margin: 0;
+  border: var(--fg-rule-width) solid var(--fg-rule);
+  background: var(--fg-surface);
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) 1fr;
+  gap: var(--fg-space-3);
+  padding: var(--fg-space-3) var(--fg-space-4);
+
+  & + & {
+    border-top: 1px solid var(--fg-border);
+  }
+
+  dt {
+    color: var(--fg-text-muted);
+    font-size: var(--fg-text-sm);
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.fact__muted {
+  color: var(--fg-text-muted);
+  font-size: var(--fg-text-sm);
+}
+
+.host {
+  font-family: var(--fg-font-mono);
+}
+
+.warning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fg-space-2);
+  padding: var(--fg-space-3);
+  border-radius: var(--fg-radius-md);
+  background: var(--fg-warning-soft);
+  color: var(--fg-text);
+  font-size: var(--fg-text-sm);
+
+  fg-icon {
+    flex: none;
+    margin-top: 2px;
+    color: var(--fg-warning);
+  }
+}
+
+// --- What the app may do ------------------------------------------------------
+.scopes {
+  display: grid;
+  gap: var(--fg-space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    padding: 0;
+    margin-bottom: var(--fg-space-2);
+  }
+}
+
+.scope {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fg-space-3);
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin: 3px 0 0;
+    accent-color: var(--fg-primary);
+  }
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+.scope__hint {
+  display: block;
+  color: var(--fg-text-muted);
+  font-size: var(--fg-text-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--fg-space-3);
+}

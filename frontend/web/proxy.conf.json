@@ -7,6 +7,14 @@
     "target": "http://127.0.0.1:3000",
     "secure": false
   },
+  "/.well-known/oauth-protected-resource": {
+    "target": "http://127.0.0.1:3000",
+    "secure": false
+  },
+  "/.well-known/oauth-authorization-server": {
+    "target": "http://127.0.0.1:3000",
+    "secure": false
+  },
   "/ws": {
     "target": "http://127.0.0.1:3000",
     "secure": false,

@@ -57,7 +57,10 @@ export class ApiExceptionFilter implements ExceptionFilter {
     const body = this.toBody(exception, request);
     if (body.statusCode === 401) {
       // How to authenticate. (`Bearer` never makes a browser show a prompt.)
-      response.setHeader('WWW-Authenticate', 'Bearer realm="Freagram"');
+      // (Unless the route already said more: the MCP server's OAuth challenge.)
+      if (!response.getHeader('WWW-Authenticate')) {
+        response.setHeader('WWW-Authenticate', 'Bearer realm="Freagram"');
+      }
     }
     response.status(body.statusCode).json(body);
   }

@@ -31,6 +31,7 @@ import {
   MAX_RENDER_SCALE,
   MAX_SHARE_LINK_LIFETIME_DAYS,
   MAX_TITLE_LENGTH,
+  MCP_PROMPTS,
   MCP_SERVER_NAME,
   MCP_TOOLS,
   MERMAID_MIME_TYPE,
@@ -41,6 +42,7 @@ import {
   SHARE_ROLES,
   diagramUri,
   isWithinDiagramLimit,
+  visualizeTextPrompt,
 } from '@freagram/shared';
 import { z } from 'zod';
 import type { ApiKeyPrincipal } from '../auth/principal';
@@ -58,7 +60,9 @@ const HOUR_MS = 60 * 60 * 1000;
 const LISTED_RESOURCES = 100;
 
 const INSTRUCTIONS = `
-Freagram stores diagrams written in Mermaid. You work with the diagrams of the person whose API key you were given, with their rights.
+Freagram stores diagrams written in Mermaid. You work with the diagrams of the person who connected you (with an API key, or by signing in), with their rights.
+
+Drawing something new: when the person gives you text to turn into a diagram, and has not said what kind, offer a choice (the visualize_text prompt describes how). Draft a few different kinds, check each with validate_mermaid, show each with render_diagram, and save only the one they pick with create_diagram. Never save drafts.
 
 Changing a diagram safely: every diagram has a "version" that increases each time its code changes. Read the diagram with get_diagram, then pass the version you read to update_diagram. If update_diagram answers with a version_conflict, somebody else edited the diagram in the meantime: read it again, re-apply your change to the new code, and retry. Nothing is ever overwritten silently, and every change you make is kept in the diagram's history under the name of your key.
 
@@ -139,10 +143,55 @@ export class McpServerFactory {
       { instructions: INSTRUCTIONS },
     );
     this.registerTools(server, principal);
+    this.registerPrompts(server, principal);
     if (principal.scopes.includes('diagrams:read')) {
       this.registerResources(server, principal);
     }
     return server;
+  }
+
+  // --- Prompts ---------------------------------------------------------------------
+  /**
+   * Ready-made requests the person can pick in their AI app. They only
+   * instruct: the person's own AI does the thinking, with the tools above.
+   */
+  private registerPrompts(server: McpServer, principal: ApiKeyPrincipal): void {
+    const offered = (name: string) => {
+      const info = MCP_PROMPTS.find((candidate) => candidate.name === name);
+      return info !== undefined && principal.scopes.includes(info.scope)
+        ? info
+        : null;
+    };
+
+    const visualize = offered('visualize_text');
+    if (visualize) {
+      server.registerPrompt(
+        visualize.name,
+        {
+          title: visualize.title,
+          description:
+            'Turns a text into a diagram: draws it 3–4 different ways (flowchart, mindmap, timeline, the best fit), shows each, and saves only the one you choose.',
+          argsSchema: {
+            text: z
+              .string()
+              .min(1)
+              .max(100_000)
+              .describe(
+                'The text to visualize: notes, an article, a process, a plan…',
+              ),
+          },
+        },
+        ({ text }) => ({
+          description: visualize.summary,
+          messages: [
+            {
+              role: 'user',
+              content: { type: 'text', text: visualizeTextPrompt(text) },
+            },
+          ],
+        }),
+      );
+    }
   }
 
   // --- Tools -----------------------------------------------------------------------
@@ -293,7 +342,7 @@ export class McpServerFactory {
       'create_diagram',
       {
         description:
-          'Creates a diagram from Mermaid code and returns it, including whether Mermaid can draw it ("validation").',
+          'Creates a diagram from Mermaid code and returns it, including whether Mermaid can draw it ("validation"), and its url. When the person is choosing between drafts, save only the one they chose.',
         input: {
           code: code.describe(
             'The complete Mermaid source, starting with a diagram keyword such as "flowchart TD" or "sequenceDiagram".',
@@ -480,7 +529,7 @@ export class McpServerFactory {
       'validate_mermaid',
       {
         description:
-          'Checks Mermaid code without saving it. Answers valid=true, or the message and the line and column of the first error.',
+          'Checks Mermaid code without saving it. Answers valid=true, or the message and the line and column of the first error. Use it on drafts before showing or saving them.',
         input: { code: code.describe('The complete Mermaid source to check.') },
         readOnly: true,
         idempotent: true,
@@ -496,7 +545,7 @@ export class McpServerFactory {
       'render_diagram',
       {
         description:
-          'Draws a diagram and returns the picture: a stored diagram (id) or any Mermaid code (code) — give exactly one of the two. PNG comes back as an image you can look at; SVG as markup.',
+          'Draws a diagram and returns the picture: a stored diagram (id) or any Mermaid code (code) — give exactly one of the two. Nothing is saved, so it is also the way to show the person drafts to choose from. PNG comes back as an image you can look at and show; SVG as markup.',
         input: {
           id: diagramId.optional().describe('A stored diagram to draw.'),
           code: code

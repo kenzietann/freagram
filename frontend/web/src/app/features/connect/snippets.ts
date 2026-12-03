@@ -106,7 +106,7 @@ export function clientSetups(mcpUrl: string, key: string): ClientSetup[] {
         },
       }),
       note: msg(
-        'Open the file from Claude Desktop’s Settings → Developer → Edit Config, and restart Claude Desktop afterwards.',
+        'Open the file from Claude Desktop’s Settings → Developer → Edit Config, and restart Claude Desktop afterwards. Simpler: add Freagram as a connector with a sign-in (above); no key or Node.js needed.',
       ),
     },
     {

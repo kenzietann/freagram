@@ -15,12 +15,30 @@ import type {
 export const IS_PUBLIC_KEY = 'freagram:isPublic';
 export const SESSION_ONLY_KEY = 'freagram:sessionOnly';
 export const REQUIRED_SCOPE_KEY = 'freagram:requiredScope';
+export const NO_AUTH_KEY = 'freagram:noAuth';
+export const OAUTH_RESOURCE_KEY = 'freagram:oauthResource';
 
 /**
  * Routes require authentication by default. `@Public()` opts a route out;
  * if valid credentials are present anyway, the principal is still attached.
  */
 export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);
+
+/**
+ * The route never looks at credentials: no cookie, key or token is read, so
+ * none can make it fail. For the OAuth endpoints that apps call from their
+ * own servers (they authenticate in the OAuth way, if at all) and the
+ * documents that describe them.
+ */
+export const NoAuth = () => SetMetadata(NO_AUTH_KEY, true);
+
+/**
+ * The OAuth-protected resource: the one place where access tokens issued by
+ * Freagram's authorization server are accepted (they are for the MCP server
+ * and nothing else), and where a missing or bad credential is answered with
+ * the `WWW-Authenticate` challenge that tells an app how to sign in.
+ */
+export const OAuthResource = () => SetMetadata(OAUTH_RESOURCE_KEY, true);
 
 /**
  * For people signed in to the web app only: API keys are refused. Use it for

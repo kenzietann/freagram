@@ -86,6 +86,25 @@ export const envSchema = z.object({
     z.string().min(3).max(320).optional(),
   ),
 
+  /** AI apps that connect to the MCP server by signing in (OAuth). */
+  OAUTH_ACCESS_TOKEN_TTL_SECONDS: z.coerce
+    .number()
+    .int()
+    .min(60)
+    .max(86_400)
+    .default(3600),
+  OAUTH_REFRESH_TOKEN_TTL_DAYS: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(365)
+    .default(30),
+  /**
+   * Lets the API read client metadata documents from plain-http and private
+   * addresses. For the test suites only: refused outside NODE_ENV=test.
+   */
+  OAUTH_CLIENT_METADATA_ALLOW_PRIVATE: z.stringbool().default(false),
+
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(600),
   RATE_LIMIT_AUTH_PER_MINUTE: z.coerce.number().int().min(1).default(30),
   /** Drawing a diagram costs far more than serving JSON: its own budget. */
@@ -162,6 +181,16 @@ export class AppConfig {
     readonly cookieSecure: boolean;
   };
   readonly oauth: Readonly<Partial<Record<OAuthProvider, OAuthProviderConfig>>>;
+  /** Freagram's own authorization server, for the MCP server. */
+  readonly oauthServer: {
+    /** The issuer: the app's origin. */
+    readonly issuer: string;
+    /** The MCP server, as a resource (RFC 8707): what tokens are for. */
+    readonly resource: string;
+    readonly accessTokenTtlSeconds: number;
+    readonly refreshTokenTtlSeconds: number;
+    readonly allowPrivateMetadataHosts: boolean;
+  };
   readonly redisUrl: string;
   /** How long a sign-up waits for its address to be confirmed. */
   readonly signupConfirmSeconds: number;
@@ -233,6 +262,14 @@ export class AppConfig {
       };
     }
     this.oauth = oauth;
+    this.oauthServer = {
+      issuer: this.appUrl,
+      resource: `${this.appUrl}/mcp`,
+      accessTokenTtlSeconds: env.OAUTH_ACCESS_TOKEN_TTL_SECONDS,
+      refreshTokenTtlSeconds: env.OAUTH_REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60,
+      allowPrivateMetadataHosts:
+        env.NODE_ENV === 'test' && env.OAUTH_CLIENT_METADATA_ALLOW_PRIVATE,
+    };
 
     // Sent as noreply@ the app's own domain, unless said otherwise (and never
     // from localhost, which no mail server would accept).

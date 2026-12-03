@@ -113,6 +113,14 @@ export const appRoutes: Route[] = [
       import('./features/privacy/privacy.page').then((m) => m.PrivacyPage),
   },
   {
+    // An AI app asks to connect (OAuth): yes or no, signed in.
+    path: 'oauth/authorize',
+    title: msg('Connect an app — Freagram'),
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/oauth/consent.page').then((m) => m.ConsentPage),
+  },
+  {
     // Full-screen: the editor brings its own top bar instead of the shell's.
     path: 'd/:id',
     title: msg('Diagram — Freagram'),
@@ -215,6 +223,14 @@ export const appRoutes: Route[] = [
             loadComponent: () =>
               import('./features/settings/api-keys.section').then(
                 (m) => m.ApiKeysSection,
+              ),
+          },
+          {
+            path: 'apps',
+            title: msg('Connected apps — Freagram'),
+            loadComponent: () =>
+              import('./features/settings/connected-apps.section').then(
+                (m) => m.ConnectedAppsSection,
               ),
           },
           {

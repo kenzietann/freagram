@@ -11,6 +11,7 @@ import { FoldersModule } from '../folders/folders.module';
 import { HealthModule } from '../health/health.module';
 import { LiveDocumentsModule } from '../live/live-documents';
 import { McpModule } from '../mcp/mcp.module';
+import { OAuthModule } from '../oauth/oauth.module';
 import { RenderModule } from '../render/render.module';
 import { SharingModule } from '../sharing/sharing.module';
 import { UsersModule } from '../users/users.module';
@@ -24,6 +25,7 @@ import { UsersModule } from '../users/users.module';
     LiveDocumentsModule,
     EmailModule,
     RedisModule,
+    OAuthModule,
     AuthModule,
     HealthModule,
     UsersModule,

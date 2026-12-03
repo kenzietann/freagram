@@ -4,11 +4,13 @@ import { provideRouter } from '@angular/router';
 import {
   type CreateApiKeyDto,
   type CreatedApiKeyDto,
+  MCP_PROMPTS,
   MCP_TOOLS,
 } from '@freagram/shared';
 import { ApiKeysApi } from '../../core/api/api-keys.api';
 import { ToastService } from '../../core/ui/toast';
 import { ConnectPage } from './connect.page';
+import { KEY_PLACEHOLDER } from './snippets';
 
 const SECRET = `fgAb12Cd34Ef_${'s'.repeat(43)}`;
 
@@ -238,6 +240,24 @@ describe('ConnectPage', () => {
     );
     await settle();
     expect(tab('Other clients').getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('explains connecting by signing in, for claude.ai and ChatGPT', async () => {
+    await render();
+    const signin = element.querySelector('.signin');
+    expect(signin?.textContent).toContain('Add custom connector');
+    expect(signin?.textContent).toContain('ChatGPT');
+    expect(signin?.textContent).toContain(`${window.location.origin}/mcp`);
+    expect(signin?.textContent).toContain('visualize_text');
+    expect(signin?.textContent).not.toContain(KEY_PLACEHOLDER);
+  });
+
+  it('lists the prompts the server offers', async () => {
+    await render();
+    const listed = [...element.querySelectorAll('.prompt-list code')].map(
+      (node) => node.textContent,
+    );
+    expect(listed).toEqual(MCP_PROMPTS.map((prompt) => prompt.name));
   });
 
   it('lists every tool the server offers, by what it needs', async () => {

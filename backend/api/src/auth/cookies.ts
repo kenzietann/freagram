@@ -63,7 +63,7 @@ export function clearSessionCookies(
  * falls back to the home page. Prevents open redirects.
  */
 export function safeReturnTo(value: unknown): string {
-  if (typeof value !== 'string' || value.length === 0 || value.length > 512) {
+  if (typeof value !== 'string' || value.length === 0 || value.length > 2048) {
     return '/';
   }
   if (!value.startsWith('/') || value.startsWith('//')) return '/';

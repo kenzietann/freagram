@@ -1,4 +1,4 @@
-import { MCP_TOOLS } from '@freagram/shared';
+import { MCP_PROMPTS, MCP_TOOLS } from '@freagram/shared';
 import request from 'supertest';
 import { Diagram, DiagramVersion } from '../src/database/entities';
 import { type KeyClient, createApiKey } from './support/api-key';
@@ -165,6 +165,51 @@ describe('MCP server (e2e, official MCP client)', () => {
       }
     });
 
+    it('offers exactly the prompts it promises', async () => {
+      const { prompts } = await agent.client.listPrompts();
+      expect(prompts.map((prompt) => prompt.name)).toEqual(
+        MCP_PROMPTS.map((prompt) => prompt.name),
+      );
+      const visualize = prompts.find((p) => p.name === 'visualize_text');
+      expect(visualize?.title).toBe('Visualize text');
+      expect(visualize?.arguments).toEqual([
+        expect.objectContaining({ name: 'text', required: true }),
+      ]);
+    });
+
+    it('visualize_text: drafts several kinds, shows them, saves only the chosen one', async () => {
+      const text =
+        'Onboarding: sign up, confirm the email, pick a plan, invite the team.';
+      const { messages } = await agent.client.getPrompt({
+        name: 'visualize_text',
+        arguments: { text },
+      });
+      expect(messages).toHaveLength(1);
+      expect(messages[0].role).toBe('user');
+      const content = messages[0].content as { type: string; text: string };
+      expect(content.type).toBe('text');
+      for (const words of [
+        'flowchart',
+        'mindmap',
+        'timeline',
+        'validate_mermaid',
+        'render_diagram',
+        'create_diagram',
+        'Do not save anything before I have chosen',
+      ]) {
+        expect(content.text).toContain(words);
+      }
+      expect(content.text.endsWith(text)).toBe(true);
+      // The prompt only instructs: nothing was drawn or saved.
+      expect(await diagrams().count()).toBe(0);
+    });
+
+    it('offers visualize_text only to a credential that may save the result', async () => {
+      const reader = await createApiKey(h.testApp, alice, ['diagrams:read']);
+      const readOnly = await connect(reader.key);
+      expect(readOnly.client.getServerCapabilities()?.prompts).toBeUndefined();
+    });
+
     it('is stateless: any request stands on its own', async () => {
       // No initialize first, no session id — like a one-off curl.
       const response = await rpc('tools/list')
@@ -190,11 +235,11 @@ describe('MCP server (e2e, official MCP client)', () => {
   });
 
   describe('authentication', () => {
-    it('requires an API key, and says how to present one', async () => {
+    it('requires a credential, and says where to sign in (RFC 9728)', async () => {
       const response = await rpc('tools/list').expect(401);
       expect(response.body.code).toBe('unauthenticated');
       expect(response.headers['www-authenticate']).toBe(
-        'Bearer realm="Freagram"',
+        'Bearer resource_metadata="http://localhost:4200/.well-known/oauth-protected-resource/mcp", scope="diagrams:read diagrams:write"',
       );
     });
 
@@ -203,6 +248,9 @@ describe('MCP server (e2e, official MCP client)', () => {
         .set('Authorization', `Bearer fgAAAAAAAAAA_${'A'.repeat(43)}`)
         .expect(401);
       expect(unknown.body.code).toBe('invalid_api_key');
+      expect(unknown.headers['www-authenticate']).toContain(
+        'error="invalid_token"',
+      );
       await expect(
         connectAgent(url, `fgAAAAAAAAAA_${'A'.repeat(43)}`),
       ).rejects.toThrow();
