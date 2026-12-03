@@ -1707,4 +1707,26 @@ export const ja: Messages = {
     '登録のときに決めたパスワードを入力してください。この登録があなたのものだと確認するためです。',
   'That is not the password you chose when you signed up. Try again.':
     '登録のときに決めたパスワードと違います。もう一度お試しください。',
+  'Mind map': 'マインドマップ',
+  'Best fit': '最適な形',
+  'From your text': 'テキストから',
+  'Paste text and pick from diagrams the assistant draws of it.':
+    'テキストを貼り付けると、アシスタントが描いた図から選べます。',
+  'Diagram from your text': 'テキストから図を作る',
+  'Paste notes, a paragraph or an article. The assistant draws it in several ways, and you pick the one that says it best.':
+    'メモや文章、記事を貼り付けてください。アシスタントがいくつかの形で描くので、一番伝わるものを選んでください。',
+  'Pick the drawing that says it best.': '一番伝わる図を選んでください。',
+  'Your text': 'あなたのテキスト',
+  'Paste or write your text here':
+    'ここにテキストを貼り付けるか入力してください',
+  '{count} of {max} characters': '{count} / {max} 文字',
+  'Add a key in Settings': '設定でキーを追加',
+  'Uses your own {provider} key. Freagram never sees your text.':
+    'あなた自身の {provider} のキーを使います。Freagram があなたのテキストを見ることはありません。',
+  'Draw it': '描く',
+  'Use the {kind}': '{kind}を使う',
+  'Change the text': 'テキストを変える',
+  'Draw again': 'もう一度描く',
+  'This one could not be drawn. Try drawing again.':
+    'これは描けませんでした。もう一度描いてみてください。',
 };

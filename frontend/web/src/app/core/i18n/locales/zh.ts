@@ -1654,4 +1654,25 @@ export const zh: Messages = {
     '请输入注册时设置的密码，以确认这次注册是你本人。',
   'That is not the password you chose when you signed up. Try again.':
     '这不是你注册时设置的密码。请再试一次。',
+  'Mind map': '思维导图',
+  'Best fit': '最合适',
+  'From your text': '从你的文字',
+  'Paste text and pick from diagrams the assistant draws of it.':
+    '粘贴文字，从助手画出的图中选择。',
+  'Diagram from your text': '用你的文字生成图',
+  'Paste notes, a paragraph or an article. The assistant draws it in several ways, and you pick the one that says it best.':
+    '粘贴笔记、段落或文章。助手会用几种方式画出来，你选最能表达的那一个。',
+  'Pick the drawing that says it best.': '选择最能表达的那张图。',
+  'Your text': '你的文字',
+  'Paste or write your text here': '在这里粘贴或输入文字',
+  '{count} of {max} characters': '{count} / {max} 个字符',
+  'Add a key in Settings': '在设置中添加密钥',
+  'Uses your own {provider} key. Freagram never sees your text.':
+    '使用你自己的 {provider} 密钥。Freagram 不会看到你的文字。',
+  'Draw it': '画出来',
+  'Use the {kind}': '使用{kind}',
+  'Change the text': '修改文字',
+  'Draw again': '重新画',
+  'This one could not be drawn. Try drawing again.':
+    '这一张没能画出来。请重新画一次。',
 };
