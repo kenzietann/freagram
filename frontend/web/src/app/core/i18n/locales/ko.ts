@@ -1696,4 +1696,25 @@ export const ko: Messages = {
     '가입할 때 정한 비밀번호를 입력하세요. 본인의 가입인지 확인하기 위해서입니다.',
   'That is not the password you chose when you signed up. Try again.':
     '가입할 때 정한 비밀번호가 아닙니다. 다시 시도하세요.',
+  'Mind map': '마인드맵',
+  'Best fit': '가장 잘 맞는 형태',
+  'From your text': '텍스트에서',
+  'Paste text and pick from diagrams the assistant draws of it.':
+    '텍스트를 붙여 넣으면 어시스턴트가 그린 다이어그램 중에서 고를 수 있습니다.',
+  'Diagram from your text': '텍스트로 다이어그램 만들기',
+  'Paste notes, a paragraph or an article. The assistant draws it in several ways, and you pick the one that says it best.':
+    '메모, 문단, 글을 붙여 넣으세요. 어시스턴트가 여러 방식으로 그리면, 가장 잘 전달되는 것을 고르세요.',
+  'Pick the drawing that says it best.': '가장 잘 전달되는 그림을 고르세요.',
+  'Your text': '내 텍스트',
+  'Paste or write your text here': '여기에 텍스트를 붙여 넣거나 입력하세요',
+  '{count} of {max} characters': '{count} / {max}자',
+  'Add a key in Settings': '설정에서 키 추가',
+  'Uses your own {provider} key. Freagram never sees your text.':
+    '본인의 {provider} 키를 사용합니다. Freagram은 텍스트를 보지 않습니다.',
+  'Draw it': '그리기',
+  'Use the {kind}': '{kind} 사용',
+  'Change the text': '텍스트 바꾸기',
+  'Draw again': '다시 그리기',
+  'This one could not be drawn. Try drawing again.':
+    '이것은 그리지 못했습니다. 다시 그려 보세요.',
 };

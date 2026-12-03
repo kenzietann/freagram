@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { DIAGRAM_TEMPLATES, type DiagramTemplate } from '@freagram/shared';
-import { File, FilePlus2, Search, X } from 'lucide';
+import { File, FilePlus2, Search, TextQuote, X } from 'lucide';
 import { firstValueFrom } from 'rxjs';
 import { Icon } from '../../core/ui/icon';
 import { KIND_ICONS } from '../../core/ui/kind-icon';
@@ -17,11 +17,13 @@ import { I18n } from '../../core/i18n/i18n.service';
 
 /**
  * `template: null` means "start blank": with a small flowchart, or with
- * nothing at all when `empty` is set.
+ * nothing at all when `empty` is set. `visualize` asks to draw it from the
+ * person's own text instead (see VisualizeDialog).
  */
 export interface TemplateChoice {
   template: DiagramTemplate | null;
   empty?: boolean;
+  visualize?: boolean;
 }
 
 @Component({
@@ -73,6 +75,23 @@ export interface TemplateChoice {
       <div class="fg-dialog__body gallery__body">
         <ul class="gallery__grid" role="list">
           @if (!query().trim()) {
+            <li>
+              <button
+                type="button"
+                class="template template--blank"
+                (click)="chooseVisualize()"
+              >
+                <span class="template__icon"
+                  ><fg-icon [icon]="icons.text" [size]="20"
+                /></span>
+                <span class="template__name">{{ t('From your text') }}</span>
+                <span class="template__description">{{
+                  t(
+                    'Paste text and pick from diagrams the assistant draws of it.'
+                  )
+                }}</span>
+              </button>
+            </li>
             <li>
               <button
                 type="button"
@@ -249,6 +268,7 @@ export class TemplateGallery {
     search: Search,
     blank: FilePlus2,
     empty: File,
+    text: TextQuote,
   };
   protected readonly kindIcons = KIND_ICONS;
   protected readonly query = signal('');
@@ -264,6 +284,10 @@ export class TemplateGallery {
 
   protected choose(template: DiagramTemplate | null): void {
     this.ref.close({ template });
+  }
+
+  protected chooseVisualize(): void {
+    this.ref.close({ template: null, visualize: true });
   }
 
   protected chooseEmpty(): void {

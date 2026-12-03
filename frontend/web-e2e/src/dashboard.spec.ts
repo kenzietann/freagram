@@ -82,7 +82,7 @@ test.describe('dashboard', () => {
     await page.getByRole('button', { name: 'New diagram' }).first().click();
     const gallery = page.getByRole('dialog', { name: 'New diagram' });
     // One template per Mermaid diagram type, plus "Blank" and "Empty".
-    await expect(gallery.getByRole('listitem')).toHaveCount(33);
+    await expect(gallery.getByRole('listitem')).toHaveCount(34);
 
     await gallery.getByLabel('Search templates').fill('gantt');
     await expect(gallery.getByRole('listitem')).toHaveCount(1);
