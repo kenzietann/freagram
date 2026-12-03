@@ -204,9 +204,11 @@ test.describe('connecting an AI app by signing in (OAuth)', () => {
     await expect(
       page.getByRole('heading', { name: 'This request cannot be used' }),
     ).toBeVisible();
-    await expect(page.getByRole('alert')).toContainText(
-      'Freagram does not know this app',
-    );
+    await expect(
+      page
+        .getByRole('alert')
+        .filter({ hasText: 'Freagram does not know this app' }),
+    ).toBeVisible();
     expect(new URL(page.url()).pathname).toBe('/oauth/authorize');
   });
 });
