@@ -299,7 +299,8 @@ with no network and counts users and diagrams: a restore test that leaves
 the running service alone.
 
 **Automatic deploys:** `deploy/auto-deploy.sh`, run from cron every two
-minutes, deploys `main` by itself once CI has passed for that exact commit.
+minutes, deploys `main` by itself once CI has passed for that exact commit
+(for a merge its pull request already tested, CI passes in about a minute).
 It takes a backup, runs `docker compose up -d --build --wait`, and checks
 `/api/health`; if that fails it goes back to the commit that was running and
 emails `DEPLOY_NOTIFY_TO` (from `.env`, sent through Resend). A commit that
