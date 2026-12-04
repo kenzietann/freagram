@@ -57,9 +57,17 @@ import type { DashboardLayout } from './dashboard.store';
       /></span>
       <div class="text">
         <!-- The link stretches over the whole card (see ::after in the styles). -->
-        <a class="title title--link" [routerLink]="['/folder', folder().id]">{{
-          folder().name
-        }}</a>
+        <a
+          class="title title--link"
+          [routerLink]="['/folder', folder().id]"
+          [attr.aria-label]="
+            t('Folder {name}: {count}', {
+              name: folder().name,
+              count: countLabel(),
+            })
+          "
+          >{{ folder().name }}</a
+        >
         <span class="meta">
           <span>{{
             t('edited {when}', { when: top.updatedAt | timeAgo })

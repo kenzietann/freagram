@@ -291,6 +291,7 @@ export const ja: Messages = {
   Folder: 'フォルダー',
   '{n} diagram': '{n} 件のダイアグラム',
   '{n} diagrams': '{n} 件のダイアグラム',
+  'Folder {name}: {count}': 'フォルダー {name}: {count}',
   'Last edited': '最終編集',
   'Newest first': '新しい順',
   'Oldest first': '古い順',

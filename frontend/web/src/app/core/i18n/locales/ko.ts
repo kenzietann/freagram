@@ -287,6 +287,7 @@ export const ko: Messages = {
   Folder: '폴더',
   '{n} diagram': '다이어그램 {n}개',
   '{n} diagrams': '다이어그램 {n}개',
+  'Folder {name}: {count}': '폴더 {name}: {count}',
   'Last edited': '최근 편집',
   'Newest first': '최신순',
   'Oldest first': '오래된 순',

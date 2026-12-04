@@ -280,6 +280,7 @@ export const zh: Messages = {
   Folder: '文件夹',
   '{n} diagram': '{n} 个图表',
   '{n} diagrams': '{n} 个图表',
+  'Folder {name}: {count}': '文件夹 {name}：{count}',
   'Last edited': '最近编辑',
   'Newest first': '最新优先',
   'Oldest first': '最早优先',
