@@ -66,7 +66,7 @@
               class="fg-btn"
               [attr.aria-label]="t('Export')"
               [cdkMenuTriggerFor]="exportMenu"
-              [disabled]="!rendered()"
+              [disabled]="!parts.shown()"
             >
               <fg-icon [icon]="icons.export" />
               <span class="actions__label">{{ t('Export') }}</span>
@@ -135,11 +135,16 @@
 
         <main class="stage" [attr.aria-label]="t('Diagram')">
           <fg-diagram-canvas
-            [diagram]="rendered()"
+            [diagram]="parts.shown()"
             [dark]="theme().dark"
             [background]="theme().background"
-            [busy]="rendering()"
-          />
+            [busy]="rendering() || parts.busy()"
+            (picked)="pick($event)"
+          >
+            @if (parts.available()) {
+              <fg-parts-panel canvasChrome [view]="parts" />
+            }
+          </fg-diagram-canvas>
         </main>
       </div>
     }

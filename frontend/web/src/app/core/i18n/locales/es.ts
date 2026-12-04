@@ -1812,4 +1812,14 @@ export const es: Messages = {
   'Draw again': 'Dibujar de nuevo',
   'This one could not be drawn. Try drawing again.':
     'Este no se pudo dibujar. Prueba a dibujar de nuevo.',
+  'Parts of the diagram': 'Partes del diagrama',
+  Parts: 'Partes',
+  'Whole diagram': 'Diagrama completo',
+  '{nodes} nodes, {lines} lines to other parts':
+    '{nodes} nodos, {lines} líneas hacia otras partes',
+  'Show the part': 'Mostrar la parte',
+  'In the diagram': 'En el diagrama',
+  'On its own': 'Por separado',
+  'This part cannot be drawn on its own.':
+    'Esta parte no se puede dibujar por separado.',
 };

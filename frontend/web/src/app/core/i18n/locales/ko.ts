@@ -1788,4 +1788,14 @@ export const ko: Messages = {
   'Draw again': '다시 그리기',
   'This one could not be drawn. Try drawing again.':
     '이것은 그리지 못했습니다. 다시 그려 보세요.',
+  'Parts of the diagram': '다이어그램의 파트',
+  Parts: '파트',
+  'Whole diagram': '전체 다이어그램',
+  '{nodes} nodes, {lines} lines to other parts':
+    '노드 {nodes}개, 다른 파트로 가는 선 {lines}개',
+  'Show the part': '파트 보기',
+  'In the diagram': '다이어그램 안에서',
+  'On its own': '단독으로',
+  'This part cannot be drawn on its own.':
+    '이 파트는 단독으로 그릴 수 없습니다.',
 };
