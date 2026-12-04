@@ -52,14 +52,18 @@ import type { DashboardLayout } from './dashboard.store';
     </div>
 
     <div class="body">
-      <span class="kind-icon" aria-hidden="true"><fg-icon [icon]="icons.folder" /></span>
+      <span class="kind-icon" aria-hidden="true"
+        ><fg-icon [icon]="icons.folder"
+      /></span>
       <div class="text">
         <!-- The link stretches over the whole card (see ::after in the styles). -->
         <a class="title title--link" [routerLink]="['/folder', folder().id]">{{
           folder().name
         }}</a>
         <span class="meta">
-          <span>{{ t('edited {when}', { when: top.updatedAt | timeAgo }) }}</span>
+          <span>{{
+            t('edited {when}', { when: top.updatedAt | timeAgo })
+          }}</span>
           <span class="meta__parts">{{ countLabel() }}</span>
           <span class="meta__latest">{{ top.title }}</span>
         </span>

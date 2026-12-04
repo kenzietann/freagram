@@ -206,9 +206,9 @@ describe('DashboardPage', () => {
     );
     expect(stack?.textContent).toContain('3 diagrams');
     expect(stack?.textContent).toContain('Latest in Work');
-    expect(items[1].querySelector('fg-diagram-card .title')?.textContent).toContain(
-      'Loose one',
-    );
+    expect(
+      items[1].querySelector('fg-diagram-card .title')?.textContent,
+    ).toContain('Loose one');
   });
 
   it('shows each diagram on its own while searching', async () => {

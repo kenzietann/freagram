@@ -190,7 +190,10 @@ export class DashboardStore {
     }
     const folders = this.folders();
     const entries: DashboardEntry[] = [];
-    const stacks = new Map<string, Extract<DashboardEntry, { kind: 'folder' }>>();
+    const stacks = new Map<
+      string,
+      Extract<DashboardEntry, { kind: 'folder' }>
+    >();
     for (const diagram of items) {
       const root = folderPath(folders, diagram.folderId)[0];
       if (!root) {
