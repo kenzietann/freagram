@@ -246,8 +246,19 @@
             [attr.aria-label]="t(title())"
             [attr.aria-busy]="store.refreshing() ? 'true' : null"
           >
-            @for (diagram of store.items(); track diagram.id) {
-              <li><fg-diagram-card [diagram]="diagram" [layout]="store.layout()" /></li>
+            @for (entry of store.entries(); track entryKey(entry)) {
+              <li>
+                @if (entry.kind === 'folder') {
+                  <fg-folder-stack
+                    [folder]="entry.folder"
+                    [diagrams]="entry.diagrams"
+                    [count]="entry.count"
+                    [layout]="store.layout()"
+                  />
+                } @else {
+                  <fg-diagram-card [diagram]="entry.diagram" [layout]="store.layout()" />
+                }
+              </li>
             }
           </ul>
 

@@ -186,6 +186,51 @@ describe('DashboardPage', () => {
     );
   });
 
+  it('gathers the diagrams of a folder into one stack in "All diagrams"', async () => {
+    await render({
+      folders: [work, { ...specs, diagramCount: 1 }],
+      diagrams: page([
+        diagram({ id: 'd1', title: 'Latest in Work', folderId: 'f1' }),
+        diagram({ id: 'd2', title: 'Loose one' }),
+        diagram({ id: 'd3', title: 'In Specs', folderId: 'f2' }),
+        diagram({ id: 'd4', title: 'Older in Work', folderId: 'f1' }),
+      ]),
+    });
+    const items = [...element.querySelectorAll('.items > li')];
+    expect(items).toHaveLength(2);
+    // Where its latest diagram would be, and the sub-folder's in it too.
+    const stack = items[0].querySelector('fg-folder-stack');
+    expect(stack?.querySelector('a.title')?.textContent?.trim()).toBe('Work');
+    expect(stack?.querySelector('a.title')?.getAttribute('href')).toBe(
+      '/folder/f1',
+    );
+    expect(stack?.textContent).toContain('3 diagrams');
+    expect(stack?.textContent).toContain('Latest in Work');
+    expect(
+      items[1].querySelector('fg-diagram-card .title')?.textContent,
+    ).toContain('Loose one');
+  });
+
+  it('shows each diagram on its own while searching', async () => {
+    await render({
+      folders: [work],
+      diagrams: page([diagram({ folderId: 'f1' })]),
+    });
+    expect(element.querySelector('fg-folder-stack')).not.toBeNull();
+    const input = element.querySelector<HTMLInputElement>('#diagram-search');
+    if (!input) throw new Error('search input missing');
+    input.value = 'check';
+    input.dispatchEvent(new Event('input'));
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    await fixture.whenStable();
+    backend
+      .expectOne((request) => isList(request))
+      .flush(page([diagram({ folderId: 'f1' })]));
+    await settle();
+    expect(element.querySelector('fg-folder-stack')).toBeNull();
+    expect(element.querySelector('fg-diagram-card')).not.toBeNull();
+  });
+
   it('explains a folder that no longer exists', async () => {
     await render({ view: 'folder', folderId: 'gone', folders: [work] });
     expect(element.querySelector('.empty h2')?.textContent).toContain(

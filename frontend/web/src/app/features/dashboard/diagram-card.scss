@@ -19,8 +19,9 @@
   transform: translateY(-2px);
 }
 
-// A flowchart made of several parts: a few sheets under the top one, each
-// drawn as a bordered sheet (its surface, then its rule around it).
+// The diagrams of a folder (fg-folder-stack, which shares these styles): a
+// few sheets under the top one, each drawn as a bordered sheet (its surface,
+// then its rule around it).
 :host(.is-stack:not(.is-list)) {
   --_rule: var(--fg-rule-width);
   --_step: 5px;
@@ -91,7 +92,7 @@
 }
 
 // The kind of diagram, on a tab, as the sheets of the homepage carry theirs;
-// next to it, how many parts a grouped one has.
+// next to it, how many parts a grouped one has (or diagrams, a folder).
 .preview__tabs {
   position: absolute;
   top: 0;

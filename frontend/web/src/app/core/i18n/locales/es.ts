@@ -290,6 +290,7 @@ export const es: Messages = {
   Folder: 'Carpeta',
   '{n} diagram': '{n} diagrama',
   '{n} diagrams': '{n} diagramas',
+  'Folder {name}: {count}': 'Carpeta {name}: {count}',
   'Last edited': 'Última edición',
   'Newest first': 'Más recientes primero',
   'Oldest first': 'Más antiguos primero',

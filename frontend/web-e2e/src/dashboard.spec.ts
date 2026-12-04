@@ -193,7 +193,11 @@ test.describe('dashboard', () => {
       page.getByRole('status').filter({ hasText: 'Moved to Archive' }),
     ).toBeVisible();
 
-    await page.getByRole('link', { name: 'Archive', exact: true }).click();
+    // In "All diagrams" the folder's diagrams are now one stack.
+    await expect(card(page, 'Where the time goes')).toHaveCount(0);
+    await page
+      .getByRole('link', { name: 'Folder Archive: 1 diagram', exact: true })
+      .click();
     await expect(card(page, 'Where the time goes')).toBeVisible();
   });
 
