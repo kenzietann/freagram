@@ -1801,4 +1801,13 @@ export const ja: Messages = {
   'Draw again': 'もう一度描く',
   'This one could not be drawn. Try drawing again.':
     'これは描けませんでした。もう一度描いてみてください。',
+  'Parts of the diagram': '図のパーツ',
+  Parts: 'パーツ',
+  'Whole diagram': '図全体',
+  '{nodes} nodes, {lines} lines to other parts':
+    'ノード {nodes} 個、ほかのパーツへの線 {lines} 本',
+  'Show the part': 'パーツの表示',
+  'In the diagram': '図の中で',
+  'On its own': '単独で',
+  'This part cannot be drawn on its own.': 'このパーツは単独では描けません。',
 };

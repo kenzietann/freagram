@@ -1,0 +1,28 @@
+// Looking at one part of a big flowchart (see diagram-render's focus.ts).
+// Global, because the drawing is inserted as it is, outside any component's
+// encapsulated styles.
+
+svg[data-fg-focus] {
+  [data-fg-part] {
+    transition: opacity 180ms ease-out;
+  }
+
+  [data-fg-part='out'] {
+    opacity: 0.14;
+  }
+
+  [data-fg-part='near'] {
+    opacity: 0.55;
+  }
+
+  g.cluster[data-fg-part='focus'] > rect {
+    stroke: var(--fg-primary);
+    stroke-width: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  svg[data-fg-focus] [data-fg-part] {
+    transition: none;
+  }
+}

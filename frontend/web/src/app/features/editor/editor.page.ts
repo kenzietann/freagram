@@ -64,7 +64,10 @@ import { ThemeService } from '../../core/theme/theme.service';
 import { ToastService } from '../../core/ui/toast';
 import { UserMenu } from '../../layout/user-menu';
 import { CodeEditor } from './codemirror/code-editor';
-import { DiagramCanvas } from './diagram-canvas';
+import { type CanvasPick, DiagramCanvas } from './diagram-canvas';
+import { partCode } from '@freagram/diagram-edit';
+import { PartsPanel } from './parts/parts-panel';
+import { PartsView, fitOnSwitch, linkPartsToAddress } from './parts/parts-view';
 import { EditorStore } from './editor.store';
 import { ShareDialogService } from '../share/share-dialog';
 import { ExportDialogService } from './export-dialog';
@@ -136,6 +139,7 @@ function remember(key: string, value: string): void {
     UserMenu,
     CodeEditor,
     DiagramCanvas,
+    PartsPanel,
     SaveStatus,
     HistoryPanel,
     Presence,
@@ -158,6 +162,9 @@ export class EditorPage {
   protected readonly t = inject(I18n).t;
   /** From the `/d/:id` route parameter. */
   readonly id = input.required<string>();
+  /** `?part=<id>&view=solo`: see PartsView. */
+  readonly part = input<string>();
+  readonly view = input<string>();
 
   protected readonly store = inject(EditorStore);
   protected readonly history = inject(HistoryStore);
@@ -174,6 +181,17 @@ export class EditorPage {
   private readonly workspace = viewChild<ElementRef<HTMLElement>>('workspace');
   private readonly codeEditor = viewChild(CodeEditor);
   private readonly canvas = viewChild(DiagramCanvas);
+
+  /** One part of a big flowchart at a time (from the panel on the canvas). */
+  protected readonly parts = new PartsView({
+    // The code of the drawing, which may be behind what is being typed.
+    code: () => this.store.renderedCode(),
+    rendered: () => this.store.rendered(),
+    style: () => ({
+      theme: this.store.displayTheme(),
+      layout: this.store.diagram()?.layout ?? 'dagre',
+    }),
+  });
 
   protected readonly icons = {
     share: Share2,
@@ -249,6 +267,8 @@ export class EditorPage {
   protected readonly errorExpanded = signal(false);
 
   constructor() {
+    linkPartsToAddress(this.parts, this.part, this.view);
+    fitOnSwitch(this.parts, this.canvas);
     effect(() => {
       const id = this.id();
       // Only the id is a reason to load again — not what loading touches.
@@ -430,13 +450,24 @@ export class EditorPage {
 
   // --- Export -----------------------------------------------------------------------------
   /** Opens the export dialog for what is on the canvas right now. */
+  /** A click on the canvas: the visual editor's, unless a part is drawn alone. */
+  protected pick(pick: CanvasPick): void {
+    if (this.parts.mode() === 'solo') this.parts.pick(pick);
+    else this.visual.pick(pick);
+  }
+
+  /** Exports what is shown: the whole diagram, or the part drawn on its own. */
   protected export(format: ExportFormat): void {
     const diagram = this.store.diagram();
-    const rendered = this.store.rendered();
+    const rendered = this.parts.shown();
     if (!diagram || !rendered) return;
+    const part =
+      this.parts.mode() === 'solo' ? this.parts.selectedPart() : null;
+    const model = this.parts.model();
+    const partSource = part && model ? partCode(model, part.id) : null;
     this.exportDialog.open({
-      title: diagram.title,
-      code: this.store.shownCode(),
+      title: part ? `${diagram.title} — ${part.title}` : diagram.title,
+      code: partSource ?? this.store.shownCode(),
       style: { theme: this.store.displayTheme(), layout: diagram.layout },
       rendered,
       format,
@@ -496,7 +527,8 @@ export class EditorPage {
       // Somebody looking at the canvas sees the result there at once, not
       // after the pause that typing gets.
       void this.store.renderNow();
-    } else if (!this.visual.onKey(event)) {
+    } else if (this.parts.mode() === 'solo' || !this.visual.onKey(event)) {
+      // (A part drawn on its own is only looked at.)
       return;
     }
     event.preventDefault();

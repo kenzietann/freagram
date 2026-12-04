@@ -28,3 +28,11 @@ export {
   sequenceAdapter,
 } from './lib/sequence/adapter';
 export { NEW_MESSAGE_TEXT, NEW_PARTICIPANT_TEXT } from './lib/sequence/edit';
+export {
+  type DiagramPart,
+  type DiagramParts,
+  OUTSIDE_CLASS,
+  flowParts,
+  partAt,
+  partCode,
+} from './lib/flowchart/parts';

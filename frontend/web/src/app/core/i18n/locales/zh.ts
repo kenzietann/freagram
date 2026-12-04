@@ -1744,4 +1744,13 @@ export const zh: Messages = {
   'Draw again': '重新画',
   'This one could not be drawn. Try drawing again.':
     '这一张没能画出来。请重新画一次。',
+  'Parts of the diagram': '图表的部分',
+  Parts: '部分',
+  'Whole diagram': '整个图表',
+  '{nodes} nodes, {lines} lines to other parts':
+    '{nodes} 个节点，{lines} 条连到其他部分的线',
+  'Show the part': '显示该部分',
+  'In the diagram': '在图表中',
+  'On its own': '单独显示',
+  'This part cannot be drawn on its own.': '此部分无法单独绘制。',
 };

@@ -10,9 +10,11 @@ import {
   input,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
+import { partCode } from '@freagram/diagram-edit';
 import {
   type DiagramError,
   type SharedDiagramDto,
@@ -46,7 +48,13 @@ import { Logo } from '../../core/ui/logo';
 import { ThemeService } from '../../core/theme/theme.service';
 import { ToastService } from '../../core/ui/toast';
 import { UserMenu } from '../../layout/user-menu';
-import { DiagramCanvas } from '../editor/diagram-canvas';
+import { type CanvasPick, DiagramCanvas } from '../editor/diagram-canvas';
+import { PartsPanel } from '../editor/parts/parts-panel';
+import {
+  PartsView,
+  fitOnSwitch,
+  linkPartsToAddress,
+} from '../editor/parts/parts-view';
 import { ExportDialogService } from '../editor/export-dialog';
 import { I18n, msg } from '../../core/i18n/i18n.service';
 
@@ -69,6 +77,7 @@ type LoadState = 'loading' | 'ready' | 'missing' | 'unavailable' | 'error';
     Icon,
     Logo,
     DiagramCanvas,
+    PartsPanel,
     UserMenu,
     CdkMenu,
     CdkMenuItem,
@@ -84,6 +93,10 @@ export class SharedPage {
   readonly token = input.required<string>();
   /** `?join=1`: the visitor signed in in order to edit — take them there. */
   readonly join = input<string>();
+  /** `?part=<id>`: one part of a big flowchart is looked at… */
+  readonly part = input<string>();
+  /** …and `&view=solo` draws it on its own. */
+  readonly view = input<string>();
 
   protected readonly auth = inject(AuthService);
   private readonly api = inject(SharingApi);
@@ -129,6 +142,16 @@ export class SharedPage {
     returnTo: `/s/${this.token()}?join=1`,
   }));
 
+  private readonly canvas = viewChild(DiagramCanvas);
+  protected readonly parts = new PartsView({
+    code: () => this.shared()?.code ?? null,
+    rendered: () => this.rendered(),
+    style: () => ({
+      theme: this.displayTheme(),
+      layout: this.shared()?.layout ?? 'dagre',
+    }),
+  });
+
   private loadSequence = 0;
 
   constructor() {
@@ -141,6 +164,9 @@ export class SharedPage {
       const token = this.token();
       untracked(() => void this.load(token));
     });
+
+    linkPartsToAddress(this.parts, this.part, this.view);
+    fitOnSwitch(this.parts, this.canvas);
 
     // The page turned light or dark: draw it again in the matching theme.
     let pageWasDark: boolean | null = null;
@@ -218,13 +244,22 @@ export class SharedPage {
     }
   }
 
+  protected pick(pick: CanvasPick): void {
+    this.parts.pick(pick);
+  }
+
+  /** Exports what is shown: the whole diagram, or the part drawn on its own. */
   protected export(format: ExportFormat): void {
     const shared = this.shared();
-    const rendered = this.rendered();
+    const rendered = this.parts.shown();
     if (!shared || !rendered) return;
+    const part =
+      this.parts.mode() === 'solo' ? this.parts.selectedPart() : null;
+    const model = this.parts.model();
+    const code = part && model ? partCode(model, part.id) : null;
     this.exportDialog.open({
-      title: shared.title,
-      code: shared.code,
+      title: part ? `${shared.title} — ${part.title}` : shared.title,
+      code: code ?? shared.code,
       style: { theme: this.displayTheme(), layout: shared.layout },
       rendered,
       format,

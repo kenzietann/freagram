@@ -377,21 +377,29 @@
               <fg-icon [icon]="icons.showCode" /> {{ t('Show code') }}
             </button>
           }
+          @let solo = parts.mode() === 'solo';
           <fg-diagram-canvas
-            [diagram]="store.rendered()"
+            [diagram]="parts.shown()"
             [dark]="store.theme().dark"
             [background]="store.theme().background"
             [stale]="store.renderError() !== null"
-            [busy]="store.rendering()"
-            (picked)="visual.pick($event)"
-            (opened)="visual.open($event)"
-            [movable]="visual.canMove"
-            (dragged)="visual.drag($event)"
-            (pointed)="store.sharePointer($event)"
+            [busy]="store.rendering() || parts.busy()"
+            (picked)="pick($event)"
+            (opened)="solo ? null : visual.open($event)"
+            [movable]="solo ? null : visual.canMove"
+            (dragged)="solo ? null : visual.drag($event)"
+            (pointed)="store.sharePointer(solo ? null : $event)"
             (keydown)="onCanvasKey($event)"
           >
-            <fg-visual-layer canvasOverlay />
-            <fg-visual-toolbar canvasChrome />
+            @if (!solo) {
+              <fg-visual-layer canvasOverlay />
+            }
+            @if (!solo) {
+              <fg-visual-toolbar canvasChrome />
+            }
+            @if (parts.available()) {
+              <fg-parts-panel canvasChrome [view]="parts" />
+            }
             <fg-assistant-bar canvasChrome />
           </fg-diagram-canvas>
         </section>

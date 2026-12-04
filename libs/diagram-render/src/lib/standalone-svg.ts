@@ -1,3 +1,5 @@
+import { FOCUS_ATTRIBUTE, ROLE_ATTRIBUTE } from './focus';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const XLINK_NS = 'http://www.w3.org/1999/xlink';
 const XMLNS_NS = 'http://www.w3.org/2000/xmlns/';
@@ -53,6 +55,11 @@ export function standaloneSvg(
 ): StandaloneSvg {
   const padding = options.padding ?? DEFAULT_EXPORT_PADDING;
   const clone = source.svg.cloneNode(true) as SVGSVGElement;
+  // A part being looked at is the page's business, not the drawing's.
+  clone.removeAttribute(FOCUS_ATTRIBUTE);
+  for (const marked of clone.querySelectorAll(`[${ROLE_ATTRIBUTE}]`)) {
+    marked.removeAttribute(ROLE_ATTRIBUTE);
+  }
 
   const [minX, minY, boxWidth, boxHeight] = viewBoxOf(clone, source);
   const x = minX - padding;
