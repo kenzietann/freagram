@@ -93,9 +93,13 @@ export class DiagramCard {
   protected readonly kindLabel = computed(
     () => DIAGRAM_KIND_LABELS[this.diagram().kind],
   );
-  protected readonly folderName = computed(() =>
-    this.store.folderName(this.diagram().folderId),
-  );
+  /** The folder it is in, unless that is the folder on show. */
+  protected readonly folderName = computed(() => {
+    const { folderId } = this.diagram();
+    return folderId === this.store.currentFolderId()
+      ? null
+      : this.store.folderName(folderId);
+  });
   /**
    * A picture of the diagram, drawn by the API (and cached there). The time it
    * last changed is in the address, so an edited diagram never shows an old one.

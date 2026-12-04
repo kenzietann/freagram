@@ -143,7 +143,8 @@ import type { PartsMode, PartsView } from './parts-view';
   styles: `
     :host {
       position: absolute;
-      top: var(--fg-space-3);
+      // (Lower where the page has tools across the top: see the editor.)
+      top: var(--_parts-top, var(--fg-space-3));
       left: var(--fg-space-3);
       z-index: 2;
       width: 15rem;
@@ -239,9 +240,11 @@ import type { PartsMode, PartsView } from './parts-view';
       border-top: 1px solid var(--_panel-border, var(--fg-border));
     }
 
+    // Sized by their labels, so a long one moves to a line of its own
+    // instead of running past the panel's edge.
     .action {
       display: flex;
-      flex: 1;
+      flex: 1 1 auto;
       align-items: center;
       gap: var(--fg-space-2);
       min-height: 2rem;
@@ -269,11 +272,12 @@ import type { PartsMode, PartsView } from './parts-view';
     }
 
     .mode {
-      flex: 1;
+      flex: 1 1 0;
+      min-width: 0;
       min-height: 2rem;
-      padding: 0 var(--fg-space-2);
+      padding: var(--fg-space-1) var(--fg-space-2);
       font-size: 0.8125rem;
-      white-space: nowrap;
+      line-height: 1.2;
     }
 
     .mode:hover {

@@ -64,6 +64,8 @@ main {
     position: relative;
     color: var(--fg-text);
     text-decoration: none;
+    // ("API reference" on two lines reads as two links.)
+    white-space: nowrap;
 
     // Underlined by a rule that is drawn from its start.
     &:not(.nav__signin)::after {
@@ -454,11 +456,13 @@ main {
   }
 
   .nav__links {
+    flex-wrap: wrap;
     width: 100%;
-    gap: var(--fg-space-6);
+    gap: var(--fg-space-2) var(--fg-space-4);
     font-size: var(--fg-text-md);
 
     .nav__language {
+      flex: none;
       margin-left: auto;
     }
 

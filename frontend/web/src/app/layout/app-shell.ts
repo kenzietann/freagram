@@ -95,6 +95,9 @@ import { I18n } from '../core/i18n/i18n.service';
   styles: `
     :host {
       display: grid;
+      // As wide as the window: what does not fit scrolls inside its own strip
+      // instead of widening every page (on a phone the top bar's tabs do).
+      grid-template-columns: minmax(0, 1fr);
       grid-template-rows: var(--fg-topbar-height) 1fr;
       min-height: 100dvh;
     }

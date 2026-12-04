@@ -160,6 +160,9 @@
 
 .folders {
   display: grid;
+  // As wide as the sidebar, never as wide as the longest folder name, so a
+  // long name ends in an ellipsis instead of running under the edge.
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--fg-space-1);
   min-height: 0;
 }
@@ -191,6 +194,7 @@
 
 .tree {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   margin: 0;
   padding: 0;
