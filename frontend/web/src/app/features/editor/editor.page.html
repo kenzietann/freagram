@@ -251,6 +251,30 @@
               })
             }}
           </span>
+          @if (changes.counts(); as counts) {
+            <span class="banner__changes">
+              @if (counts.added + counts.removed + counts.changed === 0) {
+                {{ t('The drawing is the same now.') }}
+              } @else {
+                <span>{{ t('Since then:') }}</span>
+                <span class="change change--added">{{ t('{n} added', { n: counts.added }) }}</span>
+                <span class="change change--removed">{{
+                  t('{n} removed', { n: counts.removed })
+                }}</span>
+                <span class="change change--changed">{{
+                  t('{n} changed', { n: counts.changed })
+                }}</span>
+                <label class="banner__toggle">
+                  <input
+                    type="checkbox"
+                    [checked]="changes.shown()"
+                    (change)="changes.shown.set(!changes.shown())"
+                  />
+                  {{ t('Mark on the drawing') }}
+                </label>
+              }
+            </span>
+          }
           <button type="button" class="fg-btn" (click)="history.exitPreview()">
             {{ t('Back to current') }}
           </button>
@@ -408,7 +432,7 @@
               <fg-parts-panel
                 canvasChrome
                 [view]="parts"
-                [canSplit]="store.isOwner()"
+                [canSplit]="store.isOwner() && !store.preview()"
                 [splitting]="splitting()"
                 (split)="splitParts()"
               />

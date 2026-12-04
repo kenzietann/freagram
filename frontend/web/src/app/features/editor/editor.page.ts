@@ -69,6 +69,7 @@ import { partCode } from '@freagram/diagram-edit';
 import { PartsPanel } from './parts/parts-panel';
 import { PartsPresenter } from './parts/parts-presenter';
 import { PartsSplitter } from './parts/split-parts';
+import { VersionChanges } from './version-changes';
 import { PartsView, fitOnSwitch, linkPartsToAddress } from './parts/parts-view';
 import { EditorStore } from './editor.store';
 import { ShareDialogService } from '../share/share-dialog';
@@ -194,6 +195,14 @@ export class EditorPage {
       theme: this.store.displayTheme(),
       layout: this.store.diagram()?.layout ?? 'dagre',
     }),
+  });
+
+  /** What has changed since the past version looked at (flowcharts). */
+  protected readonly changes = new VersionChanges({
+    previewCode: () => this.store.preview()?.code ?? null,
+    currentCode: () => this.store.code(),
+    rendered: () => this.store.rendered(),
+    renderedCode: () => this.store.renderedCode(),
   });
 
   protected readonly icons = {

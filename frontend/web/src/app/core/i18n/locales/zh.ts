@@ -295,6 +295,12 @@ export const zh: Messages = {
   Split: '拆分',
   'Could not create the folder.': '无法创建文件夹。',
   'Open the folder': '打开文件夹',
+  'Since then:': '此后：',
+  '{n} added': '新增 {n}',
+  '{n} removed': '删除 {n}',
+  '{n} changed': '修改 {n}',
+  'Mark on the drawing': '在图上标出',
+  'The drawing is the same now.': '图与现在相同。',
   '{n} parts are now diagrams in “{folder}”':
     '{n} 个部分已成为“{folder}”中的图表',
   '{failed} of {n} parts could not be made into diagrams':

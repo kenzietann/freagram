@@ -306,6 +306,12 @@ export const ja: Messages = {
   Split: '分割',
   'Could not create the folder.': 'フォルダーを作成できませんでした。',
   'Open the folder': 'フォルダーを開く',
+  'Since then:': 'それ以降:',
+  '{n} added': '追加 {n}',
+  '{n} removed': '削除 {n}',
+  '{n} changed': '変更 {n}',
+  'Mark on the drawing': '図に表示',
+  'The drawing is the same now.': '図は現在と同じです。',
   '{n} parts are now diagrams in “{folder}”':
     '{n} 個のパーツが「{folder}」の図になりました',
   '{failed} of {n} parts could not be made into diagrams':

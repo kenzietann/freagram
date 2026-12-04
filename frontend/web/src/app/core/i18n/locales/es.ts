@@ -306,6 +306,12 @@ export const es: Messages = {
   Split: 'Dividir',
   'Could not create the folder.': 'No se pudo crear la carpeta.',
   'Open the folder': 'Abrir la carpeta',
+  'Since then:': 'Desde entonces:',
+  '{n} added': '{n} añadidos',
+  '{n} removed': '{n} quitados',
+  '{n} changed': '{n} cambiados',
+  'Mark on the drawing': 'Marcar en el dibujo',
+  'The drawing is the same now.': 'El dibujo es igual ahora.',
   '{n} parts are now diagrams in “{folder}”':
     'Las {n} partes ahora son diagramas en «{folder}»',
   '{failed} of {n} parts could not be made into diagrams':

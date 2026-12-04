@@ -196,6 +196,56 @@
   min-width: 14rem;
 }
 
+// What has changed since the version looked at; the two kinds marked on
+// its drawing carry the same key as there.
+.banner__changes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fg-space-1) var(--fg-space-3);
+  font-size: var(--fg-text-sm);
+}
+
+.change {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fg-space-1);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  &--added {
+    color: var(--fg-success);
+  }
+
+  &--removed {
+    color: var(--fg-danger);
+
+    &::before {
+      content: '';
+      width: 0.875rem;
+      border-top: 2px dashed currentColor;
+    }
+  }
+
+  &--changed {
+    color: var(--fg-warning);
+
+    &::before {
+      content: '';
+      width: 0.625rem;
+      height: 0.625rem;
+      border: 2px solid currentColor;
+    }
+  }
+}
+
+.banner__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fg-space-1);
+  cursor: pointer;
+}
+
 // --- Workspace: code | splitter | canvas -------------------------------------
 .workspace {
   display: grid;

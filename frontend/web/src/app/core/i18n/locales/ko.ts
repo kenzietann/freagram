@@ -302,6 +302,12 @@ export const ko: Messages = {
   Split: '나누기',
   'Could not create the folder.': '폴더를 만들 수 없습니다.',
   'Open the folder': '폴더 열기',
+  'Since then:': '그 이후:',
+  '{n} added': '추가 {n}',
+  '{n} removed': '삭제 {n}',
+  '{n} changed': '변경 {n}',
+  'Mark on the drawing': '그림에 표시',
+  'The drawing is the same now.': '그림은 지금과 같습니다.',
   '{n} parts are now diagrams in “{folder}”':
     '파트 {n}개가 “{folder}”의 다이어그램이 되었습니다',
   '{failed} of {n} parts could not be made into diagrams':
