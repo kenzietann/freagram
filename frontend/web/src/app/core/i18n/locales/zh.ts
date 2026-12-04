@@ -1759,8 +1759,8 @@ export const zh: Messages = {
   'Paste text and pick from diagrams the assistant draws of it.':
     '粘贴文字，从助手画出的图中选择。',
   'Diagram from your text': '用你的文字生成图',
-  'Paste notes, a paragraph or an article. The assistant draws it in several ways, and you pick the one that says it best.':
-    '粘贴笔记、段落或文章。助手会用几种方式画出来，你选最能表达的那一个。',
+  'Paste notes or an article, or say what to draw, such as “an ER diagram of a library’s loans”. The assistant draws it in several ways, and you pick the one that says it best.':
+    '粘贴笔记或文章，或者写下要画什么，比如“图书馆借阅的 ER 图”。助手会用几种方式画出来，你选最能表达的那一个。',
   'Pick the drawing that says it best.': '选择最能表达的那张图。',
   'Your text': '你的文字',
   'Paste or write your text here': '在这里粘贴或输入文字',
@@ -1772,6 +1772,7 @@ export const zh: Messages = {
   'Use the {kind}': '使用{kind}',
   'Change the text': '修改文字',
   'Draw again': '重新画',
+  'Not a fit for this text': '不适合这段文字',
   'This one could not be drawn. Try drawing again.':
     '这一张没能画出来。请重新画一次。',
   'Parts of the diagram': '图表的部分',

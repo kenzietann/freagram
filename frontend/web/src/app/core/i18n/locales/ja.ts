@@ -1815,8 +1815,8 @@ export const ja: Messages = {
   'Paste text and pick from diagrams the assistant draws of it.':
     'テキストを貼り付けると、アシスタントが描いた図から選べます。',
   'Diagram from your text': 'テキストから図を作る',
-  'Paste notes, a paragraph or an article. The assistant draws it in several ways, and you pick the one that says it best.':
-    'メモや文章、記事を貼り付けてください。アシスタントがいくつかの形で描くので、一番伝わるものを選んでください。',
+  'Paste notes or an article, or say what to draw, such as “an ER diagram of a library’s loans”. The assistant draws it in several ways, and you pick the one that says it best.':
+    'メモや記事を貼り付けるか、「図書館の貸出のER図」のように描きたいものを書いてください。アシスタントがいくつかの形で描くので、一番伝わるものを選んでください。',
   'Pick the drawing that says it best.': '一番伝わる図を選んでください。',
   'Your text': 'あなたのテキスト',
   'Paste or write your text here':
@@ -1829,6 +1829,7 @@ export const ja: Messages = {
   'Use the {kind}': '{kind}を使う',
   'Change the text': 'テキストを変える',
   'Draw again': 'もう一度描く',
+  'Not a fit for this text': 'この文章には合いません',
   'This one could not be drawn. Try drawing again.':
     'これは描けませんでした。もう一度描いてみてください。',
   'Parts of the diagram': '図のパーツ',

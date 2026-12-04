@@ -56,7 +56,9 @@ type Candidate =
       code: string;
       drawing: RenderedDiagram;
     }
-  | { kind: VisualKind; state: 'failed'; message: string };
+  | { kind: VisualKind; state: 'failed'; message: string }
+  /** The assistant's reason this kind does not suit the text. */
+  | { kind: VisualKind; state: 'unfit'; reason: string };
 
 /** How the candidates are drawn: as a new diagram starts out. */
 const STYLE: DiagramStyle = {
@@ -112,7 +114,7 @@ class Drawing {
             @if (candidates().length === 0) {
               {{
                 t(
-                  'Paste notes, a paragraph or an article. The assistant draws it in several ways, and you pick the one that says it best.'
+                  'Paste notes or an article, or say what to draw, such as “an ER diagram of a library’s loans”. The assistant draws it in several ways, and you pick the one that says it best.'
                 )
               }}
             } @else {
@@ -220,6 +222,16 @@ class Drawing {
                       {{ candidate.message }}
                     </p>
                   }
+                  @case ('unfit') {
+                    <div class="candidate__body candidate__body--failed">
+                      <p class="candidate__unfit">
+                        <span class="candidate__unfit-title">{{
+                          t('Not a fit for this text')
+                        }}</span>
+                        <span>{{ candidate.reason }}</span>
+                      </p>
+                    </div>
+                  }
                 }
               </li>
             }
@@ -318,6 +330,19 @@ class Drawing {
         font-size: var(--fg-text-sm);
         text-align: center;
       }
+    }
+
+    .candidate__unfit {
+      display: grid;
+      gap: var(--fg-space-1);
+      margin: 0;
+      max-height: 100%;
+      overflow: auto;
+    }
+
+    .candidate__unfit-title {
+      color: var(--fg-text);
+      font-weight: 600;
     }
 
     .candidate__pick {
@@ -429,7 +454,7 @@ export class VisualizeDialog {
         options,
       );
       if (reply.kind === 'message') {
-        settle({ kind, state: 'failed', message: reply.text });
+        settle({ kind, state: 'unfit', reason: reply.text.trim() });
         return;
       }
       let drawn = await this.renderer.render(reply.code, STYLE);
