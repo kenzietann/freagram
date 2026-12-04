@@ -67,6 +67,7 @@ import { CodeEditor } from './codemirror/code-editor';
 import { type CanvasPick, DiagramCanvas } from './diagram-canvas';
 import { partCode } from '@freagram/diagram-edit';
 import { PartsPanel } from './parts/parts-panel';
+import { PartsPresenter } from './parts/parts-presenter';
 import { PartsView, fitOnSwitch, linkPartsToAddress } from './parts/parts-view';
 import { EditorStore } from './editor.store';
 import { ShareDialogService } from '../share/share-dialog';
@@ -140,6 +141,7 @@ function remember(key: string, value: string): void {
     CodeEditor,
     DiagramCanvas,
     PartsPanel,
+    PartsPresenter,
     SaveStatus,
     HistoryPanel,
     Presence,
@@ -450,9 +452,13 @@ export class EditorPage {
 
   // --- Export -----------------------------------------------------------------------------
   /** Opens the export dialog for what is on the canvas right now. */
-  /** A click on the canvas: the visual editor's, unless a part is drawn alone. */
+  /**
+   * A click on the canvas: the visual editor's, unless a part is drawn alone
+   * or the parts are presented (there it goes to the part clicked).
+   */
   protected pick(pick: CanvasPick): void {
-    if (this.parts.mode() === 'solo') this.parts.pick(pick);
+    if (this.parts.mode() === 'solo' || this.parts.presenting())
+      this.parts.pick(pick);
     else this.visual.pick(pick);
   }
 
@@ -512,6 +518,8 @@ export class EditorPage {
    * above it, for the keys that mean nothing to a button.
    */
   protected onCanvasKey(event: KeyboardEvent): void {
+    // (A presentation is only looked at.)
+    if (this.parts.presenting()) return;
     const target = event.target as Element;
     const onTool = !!target.closest('fg-visual-toolbar');
     if (!onTool && !target.classList.contains('viewport')) return;

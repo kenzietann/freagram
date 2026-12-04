@@ -377,30 +377,39 @@
               <fg-icon [icon]="icons.showCode" /> {{ t('Show code') }}
             </button>
           }
-          @let solo = parts.mode() === 'solo';
+          @let presenting = parts.presenting();
+          <!-- A part drawn on its own, or a presentation: nothing is edited. -->
+          @let still = parts.mode() === 'solo' || presenting;
           <fg-diagram-canvas
+            #canvasRef
             [diagram]="parts.shown()"
             [dark]="store.theme().dark"
             [background]="store.theme().background"
             [stale]="store.renderError() !== null"
             [busy]="store.rendering() || parts.busy()"
             (picked)="pick($event)"
-            (opened)="solo ? null : visual.open($event)"
-            [movable]="solo ? null : visual.canMove"
-            (dragged)="solo ? null : visual.drag($event)"
-            (pointed)="store.sharePointer(solo ? null : $event)"
+            (opened)="still ? null : visual.open($event)"
+            [movable]="still ? null : visual.canMove"
+            (dragged)="still ? null : visual.drag($event)"
+            (pointed)="store.sharePointer(still ? null : $event)"
             (keydown)="onCanvasKey($event)"
           >
-            @if (!solo) {
+            @if (!still) {
               <fg-visual-layer canvasOverlay />
             }
-            @if (!solo) {
+            @if (!still) {
               <fg-visual-toolbar canvasChrome />
             }
-            @if (parts.available()) {
+            @if (presenting) {
+              <fg-parts-presenter canvasChrome [view]="parts" [canvas]="canvasRef" />
+            }
+            <!-- (One element per block: only then is it put into its slot.) -->
+            @if (!presenting && parts.available()) {
               <fg-parts-panel canvasChrome [view]="parts" />
             }
-            <fg-assistant-bar canvasChrome />
+            @if (!presenting) {
+              <fg-assistant-bar canvasChrome />
+            }
           </fg-diagram-canvas>
         </section>
 

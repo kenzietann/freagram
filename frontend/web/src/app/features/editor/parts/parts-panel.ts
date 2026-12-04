@@ -6,7 +6,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { ChevronDown, ChevronUp, Layers } from 'lucide';
+import { ChevronDown, ChevronUp, Layers, Presentation } from 'lucide';
 import { I18n } from '../../../core/i18n/i18n.service';
 import { Icon } from '../../../core/ui/icon';
 import type { PartsMode, PartsView } from './parts-view';
@@ -75,6 +75,16 @@ import type { PartsMode, PartsView } from './parts-view';
             </li>
           }
         </ul>
+
+        <button
+          type="button"
+          class="present"
+          [title]="t('Show the parts one by one, full screen')"
+          (click)="view.present()"
+        >
+          <fg-icon [icon]="icons.present" [size]="14" />
+          {{ t('Present') }}
+        </button>
 
         @if (current) {
           <div
@@ -201,6 +211,22 @@ import type { PartsMode, PartsView } from './parts-view';
       white-space: nowrap;
     }
 
+    .present {
+      display: flex;
+      align-items: center;
+      gap: var(--fg-space-2);
+      min-height: 2rem;
+      padding: 0 var(--fg-space-3);
+      border-top: 1px solid var(--_panel-border, var(--fg-border));
+      color: var(--fg-primary);
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+
+    .present:hover {
+      background: var(--_panel-hover, var(--fg-primary-soft));
+    }
+
     .modes {
       display: flex;
       gap: 2px;
@@ -249,6 +275,7 @@ export class PartsPanel {
     parts: Layers,
     expand: ChevronDown,
     collapse: ChevronUp,
+    present: Presentation,
   };
 
   protected choose(id: string | null): void {

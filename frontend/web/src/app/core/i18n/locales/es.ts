@@ -291,6 +291,13 @@ export const es: Messages = {
   '{n} diagram': '{n} diagrama',
   '{n} diagrams': '{n} diagramas',
   'Folder {name}: {count}': 'Carpeta {name}: {count}',
+  'Show the parts one by one, full screen':
+    'Mostrar las partes una a una, a pantalla completa',
+  Present: 'Presentar',
+  Presentation: 'Presentación',
+  'Previous part': 'Parte anterior',
+  'Next part': 'Parte siguiente',
+  'End the presentation': 'Terminar la presentación',
   'Last edited': 'Última edición',
   'Newest first': 'Más recientes primero',
   'Oldest first': 'Más antiguos primero',

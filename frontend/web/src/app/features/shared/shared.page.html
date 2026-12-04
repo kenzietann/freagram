@@ -135,13 +135,16 @@
 
         <main class="stage" [attr.aria-label]="t('Diagram')">
           <fg-diagram-canvas
+            #canvasRef
             [diagram]="parts.shown()"
             [dark]="theme().dark"
             [background]="theme().background"
             [busy]="rendering() || parts.busy()"
             (picked)="pick($event)"
           >
-            @if (parts.available()) {
+            @if (parts.presenting()) {
+              <fg-parts-presenter canvasChrome [view]="parts" [canvas]="canvasRef" />
+            } @else if (parts.available()) {
               <fg-parts-panel canvasChrome [view]="parts" />
             }
           </fg-diagram-canvas>
