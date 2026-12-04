@@ -14,6 +14,7 @@ export type {
   RenderOutcome,
   RenderedDiagram,
 } from '@freagram/diagram-render';
+import { importFresh } from '../update/fresh-import';
 
 /**
  * The one place the web app drives Mermaid from. The drawing itself is done
@@ -44,9 +45,15 @@ export class MermaidRenderer {
 
   private load(): Promise<Mermaid> {
     this.mermaid ??= Promise.all([
-      import('mermaid').then((module) => module.default),
+      importFresh(() => import('mermaid').then((module) => module.default)),
       waitForDiagramFonts(),
-    ]).then(([mermaid]) => mermaid);
+    ])
+      .then(([mermaid]) => mermaid)
+      .catch((error: unknown) => {
+        // (Not kept: the next drawing tries again.)
+        this.mermaid = null;
+        throw error;
+      });
     return this.mermaid;
   }
 }

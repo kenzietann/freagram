@@ -1,6 +1,7 @@
 import { Injectable, computed, effect, signal } from '@angular/core';
 import { countryLocale } from './country-locale';
 import { LOCALES, type Locale, type Messages } from './locales';
+import { importFresh } from '../update/fresh-import';
 
 /** Remembered per device, like the light or dark theme. */
 export const LOCALE_STORAGE_KEY = 'freagram.locale';
@@ -119,7 +120,7 @@ export class I18n {
 
   private async fetch(locale: Locale): Promise<void> {
     try {
-      const messages = await LOCALES[locale].load();
+      const messages = await importFresh(() => LOCALES[locale].load());
       // (Another language may have been chosen meanwhile.)
       if (this.locale() === locale) this.messages.set(messages);
     } catch {
