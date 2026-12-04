@@ -306,6 +306,11 @@ export const ja: Messages = {
   Split: '分割',
   'Could not create the folder.': 'フォルダーを作成できませんでした。',
   'Open the folder': 'フォルダーを開く',
+  Embed: '埋め込み',
+  'Copy Markdown that shows the diagram as a picture, always its latest version (for a README or docs)':
+    '図を画像として表示する Markdown をコピー（常に最新版。README やドキュメント用）',
+  'Markdown copied. The picture shows the latest version, to anyone.':
+    'Markdown をコピーしました。画像には最新版が誰にでも表示されます。',
   'Since then:': 'それ以降:',
   '{n} added': '追加 {n}',
   '{n} removed': '削除 {n}',

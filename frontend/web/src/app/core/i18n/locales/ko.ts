@@ -302,6 +302,11 @@ export const ko: Messages = {
   Split: '나누기',
   'Could not create the folder.': '폴더를 만들 수 없습니다.',
   'Open the folder': '폴더 열기',
+  Embed: '임베드',
+  'Copy Markdown that shows the diagram as a picture, always its latest version (for a README or docs)':
+    '다이어그램을 이미지로 보여 주는 Markdown 복사 (항상 최신 버전, README나 문서용)',
+  'Markdown copied. The picture shows the latest version, to anyone.':
+    'Markdown을 복사했습니다. 이미지는 누구에게나 최신 버전을 보여 줍니다.',
   'Since then:': '그 이후:',
   '{n} added': '추가 {n}',
   '{n} removed': '삭제 {n}',

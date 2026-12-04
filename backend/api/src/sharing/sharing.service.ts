@@ -466,6 +466,14 @@ export class SharingService {
   }
 
   /**
+   * The diagram behind an active link, as stored (for its picture: what
+   * is being typed live reaches it with the next save).
+   */
+  async linkedDiagram(token: string): Promise<Diagram> {
+    return (await this.activeLink(token)).diagram;
+  }
+
+  /**
    * Adds the diagram behind a link to the caller's account ("Shared with
    * me"), with the link's role, for as long as the link stays active.
    */

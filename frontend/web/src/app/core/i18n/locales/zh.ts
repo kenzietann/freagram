@@ -295,6 +295,11 @@ export const zh: Messages = {
   Split: '拆分',
   'Could not create the folder.': '无法创建文件夹。',
   'Open the folder': '打开文件夹',
+  Embed: '嵌入',
+  'Copy Markdown that shows the diagram as a picture, always its latest version (for a README or docs)':
+    '复制以图片显示图表的 Markdown（始终为最新版本，用于 README 或文档）',
+  'Markdown copied. The picture shows the latest version, to anyone.':
+    '已复制 Markdown。图片会向任何人显示最新版本。',
   'Since then:': '此后：',
   '{n} added': '新增 {n}',
   '{n} removed': '删除 {n}',

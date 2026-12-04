@@ -22,7 +22,7 @@ import {
   type ShareRole,
   looksLikeEmail,
 } from '@freagram/shared';
-import { Check, Copy, Link, Mail, X } from 'lucide';
+import { Check, Code, Copy, Link, Mail, X } from 'lucide';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { SharingApi } from '../../core/api/sharing.api';
 import { Avatar } from '../../core/ui/avatar';
@@ -81,6 +81,7 @@ export class ShareDialog {
     mail: Mail,
     link: Link,
     copy: Copy,
+    embed: Code,
     check: Check,
     remove: X,
   };
@@ -358,6 +359,26 @@ export class ShareDialog {
     } finally {
       this.creatingLink.set(false);
     }
+  }
+
+  /**
+   * Markdown for a picture of the diagram that follows its latest version,
+   * linking to the link's page: for a README, a wiki, docs.
+   */
+  protected async copyEmbed(link: ShareLinkDto): Promise<void> {
+    const image = new URL(
+      `/api/v1/shared/${encodeURIComponent(link.token)}/image.svg`,
+      link.url,
+    ).href;
+    const title = this.data.title.replace(/[[\]\\]/g, '\\$&');
+    await this.copyText(
+      `[![${title}](${image})](${link.url})`,
+      msg('Markdown copied. The picture shows the latest version, to anyone.'),
+    );
+    this.copied.set(`embed:${link.id}`);
+    setTimeout(() => {
+      if (this.copied() === `embed:${link.id}`) this.copied.set(null);
+    }, COPIED_FEEDBACK_MS);
   }
 
   protected async copyLink(link: ShareLinkDto): Promise<void> {

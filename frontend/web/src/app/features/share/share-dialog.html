@@ -303,6 +303,25 @@
                         <fg-icon [icon]="copied() === link.id ? icons.check : icons.copy" />
                         {{ t(copied() === link.id ? 'Copied' : 'Copy') }}
                       </button>
+                      <!-- Only a view link: an embedded address is public. -->
+                      @if (link.role === 'viewer') {
+                        <button
+                          type="button"
+                          class="fg-btn"
+                          [disabled]="link.expired"
+                          [title]="
+                            t(
+                              'Copy Markdown that shows the diagram as a picture, always its latest version (for a README or docs)'
+                            )
+                          "
+                          (click)="copyEmbed(link)"
+                        >
+                          <fg-icon
+                            [icon]="copied() === 'embed:' + link.id ? icons.check : icons.embed"
+                          />
+                          {{ t(copied() === 'embed:' + link.id ? 'Copied' : 'Embed') }}
+                        </button>
+                      }
                       <button
                         type="button"
                         class="fg-btn fg-btn--danger-ghost"

@@ -306,6 +306,11 @@ export const es: Messages = {
   Split: 'Dividir',
   'Could not create the folder.': 'No se pudo crear la carpeta.',
   'Open the folder': 'Abrir la carpeta',
+  Embed: 'Insertar',
+  'Copy Markdown that shows the diagram as a picture, always its latest version (for a README or docs)':
+    'Copiar Markdown que muestra el diagrama como imagen, siempre en su última versión (para un README o documentación)',
+  'Markdown copied. The picture shows the latest version, to anyone.':
+    'Markdown copiado. La imagen muestra la última versión, a cualquiera.',
   'Since then:': 'Desde entonces:',
   '{n} added': '{n} añadidos',
   '{n} removed': '{n} quitados',
