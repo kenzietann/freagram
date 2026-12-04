@@ -4,7 +4,9 @@ import {
   Controller,
   Delete,
   Get,
+  Headers,
   HttpCode,
+  NotFoundException,
   Param,
   Patch,
   Post,
@@ -14,6 +16,7 @@ import {
   ApiNoContentResponse,
   ApiOperation,
   ApiParam,
+  ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
 import { isUUID } from 'class-validator';
@@ -45,7 +48,12 @@ import {
   InviteCollaboratorBody,
   UpdateShareRoleBody,
 } from './dto';
+import { fileName, matches, send } from '../render/image-response';
+import { RenderService } from '../render/render.service';
 import { SharingService } from './sharing.service';
+
+/** How long an embedded picture may be kept before it is asked for again. */
+const EMBED_MAX_AGE_SECONDS = 300;
 
 /** `me` stands for the caller, so that "leave" needs no id lookup. */
 function resolveUserId(value: string, principal: Principal): string {
@@ -233,7 +241,64 @@ export class SharingController {
 @ApiTags('Sharing')
 @Controller('v1/shared')
 export class SharedController {
-  constructor(private readonly sharing: SharingService) {}
+  constructor(
+    private readonly sharing: SharingService,
+    private readonly renders: RenderService,
+  ) {}
+
+  /**
+   * The diagram behind a link as a picture (SVG or PNG), always its latest
+   * saved version, for putting into a README or a page. Public: the link
+   * itself is the permission, and revoking it stops the picture too.
+   */
+  @Public()
+  @Get(':token/image.:format')
+  @ApiShareToken()
+  @ApiParam({ name: 'format', enum: ['svg', 'png'] })
+  @ApiResponse({
+    status: 200,
+    description: 'The picture.',
+    content: {
+      'image/svg+xml': { schema: { type: 'string' } },
+      'image/png': { schema: { type: 'string', format: 'binary' } },
+    },
+  })
+  @ApiResponse({ status: 304, description: 'You already have this picture.' })
+  @ApiOperation({ summary: 'A share link as a picture, for embedding' })
+  @ApiPublicAccess(404, 422, 503, 504)
+  async image(
+    @Param('token') token: string,
+    @Param('format') format: string,
+    @Headers('if-none-match') ifNoneMatch: string | undefined,
+    @Res() response: Response,
+  ): Promise<void> {
+    if (format !== 'svg' && format !== 'png') {
+      throw new NotFoundException({
+        code: 'not_found',
+        message: 'Pictures are .svg or .png',
+      });
+    }
+    const diagram = await this.sharing.linkedDiagram(token);
+    // Counted per diagram while drawn: many viewers of one picture wait
+    // for one drawing, not one each.
+    const { image, etag, title } = await this.renders.renderStored(
+      `diagram:${diagram.id}`,
+      diagram,
+      { format },
+    );
+    response.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    // Short, so that an edit shows within minutes wherever it is embedded.
+    response.setHeader(
+      'Cache-Control',
+      `public, max-age=${EMBED_MAX_AGE_SECONDS}`,
+    );
+    response.setHeader('ETag', etag);
+    if (matches(ifNoneMatch, etag)) {
+      response.status(304).end();
+      return;
+    }
+    send(response, image, fileName(title, image.mimeType));
+  }
 
   /** The diagram behind a link. Public: the link itself is the permission. */
   @Public()

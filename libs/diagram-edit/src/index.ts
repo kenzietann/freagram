@@ -36,3 +36,9 @@ export {
   partAt,
   partCode,
 } from './lib/flowchart/parts';
+export {
+  type FlowDiff,
+  type FlowDiffSide,
+  diffCounts,
+  flowDiff,
+} from './lib/flowchart/diff';

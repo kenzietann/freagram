@@ -1,0 +1,29 @@
+// What has changed since a past version, marked on its drawing (see
+// diagram-render's changes.ts). Global, as the drawing is inserted as it is.
+
+svg[data-fg-changes] {
+  // Gone since: struck through in red, a little faded.
+  [data-fg-change='removed'] {
+    opacity: 0.7;
+
+    :is(rect, path, polygon, circle, ellipse, line) {
+      stroke: var(--fg-danger) !important;
+      stroke-width: 2px !important;
+      stroke-dasharray: 6 4;
+    }
+  }
+
+  path[data-fg-change='removed'] {
+    stroke: var(--fg-danger) !important;
+    stroke-width: 2px !important;
+    stroke-dasharray: 6 4;
+  }
+
+  // Still there, but saying something else.
+  [data-fg-change='changed'] {
+    :is(rect, path, polygon, circle, ellipse) {
+      stroke: var(--fg-warning) !important;
+      stroke-width: 3px !important;
+    }
+  }
+}

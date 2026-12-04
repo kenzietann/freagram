@@ -325,6 +325,75 @@ describe('Validate and render (e2e, scripted renderer)', () => {
     );
   });
 
+  describe('GET /api/v1/shared/:token/image.svg', () => {
+    async function shareLink(): Promise<{ id: string; token: string }> {
+      const response = await alice
+        .post(`/api/v1/diagrams/${diagramId}/share-links`, { role: 'viewer' })
+        .expect(201);
+      return response.body;
+    }
+
+    it('draws the diagram behind a link for anyone who has it', async () => {
+      const { token } = await shareLink();
+      const response = await anonymous()
+        .get(`/api/v1/shared/${token}/image.svg`)
+        .expect(200);
+      expect(response.headers['content-type']).toBe('image/svg+xml');
+      expect(response.headers['cache-control']).toBe('public, max-age=300');
+      expect(response.headers['x-robots-tag']).toBe('noindex, nofollow');
+      expect(response.headers['content-security-policy']).toContain('sandbox');
+      expect(renderer.calls[0].body).toMatchObject({
+        code: CODE,
+        format: 'svg',
+        theme: 'forest',
+      });
+
+      // Drawn once: the next viewer gets the same picture, or a 304.
+      const again = await anonymous()
+        .get(`/api/v1/shared/${token}/image.png`)
+        .expect(200);
+      expect(again.headers['content-type']).toBe('image/png');
+      await anonymous()
+        .get(`/api/v1/shared/${token}/image.svg`)
+        .set('If-None-Match', response.headers['etag'])
+        .expect(304);
+      expect(renderer.calls).toHaveLength(2);
+    });
+
+    it('follows the latest version, and stops with the link', async () => {
+      const { id, token } = await shareLink();
+      const first = await anonymous()
+        .get(`/api/v1/shared/${token}/image.svg`)
+        .expect(200);
+      const { version } = (await alice.get(`/api/v1/diagrams/${diagramId}`))
+        .body;
+      await alice
+        .patch(`/api/v1/diagrams/${diagramId}`, {
+          code: 'flowchart TD\n  A --> B\n',
+          version,
+        })
+        .expect(200);
+      const second = await anonymous()
+        .get(`/api/v1/shared/${token}/image.svg`)
+        .expect(200);
+      expect(second.headers['etag']).not.toBe(first.headers['etag']);
+
+      await alice
+        .delete(`/api/v1/diagrams/${diagramId}/share-links/${id}`)
+        .expect(204);
+      await anonymous().get(`/api/v1/shared/${token}/image.svg`).expect(410);
+    });
+
+    it('knows only .svg and .png, and only real links', async () => {
+      const { token } = await shareLink();
+      await anonymous().get(`/api/v1/shared/${token}/image.gif`).expect(404);
+      await anonymous()
+        .get(`/api/v1/shared/${'x'.repeat(43)}/image.svg`)
+        .expect(404);
+      expect(renderer.calls).toHaveLength(0);
+    });
+  });
+
   describe('GET /api/v1/diagrams/:id/render', () => {
     it('draws the stored diagram in its own theme and layout', async () => {
       const response = await alice.get(renderPath()).expect(200);

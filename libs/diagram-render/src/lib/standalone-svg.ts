@@ -1,3 +1,4 @@
+import { CHANGES_ATTRIBUTE, CHANGE_ATTRIBUTE } from './changes';
 import { FOCUS_ATTRIBUTE, ROLE_ATTRIBUTE } from './focus';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -57,6 +58,10 @@ export function standaloneSvg(
   const clone = source.svg.cloneNode(true) as SVGSVGElement;
   // A part being looked at is the page's business, not the drawing's.
   clone.removeAttribute(FOCUS_ATTRIBUTE);
+  clone.removeAttribute(CHANGES_ATTRIBUTE);
+  for (const marked of clone.querySelectorAll(`[${CHANGE_ATTRIBUTE}]`)) {
+    marked.removeAttribute(CHANGE_ATTRIBUTE);
+  }
   for (const marked of clone.querySelectorAll(`[${ROLE_ATTRIBUTE}]`)) {
     marked.removeAttribute(ROLE_ATTRIBUTE);
   }

@@ -281,6 +281,50 @@ export class DiagramCanvas {
     this.applyFit(true);
   }
 
+  /**
+   * Brings what the elements draw (inside the diagram) into view, as large
+   * as fits. The view stays where it is put, as after zooming by hand.
+   */
+  fitTo(elements: readonly Element[]): void {
+    const diagram = this.diagram();
+    const { width, height } = this.viewportSize;
+    if (!diagram || !elements.length || width <= 0 || height <= 0) return;
+    const origin = diagram.svg.getBoundingClientRect();
+    if (origin.width <= 0) return;
+    // As drawn now, which may be part way through a glide.
+    const scale = origin.width / diagram.width;
+    let left = Infinity;
+    let top = Infinity;
+    let right = -Infinity;
+    let bottom = -Infinity;
+    for (const element of elements) {
+      const box = element.getBoundingClientRect();
+      if (box.width === 0 && box.height === 0) continue;
+      left = Math.min(left, (box.left - origin.left) / scale);
+      top = Math.min(top, (box.top - origin.top) / scale);
+      right = Math.max(right, (box.right - origin.left) / scale);
+      bottom = Math.max(bottom, (box.bottom - origin.top) / scale);
+    }
+    if (!Number.isFinite(left)) return;
+    const box = { width: right - left, height: bottom - top };
+    const next = clamp(
+      Math.min(
+        Math.max(1, width - FIT_PADDING * 2) / Math.max(1, box.width),
+        Math.max(1, height - FIT_PADDING * 2) / Math.max(1, box.height),
+      ),
+      MIN_SCALE,
+      MAX_FIT_SCALE,
+    );
+    this.autoFit = false;
+    this.glide();
+    this.scale.set(next);
+    this.x.set((width - box.width * next) / 2 - left * next);
+    this.y.set((height - box.height * next) / 2 - top * next);
+  }
+
+  /** Whether the canvas fills the screen. */
+  readonly isFullscreen = computed(() => this.fullscreen());
+
   /** 100 %, centred. */
   actualSize(): void {
     const diagram = this.diagram();

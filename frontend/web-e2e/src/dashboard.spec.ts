@@ -195,8 +195,17 @@ test.describe('dashboard', () => {
 
     // In "All diagrams" the folder's diagrams are now one stack.
     await expect(card(page, 'Where the time goes')).toHaveCount(0);
+
+    // A diagram dropped on the stack joins it.
+    await createFromTemplate(page, 'Timeline');
+    await backToDashboard(page);
+    await card(page, 'Project milestones').dragTo(
+      page.locator('fg-folder-stack'),
+    );
+    await expect(card(page, 'Project milestones')).toHaveCount(0);
+    await expect(page.locator('fg-folder-stack')).toContainText('2 diagrams');
     await page
-      .getByRole('link', { name: 'Folder Archive: 1 diagram', exact: true })
+      .getByRole('link', { name: 'Folder Archive: 2 diagrams', exact: true })
       .click();
     await expect(card(page, 'Where the time goes')).toBeVisible();
   });

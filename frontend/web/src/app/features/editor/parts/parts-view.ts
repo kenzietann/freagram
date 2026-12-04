@@ -60,6 +60,8 @@ export class PartsView {
 
   private readonly chosen = signal<string | null>(null);
   private readonly chosenMode = signal<PartsMode>('whole');
+  /** How a part is to be shown once one is looked at. */
+  readonly preferredMode = this.chosenMode.asReadonly();
 
   /** The part looked at, if it is (still) in the diagram. */
   readonly selected = computed(() => {
@@ -73,6 +75,20 @@ export class PartsView {
     const id = this.selected();
     return id ? (this.parts()?.get(id) ?? null) : null;
   });
+
+  /**
+   * Shown one after another, as slides: the whole diagram, then each part
+   * in the order it is written (a part before the parts inside it).
+   */
+  readonly presenting = signal(false);
+  readonly steps = computed<(string | null)[]>(() => [
+    null,
+    ...this.list().map((part) => part.id),
+  ]);
+  /** Which slide is shown (0: the whole diagram). */
+  readonly step = computed(() =>
+    Math.max(0, this.steps().indexOf(this.selected())),
+  );
 
   private readonly soloDrawing = signal<RenderedDiagram | null>(null);
   readonly soloBusy = signal(false);
@@ -147,11 +163,39 @@ export class PartsView {
   select(id: string | null, mode?: PartsMode): void {
     this.chosen.set(id);
     if (mode) this.chosenMode.set(mode);
-    else if (!id) this.chosenMode.set('whole');
+    // Back on the whole diagram, parts are lit again next time; but a
+    // presentation keeps showing them as chosen.
+    else if (!id && !untracked(this.presenting)) this.chosenMode.set('whole');
   }
 
   setMode(mode: PartsMode): void {
     this.chosenMode.set(mode);
+  }
+
+  /** Starts showing the parts one by one, from the whole diagram. */
+  present(): void {
+    if (!this.available()) return;
+    this.chosen.set(null);
+    this.presenting.set(true);
+  }
+
+  stopPresenting(): void {
+    this.presenting.set(false);
+  }
+
+  /** Shows a slide, keeping how parts are shown (lit, or on their own). */
+  goTo(step: number): void {
+    const steps = this.steps();
+    const index = Math.min(steps.length - 1, Math.max(0, step));
+    this.chosen.set(steps[index] ?? null);
+  }
+
+  next(): void {
+    this.goTo(this.step() + 1);
+  }
+
+  previous(): void {
+    this.goTo(this.step() - 1);
   }
 
   /**
@@ -201,7 +245,8 @@ export function linkPartsToAddress(
   effect(() => {
     const id = part() ?? null;
     const solo: PartsMode = mode() === 'solo' ? 'solo' : 'whole';
-    untracked(() => view.select(id, solo));
+    // (Without a part, how parts are shown is left as it is.)
+    untracked(() => view.select(id, id ? solo : undefined));
   });
   effect(() => {
     const id = view.selected();

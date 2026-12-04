@@ -41,7 +41,8 @@ function isRenderRoute(context: ExecutionContext): boolean {
     path !== null &&
     (path === '/api/v1/validate' ||
       path === '/api/v1/render' ||
-      /^\/api\/v1\/diagrams\/[^/]+\/render$/.test(path))
+      /^\/api\/v1\/diagrams\/[^/]+\/render$/.test(path) ||
+      /^\/api\/v1\/shared\/[^/]+\/image\.(svg|png)$/.test(path))
   );
 }
 

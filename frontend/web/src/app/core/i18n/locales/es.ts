@@ -291,6 +291,36 @@ export const es: Messages = {
   '{n} diagram': '{n} diagrama',
   '{n} diagrams': '{n} diagramas',
   'Folder {name}: {count}': 'Carpeta {name}: {count}',
+  'Show the parts one by one, full screen':
+    'Mostrar las partes una a una, a pantalla completa',
+  Present: 'Presentar',
+  Presentation: 'Presentación',
+  'Previous part': 'Parte anterior',
+  'Next part': 'Parte siguiente',
+  'End the presentation': 'Terminar la presentación',
+  'Make a diagram of each part, in a new folder':
+    'Crear un diagrama de cada parte, en una carpeta nueva',
+  'Split into a folder': 'Dividir en una carpeta',
+  'Make a diagram of each of the {n} parts, in a new folder “{folder}”? They are copies: “{title}” stays as it is.':
+    '¿Crear un diagrama de cada una de las {n} partes, en una carpeta nueva «{folder}»? Son copias: «{title}» queda como está.',
+  Split: 'Dividir',
+  'Could not create the folder.': 'No se pudo crear la carpeta.',
+  'Open the folder': 'Abrir la carpeta',
+  Embed: 'Insertar',
+  'Copy Markdown that shows the diagram as a picture, always its latest version (for a README or docs)':
+    'Copiar Markdown que muestra el diagrama como imagen, siempre en su última versión (para un README o documentación)',
+  'Markdown copied. The picture shows the latest version, to anyone.':
+    'Markdown copiado. La imagen muestra la última versión, a cualquiera.',
+  'Since then:': 'Desde entonces:',
+  '{n} added': '{n} añadidos',
+  '{n} removed': '{n} quitados',
+  '{n} changed': '{n} cambiados',
+  'Mark on the drawing': 'Marcar en el dibujo',
+  'The drawing is the same now.': 'El dibujo es igual ahora.',
+  '{n} parts are now diagrams in “{folder}”':
+    'Las {n} partes ahora son diagramas en «{folder}»',
+  '{failed} of {n} parts could not be made into diagrams':
+    '{failed} de {n} partes no se pudieron convertir en diagramas',
   'Last edited': 'Última edición',
   'Newest first': 'Más recientes primero',
   'Oldest first': 'Más antiguos primero',

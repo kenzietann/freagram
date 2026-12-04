@@ -144,6 +144,7 @@ describe('OpenAPI reference (e2e)', () => {
       'GET /api/health',
       'GET /api/health/live',
       'GET /api/v1/shared/{token}',
+      'GET /api/v1/shared/{token}/image.{format}',
     ]);
     // Everything else says what a missing or bad key looks like.
     for (const { id, operation } of operations()) {

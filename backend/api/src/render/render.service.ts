@@ -18,6 +18,7 @@ import {
   type ValidationResultDto,
 } from '@freagram/shared';
 import type { Principal } from '../auth/principal';
+import type { Diagram } from '../database/entities/diagram.entity';
 import { DiagramAccessService } from '../diagrams/diagram-access.service';
 import { RenderCache, type RenderedImage } from './render-cache';
 import { RendererClient } from './renderer.client';
@@ -85,7 +86,7 @@ export class RenderService {
     code: string,
     options: RenderOptionsDto,
   ): Promise<RenderedImage> {
-    return this.draw(principal, this.job(code, options));
+    return this.draw(principal.userId, this.job(code, options));
   }
 
   /**
@@ -102,6 +103,22 @@ export class RenderService {
       diagramId,
       'viewer',
     );
+    return this.renderStored(principal.userId, diagram, options);
+  }
+
+  /**
+   * Draws a stored diagram that the caller has already been allowed to see
+   * (a share link's, say). `drawer` is whose pictures are counted while
+   * being drawn: a person, or whatever stands for the anonymous caller.
+   */
+  async renderStored(
+    drawer: string,
+    diagram: Pick<
+      Diagram,
+      'id' | 'version' | 'code' | 'theme' | 'layout' | 'title'
+    >,
+    options: RenderOptionsDto,
+  ): Promise<DiagramRender> {
     const job = this.job(diagram.code, {
       ...options,
       theme: options.theme ?? diagram.theme,
@@ -125,7 +142,7 @@ export class RenderService {
 
     let image = this.cache.get(key);
     if (!image) {
-      image = await this.draw(principal, job);
+      image = await this.draw(drawer, job);
       this.cache.set(key, image);
     }
     return { image, etag: `"${key}"`, title: diagram.title };
@@ -144,11 +161,7 @@ export class RenderService {
     };
   }
 
-  private async draw(
-    principal: Principal,
-    job: RendererJob,
-  ): Promise<RenderedImage> {
-    const who = principal.userId;
+  private async draw(who: string, job: RendererJob): Promise<RenderedImage> {
     const busy = this.drawing.get(who) ?? 0;
     if (busy >= RENDERS_IN_FLIGHT_PER_USER) throw renderInProgress();
     this.drawing.set(who, busy + 1);

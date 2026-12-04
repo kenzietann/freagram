@@ -50,6 +50,21 @@
     var(--fg-shadow-lift);
 }
 
+// A diagram held over a folder's stack: let go, and it goes in.
+:host(.is-drop-target) {
+  outline: 2px dashed var(--fg-text);
+  outline-offset: 2px;
+
+  .preview {
+    background-color: var(--fg-highlight);
+  }
+}
+
+:host(.is-drop-target.is-list) {
+  outline-offset: -2px;
+  background: var(--fg-highlight);
+}
+
 // --- Preview (grid only): the first lines of the source, on drafting film ------
 .preview {
   position: relative;

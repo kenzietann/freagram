@@ -281,6 +281,35 @@ export const zh: Messages = {
   '{n} diagram': '{n} 个图表',
   '{n} diagrams': '{n} 个图表',
   'Folder {name}: {count}': '文件夹 {name}：{count}',
+  'Show the parts one by one, full screen': '全屏逐个展示各部分',
+  Present: '演示',
+  Presentation: '演示',
+  'Previous part': '上一部分',
+  'Next part': '下一部分',
+  'End the presentation': '结束演示',
+  'Make a diagram of each part, in a new folder':
+    '把每个部分做成新文件夹中的图表',
+  'Split into a folder': '拆分到文件夹',
+  'Make a diagram of each of the {n} parts, in a new folder “{folder}”? They are copies: “{title}” stays as it is.':
+    '把 {n} 个部分各做成一张图表，放进新文件夹“{folder}”？这些是副本：“{title}”保持不变。',
+  Split: '拆分',
+  'Could not create the folder.': '无法创建文件夹。',
+  'Open the folder': '打开文件夹',
+  Embed: '嵌入',
+  'Copy Markdown that shows the diagram as a picture, always its latest version (for a README or docs)':
+    '复制以图片显示图表的 Markdown（始终为最新版本，用于 README 或文档）',
+  'Markdown copied. The picture shows the latest version, to anyone.':
+    '已复制 Markdown。图片会向任何人显示最新版本。',
+  'Since then:': '此后：',
+  '{n} added': '新增 {n}',
+  '{n} removed': '删除 {n}',
+  '{n} changed': '修改 {n}',
+  'Mark on the drawing': '在图上标出',
+  'The drawing is the same now.': '图与现在相同。',
+  '{n} parts are now diagrams in “{folder}”':
+    '{n} 个部分已成为“{folder}”中的图表',
+  '{failed} of {n} parts could not be made into diagrams':
+    '{n} 个部分中有 {failed} 个无法做成图表',
   'Last edited': '最近编辑',
   'Newest first': '最新优先',
   'Oldest first': '最早优先',

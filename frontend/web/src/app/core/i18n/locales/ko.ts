@@ -288,6 +288,35 @@ export const ko: Messages = {
   '{n} diagram': '다이어그램 {n}개',
   '{n} diagrams': '다이어그램 {n}개',
   'Folder {name}: {count}': '폴더 {name}: {count}',
+  'Show the parts one by one, full screen': '전체 화면에서 파트를 하나씩 보기',
+  Present: '발표',
+  Presentation: '발표',
+  'Previous part': '이전 파트',
+  'Next part': '다음 파트',
+  'End the presentation': '발표 끝내기',
+  'Make a diagram of each part, in a new folder':
+    '각 파트를 새 폴더의 다이어그램으로 만들기',
+  'Split into a folder': '폴더로 나누기',
+  'Make a diagram of each of the {n} parts, in a new folder “{folder}”? They are copies: “{title}” stays as it is.':
+    '{n}개 파트를 각각 다이어그램으로 만들어 새 폴더 “{folder}”에 넣을까요? 사본이므로 “{title}”은(는) 그대로 남습니다.',
+  Split: '나누기',
+  'Could not create the folder.': '폴더를 만들 수 없습니다.',
+  'Open the folder': '폴더 열기',
+  Embed: '임베드',
+  'Copy Markdown that shows the diagram as a picture, always its latest version (for a README or docs)':
+    '다이어그램을 이미지로 보여 주는 Markdown 복사 (항상 최신 버전, README나 문서용)',
+  'Markdown copied. The picture shows the latest version, to anyone.':
+    'Markdown을 복사했습니다. 이미지는 누구에게나 최신 버전을 보여 줍니다.',
+  'Since then:': '그 이후:',
+  '{n} added': '추가 {n}',
+  '{n} removed': '삭제 {n}',
+  '{n} changed': '변경 {n}',
+  'Mark on the drawing': '그림에 표시',
+  'The drawing is the same now.': '그림은 지금과 같습니다.',
+  '{n} parts are now diagrams in “{folder}”':
+    '파트 {n}개가 “{folder}”의 다이어그램이 되었습니다',
+  '{failed} of {n} parts could not be made into diagrams':
+    '파트 {n}개 중 {failed}개를 다이어그램으로 만들지 못했습니다',
   'Last edited': '최근 편집',
   'Newest first': '최신순',
   'Oldest first': '오래된 순',

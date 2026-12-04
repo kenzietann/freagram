@@ -67,6 +67,9 @@ import { CodeEditor } from './codemirror/code-editor';
 import { type CanvasPick, DiagramCanvas } from './diagram-canvas';
 import { partCode } from '@freagram/diagram-edit';
 import { PartsPanel } from './parts/parts-panel';
+import { PartsPresenter } from './parts/parts-presenter';
+import { PartsSplitter } from './parts/split-parts';
+import { VersionChanges } from './version-changes';
 import { PartsView, fitOnSwitch, linkPartsToAddress } from './parts/parts-view';
 import { EditorStore } from './editor.store';
 import { ShareDialogService } from '../share/share-dialog';
@@ -140,6 +143,7 @@ function remember(key: string, value: string): void {
     CodeEditor,
     DiagramCanvas,
     PartsPanel,
+    PartsPresenter,
     SaveStatus,
     HistoryPanel,
     Presence,
@@ -191,6 +195,14 @@ export class EditorPage {
       theme: this.store.displayTheme(),
       layout: this.store.diagram()?.layout ?? 'dagre',
     }),
+  });
+
+  /** What has changed since the past version looked at (flowcharts). */
+  protected readonly changes = new VersionChanges({
+    previewCode: () => this.store.preview()?.code ?? null,
+    currentCode: () => this.store.code(),
+    rendered: () => this.store.rendered(),
+    renderedCode: () => this.store.renderedCode(),
   });
 
   protected readonly icons = {
@@ -450,9 +462,31 @@ export class EditorPage {
 
   // --- Export -----------------------------------------------------------------------------
   /** Opens the export dialog for what is on the canvas right now. */
-  /** A click on the canvas: the visual editor's, unless a part is drawn alone. */
+  private readonly splitter = inject(PartsSplitter);
+  protected readonly splitting = signal(false);
+
+  /** Makes a diagram of each part, in a new folder (see PartsSplitter). */
+  protected async splitParts(): Promise<void> {
+    const diagram = this.store.diagram();
+    const model = this.parts.model();
+    const parts = this.parts.parts();
+    if (!diagram || !model || !parts || this.splitting()) return;
+    this.splitting.set(true);
+    try {
+      // (The parts as written now, saved or not.)
+      await this.splitter.split(diagram, model, parts);
+    } finally {
+      this.splitting.set(false);
+    }
+  }
+
+  /**
+   * A click on the canvas: the visual editor's, unless a part is drawn alone
+   * or the parts are presented (there it goes to the part clicked).
+   */
   protected pick(pick: CanvasPick): void {
-    if (this.parts.mode() === 'solo') this.parts.pick(pick);
+    if (this.parts.mode() === 'solo' || this.parts.presenting())
+      this.parts.pick(pick);
     else this.visual.pick(pick);
   }
 
@@ -512,6 +546,8 @@ export class EditorPage {
    * above it, for the keys that mean nothing to a button.
    */
   protected onCanvasKey(event: KeyboardEvent): void {
+    // (A presentation is only looked at.)
+    if (this.parts.presenting()) return;
     const target = event.target as Element;
     const onTool = !!target.closest('fg-visual-toolbar');
     if (!onTool && !target.classList.contains('viewport')) return;

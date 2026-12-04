@@ -533,6 +533,31 @@ describe('ShareDialog', () => {
     expect(toasts.success).toHaveBeenCalledWith('Link copied');
   });
 
+  it('copies Markdown for a picture of a view link, never of an edit link', async () => {
+    await open((server) => {
+      server.state.links = [
+        shareLink(),
+        shareLink({ id: 'link-2', token: 'tok-2', role: 'editor' }),
+      ];
+    });
+    const embed = (row: Element) =>
+      [...row.querySelectorAll('button')].find((button) =>
+        button.textContent?.includes('Embed'),
+      );
+    expect(embed(links()[1])).toBeUndefined();
+    embed(links()[0])?.click();
+    await settle();
+    expect(clipboard).toEqual([
+      '[![Launch plan](https://freagram.test/api/v1/shared/tok-1/image.svg)](https://freagram.test/s/tok-1)',
+    ]);
+    // (Its own button says so; the link's "Copy" stays as it is.)
+    const labels = [...links()[0].querySelectorAll('button')].map((button) =>
+      button.textContent?.trim(),
+    );
+    expect(labels).toContain('Copied');
+    expect(labels).toContain('Copy');
+  });
+
   it('marks an expired link and does not offer to copy it', async () => {
     await open((server) => {
       server.state.links = [

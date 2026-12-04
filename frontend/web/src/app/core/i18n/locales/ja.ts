@@ -292,6 +292,35 @@ export const ja: Messages = {
   '{n} diagram': '{n} 件のダイアグラム',
   '{n} diagrams': '{n} 件のダイアグラム',
   'Folder {name}: {count}': 'フォルダー {name}: {count}',
+  'Show the parts one by one, full screen': 'パーツを全画面で 1 つずつ表示',
+  Present: 'プレゼン',
+  Presentation: 'プレゼンテーション',
+  'Previous part': '前のパーツ',
+  'Next part': '次のパーツ',
+  'End the presentation': 'プレゼンを終了',
+  'Make a diagram of each part, in a new folder':
+    '各パーツを新しいフォルダー内の図にする',
+  'Split into a folder': 'フォルダーに分割',
+  'Make a diagram of each of the {n} parts, in a new folder “{folder}”? They are copies: “{title}” stays as it is.':
+    '{n} 個のパーツをそれぞれ図にして、新しいフォルダー「{folder}」に入れますか？コピーなので「{title}」はそのまま残ります。',
+  Split: '分割',
+  'Could not create the folder.': 'フォルダーを作成できませんでした。',
+  'Open the folder': 'フォルダーを開く',
+  Embed: '埋め込み',
+  'Copy Markdown that shows the diagram as a picture, always its latest version (for a README or docs)':
+    '図を画像として表示する Markdown をコピー（常に最新版。README やドキュメント用）',
+  'Markdown copied. The picture shows the latest version, to anyone.':
+    'Markdown をコピーしました。画像には最新版が誰にでも表示されます。',
+  'Since then:': 'それ以降:',
+  '{n} added': '追加 {n}',
+  '{n} removed': '削除 {n}',
+  '{n} changed': '変更 {n}',
+  'Mark on the drawing': '図に表示',
+  'The drawing is the same now.': '図は現在と同じです。',
+  '{n} parts are now diagrams in “{folder}”':
+    '{n} 個のパーツが「{folder}」の図になりました',
+  '{failed} of {n} parts could not be made into diagrams':
+    '{n} 個中 {failed} 個のパーツを図にできませんでした',
   'Last edited': '最終編集',
   'Newest first': '新しい順',
   'Oldest first': '古い順',

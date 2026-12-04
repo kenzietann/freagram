@@ -251,6 +251,30 @@
               })
             }}
           </span>
+          @if (changes.counts(); as counts) {
+            <span class="banner__changes">
+              @if (counts.added + counts.removed + counts.changed === 0) {
+                {{ t('The drawing is the same now.') }}
+              } @else {
+                <span>{{ t('Since then:') }}</span>
+                <span class="change change--added">{{ t('{n} added', { n: counts.added }) }}</span>
+                <span class="change change--removed">{{
+                  t('{n} removed', { n: counts.removed })
+                }}</span>
+                <span class="change change--changed">{{
+                  t('{n} changed', { n: counts.changed })
+                }}</span>
+                <label class="banner__toggle">
+                  <input
+                    type="checkbox"
+                    [checked]="changes.shown()"
+                    (change)="changes.shown.set(!changes.shown())"
+                  />
+                  {{ t('Mark on the drawing') }}
+                </label>
+              }
+            </span>
+          }
           <button type="button" class="fg-btn" (click)="history.exitPreview()">
             {{ t('Back to current') }}
           </button>
@@ -377,30 +401,45 @@
               <fg-icon [icon]="icons.showCode" /> {{ t('Show code') }}
             </button>
           }
-          @let solo = parts.mode() === 'solo';
+          @let presenting = parts.presenting();
+          <!-- A part drawn on its own, or a presentation: nothing is edited. -->
+          @let still = parts.mode() === 'solo' || presenting;
           <fg-diagram-canvas
+            #canvasRef
             [diagram]="parts.shown()"
             [dark]="store.theme().dark"
             [background]="store.theme().background"
             [stale]="store.renderError() !== null"
             [busy]="store.rendering() || parts.busy()"
             (picked)="pick($event)"
-            (opened)="solo ? null : visual.open($event)"
-            [movable]="solo ? null : visual.canMove"
-            (dragged)="solo ? null : visual.drag($event)"
-            (pointed)="store.sharePointer(solo ? null : $event)"
+            (opened)="still ? null : visual.open($event)"
+            [movable]="still ? null : visual.canMove"
+            (dragged)="still ? null : visual.drag($event)"
+            (pointed)="store.sharePointer(still ? null : $event)"
             (keydown)="onCanvasKey($event)"
           >
-            @if (!solo) {
+            @if (!still) {
               <fg-visual-layer canvasOverlay />
             }
-            @if (!solo) {
+            @if (!still) {
               <fg-visual-toolbar canvasChrome />
             }
-            @if (parts.available()) {
-              <fg-parts-panel canvasChrome [view]="parts" />
+            @if (presenting) {
+              <fg-parts-presenter canvasChrome [view]="parts" [canvas]="canvasRef" />
             }
-            <fg-assistant-bar canvasChrome />
+            <!-- (One element per block: only then is it put into its slot.) -->
+            @if (!presenting && parts.available()) {
+              <fg-parts-panel
+                canvasChrome
+                [view]="parts"
+                [canSplit]="store.isOwner() && !store.preview()"
+                [splitting]="splitting()"
+                (split)="splitParts()"
+              />
+            }
+            @if (!presenting) {
+              <fg-assistant-bar canvasChrome />
+            }
           </fg-diagram-canvas>
         </section>
 

@@ -50,6 +50,7 @@ import { ToastService } from '../../core/ui/toast';
 import { UserMenu } from '../../layout/user-menu';
 import { type CanvasPick, DiagramCanvas } from '../editor/diagram-canvas';
 import { PartsPanel } from '../editor/parts/parts-panel';
+import { PartsPresenter } from '../editor/parts/parts-presenter';
 import {
   PartsView,
   fitOnSwitch,
@@ -78,6 +79,7 @@ type LoadState = 'loading' | 'ready' | 'missing' | 'unavailable' | 'error';
     Logo,
     DiagramCanvas,
     PartsPanel,
+    PartsPresenter,
     UserMenu,
     CdkMenu,
     CdkMenuItem,
