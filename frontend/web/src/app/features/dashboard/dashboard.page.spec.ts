@@ -211,6 +211,51 @@ describe('DashboardPage', () => {
     ).toContain('Loose one');
   });
 
+  it('files a diagram dropped on a folder stack into that folder', async () => {
+    await render({
+      folders: [work],
+      diagrams: page([
+        diagram({ id: 'd1', folderId: 'f1' }),
+        diagram({ id: 'd2', title: 'Loose one' }),
+      ]),
+    });
+    const stack = element.querySelector('fg-folder-stack');
+    if (!stack) throw new Error('stack missing');
+    // (The test DOM has no DataTransfer: a stand-in with what is read.)
+    const store = new Map([['application/x-freagram-diagram', 'd2']]);
+    const drag = (type: string) => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'dataTransfer', {
+        value: {
+          types: [...store.keys()],
+          getData: (key: string) => store.get(key) ?? '',
+          dropEffect: 'none',
+        },
+      });
+      return event;
+    };
+    const over = drag('dragover');
+    stack.dispatchEvent(over);
+    fixture.detectChanges();
+    expect(over.defaultPrevented).toBe(true);
+    expect(stack.classList).toContain('is-drop-target');
+
+    stack.dispatchEvent(drag('drop'));
+    fixture.detectChanges();
+    expect(stack.classList).not.toContain('is-drop-target');
+    const move = backend.expectOne('/api/v1/diagrams/d2/move');
+    expect(move.request.body).toEqual({ folderId: 'f1' });
+    move.flush(diagram({ id: 'd2', folderId: 'f1' }));
+    await fixture.whenStable();
+    backend.expectOne('/api/v1/folders').flush([{ ...work, diagramCount: 3 }]);
+    await settle();
+    // Now one of the stack's diagrams: nothing is left on its own.
+    expect(element.querySelectorAll('fg-diagram-card')).toHaveLength(0);
+    expect(element.querySelector('fg-folder-stack')?.textContent).toContain(
+      '3 diagrams',
+    );
+  });
+
   it('shows each diagram on its own while searching', async () => {
     await render({
       folders: [work],

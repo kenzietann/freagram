@@ -13,7 +13,11 @@ import { Folder } from 'lucide';
 import { I18n } from '../../core/i18n/i18n.service';
 import { Icon } from '../../core/ui/icon';
 import { TimeAgoPipe } from '../../core/ui/time-ago.pipe';
-import type { DashboardLayout } from './dashboard.store';
+import {
+  DIAGRAM_DRAG_TYPE,
+  type DashboardLayout,
+  DashboardStore,
+} from './dashboard.store';
 
 /**
  * The diagrams of one folder in "All diagrams": a stack of sheets, the
@@ -26,6 +30,11 @@ import type { DashboardLayout } from './dashboard.store';
   host: {
     class: 'is-stack',
     '[class.is-list]': 'layout() === "list"',
+    '[class.is-drop-target]': 'dropping()',
+    // A diagram card dropped here goes into the folder.
+    '(dragover)': 'onDragOver($event)',
+    '(dragleave)': 'onDragLeave($event)',
+    '(drop)': 'onDrop($event)',
   },
   template: `
     @let top = diagrams()[0];
@@ -82,6 +91,7 @@ import type { DashboardLayout } from './dashboard.store';
 })
 export class FolderStack {
   protected readonly t = inject(I18n).t;
+  private readonly store = inject(DashboardStore);
   readonly folder = input.required<FolderDto>();
   /** Its diagrams that are loaded, the latest first. */
   readonly diagrams = input.required<DiagramSummaryDto[]>();
@@ -102,6 +112,31 @@ export class FolderStack {
   });
   protected readonly pictureLoaded = signal(false);
   protected readonly pictureFailed = signal(false);
+
+  protected readonly dropping = signal(false);
+
+  protected onDragOver(event: DragEvent): void {
+    if (!event.dataTransfer?.types.includes(DIAGRAM_DRAG_TYPE)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    this.dropping.set(true);
+  }
+
+  protected onDragLeave(event: DragEvent): void {
+    // (Moving over what is inside the card is not leaving it.)
+    const to = event.relatedTarget;
+    if (to instanceof Node && (event.currentTarget as Node).contains(to))
+      return;
+    this.dropping.set(false);
+  }
+
+  protected onDrop(event: DragEvent): void {
+    const diagramId = event.dataTransfer?.getData(DIAGRAM_DRAG_TYPE);
+    this.dropping.set(false);
+    if (!diagramId) return;
+    event.preventDefault();
+    void this.store.moveDiagram(diagramId, this.folder().id);
+  }
 
   constructor() {
     effect(() => {
