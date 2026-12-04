@@ -45,6 +45,21 @@ export type DashboardView =
   | { kind: 'trash' }
   | { kind: 'folder'; folderId: string };
 
+/**
+ * What the list shows: a diagram, or (in "All diagrams") the diagrams of one
+ * folder, gathered into a single stack of sheets.
+ */
+export type DashboardEntry =
+  | { kind: 'diagram'; diagram: DiagramSummaryDto }
+  | {
+      kind: 'folder';
+      folder: FolderDto;
+      /** Its diagrams that are loaded, in the list's order: the top sheet first. */
+      diagrams: DiagramSummaryDto[];
+      /** All its diagrams, those in its sub-folders included. */
+      count: number;
+    };
+
 export type SortOption = `${DiagramSortField}:${SortOrder}`;
 export type DashboardLayout = 'grid' | 'list';
 
@@ -162,6 +177,45 @@ export class DashboardStore {
       .sort((a, b) =>
         a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
       );
+  });
+  /**
+   * The list as shown. In "All diagrams" the diagrams of a folder (and of
+   * its sub-folders) are one stack, where the first of them would be; a
+   * search, and every other view, shows each diagram on its own.
+   */
+  readonly entries = computed<DashboardEntry[]>(() => {
+    const items = this.items();
+    if (this.view().kind !== 'all' || this.isSearching()) {
+      return items.map((diagram) => ({ kind: 'diagram', diagram }));
+    }
+    const folders = this.folders();
+    const entries: DashboardEntry[] = [];
+    const stacks = new Map<string, Extract<DashboardEntry, { kind: 'folder' }>>();
+    for (const diagram of items) {
+      const root = folderPath(folders, diagram.folderId)[0];
+      if (!root) {
+        entries.push({ kind: 'diagram', diagram });
+        continue;
+      }
+      let stack = stacks.get(root.id);
+      if (!stack) {
+        const inside = subtreeIds(folders, root.id);
+        stack = {
+          kind: 'folder',
+          folder: root,
+          diagrams: [],
+          count: folders
+            .filter((folder) => inside.has(folder.id))
+            .reduce((sum, folder) => sum + folder.diagramCount, 0),
+        };
+        stacks.set(root.id, stack);
+        entries.push(stack);
+      }
+      stack.diagrams.push(diagram);
+      // (The folder list can lag behind a diagram just moved into it.)
+      stack.count = Math.max(stack.count, stack.diagrams.length);
+    }
+    return entries;
   });
   /**
    * What is searched for: the field, once typing has paused. Emptying the

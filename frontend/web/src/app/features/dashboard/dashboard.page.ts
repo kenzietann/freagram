@@ -24,11 +24,13 @@ import {
 } from 'lucide';
 import { Icon } from '../../core/ui/icon';
 import {
+  type DashboardEntry,
   type DashboardView,
   DashboardStore,
   SORT_OPTIONS,
 } from './dashboard.store';
 import { DiagramCard } from './diagram-card';
+import { FolderStack } from './folder-stack';
 import { FolderSidebar } from './folder-sidebar';
 import { Shortcuts, isTyping } from '../../core/shortcuts/shortcuts';
 import { I18n, msg } from '../../core/i18n/i18n.service';
@@ -45,7 +47,7 @@ const VIEW_TITLES: Record<Exclude<DashboardViewKind, 'folder'>, string> = {
 /** The home of a signed-in user: their diagrams, folders, favourites, trash. */
 @Component({
   selector: 'fg-dashboard-page',
-  imports: [RouterLink, Icon, DiagramCard, FolderSidebar],
+  imports: [RouterLink, Icon, DiagramCard, FolderStack, FolderSidebar],
   providers: [DashboardStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard.page.html',
@@ -100,6 +102,12 @@ export class DashboardPage {
     const total = this.store.total();
     return this.t(total === 1 ? '{n} diagram' : '{n} diagrams', { n: total });
   });
+
+  protected entryKey(entry: DashboardEntry): string {
+    return entry.kind === 'folder'
+      ? `folder:${entry.folder.id}`
+      : entry.diagram.id;
+  }
 
   /** The folder in the URL no longer exists (deleted, or a stale link). */
   protected readonly folderMissing = computed(() => {
