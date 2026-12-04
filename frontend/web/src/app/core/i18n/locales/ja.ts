@@ -298,6 +298,18 @@ export const ja: Messages = {
   'Previous part': '前のパーツ',
   'Next part': '次のパーツ',
   'End the presentation': 'プレゼンを終了',
+  'Make a diagram of each part, in a new folder':
+    '各パーツを新しいフォルダー内の図にする',
+  'Split into a folder': 'フォルダーに分割',
+  'Make a diagram of each of the {n} parts, in a new folder “{folder}”? They are copies: “{title}” stays as it is.':
+    '{n} 個のパーツをそれぞれ図にして、新しいフォルダー「{folder}」に入れますか？コピーなので「{title}」はそのまま残ります。',
+  Split: '分割',
+  'Could not create the folder.': 'フォルダーを作成できませんでした。',
+  'Open the folder': 'フォルダーを開く',
+  '{n} parts are now diagrams in “{folder}”':
+    '{n} 個のパーツが「{folder}」の図になりました',
+  '{failed} of {n} parts could not be made into diagrams':
+    '{n} 個中 {failed} 個のパーツを図にできませんでした',
   'Last edited': '最終編集',
   'Newest first': '新しい順',
   'Oldest first': '古い順',

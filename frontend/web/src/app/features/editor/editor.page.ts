@@ -68,6 +68,7 @@ import { type CanvasPick, DiagramCanvas } from './diagram-canvas';
 import { partCode } from '@freagram/diagram-edit';
 import { PartsPanel } from './parts/parts-panel';
 import { PartsPresenter } from './parts/parts-presenter';
+import { PartsSplitter } from './parts/split-parts';
 import { PartsView, fitOnSwitch, linkPartsToAddress } from './parts/parts-view';
 import { EditorStore } from './editor.store';
 import { ShareDialogService } from '../share/share-dialog';
@@ -452,6 +453,24 @@ export class EditorPage {
 
   // --- Export -----------------------------------------------------------------------------
   /** Opens the export dialog for what is on the canvas right now. */
+  private readonly splitter = inject(PartsSplitter);
+  protected readonly splitting = signal(false);
+
+  /** Makes a diagram of each part, in a new folder (see PartsSplitter). */
+  protected async splitParts(): Promise<void> {
+    const diagram = this.store.diagram();
+    const model = this.parts.model();
+    const parts = this.parts.parts();
+    if (!diagram || !model || !parts || this.splitting()) return;
+    this.splitting.set(true);
+    try {
+      // (The parts as written now, saved or not.)
+      await this.splitter.split(diagram, model, parts);
+    } finally {
+      this.splitting.set(false);
+    }
+  }
+
   /**
    * A click on the canvas: the visual editor's, unless a part is drawn alone
    * or the parts are presented (there it goes to the part clicked).

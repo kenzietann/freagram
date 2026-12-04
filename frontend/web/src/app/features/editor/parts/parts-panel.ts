@@ -6,7 +6,13 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { ChevronDown, ChevronUp, Layers, Presentation } from 'lucide';
+import {
+  ChevronDown,
+  ChevronUp,
+  FolderTree,
+  Layers,
+  Presentation,
+} from 'lucide';
 import { I18n } from '../../../core/i18n/i18n.service';
 import { Icon } from '../../../core/ui/icon';
 import type { PartsMode, PartsView } from './parts-view';
@@ -76,15 +82,29 @@ import type { PartsMode, PartsView } from './parts-view';
           }
         </ul>
 
-        <button
-          type="button"
-          class="present"
-          [title]="t('Show the parts one by one, full screen')"
-          (click)="view.present()"
-        >
-          <fg-icon [icon]="icons.present" [size]="14" />
-          {{ t('Present') }}
-        </button>
+        <div class="actions">
+          <button
+            type="button"
+            class="action"
+            [title]="t('Show the parts one by one, full screen')"
+            (click)="view.present()"
+          >
+            <fg-icon [icon]="icons.present" [size]="14" />
+            {{ t('Present') }}
+          </button>
+          @if (canSplit()) {
+            <button
+              type="button"
+              class="action"
+              [title]="t('Make a diagram of each part, in a new folder')"
+              [disabled]="splitting()"
+              (click)="split.emit()"
+            >
+              <fg-icon [icon]="icons.split" [size]="14" />
+              {{ t('Split into a folder') }}
+            </button>
+          }
+        </div>
 
         @if (current) {
           <div
@@ -211,20 +231,34 @@ import type { PartsMode, PartsView } from './parts-view';
       white-space: nowrap;
     }
 
-    .present {
+    .actions {
       display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      padding: 2px;
+      border-top: 1px solid var(--_panel-border, var(--fg-border));
+    }
+
+    .action {
+      display: flex;
+      flex: 1;
       align-items: center;
       gap: var(--fg-space-2);
       min-height: 2rem;
-      padding: 0 var(--fg-space-3);
-      border-top: 1px solid var(--_panel-border, var(--fg-border));
+      padding: 0 var(--fg-space-2);
       color: var(--fg-primary);
       font-size: 0.8125rem;
       font-weight: 500;
+      white-space: nowrap;
     }
 
-    .present:hover {
+    .action:hover:not(:disabled) {
       background: var(--_panel-hover, var(--fg-primary-soft));
+    }
+
+    .action:disabled {
+      color: var(--_ink-muted, var(--fg-text-muted));
+      cursor: progress;
     }
 
     .modes {
@@ -265,6 +299,10 @@ export class PartsPanel {
   readonly view = input.required<PartsView>();
   /** Something was chosen here: the page may want to fit the view. */
   readonly changed = output<void>();
+  /** Offered to whoever may make diagrams of the parts (the owner). */
+  readonly canSplit = input(false);
+  readonly splitting = input(false);
+  readonly split = output<void>();
 
   protected readonly open = signal(
     typeof window === 'undefined' ||
@@ -276,6 +314,7 @@ export class PartsPanel {
     expand: ChevronDown,
     collapse: ChevronUp,
     present: Presentation,
+    split: FolderTree,
   };
 
   protected choose(id: string | null): void {

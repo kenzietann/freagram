@@ -294,6 +294,18 @@ export const ko: Messages = {
   'Previous part': '이전 파트',
   'Next part': '다음 파트',
   'End the presentation': '발표 끝내기',
+  'Make a diagram of each part, in a new folder':
+    '각 파트를 새 폴더의 다이어그램으로 만들기',
+  'Split into a folder': '폴더로 나누기',
+  'Make a diagram of each of the {n} parts, in a new folder “{folder}”? They are copies: “{title}” stays as it is.':
+    '{n}개 파트를 각각 다이어그램으로 만들어 새 폴더 “{folder}”에 넣을까요? 사본이므로 “{title}”은(는) 그대로 남습니다.',
+  Split: '나누기',
+  'Could not create the folder.': '폴더를 만들 수 없습니다.',
+  'Open the folder': '폴더 열기',
+  '{n} parts are now diagrams in “{folder}”':
+    '파트 {n}개가 “{folder}”의 다이어그램이 되었습니다',
+  '{failed} of {n} parts could not be made into diagrams':
+    '파트 {n}개 중 {failed}개를 다이어그램으로 만들지 못했습니다',
   'Last edited': '최근 편집',
   'Newest first': '최신순',
   'Oldest first': '오래된 순',

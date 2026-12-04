@@ -287,6 +287,18 @@ export const zh: Messages = {
   'Previous part': '上一部分',
   'Next part': '下一部分',
   'End the presentation': '结束演示',
+  'Make a diagram of each part, in a new folder':
+    '把每个部分做成新文件夹中的图表',
+  'Split into a folder': '拆分到文件夹',
+  'Make a diagram of each of the {n} parts, in a new folder “{folder}”? They are copies: “{title}” stays as it is.':
+    '把 {n} 个部分各做成一张图表，放进新文件夹“{folder}”？这些是副本：“{title}”保持不变。',
+  Split: '拆分',
+  'Could not create the folder.': '无法创建文件夹。',
+  'Open the folder': '打开文件夹',
+  '{n} parts are now diagrams in “{folder}”':
+    '{n} 个部分已成为“{folder}”中的图表',
+  '{failed} of {n} parts could not be made into diagrams':
+    '{n} 个部分中有 {failed} 个无法做成图表',
   'Last edited': '最近编辑',
   'Newest first': '最新优先',
   'Oldest first': '最早优先',

@@ -298,6 +298,18 @@ export const es: Messages = {
   'Previous part': 'Parte anterior',
   'Next part': 'Parte siguiente',
   'End the presentation': 'Terminar la presentación',
+  'Make a diagram of each part, in a new folder':
+    'Crear un diagrama de cada parte, en una carpeta nueva',
+  'Split into a folder': 'Dividir en una carpeta',
+  'Make a diagram of each of the {n} parts, in a new folder “{folder}”? They are copies: “{title}” stays as it is.':
+    '¿Crear un diagrama de cada una de las {n} partes, en una carpeta nueva «{folder}»? Son copias: «{title}» queda como está.',
+  Split: 'Dividir',
+  'Could not create the folder.': 'No se pudo crear la carpeta.',
+  'Open the folder': 'Abrir la carpeta',
+  '{n} parts are now diagrams in “{folder}”':
+    'Las {n} partes ahora son diagramas en «{folder}»',
+  '{failed} of {n} parts could not be made into diagrams':
+    '{failed} de {n} partes no se pudieron convertir en diagramas',
   'Last edited': 'Última edición',
   'Newest first': 'Más recientes primero',
   'Oldest first': 'Más antiguos primero',

@@ -405,7 +405,13 @@
             }
             <!-- (One element per block: only then is it put into its slot.) -->
             @if (!presenting && parts.available()) {
-              <fg-parts-panel canvasChrome [view]="parts" />
+              <fg-parts-panel
+                canvasChrome
+                [view]="parts"
+                [canSplit]="store.isOwner()"
+                [splitting]="splitting()"
+                (split)="splitParts()"
+              />
             }
             @if (!presenting) {
               <fg-assistant-bar canvasChrome />
