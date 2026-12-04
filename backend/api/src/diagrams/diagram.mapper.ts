@@ -3,6 +3,7 @@ import {
   type DiagramDto,
   type DiagramSummaryDto,
   excerptOf,
+  partCountOf,
   utf8ByteLength,
 } from '@freagram/shared';
 import type { Diagram } from '../database/entities';
@@ -31,6 +32,7 @@ export function toDiagramDto(
     version: diagram.version,
     excerpt: excerptOf(diagram.code),
     sizeBytes: utf8ByteLength(diagram.code),
+    parts: partCountOf(diagram.kind, diagram.code),
     ownerId: diagram.ownerId,
     ownerName,
     role,
@@ -53,6 +55,7 @@ export interface DiagramSummaryRow {
   version: number;
   excerpt: string;
   size_bytes: number | string;
+  parts: number | string;
   owner_id: string;
   owner_name: string;
   created_at: Date;
@@ -75,6 +78,7 @@ export function toDiagramSummaryDto(
     version: row.version,
     excerpt: excerptOf(row.excerpt),
     sizeBytes: Number(row.size_bytes),
+    parts: Number(row.parts),
     ownerId: row.owner_id,
     ownerName: row.owner_name,
     role,

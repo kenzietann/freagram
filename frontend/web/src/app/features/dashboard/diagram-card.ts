@@ -54,6 +54,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
     '[class.is-list]': 'layout() === "list"',
     '[class.is-trashed]': 'trashed()',
     '[class.is-shared]': 'shared()',
+    '[class.is-stack]': 'grouped()',
     // Only the owner files a diagram into folders.
     '[attr.draggable]': 'trashed() || shared() ? null : "true"',
     '(dragstart)': 'onDragStart($event)',
@@ -82,6 +83,8 @@ export class DiagramCard {
     leave: UserMinus,
   };
 
+  /** A flowchart made of several groups: shown as a stack of sheets. */
+  protected readonly grouped = computed(() => this.diagram().parts >= 2);
   protected readonly trashed = computed(
     () => this.diagram().deletedAt !== null,
   );

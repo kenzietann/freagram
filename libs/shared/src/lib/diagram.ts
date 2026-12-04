@@ -53,6 +53,11 @@ export interface DiagramSummaryDto {
   excerpt: string;
   /** Size of the source in UTF-8 bytes. */
   sizeBytes: number;
+  /**
+   * How many groups (`subgraph`) a flowchart is made of; 0 for any other
+   * kind of diagram. A flowchart of several is shown as a stack of them.
+   */
+  parts: number;
   ownerId: string;
   /** Who it belongs to — the caller themself unless it was shared with them. */
   ownerName: string;
@@ -169,6 +174,17 @@ export interface VersionConflictBody {
 }
 
 export const EXCERPT_LENGTH = 280;
+
+/**
+ * Lines that open a group, as `partCountOf` counts them. The list query
+ * counts the same in SQL (DiagramsService.list): keep the two alike.
+ */
+const SUBGRAPH_LINE = /^[ \t]*subgraph\b/gm;
+
+/** How many groups (`subgraph`) a flowchart's source opens; 0 otherwise. */
+export function partCountOf(kind: DiagramKind, code: string): number {
+  return kind === 'flowchart' ? (code.match(SUBGRAPH_LINE)?.length ?? 0) : 0;
+}
 
 export function excerptOf(code: string): string {
   return code.length <= EXCERPT_LENGTH

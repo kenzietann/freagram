@@ -450,6 +450,7 @@ describe('AssistantStore', () => {
       authorName: 'Ada',
       authorUserId: 'u1',
       sizeBytes: FLOW.length,
+      parts: 0,
       createdAt: '2026-01-01T00:00:00.000Z',
       isCurrent: false,
     } as NonNullable<ReturnType<typeof editor.preview>>);

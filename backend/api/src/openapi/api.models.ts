@@ -110,6 +110,8 @@ export class DiagramSummaryModel implements DiagramSummaryDto {
   excerpt!: string;
   /** Size of the code in UTF-8 bytes. */
   sizeBytes!: number;
+  /** How many groups (`subgraph`) a flowchart is made of; 0 otherwise. */
+  parts!: number;
   ownerId!: string;
   /** @example "Ada Lovelace" */
   ownerName!: string;

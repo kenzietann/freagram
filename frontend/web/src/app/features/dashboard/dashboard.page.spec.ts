@@ -24,6 +24,7 @@ function diagram(
     version: 1,
     excerpt: 'flowchart TD\n  A --> B',
     sizeBytes: 24,
+    parts: 0,
     ownerId: 'u1',
     ownerName: 'Ada Lovelace',
     role: 'owner',

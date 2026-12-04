@@ -1753,4 +1753,5 @@ export const zh: Messages = {
   'In the diagram': '在图表中',
   'On its own': '单独显示',
   'This part cannot be drawn on its own.': '此部分无法单独绘制。',
+  '{n} parts': '{n} 个部分',
 };

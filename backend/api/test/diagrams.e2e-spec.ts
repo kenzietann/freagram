@@ -158,6 +158,33 @@ describe('Diagrams (e2e)', () => {
       expect(item).toMatchObject({ title: 'Long one', role: 'owner' });
     });
 
+    it('counts the groups of a flowchart, as the full diagram does', async () => {
+      const grouped = [
+        'flowchart LR',
+        '  subgraph a [A]',
+        '    subgraph b',
+        '      x',
+        '    end',
+        '  end',
+        '  subgraphs --> y',
+        '',
+      ].join('\n');
+      const created = await create({ code: grouped });
+      await create({ code: SEQUENCE });
+
+      const response = await ada.get('/api/v1/diagrams').expect(200);
+      const parts = Object.fromEntries(
+        response.body.items.map((item: { id: string; parts: number }) => [
+          item.id,
+          item.parts,
+        ]),
+      );
+      expect(parts[created.id]).toBe(2);
+      expect(Object.values(parts).sort()).toEqual([0, 2]);
+      const full = await ada.get(`/api/v1/diagrams/${created.id}`).expect(200);
+      expect(full.body.parts).toBe(2);
+    });
+
     it('orders by most recently edited by default', async () => {
       const first = await create({ title: 'First' });
       await create({ title: 'Second' });

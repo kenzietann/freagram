@@ -1798,4 +1798,5 @@ export const ko: Messages = {
   'On its own': '단독으로',
   'This part cannot be drawn on its own.':
     '이 파트는 단독으로 그릴 수 없습니다.',
+  '{n} parts': '파트 {n}개',
 };
