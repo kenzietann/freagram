@@ -131,6 +131,7 @@ function ownId(svg: SVGSVGElement, element: Element): string {
 
 // --- Geometry --------------------------------------------------------------------------------
 const plus = (a: Point, b: Point): Point => ({ x: a.x + b.x, y: a.y + b.y });
+const minus = (a: Point, b: Point): Point => ({ x: a.x - b.x, y: a.y - b.y });
 const times = (a: Point, k: number): Point => ({ x: a.x * k, y: a.y * k });
 const distance = (a: Point, b: Point): number =>
   Math.hypot(a.x - b.x, a.y - b.y);
@@ -139,6 +140,11 @@ const centre = (box: Box): Point => ({
   x: box.x + box.width / 2,
   y: box.y + box.height / 2,
 });
+/** How far a box went, or null if it also changed size. */
+const shiftOf = (was: Box, now: Box): Point | null =>
+  was.width === now.width && was.height === now.height
+    ? { x: now.x - was.x, y: now.y - was.y }
+    : null;
 const moved = (box: Box, by: Point): Box => ({
   ...box,
   x: box.x + by.x,
@@ -301,7 +307,7 @@ function nodeIdOf(svg: SVGSVGElement, element: Element): string | null {
 function ends(
   id: string,
   model: FlowModel | null,
-  nodes: Map<string, DrawnNode>,
+  known: (id: string) => boolean,
 ): { from: string; to: string } | null {
   const edge = model?.edges.find((each) => each.key === id);
   if (edge) return { from: edge.from, to: edge.to };
@@ -314,7 +320,7 @@ function ends(
   ) {
     const from = inner.slice(0, split);
     const to = inner.slice(split + 1);
-    if (nodes.has(from) && nodes.has(to)) return { from, to };
+    if (known(from) && known(to)) return { from, to };
   }
   return null;
 }
@@ -377,6 +383,14 @@ function moveThings(
     }
   }
 
+  // The boxes of the subgraphs, before the lines: a line may end on one.
+  const frames = growSubgraphs(svg, model, nodes, grown);
+  const endOf = (id: string): { was: Box; now: Box } | null => {
+    const node = nodes.get(id);
+    if (node) return { was: node.box, now: moved(node.box, node.by) };
+    return frames.get(id) ?? null;
+  };
+
   // The lines, and the labels on them.
   const labels = new Map<string, Element>();
   for (const label of svg.querySelectorAll('g.edgeLabel [data-id]')) {
@@ -385,20 +399,28 @@ function moveThings(
   }
   for (const path of svg.querySelectorAll('path[data-edge="true"]')) {
     const id = path.getAttribute('data-id');
-    const joined = id ? ends(id, model, nodes) : null;
+    const joined = id ? ends(id, model, (each) => !!endOf(each)) : null;
     if (!id || !joined) continue;
-    const from = nodes.get(joined.from);
-    const to = nodes.get(joined.to);
+    const from = endOf(joined.from);
+    const to = endOf(joined.to);
     if (!from || !to) continue;
+    const loop = joined.from === joined.to;
     const pulled = layout.edges[id] ? point(layout.edges[id]) : null;
     const label = labels.get(id) ?? null;
 
-    const same = from.by.x === to.by.x && from.by.y === to.by.y;
-    if (same && (!pulled || from === to)) {
+    // How far each end went, if it only moved (a subgraph can also grow).
+    const fromBy = shiftOf(from.was, from.now);
+    const toBy = shiftOf(to.was, to.now);
+    const same =
+      fromBy !== null &&
+      toBy !== null &&
+      fromBy.x === toBy.x &&
+      fromBy.y === toBy.y;
+    if (same && (!pulled || loop)) {
       // The whole line moves as one (both its ends did, or it is a loop).
       const by = plus(
-        from.by,
-        from === to ? (pulled ?? { x: 0, y: 0 }) : { x: 0, y: 0 },
+        fromBy,
+        loop ? (pulled ?? { x: 0, y: 0 }) : { x: 0, y: 0 },
       );
       if (by.x || by.y) {
         set(path, 'transform', `translate(${by.x}, ${by.y})`);
@@ -419,15 +441,14 @@ function moveThings(
     }
     let through: Point | null = null;
     if (pulled) {
-      const middle = halfway(points) ?? centre(cover(from.box, to.box));
-      through = plus(plus(middle, times(plus(from.by, to.by), 0.5)), pulled);
+      const middle = halfway(points) ?? centre(cover(from.was, to.was));
+      const went = plus(
+        minus(centre(from.now), centre(from.was)),
+        minus(centre(to.now), centre(to.was)),
+      );
+      through = plus(plus(middle, times(went, 0.5)), pulled);
     }
-    const { curves, middle } = route(
-      moved(from.box, from.by),
-      moved(to.box, to.by),
-      through,
-      trim,
-    );
+    const { curves, middle } = route(from.now, to.now, through, trim);
     set(
       path,
       'd',
@@ -468,8 +489,6 @@ function moveThings(
     }
   }
 
-  growSubgraphs(svg, model, nodes, grown);
-
   if (fit && grown.length > 0) {
     const view = numbers(svg.getAttribute('viewBox') ?? '');
     const boxes = grown.map((box) => ({
@@ -498,8 +517,9 @@ function growSubgraphs(
   model: FlowModel | null,
   nodes: Map<string, DrawnNode>,
   grown: Box[],
-): void {
-  if (!model) return;
+): Map<string, { was: Box; now: Box }> {
+  const boxes = new Map<string, { was: Box; now: Box }>();
+  if (!model) return boxes;
   const depth = (index: number): number => {
     let d = 0;
     for (
@@ -510,7 +530,6 @@ function growSubgraphs(
       d++;
     return d;
   };
-  const boxes = new Map<string, { was: Box; now: Box }>();
   const order = model.subgraphs
     .map((subgraph, index) => ({ subgraph, depth: depth(index) }))
     .sort((a, b) => b.depth - a.depth);
@@ -574,6 +593,7 @@ function growSubgraphs(
     }
     grown.push(next);
   }
+  return boxes;
 }
 
 // --- Labels on lines ------------------------------------------------------------------------
