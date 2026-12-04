@@ -19,6 +19,36 @@
   transform: translateY(-2px);
 }
 
+// A flowchart made of several parts: a few sheets under the top one, each
+// drawn as a bordered sheet (its surface, then its rule around it).
+:host(.is-stack:not(.is-list)) {
+  --_rule: var(--fg-rule-width);
+  --_step: 5px;
+
+  box-shadow:
+    var(--_step) var(--_step) 0 calc(-1 * var(--_rule)) var(--fg-surface),
+    var(--_step) var(--_step) 0 0 var(--fg-rule),
+    calc(2 * var(--_step)) calc(2 * var(--_step)) 0 calc(-1 * var(--_rule))
+      var(--fg-surface),
+    calc(2 * var(--_step)) calc(2 * var(--_step)) 0 0 var(--fg-rule);
+  // Room for the sheets underneath, inside the grid's gap.
+  margin: 0 calc(2 * var(--_step)) calc(2 * var(--_step)) 0;
+}
+
+// Picked up, the sheets underneath fan out a little.
+:host(.is-stack:not(.is-list):hover),
+:host(.is-stack:not(.is-list):focus-within) {
+  --_step: 7px;
+
+  box-shadow:
+    var(--_step) var(--_step) 0 calc(-1 * var(--_rule)) var(--fg-surface),
+    var(--_step) var(--_step) 0 0 var(--fg-rule),
+    calc(2 * var(--_step)) calc(2 * var(--_step)) 0 calc(-1 * var(--_rule))
+      var(--fg-surface),
+    calc(2 * var(--_step)) calc(2 * var(--_step)) 0 0 var(--fg-rule),
+    var(--fg-shadow-lift);
+}
+
 // --- Preview (grid only): the first lines of the source, on drafting film ------
 .preview {
   position: relative;
@@ -60,11 +90,25 @@
   }
 }
 
-// The kind of diagram, on a tab, as the sheets of the homepage carry theirs.
-.preview__kind {
+// The kind of diagram, on a tab, as the sheets of the homepage carry theirs;
+// next to it, how many parts a grouped one has.
+.preview__tabs {
   position: absolute;
   top: 0;
   left: 0;
+  display: flex;
+}
+
+.preview__parts {
+  padding: 0 var(--fg-space-2);
+  border-bottom: var(--fg-rule-width) solid var(--fg-primary);
+  border-right: var(--fg-rule-width) solid var(--fg-primary);
+  background: var(--fg-surface);
+  color: var(--fg-primary);
+  line-height: calc(1.25rem - var(--fg-rule-width));
+}
+
+.preview__kind {
   padding: 0 var(--fg-space-2);
   background: var(--fg-primary);
   color: var(--fg-on-primary);
@@ -140,7 +184,8 @@
 }
 
 // (In the grid the kind is on the tab of the sheet.)
-.meta__kind {
+.meta__kind,
+.meta__parts {
   display: none;
 }
 
@@ -227,7 +272,8 @@
     font-size: var(--fg-text-md);
   }
 
-  .meta__kind {
+  .meta__kind,
+  .meta__parts {
     display: inline;
   }
 

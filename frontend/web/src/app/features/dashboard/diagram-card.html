@@ -16,7 +16,12 @@
       (error)="pictureFailed.set(true)"
     />
   }
-  <span class="preview__kind fg-lettering">{{ t(kindLabel()) }}</span>
+  <span class="preview__tabs">
+    <span class="preview__kind fg-lettering">{{ t(kindLabel()) }}</span>
+    @if (grouped()) {
+      <span class="preview__parts fg-lettering">{{ t('{n} parts', { n: item.parts }) }}</span>
+    }
+  </span>
 </div>
 
 <div class="body">
@@ -44,6 +49,9 @@
         <span>{{ t('shared by {name}', { name: item.ownerName }) }}</span>
       }
       <span class="meta__kind">{{ t(kindLabel()) }}</span>
+      @if (grouped()) {
+        <span class="meta__parts">{{ t('{n} parts', { n: item.parts }) }}</span>
+      }
       @if (folderName(); as folder) {
         <span class="meta__folder">{{ t('in {folder}', { folder }) }}</span>
       }

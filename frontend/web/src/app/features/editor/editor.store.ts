@@ -673,6 +673,7 @@ export class EditorStore {
             kind: updated.kind,
             excerpt: updated.excerpt,
             sizeBytes: updated.sizeBytes,
+            parts: updated.parts,
             updatedAt: updated.updatedAt,
           },
       );

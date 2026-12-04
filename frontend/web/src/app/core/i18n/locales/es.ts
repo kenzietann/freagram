@@ -1822,4 +1822,5 @@ export const es: Messages = {
   'On its own': 'Por separado',
   'This part cannot be drawn on its own.':
     'Esta parte no se puede dibujar por separado.',
+  '{n} parts': '{n} partes',
 };

@@ -1810,4 +1810,5 @@ export const ja: Messages = {
   'In the diagram': '図の中で',
   'On its own': '単独で',
   'This part cannot be drawn on its own.': 'このパーツは単独では描けません。',
+  '{n} parts': '{n} パーツ',
 };

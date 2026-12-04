@@ -20,6 +20,7 @@ export function aDiagram(overrides: Partial<DiagramDto> = {}): DiagramDto {
     version: 1,
     excerpt: code,
     sizeBytes: code.length,
+    parts: 0,
     ownerId: 'u1',
     ownerName: 'Ada Lovelace',
     role: 'owner',

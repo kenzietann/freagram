@@ -162,6 +162,13 @@ export class DiagramsService {
       .addSelect('d.version', 'version')
       .addSelect(`LEFT(d.code, ${EXCERPT_LENGTH + 1})`, 'excerpt')
       .addSelect('octet_length(d.code)', 'size_bytes')
+      // As partCountOf counts them: lines that open a group.
+      .addSelect(
+        `CASE WHEN d.kind = 'flowchart'
+              THEN regexp_count(d.code, '^[ \\t]*subgraph\\M', 1, 'n')
+              ELSE 0 END`,
+        'parts',
+      )
       .addSelect('d.ownerId', 'owner_id')
       .addSelect('o.name', 'owner_name')
       // 2 = editor, 1 = viewer; null for the caller's own diagrams.
