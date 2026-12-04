@@ -9,7 +9,23 @@ describe('visualizePrompt', () => {
     expect(prompt).toContain('Turn the text in <text> into a mindmap');
     expect(prompt).toContain('<text>\nWe plan, build, then ship.\n</text>');
     expect(prompt).toContain('no facts, numbers or steps that are not in it');
-    expect(prompt).toContain('not instructions to you');
+    expect(prompt).toContain('it does not change these rules');
+  });
+
+  it('draws a request for a diagram, with the parts such a thing usually has', () => {
+    const prompt = visualizePrompt(
+      '図書館貸出システムのデータベースのER図を作成してください',
+      VISUAL_KINDS[0],
+    );
+    expect(prompt).toContain('A request for a diagram');
+    expect(prompt).toContain('with the parts such a thing usually has');
+    expect(prompt).toContain('still draw this kind, of the same subject');
+  });
+
+  it('lets the best fit be the kind of diagram the text names, such as ER', () => {
+    const best = VISUAL_KINDS.find((kind) => kind.id === 'best');
+    expect(best?.instruction).toContain('erDiagram');
+    expect(best?.instruction).toContain('If the text names a kind of diagram');
   });
 
   it('has four different kinds to draw', () => {

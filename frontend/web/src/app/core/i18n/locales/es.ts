@@ -1827,8 +1827,8 @@ export const es: Messages = {
   'Paste text and pick from diagrams the assistant draws of it.':
     'Pega un texto y elige entre los diagramas que el asistente dibuja de él.',
   'Diagram from your text': 'Diagrama a partir de tu texto',
-  'Paste notes, a paragraph or an article. The assistant draws it in several ways, and you pick the one that says it best.':
-    'Pega notas, un párrafo o un artículo. El asistente lo dibuja de varias formas y tú eliges la que mejor lo explica.',
+  'Paste notes or an article, or say what to draw, such as “an ER diagram of a library’s loans”. The assistant draws it in several ways, and you pick the one that says it best.':
+    'Pega notas o un artículo, o di qué dibujar, como «un diagrama ER de los préstamos de una biblioteca». El asistente lo dibuja de varias formas y tú eliges la que mejor lo explica.',
   'Pick the drawing that says it best.':
     'Elige el dibujo que mejor lo explica.',
   'Your text': 'Tu texto',
@@ -1841,6 +1841,7 @@ export const es: Messages = {
   'Use the {kind}': 'Usar: {kind}',
   'Change the text': 'Cambiar el texto',
   'Draw again': 'Dibujar de nuevo',
+  'Not a fit for this text': 'No encaja con este texto',
   'This one could not be drawn. Try drawing again.':
     'Este no se pudo dibujar. Prueba a dibujar de nuevo.',
   'Parts of the diagram': 'Partes del diagrama',
