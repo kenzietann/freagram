@@ -66,7 +66,13 @@ type Check =
                 <span class="fg-badge">{{ t('Key saved') }}</span>
               }
             </span>
-            <code class="model__id">{{ hostOf(option.baseUrl) }}</code>
+            <!-- Breaks only after a dot, never inside a word. -->
+            <code class="model__id">
+              @for (part of hostParts(option.baseUrl); track $index) {
+                <span>{{ part }}</span
+                ><wbr />
+              }
+            </code>
           </label>
         }
       </fieldset>
@@ -599,6 +605,11 @@ export class AiSection {
 
   protected hostOf(url: string): string {
     return new URL(url).host;
+  }
+
+  /** The host in pieces that each end after a dot, to break the line at. */
+  protected hostParts(url: string): string[] {
+    return this.hostOf(url).match(/[^.]+\.?/g) ?? [];
   }
 
   protected hasKeyFor(provider: AiProviderId): boolean {

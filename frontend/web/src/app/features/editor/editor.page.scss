@@ -135,7 +135,9 @@
   padding: 0 var(--fg-space-3);
 }
 
+// The title gives way first (it ends in an ellipsis); the theme's name stays whole.
 .tool {
+  flex: none;
   gap: var(--fg-space-1);
   padding: 0 var(--fg-space-2);
 }
@@ -544,6 +546,14 @@
     overflow-x: auto;
     scrollbar-width: none;
   }
+}
+
+// A phone: the theme by its icon alone (its name is in the button's label),
+// so the whole row fits without scrolling.
+@media (max-width: 26rem) {
+  .tool__label {
+    display: none;
+  }
 
   .workspace {
     grid-template-columns: minmax(0, 1fr);
@@ -574,5 +584,13 @@
 
   .splitter {
     display: none;
+  }
+}
+
+// On a narrow canvas the drawing tools in the middle of the top edge would
+// sit on the parts panel: it goes below them.
+@container canvas (max-width: 44rem) {
+  fg-diagram-canvas:has(fg-visual-toolbar) fg-parts-panel {
+    --_parts-top: calc(2 * var(--fg-space-3) + var(--fg-control-height) + 4px);
   }
 }

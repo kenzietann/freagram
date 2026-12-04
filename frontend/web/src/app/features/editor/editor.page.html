@@ -257,13 +257,22 @@
                 {{ t('The drawing is the same now.') }}
               } @else {
                 <span>{{ t('Since then:') }}</span>
-                <span class="change change--added">{{ t('{n} added', { n: counts.added }) }}</span>
-                <span class="change change--removed">{{
-                  t('{n} removed', { n: counts.removed })
-                }}</span>
-                <span class="change change--changed">{{
-                  t('{n} changed', { n: counts.changed })
-                }}</span>
+                <!-- Only the kinds of change there are: "0 removed" says nothing. -->
+                @if (counts.added) {
+                  <span class="change change--added">{{
+                    t('{n} added', { n: counts.added })
+                  }}</span>
+                }
+                @if (counts.removed) {
+                  <span class="change change--removed">{{
+                    t('{n} removed', { n: counts.removed })
+                  }}</span>
+                }
+                @if (counts.changed) {
+                  <span class="change change--changed">{{
+                    t('{n} changed', { n: counts.changed })
+                  }}</span>
+                }
                 <label class="banner__toggle">
                   <input
                     type="checkbox"

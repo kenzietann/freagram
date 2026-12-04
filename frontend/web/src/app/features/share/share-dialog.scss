@@ -112,8 +112,10 @@
 
 .person__role {
   flex: none;
-  // Lines up with the role selects of the other rows.
-  padding-inline-end: calc(var(--fg-control-height) + var(--fg-space-3));
+  // Against the end, like the controls of every other row; the rows above
+  // and below end in buttons of different widths, so there is no column of
+  // selects to line up with.
+  margin-inline-start: auto;
   color: var(--fg-text-muted);
   font-size: var(--fg-text-sm);
 }

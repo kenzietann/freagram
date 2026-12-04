@@ -152,9 +152,40 @@ fg-diagram-canvas {
   color: var(--fg-primary);
 }
 
+// A phone: two rows. Whose sheet it is (home, title, account), then what can
+// be done with it (the badge, export, open in the editor).
 @media (max-width: 40rem) {
   .bar {
     flex-wrap: wrap;
+
+    // Ends the first row, and rules it off from the second.
+    &::before {
+      content: '';
+      order: 2;
+      flex-basis: 100%;
+      border-top: var(--fg-rule-width) solid var(--fg-rule);
+    }
+  }
+
+  .bar__home,
+  .title,
+  .bar > fg-user-menu {
+    order: 1;
+  }
+
+  .bar__home {
+    min-height: var(--fg-space-12);
+  }
+
+  .title {
+    flex: 1 1 0;
+    padding-right: var(--fg-space-3);
+  }
+
+  .bar > .fg-badge,
+  .bar__spacer,
+  .actions {
+    order: 3;
   }
 
   .actions {

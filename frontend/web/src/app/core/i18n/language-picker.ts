@@ -67,9 +67,14 @@ import { LOCALES, LOCALE_IDS, type Locale } from './locales';
     .picker__select {
       appearance: none;
       min-height: 2rem;
-      padding: 0 var(--fg-space-3) 0 var(--fg-space-1);
+      padding: 0 calc(var(--fg-space-3) + 0.75rem) 0 var(--fg-space-1);
       border: 0;
-      background: transparent;
+      // An arrow, so it reads as a list to choose from (as .fg-select does).
+      background:
+        linear-gradient(45deg, transparent 50%, currentColor 50%)
+          calc(100% - var(--fg-space-3) - 5px) 55% / 5px 5px no-repeat,
+        linear-gradient(135deg, currentColor 50%, transparent 50%)
+          calc(100% - var(--fg-space-3)) 55% / 5px 5px no-repeat;
       color: inherit;
       font: inherit;
       font-weight: 600;
