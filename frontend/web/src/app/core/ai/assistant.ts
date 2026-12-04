@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { detectDiagramKind } from '@freagram/shared';
 import { msg } from '../i18n/i18n.service';
 import { type AiProviderId, aiProvider } from './ai-providers';
+import { importFresh } from '../update/fresh-import';
 
 /**
  * The diagram assistant: what it is asked, and what it answers.
@@ -219,16 +220,17 @@ class LazyAssistant extends DiagramAssistant {
     const info = aiProvider(provider);
     let loading = this.loaded.get(provider);
     if (!loading) {
-      loading = (
+      loading = importFresh<DiagramAssistant>(() =>
         info.api === 'anthropic'
           ? import('./anthropic-assistant').then(
               (module) => new module.AnthropicAssistant(),
             )
           : import('./openai-assistant').then(
               (module) => new module.OpenAiAssistant(info),
-            )
+            ),
       ).catch(() => {
-        // (Offline, or a new version was deployed: try again next time.)
+        // (Offline: try again next time. After a deploy the page has moved
+        // onto the new version instead; see importFresh.)
         this.loaded.delete(provider);
         throw new AssistantError(
           'network',

@@ -1,6 +1,7 @@
 import { Dialog, type DialogRef } from '@angular/cdk/dialog';
 import { Injectable, inject } from '@angular/core';
 import { focusOrigin } from '../ui/dialog-focus';
+import { importFresh } from '../update/fresh-import';
 
 /** Opens the list of keyboard shortcuts (loaded the first time it is asked for). */
 @Injectable({ providedIn: 'root' })
@@ -19,7 +20,9 @@ export class ShortcutsDialogService {
     this.opening = true;
     const restoreFocus = focusOrigin();
     try {
-      const { ShortcutsDialog } = await import('./shortcuts-dialog');
+      const { ShortcutsDialog } = await importFresh(
+        () => import('./shortcuts-dialog'),
+      );
       const ref: DialogRef<unknown, unknown> = this.dialog.open(
         ShortcutsDialog,
         {

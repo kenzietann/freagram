@@ -12,6 +12,7 @@ import {
   rasterize,
   standaloneSvg,
 } from '@freagram/diagram-render';
+import { importFresh } from '../update/fresh-import';
 
 export type ExportFormat = 'svg' | 'png' | 'pdf';
 export type ExportBackground = 'transparent' | 'solid';
@@ -100,7 +101,7 @@ export class ExportService {
     const surface = themeMeta(request.style.theme).background;
     const raster = await this.raster(request, surface, PDF_RASTER_SCALE);
     const svg = await this.standalone(request.rendered, surface);
-    const { jsPDF } = await import('jspdf');
+    const { jsPDF } = await importFresh(() => import('jspdf'));
     const width = svg.width * POINTS_PER_PIXEL;
     const height = svg.height * POINTS_PER_PIXEL;
     const pdf = new jsPDF({
