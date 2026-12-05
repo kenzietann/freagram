@@ -92,6 +92,24 @@ const locateFlowchart: Locator = (svg) => {
     });
   }
 
+  located.push(...locateEdges(svg));
+
+  for (const cluster of svg.querySelectorAll('g.cluster')) {
+    const id = ownId(svg, cluster);
+    if (!id) continue;
+    located.push({
+      ref: { type: 'group', id },
+      shape: cluster as SVGGraphicsElement,
+      labels: graphics(cluster.querySelector('.cluster-label')),
+      parts: [cluster],
+    });
+  }
+  return located;
+};
+
+/** Lines drawn the way flowcharts draw their edges (ER diagrams too). */
+function locateEdges(svg: SVGSVGElement): LocatedElement[] {
+  const located: LocatedElement[] = [];
   const labels = new Map<string, Element>();
   for (const label of svg.querySelectorAll('g.edgeLabel [data-id]')) {
     const holder = label.closest('g.edgeLabel');
@@ -108,19 +126,8 @@ const locateFlowchart: Locator = (svg) => {
       parts: label ? [path, label] : [path],
     });
   }
-
-  for (const cluster of svg.querySelectorAll('g.cluster')) {
-    const id = ownId(svg, cluster);
-    if (!id) continue;
-    located.push({
-      ref: { type: 'group', id },
-      shape: cluster as SVGGraphicsElement,
-      labels: graphics(cluster.querySelector('.cluster-label')),
-      parts: [cluster],
-    });
-  }
   return located;
-};
+}
 
 // --- Sequence diagrams ----------------------------------------------------------------------
 // [data-et="participant"][data-id="<name>"]   a participant's box (or figure)
@@ -180,9 +187,33 @@ const locateSequence: Locator = (svg) => {
   return located;
 };
 
+// --- ER diagrams ----------------------------------------------------------------------------
+// g.node#<svg>-entity-<name>-<n>              an entity, with its attributes
+// path[data-edge][data-id="id_entity-…_<n>"]  a relationship's line
+// g.edgeLabel > g.label[data-id="…"]          …and its label
+
+const locateEr: Locator = (svg) => {
+  const located: LocatedElement[] = [];
+  for (const node of svg.querySelectorAll('g.node')) {
+    const match = /^entity-(.+)-\d+$/u.exec(ownId(svg, node));
+    if (!match) continue;
+    located.push({
+      ref: { type: 'node', id: match[1] },
+      shape: node as SVGGraphicsElement,
+      labels: graphics(
+        node.querySelector('.label.name') ?? node.querySelector('.label'),
+      ),
+      parts: [node],
+    });
+  }
+  located.push(...locateEdges(svg));
+  return located;
+};
+
 const LOCATORS: Partial<Record<DiagramKind, Locator>> = {
   flowchart: locateFlowchart,
   sequence: locateSequence,
+  er: locateEr,
 };
 
 /**

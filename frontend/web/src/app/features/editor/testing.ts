@@ -76,7 +76,7 @@ export function aDrawing(code: string): RenderedDiagram {
   const source = openVisualDocument(code);
   const of = (type: string) =>
     (source?.elements ?? []).filter((element) => element.ref.type === type);
-  if (source?.kind === 'flowchart') {
+  if (source?.kind === 'flowchart' || source?.kind === 'er') {
     // In the order Mermaid paints them: groups, edges, their labels, nodes.
     for (const group of of('group')) {
       const cluster = draw(svg, 'g', {
@@ -102,10 +102,11 @@ export function aDrawing(code: string): RenderedDiagram {
       const holder = draw(svg, 'g', { class: 'edgeLabel' });
       draw(holder, 'g', { class: 'label', 'data-id': edge.ref.id }, edge.text);
     }
+    const prefix = source.kind === 'er' ? 'entity' : 'flowchart';
     of('node').forEach((node, index) => {
       const drawn = draw(svg, 'g', {
         class: 'node',
-        id: `fg-diagram-1-flowchart-${node.ref.id}-${index}`,
+        id: `fg-diagram-1-${prefix}-${node.ref.id}-${index}`,
       });
       draw(drawn, 'rect');
       draw(drawn, 'g', { class: 'label' }, node.text);
@@ -148,7 +149,12 @@ export function aDrawing(code: string): RenderedDiagram {
     svg,
     width: 400,
     height: 200,
-    diagramType: source?.kind === 'sequence' ? 'sequence' : 'flowchart-v2',
+    diagramType:
+      source?.kind === 'sequence'
+        ? 'sequence'
+        : source?.kind === 'er'
+          ? 'er'
+          : 'flowchart-v2',
   };
 }
 

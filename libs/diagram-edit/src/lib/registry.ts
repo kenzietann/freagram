@@ -1,4 +1,5 @@
 import { type DiagramKind, detectDiagramKind } from '@freagram/shared';
+import { erAdapter } from './er/adapter';
 import { flowchartAdapter } from './flowchart/adapter';
 import type { VisualAdapter, VisualDocument } from './model';
 import { sequenceAdapter } from './sequence/adapter';
@@ -9,7 +10,11 @@ import { sequenceAdapter } from './sequence/adapter';
  * to know where the adapter's elements are in the drawn diagram (a
  * "locator").
  */
-const ADAPTERS: readonly VisualAdapter[] = [flowchartAdapter, sequenceAdapter];
+const ADAPTERS: readonly VisualAdapter[] = [
+  flowchartAdapter,
+  sequenceAdapter,
+  erAdapter,
+];
 
 export function visualAdapterFor(kind: DiagramKind): VisualAdapter | null {
   return ADAPTERS.find((adapter) => adapter.kind === kind) ?? null;

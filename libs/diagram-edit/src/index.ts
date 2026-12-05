@@ -42,3 +42,17 @@ export {
   diffCounts,
   flowDiff,
 } from './lib/flowchart/diff';
+export {
+  type ErModel,
+  type ErEntity,
+  type Cardinality,
+  parseEr,
+  relationshipId,
+} from './lib/er/parse';
+export {
+  CARDINALITIES,
+  ER_LINES,
+  RELATIONSHIP_GROUPS,
+  erAdapter,
+} from './lib/er/adapter';
+export { NEW_ENTITY_TEXT, NEW_RELATIONSHIP_TEXT } from './lib/er/edit';

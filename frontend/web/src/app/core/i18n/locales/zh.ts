@@ -1541,8 +1541,8 @@ export const zh: Messages = {
   'Undo and redo': '撤销与重做',
   'Undo works for everything, whether you typed it or changed it on the canvas.':
     '无论是输入的还是在画布上做的更改，都可以撤销。',
-  'Flowcharts and sequence diagrams can also be edited directly on the drawing, with the toolbar above it. Every change is written into the code for you.':
-    '流程图和时序图也可以借助上方的工具栏直接在绘图上编辑。每次更改都会自动写入代码。',
+  'Flowcharts, sequence diagrams and ER diagrams can also be edited directly on the drawing, with the toolbar above it. Every change is written into the code for you.':
+    '流程图、时序图和 ER 图也可以借助上方的工具栏直接在绘图上编辑。每次更改都会自动写入代码。',
   'Click a node, line or group to select it. Hold Shift to select more than one, or use the Select menu in the toolbar.':
     '点击节点、连线或分组即可选中。按住 Shift 可多选，也可使用工具栏中的选择菜单。',
   'Add nodes': '添加节点',
@@ -1849,4 +1849,33 @@ export const zh: Messages = {
     '评论图表或其中一部分，或回复评论。',
   'Mark a comment thread as resolved, or open it again.':
     '将评论讨论标记为已解决，或重新打开。',
+  'New entity': '新实体',
+  'Added an entity': '已添加实体',
+  'relates to': '关联',
+  'Added a relationship': '已添加关系',
+  'Add entity': '添加实体',
+  'Add an entity': '添加实体',
+  'Add a related entity': '添加相关实体',
+  'Add an entity related to this one': '添加与此实体相关的实体',
+  'Relate to… (or drag from a handle on the entity)':
+    '关联到…（或从实体的手柄拖动）',
+  'At the start': '起点端',
+  'At the end': '终点端',
+  'Exactly one': '恰好一个',
+  'Zero or one': '零或一个',
+  'One or more': '一个或多个',
+  'Zero or more': '零或多个',
+  'Solid line (identifying)': '实线（标识）',
+  'Dashed line (non-identifying)': '虚线（非标识）',
+  'Entity “{text}”': '实体“{text}”',
+  'Relationship “{text}” between “{from}” and “{to}”':
+    '“{from}”与“{to}”之间的关系“{text}”',
+  'ER diagrams have no groups to edit here.': 'ER 图在这里没有可编辑的分组。',
+  'That cannot be done to this part of an ER diagram.':
+    '无法对 ER 图的这一部分执行此操作。',
+  'That entity is no longer in the diagram.': '该实体已不在图中。',
+  'An entity needs a name.': '实体需要一个名称。',
+  'That relationship is no longer in the diagram.': '该关系已不在图中。',
+  'There is no such line.': '没有这种线。',
+  'There is no such end.': '没有这种端点。',
 };

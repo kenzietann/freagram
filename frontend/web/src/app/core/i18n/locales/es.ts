@@ -1603,8 +1603,8 @@ export const es: Messages = {
   'Undo and redo': 'Deshacer y rehacer',
   'Undo works for everything, whether you typed it or changed it on the canvas.':
     'Deshacer funciona con todo, tanto si lo escribiste como si lo cambiaste en el lienzo.',
-  'Flowcharts and sequence diagrams can also be edited directly on the drawing, with the toolbar above it. Every change is written into the code for you.':
-    'Los diagramas de flujo y de secuencia también se editan directamente sobre el dibujo, con la barra de herramientas de arriba. Cada cambio se escribe en el código por ti.',
+  'Flowcharts, sequence diagrams and ER diagrams can also be edited directly on the drawing, with the toolbar above it. Every change is written into the code for you.':
+    'Los diagramas de flujo, de secuencia y ER también se editan directamente sobre el dibujo, con la barra de herramientas de arriba. Cada cambio se escribe en el código por ti.',
   'Click a node, line or group to select it. Hold Shift to select more than one, or use the Select menu in the toolbar.':
     'Pulsa un nodo, una línea o un grupo para seleccionarlo. Mantén Mayús para seleccionar varios, o usa el menú Seleccionar de la barra.',
   'Add nodes': 'Añadir nodos',
@@ -1924,4 +1924,37 @@ export const es: Messages = {
     'Comenta un diagrama o una parte de él, o responde a un comentario.',
   'Mark a comment thread as resolved, or open it again.':
     'Marca un hilo de comentarios como resuelto, o reábrelo.',
+  'New entity': 'Nueva entidad',
+  'Added an entity': 'Entidad añadida',
+  'relates to': 'se relaciona con',
+  'Added a relationship': 'Relación añadida',
+  'Add entity': 'Añadir entidad',
+  'Add an entity': 'Añadir una entidad',
+  'Add a related entity': 'Añadir una entidad relacionada',
+  'Add an entity related to this one':
+    'Añadir una entidad relacionada con esta',
+  'Relate to… (or drag from a handle on the entity)':
+    'Relacionar con… (o arrastra desde un tirador de la entidad)',
+  'At the start': 'Al inicio',
+  'At the end': 'Al final',
+  'Exactly one': 'Exactamente uno',
+  'Zero or one': 'Cero o uno',
+  'One or more': 'Uno o más',
+  'Zero or more': 'Cero o más',
+  'Solid line (identifying)': 'Línea continua (identificadora)',
+  'Dashed line (non-identifying)': 'Línea discontinua (no identificadora)',
+  'Entity “{text}”': 'Entidad «{text}»',
+  'Relationship “{text}” between “{from}” and “{to}”':
+    'Relación «{text}» entre «{from}» y «{to}»',
+  'ER diagrams have no groups to edit here.':
+    'Los diagramas ER no tienen grupos que editar aquí.',
+  'That cannot be done to this part of an ER diagram.':
+    'Eso no se puede hacer con esta parte de un diagrama ER.',
+  'That entity is no longer in the diagram.':
+    'Esa entidad ya no está en el diagrama.',
+  'An entity needs a name.': 'Una entidad necesita un nombre.',
+  'That relationship is no longer in the diagram.':
+    'Esa relación ya no está en el diagrama.',
+  'There is no such line.': 'No existe esa línea.',
+  'There is no such end.': 'No existe ese extremo.',
 };

@@ -13,7 +13,10 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import type { ElementRef as DiagramRef } from '@freagram/diagram-edit';
+import type {
+  ElementRef as DiagramRef,
+  VariantGroup,
+} from '@freagram/diagram-edit';
 import {
   Cable,
   ChevronDown,
@@ -74,13 +77,7 @@ import { I18n, msg } from '../../../core/i18n/i18n.service';
           class="tool"
           [disabled]="idle"
           [attr.aria-label]="t(addText())"
-          [title]="
-            t(
-              document?.addLabel === 'participant'
-                ? 'Add a participant'
-                : 'Add a node'
-            ) + shortcuts.hint('add')
-          "
+          [title]="t(addTitle()) + shortcuts.hint('add')"
           (click)="add()"
         >
           <fg-icon [icon]="icons.add" />
@@ -135,15 +132,33 @@ import { I18n, msg } from '../../../core/i18n/i18n.service';
               <fg-icon [icon]="icons.chevron" [size]="12" />
             </button>
           }
+          @for (group of one.variantGroups ?? []; track group.id) {
+            <button
+              type="button"
+              class="tool"
+              [attr.aria-label]="t(group.label)"
+              [title]="t(group.label) + ': ' + t(valueLabel(group))"
+              [disabled]="idle"
+              [cdkMenuTriggerFor]="groupMenu"
+              [cdkMenuTriggerData]="{ $implicit: group }"
+            >
+              @if (group.value) {
+                <fg-shape-icon
+                  [variant]="group.value"
+                  [mirrored]="group.id === 'from'"
+                />
+              }
+              <fg-icon [icon]="icons.chevron" [size]="12" />
+            </button>
+          }
           @if (one.canConnect) {
             @if (one.ref.type === 'node') {
               <button
                 type="button"
                 class="tool"
-                [attr.aria-label]="t('Add a connected node')"
+                [attr.aria-label]="t(addConnectedText())"
                 [title]="
-                  t('Add a node connected from this one') +
-                  shortcuts.hint('addConnected')
+                  t(addConnectedTitle()) + shortcuts.hint('addConnected')
                 "
                 [disabled]="idle"
                 (click)="add(true)"
@@ -261,6 +276,26 @@ import { I18n, msg } from '../../../core/i18n/i18n.service';
             @if (keys && visual.selected()?.ref?.type === 'node') {
               <fg-keys class="is-small" [combo]="keys" />
             }
+          </button>
+        }
+      </div>
+    </ng-template>
+
+    <ng-template #groupMenu let-group>
+      <div class="fg-menu list" cdkMenu [attr.aria-label]="t(group.label)">
+        @for (option of group.options; track option.id) {
+          <button
+            type="button"
+            class="fg-menu__item variant"
+            cdkMenuItemRadio
+            [cdkMenuItemChecked]="group.value === option.id"
+            (cdkMenuItemTriggered)="setVariant(option.id, group.id)"
+          >
+            <fg-shape-icon
+              [variant]="option.id"
+              [mirrored]="group.id === 'from'"
+            />
+            <span class="variant__label">{{ t(option.label) }}</span>
           </button>
         }
       </div>
@@ -449,10 +484,38 @@ export class VisualToolbar {
   };
 
   protected readonly addText = computed(() => {
-    return this.visual.document()?.addLabel === 'participant'
-      ? msg('Add participant')
-      : msg('Add node');
+    switch (this.visual.document()?.addLabel) {
+      case 'participant':
+        return msg('Add participant');
+      case 'entity':
+        return msg('Add entity');
+      default:
+        return msg('Add node');
+    }
   });
+
+  protected readonly addTitle = computed(() => {
+    switch (this.visual.document()?.addLabel) {
+      case 'participant':
+        return msg('Add a participant');
+      case 'entity':
+        return msg('Add an entity');
+      default:
+        return msg('Add a node');
+    }
+  });
+
+  protected readonly addConnectedText = computed(() =>
+    this.visual.document()?.addLabel === 'entity'
+      ? msg('Add a related entity')
+      : msg('Add a connected node'),
+  );
+
+  protected readonly addConnectedTitle = computed(() =>
+    this.visual.document()?.addLabel === 'entity'
+      ? msg('Add an entity related to this one')
+      : msg('Add a node connected from this one'),
+  );
 
   /** What is selected, in words. */
   protected readonly summary = computed(() => {
@@ -470,6 +533,9 @@ export class VisualToolbar {
       case 'group':
         return msg('Connect to… (or drag from a handle on the group)');
       default:
+        if (this.visual.document()?.addLabel === 'entity') {
+          return msg('Relate to… (or drag from a handle on the entity)');
+        }
         return msg('Connect to… (or drag from a handle on the node)');
     }
   });
@@ -512,9 +578,18 @@ export class VisualToolbar {
     this.canvas.keepFocus();
   }
 
-  protected setVariant(variant: string): void {
-    this.visual.setVariant(variant);
+  protected setVariant(variant: string, group?: string): void {
+    this.visual.setVariant(variant, group);
     this.canvas.keepFocus();
+  }
+
+  /** What a menu of choices is set to, in words. */
+  protected valueLabel(group: VariantGroup): string {
+    return (
+      group.options.find((option) => option.id === group.value)?.label ??
+      group.value ??
+      ''
+    );
   }
 
   protected connectTo(to: DiagramRef): void {

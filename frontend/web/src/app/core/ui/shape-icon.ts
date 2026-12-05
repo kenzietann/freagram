@@ -14,6 +14,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       width="28"
       height="20"
       fill="none"
+      [class.is-mirrored]="mirrored()"
       stroke="currentColor"
       stroke-width="1.5"
       stroke-linejoin="round"
@@ -106,6 +107,29 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
         @case ('dashed-line') {
           <path d="M2 10h24" stroke-dasharray="4 2.5" />
         }
+
+        <!-- The ends of an ER relationship, with the entity on the right
+             (mirrored for the start of one), and its line. -->
+        @case ('exactly-one') {
+          <path d="M2 10h24M17 5v10M21 5v10" />
+        }
+        @case ('zero-or-one') {
+          <path d="M2 10h9M17 10h9M21 5v10" />
+          <circle cx="14" cy="10" r="2.75" />
+        }
+        @case ('one-or-more') {
+          <path d="M2 10h24M15 5v10M19 10l7-6M19 10l7 6" />
+        }
+        @case ('zero-or-more') {
+          <path d="M2 10h7M15 10h11M19 10l7-6M19 10l7 6" />
+          <circle cx="12" cy="10" r="2.75" />
+        }
+        @case ('identifying') {
+          <path d="M2 10h24" />
+        }
+        @case ('non-identifying') {
+          <path d="M2 10h24" stroke-dasharray="4 2.5" />
+        }
       }
     </svg>
   `,
@@ -119,9 +143,15 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     svg {
       display: block;
       max-width: none;
+
+      &.is-mirrored {
+        transform: scaleX(-1);
+      }
     }
   `,
 })
 export class ShapeIcon {
   readonly variant = input.required<string>();
+  /** Drawn the other way round: for the start of an ER relationship. */
+  readonly mirrored = input(false);
 }

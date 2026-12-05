@@ -168,6 +168,47 @@ const SEQUENCES: Record<string, string> = {
 `,
 };
 
+const ERS: Record<string, string> = {
+  shop: `erDiagram
+    CUSTOMER ||--o{ ORDER : places
+    ORDER ||--|{ LINE-ITEM : contains
+    CUSTOMER }|..|| "Delivery address" : "uses for shipping"
+    CUSTOMER {
+        string name
+        string email PK "their login"
+    }
+    ORDER {
+        int id PK
+        date placed
+    }
+`,
+  aliases: `---
+title: People
+---
+erDiagram
+    %% who owns what
+    direction LR
+    p[Person] {
+        string name
+    }
+    c["Café table"]
+    p |o--o| c : sits
+    p }o..o{ Thing : owns
+    c ||--|{ Thing : holds
+    style p fill:#fde
+    classDef big font-size:20px
+    class Thing,c big
+`,
+  lonely: `erDiagram
+    X {
+        string a
+    }
+    A ||--o{ B : r
+    B ||--o{ X : s
+    Solo
+`,
+};
+
 /** Text with everything in it that means something to Mermaid. */
 const TRICKY = 'Say "hi" (twice), 50% [of] it; #1 & end';
 
@@ -260,6 +301,17 @@ describe('Visual editing against real Mermaid (e2e)', () => {
       }
       for (const variant of element.variants) {
         actions.push({ type: 'setVariant', target, variant: variant.id });
+      }
+      for (const group of element.variantGroups ?? []) {
+        for (const option of group.options) {
+          if (option.id === group.value) continue;
+          actions.push({
+            type: 'setVariant',
+            target,
+            group: group.id,
+            variant: option.id,
+          });
+        }
       }
       if (element.canConnect) actions.push({ type: 'add', from: target });
       if (element.canUngroup) actions.push({ type: 'ungroup', target });
@@ -369,6 +421,23 @@ describe('Visual editing against real Mermaid (e2e)', () => {
       'makes every edit to "%s" in a way Mermaid accepts',
       async (name) => {
         expect(await expectEveryEditToWork(SEQUENCES[name])).toBeGreaterThan(5);
+      },
+      240_000,
+    );
+  });
+
+  describe('ER diagrams', () => {
+    it.each(Object.keys(ERS))(
+      'reads "%s" as Mermaid draws it',
+      async (name) => {
+        await expectAgreement(open(ERS[name]));
+      },
+    );
+
+    it.each(Object.keys(ERS))(
+      'makes every edit to "%s" in a way Mermaid accepts',
+      async (name) => {
+        expect(await expectEveryEditToWork(ERS[name])).toBeGreaterThan(5);
       },
       240_000,
     );

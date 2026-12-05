@@ -95,6 +95,10 @@ const tables = [
   ],
   ['libs/shared/src/lib/api-keys.ts', /API_SCOPE_LABELS[^{]*\{([^}]*)\}/],
   ['libs/shared/src/lib/api-keys.ts', /API_SCOPE_HINTS[^{]*\{([^}]*)\}/],
+  [
+    'libs/diagram-edit/src/lib/er/adapter.ts',
+    /RELATIONSHIP_GROUPS[^{]*\{([^}]*)\}/,
+  ],
 ];
 for (const [file, pattern] of tables) {
   const source = readFileSync(join(root, file), 'utf8');
@@ -106,6 +110,7 @@ for (const [file, pattern] of tables) {
 for (const [file, field] of [
   ['libs/diagram-edit/src/lib/flowchart/adapter.ts', 'label'],
   ['libs/diagram-edit/src/lib/sequence/adapter.ts', 'label'],
+  ['libs/diagram-edit/src/lib/er/adapter.ts', 'label'],
   // The names of the diagram themes, and what each MCP tool does.
   ['libs/shared/src/lib/mermaid-config.ts', 'label'],
   ['libs/shared/src/lib/mcp.ts', 'summary'],
@@ -125,6 +130,8 @@ for (const file of [
   'libs/diagram-edit/src/lib/sequence/adapter.ts',
   'libs/diagram-edit/src/lib/flowchart/edit.ts',
   'libs/diagram-edit/src/lib/sequence/edit.ts',
+  'libs/diagram-edit/src/lib/er/adapter.ts',
+  'libs/diagram-edit/src/lib/er/edit.ts',
   'libs/diagram-edit/src/lib/model.ts',
 ]) {
   const source = readFileSync(join(root, file), 'utf8');

@@ -27,6 +27,14 @@ const SEQUENCE = [
   '',
 ].join('\n');
 
+const ER = [
+  'erDiagram',
+  '  CUSTOMER ||--o{ ORDER : places',
+  '  ORDER ||--|{ LINE_ITEM : contains',
+  '',
+].join('\n');
+const PLACES = 'id_entity-CUSTOMER-0_entity-ORDER-1_0';
+
 const node = (id: string): DiagramRef => ({ type: 'node', id });
 const edge = (id: string): DiagramRef => ({ type: 'edge', id });
 
@@ -230,6 +238,72 @@ describe('VisualToolbar', () => {
     await select({ type: 'message', id: '0' });
     expect(tools()).toContain('Line style');
     expect(tools()).not.toContain('Group');
+  });
+
+  it('offers the tools of an ER diagram in its own words', async () => {
+    await opened(ER);
+    expect(tools()).toEqual(['Add entity', 'Select']);
+    await select(node('ORDER'));
+    expect(tools()).toEqual([
+      'Add entity',
+      'Select',
+      'Edit text',
+      'Add a related entity',
+      'Connect to',
+      'Delete',
+    ]);
+    await select(edge(PLACES));
+    expect(tools()).toEqual([
+      'Add entity',
+      'Select',
+      'Edit text',
+      'At the start',
+      'At the end',
+      'Line',
+      'Delete',
+    ]);
+  });
+
+  it('changes either end of a relationship, and its line, from menus', async () => {
+    await opened(ER);
+    await select(edge(PLACES));
+    expect(tool('At the end').title).toBe('At the end: Zero or more');
+    expect(tool('At the end').querySelector('fg-shape-icon svg')).toBeTruthy();
+    tool('At the end').click();
+    await settle();
+    expect(
+      menuItems()
+        .filter((item) => item.getAttribute('aria-checked') === 'true')
+        .map((item) => item.textContent?.trim()),
+    ).toEqual(['Zero or more']);
+    expect(menuItems()[0].querySelector('fg-shape-icon svg')).toBeTruthy();
+    menuItems()
+      .find((item) => item.textContent?.trim() === 'One or more')
+      ?.click();
+    await settle();
+    expect(lines()[1]).toBe('  CUSTOMER ||--|{ ORDER : places');
+
+    await choose('At the start', 'Zero or one');
+    expect(lines()[1]).toBe('  CUSTOMER |o--|{ ORDER : places');
+    await choose('Line', 'Dashed line (non-identifying)');
+    expect(lines()[1]).toBe('  CUSTOMER |o..|{ ORDER : places');
+    expect(visual.selected()?.ref).toEqual(edge(PLACES));
+  });
+
+  it('adds and relates entities', async () => {
+    await opened(ER);
+    tool('Add entity').click();
+    await settle();
+    expect(lines()).toContain('  New_entity["New entity"]');
+
+    await select(node('LINE_ITEM'));
+    tool('Connect to').click();
+    await settle();
+    menuItems()
+      .find((item) => item.textContent?.trim() === 'Entity “CUSTOMER”')
+      ?.click();
+    await settle();
+    expect(lines()).toContain('  LINE_ITEM ||--o{ CUSTOMER : "relates to"');
   });
 
   it('selects from a list of everything in the diagram', async () => {
