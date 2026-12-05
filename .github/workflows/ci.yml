@@ -1,5 +1,15 @@
 name: CI
 
+# `checks` is the one result that counts: branch protection requires it, and
+# the server deploys a commit on main once it has passed for that commit
+# (deploy/auto-deploy.sh). It passes when `core` and every part of `browser`
+# passed, which run side by side and together are `npm run ci`.
+#
+# A merge into main whose files are exactly those of the pull request's head
+# was tested already: the pull request's `checks` passed for that head, with
+# main as it was then, which the head contained. It is not tested again, so a
+# merge goes live minutes after it is made instead of after a second full run.
+
 on:
   push:
     branches: [main]
@@ -12,11 +22,49 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  TEST_DATABASE_URL: postgres://freagram:freagram@127.0.0.1:5434/freagram_test
+  TEST_REDIS_URL: redis://127.0.0.1:6380
+
 jobs:
-  checks:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    services:
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      tested: ${{ steps.tested.outputs.tested }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: tested
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          tested=false
+          if [ "$EVENT" = push ] && head=$(git rev-parse --verify --quiet HEAD^2); then
+            if [ "$(git rev-parse 'HEAD^{tree}')" = "$(git rev-parse "$head^{tree}")" ]; then
+              result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$head/check-runs?check_name=checks" \
+                --jq 'if (.check_runs | length) == 0 then "none"
+                      elif all(.check_runs[]; .status == "completed" and .conclusion == "success") then "success"
+                      else "not yet" end')
+              echo "The merge has the files of $head, whose checks: $result"
+              [ "$result" = success ] && tested=true
+            else
+              echo "main moved on while the pull request was open: testing the merge"
+            fi
+          fi
+          echo "tested=$tested" >> "$GITHUB_OUTPUT"
+
+  core:
+    needs: plan
+    if: needs.plan.outputs.tested != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services: &services
       postgres:
         image: postgres:18-alpine
         env:
@@ -39,9 +87,6 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
-    env:
-      TEST_DATABASE_URL: postgres://freagram:freagram@127.0.0.1:5434/freagram_test
-      TEST_REDIS_URL: redis://127.0.0.1:6380
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -50,10 +95,52 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: bash scripts/ci.sh
+      - run: bash scripts/ci.sh core
+
+  browser:
+    needs: plan
+    if: needs.plan.outputs.tested != 'true'
+    name: browser ${{ matrix.part }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    services: *services
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/ci.sh browser ${{ matrix.part }}/4
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.part }}
           path: dist/.playwright
           retention-days: 7
+
+  checks:
+    needs: [plan, core, browser]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          PLAN: ${{ needs.plan.result }}
+          TESTED: ${{ needs.plan.outputs.tested }}
+          CORE: ${{ needs.core.result }}
+          BROWSER: ${{ needs.browser.result }}
+        run: |
+          echo "plan: $PLAN, tested already: $TESTED, core: $CORE, browser: $BROWSER"
+          if [ "$PLAN" = success ] && [ "$TESTED" = true ]; then
+            echo "Tested in its pull request."
+          elif [ "$PLAN" = success ] && [ "$CORE" = success ] && [ "$BROWSER" = success ]; then
+            echo "All checks passed."
+          else
+            exit 1
+          fi

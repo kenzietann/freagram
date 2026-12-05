@@ -269,7 +269,10 @@ development database. The two e2e suites share the test database, so run them
 one after the other, not at the same time.
 
 `scripts/ci.sh` is the single definition of "CI passes"; GitHub Actions
-(`.github/workflows/ci.yml`) just calls it.
+(`.github/workflows/ci.yml`) runs it in five parts side by side (`core`, and
+the browser tests in four quarters), and its `checks` job passes when all of
+them did. A merge into `main` whose files are exactly those its pull request
+already tested is not tested again.
 
 ## The editor
 
