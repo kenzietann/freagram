@@ -1592,8 +1592,8 @@ export const ja: Messages = {
   'Undo and redo': '元に戻す・やり直す',
   'Undo works for everything, whether you typed it or changed it on the canvas.':
     '元に戻すは、入力した変更にもキャンバスでの変更にも使えます。',
-  'Flowcharts and sequence diagrams can also be edited directly on the drawing, with the toolbar above it. Every change is written into the code for you.':
-    'フローチャートとシーケンス図は、上部のツールバーを使って描画上で直接編集することもできます。変更はすべて自動でコードに書き込まれます。',
+  'Flowcharts, sequence diagrams and ER diagrams can also be edited directly on the drawing, with the toolbar above it. Every change is written into the code for you.':
+    'フローチャート、シーケンス図、ER図は、上部のツールバーを使って描画上で直接編集することもできます。変更はすべて自動でコードに書き込まれます。',
   'Click a node, line or group to select it. Hold Shift to select more than one, or use the Select menu in the toolbar.':
     'ノード、線、グループをクリックすると選択できます。Shift を押しながらで複数選択、またはツールバーの選択メニューを使います。',
   'Add nodes': 'ノードを追加',
@@ -1911,4 +1911,37 @@ export const ja: Messages = {
     '図やその一部にコメントするか、コメントに返信します。',
   'Mark a comment thread as resolved, or open it again.':
     'コメントのスレッドを解決済みにするか、再び開きます。',
+  'New entity': '新しいエンティティ',
+  'Added an entity': 'エンティティを追加しました',
+  'relates to': '関連する',
+  'Added a relationship': 'リレーションシップを追加しました',
+  'Add entity': 'エンティティを追加',
+  'Add an entity': 'エンティティを追加',
+  'Add a related entity': '関連するエンティティを追加',
+  'Add an entity related to this one':
+    'このエンティティに関連するエンティティを追加',
+  'Relate to… (or drag from a handle on the entity)':
+    '関連付け先…（またはエンティティのハンドルからドラッグ）',
+  'At the start': '始点側',
+  'At the end': '終点側',
+  'Exactly one': 'ちょうど1つ',
+  'Zero or one': '0または1',
+  'One or more': '1つ以上',
+  'Zero or more': '0以上',
+  'Solid line (identifying)': '実線（識別）',
+  'Dashed line (non-identifying)': '破線（非識別）',
+  'Entity “{text}”': 'エンティティ「{text}」',
+  'Relationship “{text}” between “{from}” and “{to}”':
+    '「{from}」と「{to}」のリレーションシップ「{text}」',
+  'ER diagrams have no groups to edit here.':
+    'ER図には、ここで編集できるグループはありません。',
+  'That cannot be done to this part of an ER diagram.':
+    'ER図のこの部分にはその操作はできません。',
+  'That entity is no longer in the diagram.':
+    'そのエンティティはもう図にありません。',
+  'An entity needs a name.': 'エンティティには名前が必要です。',
+  'That relationship is no longer in the diagram.':
+    'そのリレーションシップはもう図にありません。',
+  'There is no such line.': 'そのような線はありません。',
+  'There is no such end.': 'そのような端はありません。',
 };

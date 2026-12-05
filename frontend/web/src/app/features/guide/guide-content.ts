@@ -178,7 +178,7 @@ export const GUIDE: readonly GuideSection[] = [
     icon: MousePointerClick,
     title: msg('Editing on the canvas'),
     lead: msg(
-      'Flowcharts and sequence diagrams can also be edited directly on the drawing, with the toolbar above it. Every change is written into the code for you.',
+      'Flowcharts, sequence diagrams and ER diagrams can also be edited directly on the drawing, with the toolbar above it. Every change is written into the code for you.',
     ),
     items: [
       {

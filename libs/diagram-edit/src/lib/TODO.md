@@ -1,6 +1,6 @@
 # Visual editing: what is left to do
 
-Flowcharts and sequence diagrams can be edited on the canvas. Every other
+Flowcharts, sequence diagrams and ER diagrams can be edited on the canvas. Every other
 kind of diagram is edited as code, and the editor says nothing about it
 (`VisualState` is `unsupported`).
 
@@ -37,10 +37,13 @@ Nothing outside these places has to know that a new kind exists:
 7. **Tests** — `parse.spec.ts` and `edit.spec.ts` next to the code, and a
    flow in `frontend/web-e2e/src/visual-edit.spec.ts`.
 8. **Words** — `addLabel` and `connectionLabel` of the document, and the name
-   of the variant menu in `visual-toolbar.ts` (`variantText`).
+   of the variant menu in `visual-toolbar.ts` (`variantText`). An element with
+   more than one choice to make (an ER relationship: each end, and its line)
+   has `variantGroups` instead, one menu each; `fg-shape-icon` draws the
+   options.
 
 If a kind needs something the model does not have (see below: members of a
-class, two ends of a relationship), extend `model.ts` first, in a way the
+class), extend `model.ts` first, in a way the
 existing adapters can ignore.
 
 ## Diagram types, in the order they should be done
@@ -82,22 +85,7 @@ existing adapters can ignore.
 - [ ] Locator: `g.node` per state, `path.transition` per transition (ids are
       `edge<n>` in order of appearance), `g.cluster` per composite state.
 
-### 3. ER diagrams (`erDiagram`)
-
-- [ ] Reader: `A ||--o{ B : places`, entities with attribute blocks
-      (`type name PK,FK "comment"`), aliases (`A["Shown name"]`), `direction`,
-      styling.
-- [ ] Elements: entity (node), relationship (edge).
-- [ ] Changes: rename an entity everywhere; add; connect (a relationship
-      needs a label: start with "relates to"); reword; delete.
-- [ ] **Model:** a relationship has _two_ things to choose (the cardinality
-      at each end) plus identifying / non-identifying. `variant` is one
-      choice; this needs `variantGroups: { id, label, options, value }[]` on
-      `VisualElement` and a `group` on the `setVariant` action. The toolbar
-      then shows one menu per group.
-- [ ] **Model:** attributes, as for class members.
-
-### 4. Mindmaps (`mindmap`)
+### 3. Mindmaps (`mindmap`)
 
 - [ ] A tree written by indentation: the reader has to keep each line's
       indent, and edits have to re-indent whole subtrees.
@@ -158,6 +146,18 @@ existing adapters can ignore.
       diagram is edited as code.
 - [ ] Participants with a look set in the code (`@{ "type": "database" }`)
       keep it, and are not offered "Box / Person".
+
+### ER diagrams
+
+- [ ] Attributes (`string email PK "their login"`) are kept, but cannot be
+      added, changed or deleted on the canvas: they need a model of their own,
+      as class members do.
+- [ ] Cardinalities written in words (`one or more`, `only one`…) and
+      relationships whose label has several words without quotes are not
+      read: such a diagram is edited as code.
+- [ ] An alias in a relationship (`a["A"] ||--o{ B : x`) is not read either.
+- [ ] A new relationship is always `||--o{` (exactly one to zero or more);
+      its ends are changed from the menus afterwards.
 
 ### The canvas
 

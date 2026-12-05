@@ -340,7 +340,8 @@ chain of several hundred steps.
 
 ### Editing on the canvas
 
-Flowcharts and sequence diagrams can also be edited by pointing at them. The
+Flowcharts, sequence diagrams and ER diagrams can also be edited by pointing
+at them. The
 canvas and the code are two views of one thing: what is done on either shows
 on the other at once, and is saved, shared with collaborators and undone in
 the same way.
@@ -352,8 +353,8 @@ What is edited is the graph:
 | -------------------------- | ----------------------------------------------------------------- | -------------------------------------------------- |
 | Select                     | Click; `Shift` + click adds or removes                            | **Select** in the toolbar above the diagram        |
 | Change a text              | Double-click                                                      | `Enter` or `F2`                                    |
-| Change a shape or an arrow | **Shape** / **Line style** / **Drawn as** in the toolbar          | The same menus                                     |
-| Add a node or participant  | **Add** in the toolbar; **Add a connected node** on a node        | The same buttons                                   |
+| Change a shape or an arrow | **Shape** / **Line style** / **Drawn as** in the toolbar; the ends and line of a relationship | The same menus |
+| Add a node, participant or entity | **Add** in the toolbar; **Add a connected node** (or related entity) on one | The same buttons |
 | Connect                    | Drag from a handle of the selected element onto another           | **Connect to**                                     |
 | Label an edge              | Double-click it                                                   | `Enter`                                            |
 | Group nodes                | Select them, then **Group**; **Ungroup** keeps what was inside    | The same buttons                                   |
@@ -382,13 +383,19 @@ new line and `Esc` leaves the text as it was.
   participant is shown under: its alias if it has one, otherwise its name
   wherever it is written; _Box_ or _Person_), messages (drag from a
   participant onto another one's lifeline; seven kinds of arrow) and notes.
+- **ER diagrams:** entities (renaming changes the name everywhere it is
+  written, or gives the entity an alias where the text cannot be a name) and
+  relationships (reword them; choose how many at either end — exactly one,
+  zero or one, one or more, zero or more — and a solid or dashed line, each
+  from a menu that pictures it in crow's-foot notation). Attributes are
+  edited as code.
 - **Only what is certain.** The visual editor reads the source with a reader
   of its own, and offers its tools only if it understood all of it _and_ the
   drawing shows exactly what it read. Where a diagram uses syntax it has not
   learnt, the toolbar says that this diagram can only be edited as code;
   nothing is guessed. While the source has an error the tools wait, and
   viewers have none.
-- Other kinds of diagram (class, state, ER…) are edited as code for now.
+- Other kinds of diagram (class, state, mindmap…) are edited as code for now.
   What each of them needs is listed in
   [`libs/diagram-edit/src/lib/TODO.md`](libs/diagram-edit/src/lib/TODO.md).
 
@@ -890,6 +897,6 @@ them matter in production, and why, is in the
 7. ✅ API keys, REST API, OpenAPI docs, renderer service
 8. ✅ MCP server + "Connect an AI agent" page
 9. ✅ Real-time collaboration (Yjs): live cursors, presence, offline merge
-10. ✅ Visual editor: flowcharts and sequence diagrams, edited on the canvas and in step with the code
+10. ✅ Visual editor: flowcharts, sequence diagrams and ER diagrams, edited on the canvas and in step with the code
 11. ✅ AI assistant with your own Anthropic key: draft, change and fix diagrams, reviewed as a diff
 12. ✅ Hardening: security review, rate limits, command palette, accessibility audit, large diagrams, deployment guide

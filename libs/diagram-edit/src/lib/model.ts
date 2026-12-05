@@ -4,7 +4,7 @@ import type { Range } from './text';
 /**
  * What an editable thing in a diagram is. Flowcharts have nodes, edges and
  * groups (subgraphs); sequence diagrams have participants, messages and
- * notes. Other diagram types add their own.
+ * notes; ER diagrams have entities (nodes) and relationships (edges).
  */
 export type ElementType =
   | 'node'
@@ -36,6 +36,19 @@ export function sameRef(a: ElementRef | null, b: ElementRef | null): boolean {
 export interface Variant {
   id: string;
   label: string;
+}
+
+/**
+ * One of several things to choose about an element's look, each in a menu
+ * of its own: how many at either end of a relationship, and its line.
+ */
+export interface VariantGroup {
+  id: string;
+  /** What is chosen, for the menu's name: "Start", "Line"… */
+  label: string;
+  options: readonly Variant[];
+  /** The option it has now, if any. */
+  value: string | null;
 }
 
 /**
@@ -80,6 +93,11 @@ export interface VisualElement {
   variant: string | null;
   /** The looks it could have instead. Empty if there is no choice. */
   variants: readonly Variant[];
+  /**
+   * Several independent choices about its look, instead of `variants`:
+   * each is changed with `setVariant` and its `group`.
+   */
+  variantGroups?: readonly VariantGroup[];
   canEditText: boolean;
   /** Can be one end of a new connection (an edge, a message). */
   canConnect: boolean;
@@ -95,7 +113,8 @@ export interface VisualElement {
 /** A change to the diagram, made on the canvas. */
 export type VisualAction =
   | { type: 'setText'; target: ElementRef; text: string }
-  | { type: 'setVariant'; target: ElementRef; variant: string }
+  /** `group`: which of the element's `variantGroups` the choice is in. */
+  | { type: 'setVariant'; target: ElementRef; variant: string; group?: string }
   /**
    * A new node or participant — connected from `from`, if given. `text` is
    * what it says at first (in the person's language): `New node` if not.

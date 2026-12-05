@@ -44,7 +44,7 @@ be shared, versioned and exported.
 
 - Editor: CodeMirror 6 with highlighting, completion and error marking; live render; ELK or Dagre
   layout; per-diagram theme (Mermaid's own plus Tidewater, Blueline, Blueprint, Ember, Graphite).
-- Canvas editing for flowcharts and sequence diagrams, in step with the code.
+- Canvas editing for flowcharts, sequence diagrams and ER diagrams, in step with the code.
 - Real-time collaboration (Yjs): live cursors, presence, autosave, offline merge.
 - Version history with preview and restore; export as SVG, PNG, PDF or code, made in the browser.
 - Sharing with people by email (view or edit) and by link, with optional expiry.

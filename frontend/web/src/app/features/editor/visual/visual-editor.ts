@@ -553,12 +553,20 @@ export class VisualEditor {
     );
   }
 
-  setVariant(variant: string): void {
+  setVariant(variant: string, group?: string): void {
     const element = this.selected();
     if (!element) return;
-    const label = element.variants.find((entry) => entry.id === variant)?.label;
+    const options = group
+      ? element.variantGroups?.find((entry) => entry.id === group)?.options
+      : element.variants;
+    const label = options?.find((entry) => entry.id === variant)?.label;
     this.run(
-      { type: 'setVariant', target: element.ref, variant },
+      {
+        type: 'setVariant',
+        target: element.ref,
+        variant,
+        ...(group && { group }),
+      },
       this.t('Changed to {variant}', { variant: this.t(label ?? variant) }),
     );
   }
@@ -567,26 +575,29 @@ export class VisualEditor {
   add(connected = false): void {
     const from = connected ? this.selected()?.ref : undefined;
     const what = this.document()?.addLabel ?? 'element';
+    const [text, done] =
+      what === 'participant'
+        ? [msg('New participant'), msg('Added a participant')]
+        : what === 'entity'
+          ? [msg('New entity'), msg('Added an entity')]
+          : [msg('New node'), msg('Added a node')];
     this.run(
-      {
-        type: 'add',
-        ...(from && { from }),
-        text: this.t(what === 'participant' ? 'New participant' : 'New node'),
-      },
-      this.t(what === 'participant' ? 'Added a participant' : 'Added a node'),
+      { type: 'add', ...(from && { from }), text: this.t(text) },
+      this.t(done),
     );
   }
 
   connect(from: DiagramRef, to: DiagramRef): void {
     const what = this.document()?.connectionLabel ?? 'connection';
+    const [text, done] =
+      what === 'message'
+        ? [msg('Message'), msg('Added a message')]
+        : what === 'relationship'
+          ? [msg('relates to'), msg('Added a relationship')]
+          : [null, msg('Added an edge')];
     this.run(
-      {
-        type: 'connect',
-        from,
-        to,
-        ...(what === 'message' && { text: this.t('Message') }),
-      },
-      this.t(what === 'message' ? 'Added a message' : 'Added an edge'),
+      { type: 'connect', from, to, ...(text && { text: this.t(text) }) },
+      this.t(done),
     );
   }
 

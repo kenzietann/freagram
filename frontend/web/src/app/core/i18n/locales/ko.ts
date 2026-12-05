@@ -1580,8 +1580,8 @@ export const ko: Messages = {
   'Undo and redo': '실행 취소와 다시 실행',
   'Undo works for everything, whether you typed it or changed it on the canvas.':
     '입력한 것이든 캔버스에서 바꾼 것이든 모두 실행 취소할 수 있습니다.',
-  'Flowcharts and sequence diagrams can also be edited directly on the drawing, with the toolbar above it. Every change is written into the code for you.':
-    '순서도와 시퀀스 다이어그램은 위쪽 도구 모음으로 그림에서 바로 편집할 수도 있습니다. 모든 변경은 코드에 자동으로 기록됩니다.',
+  'Flowcharts, sequence diagrams and ER diagrams can also be edited directly on the drawing, with the toolbar above it. Every change is written into the code for you.':
+    '순서도, 시퀀스 다이어그램, ER 다이어그램은 위쪽 도구 모음으로 그림에서 바로 편집할 수도 있습니다. 모든 변경은 코드에 자동으로 기록됩니다.',
   'Click a node, line or group to select it. Hold Shift to select more than one, or use the Select menu in the toolbar.':
     '노드, 선, 그룹을 눌러 선택합니다. Shift를 누른 채로 여러 개를 선택하거나 도구 모음의 선택 메뉴를 사용하세요.',
   'Add nodes': '노드 추가',
@@ -1898,4 +1898,36 @@ export const ko: Messages = {
     '다이어그램이나 그 일부에 댓글을 달거나 댓글에 답글을 답니다.',
   'Mark a comment thread as resolved, or open it again.':
     '댓글 스레드를 해결됨으로 표시하거나 다시 엽니다.',
+  'New entity': '새 엔터티',
+  'Added an entity': '엔터티를 추가했습니다',
+  'relates to': '관계',
+  'Added a relationship': '관계를 추가했습니다',
+  'Add entity': '엔터티 추가',
+  'Add an entity': '엔터티 추가',
+  'Add a related entity': '관련 엔터티 추가',
+  'Add an entity related to this one': '이 엔터티와 관련된 엔터티 추가',
+  'Relate to… (or drag from a handle on the entity)':
+    '관계 대상… (또는 엔터티의 핸들에서 드래그)',
+  'At the start': '시작 쪽',
+  'At the end': '끝 쪽',
+  'Exactly one': '정확히 하나',
+  'Zero or one': '0 또는 1',
+  'One or more': '하나 이상',
+  'Zero or more': '0개 이상',
+  'Solid line (identifying)': '실선 (식별)',
+  'Dashed line (non-identifying)': '점선 (비식별)',
+  'Entity “{text}”': '엔터티 “{text}”',
+  'Relationship “{text}” between “{from}” and “{to}”':
+    '“{from}”와(과) “{to}” 사이의 관계 “{text}”',
+  'ER diagrams have no groups to edit here.':
+    'ER 다이어그램에는 여기서 편집할 그룹이 없습니다.',
+  'That cannot be done to this part of an ER diagram.':
+    'ER 다이어그램의 이 부분에는 그 작업을 할 수 없습니다.',
+  'That entity is no longer in the diagram.':
+    '그 엔터티는 더 이상 다이어그램에 없습니다.',
+  'An entity needs a name.': '엔터티에는 이름이 필요합니다.',
+  'That relationship is no longer in the diagram.':
+    '그 관계는 더 이상 다이어그램에 없습니다.',
+  'There is no such line.': '그런 선은 없습니다.',
+  'There is no such end.': '그런 끝은 없습니다.',
 };

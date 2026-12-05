@@ -29,6 +29,15 @@ const SEQUENCE = [
   '',
 ].join('\n');
 
+const ER = [
+  'erDiagram',
+  '    CUSTOMER ||--o{ ORDER : places',
+  '    CUSTOMER {',
+  '        string email PK',
+  '    }',
+  '',
+].join('\n');
+
 /** The tools of the visual editor, above the diagram. */
 const tools = (page: Page): Locator =>
   page.getByRole('toolbar', { name: 'Edit the diagram' });
@@ -470,6 +479,60 @@ test.describe('visual editor', () => {
     await canvas(page).press('Backspace');
     await expect(source(page)).not.toContainText('Sign in');
     await expect(drawing(page)).not.toContainText('Sign in');
+
+    await expectSaved(page);
+    await expect(problem(page)).toBeHidden();
+  });
+
+  test('an ER diagram is edited on the canvas', async ({ page }) => {
+    await setSource(page, ER);
+    await expect(drawing(page)).toContainText('places');
+    await expect(tool(page, 'Add entity')).toBeEnabled();
+
+    // --- rename an entity: a text that cannot be its name becomes an alias --
+    const entity = (name: string) =>
+      drawing(page).locator(`g.node[id*="-entity-${name}-"]`);
+    const first = await centreOf(entity('ORDER'));
+    await page.mouse.dblclick(first.x, first.y);
+    await typeText(page, 'Order (50% paid)');
+    await expect(source(page)).toContainText('ORDER["Order (50#37; paid)"]');
+    await expect(drawing(page)).toContainText('Order (50% paid)');
+
+    // --- how many, at the end of a relationship, and its line -------------
+    const places = await centreOf(
+      drawing(page).locator('g.edgeLabel').filter({ hasText: 'places' }),
+    );
+    await page.mouse.click(places.x, places.y);
+    await expect(tools(page)).toContainText(
+      'Relationship “places” between “CUSTOMER” and “Order (50% paid)”',
+    );
+    await tool(page, 'At the end').click();
+    await page.getByRole('menuitemradio', { name: 'One or more' }).click();
+    await expect(source(page)).toContainText('CUSTOMER ||--|{ ORDER : places');
+    await tool(page, 'Line').click();
+    await page
+      .getByRole('menuitemradio', { name: 'Dashed line (non-identifying)' })
+      .click();
+    await expect(source(page)).toContainText('CUSTOMER ||..|{ ORDER : places');
+
+    // --- a related entity, named as it is typed ------------------------------
+    const order = await centreOf(entity('ORDER'));
+    await page.mouse.click(order.x, order.y);
+    await tool(page, 'Add a related entity').click();
+    await expect(textField(page)).toHaveValue('New entity');
+    await typeText(page, 'Invoice');
+    await expect(source(page)).toContainText(
+      'ORDER ||--o{ Invoice : "relates to"',
+    );
+    await expect(drawing(page)).toContainText('Invoice');
+
+    // --- delete an entity, with its relationships ------------------------
+    const customer = await centreOf(entity('CUSTOMER'));
+    await page.mouse.click(customer.x, customer.y);
+    await expect(tools(page)).toContainText('Entity “CUSTOMER”');
+    await canvas(page).press('Backspace');
+    await expect(source(page)).not.toContainText('CUSTOMER');
+    await expect(source(page)).toContainText('ORDER ||--o{ Invoice');
 
     await expectSaved(page);
     await expect(problem(page)).toBeHidden();
