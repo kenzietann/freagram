@@ -247,7 +247,8 @@ test.describe('connecting an AI agent', () => {
     await expect(panel).toContainText('.vscode/mcp.json');
 
     const tools = page.locator('.tool-list code');
-    await expect(tools).toHaveCount(16);
+    await expect(tools).toHaveCount(19);
+    await expect(tools.filter({ hasText: 'add_comment' })).toHaveCount(1);
     await expect(tools.filter({ hasText: 'render_diagram' })).toHaveCount(1);
   });
 });
