@@ -594,3 +594,24 @@
     --_parts-top: calc(2 * var(--fg-space-3) + var(--fg-control-height) + 4px);
   }
 }
+
+// How many comment threads are open, on the button that shows them.
+.comments-toggle__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  padding: 0 4px;
+  border-radius: 9px 9px 9px 2px;
+  background: var(--fg-highlight);
+  color: #1a1400;
+  font-family: var(--fg-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+// Choosing what a comment is about: the drawing is what to click.
+.workspace.is-placing .stage {
+  cursor: crosshair;
+}

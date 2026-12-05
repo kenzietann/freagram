@@ -33,6 +33,7 @@ import {
   type RawAwarenessEntry,
   decodeAwarenessUpdate,
   encodeAwarenessEntries,
+  commentsMessage,
   metaMessage,
   saysLeft,
   syncStep1Message,
@@ -686,6 +687,16 @@ export class Room {
       savedAt: diagram.updatedAt.toISOString(),
     });
     if (this.text.toString() !== this.savedText) this.scheduleSave();
+  }
+
+  /** How many times the comments changed while the room was open. */
+  private commentsRevision = 0;
+
+  /** Somebody added, changed or resolved a comment: tell everyone. */
+  commentsChanged(): void {
+    this.commentsRevision += 1;
+    const message = commentsMessage(this.commentsRevision);
+    for (const connection of this.connections) connection.send(message);
   }
 
   private setMeta(patch: Partial<CollabMeta>): void {

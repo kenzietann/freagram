@@ -22,6 +22,8 @@ export interface LiveDocumentsHandler {
   closed(diagramId: string): void;
   /** Who may open the diagram has changed: check everyone who is connected. */
   accessChanged(diagramId: string): void;
+  /** A comment was added, changed or resolved: tell whoever has it open. */
+  commentsChanged(diagramId: string): void;
   /** The account is gone: disconnect whatever it still has open. */
   userGone(userId: string): void;
 }
@@ -73,6 +75,12 @@ export class LiveDocuments {
   accessChanged(diagramId: string): void {
     void this.quietly('accessChanged', () =>
       this.handler?.accessChanged(diagramId),
+    );
+  }
+
+  commentsChanged(diagramId: string): void {
+    void this.quietly('commentsChanged', () =>
+      this.handler?.commentsChanged(diagramId),
     );
   }
 

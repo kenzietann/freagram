@@ -40,6 +40,9 @@ import {
   RENDER_BACKGROUNDS,
   RENDER_FORMATS,
   SHARE_ROLES,
+  COMMENT_ANCHOR_TYPES,
+  MAX_ANCHOR_LENGTH,
+  MAX_COMMENT_LENGTH,
   diagramUri,
   isWithinDiagramLimit,
   visualizeTextPrompt,
@@ -47,6 +50,7 @@ import {
 import { z } from 'zod';
 import type { ApiKeyPrincipal } from '../auth/principal';
 import { AppConfig } from '../config/app-config';
+import { CommentsService } from '../comments/comments.service';
 import { DiagramsService } from '../diagrams/diagrams.service';
 import { VersionsService } from '../diagrams/versions.service';
 import { FoldersService } from '../folders/folders.service';
@@ -71,6 +75,8 @@ update_diagram replaces the whole code, so always send the complete diagram, not
 Checking your work: create_diagram and update_diagram tell you whether Mermaid can draw what you saved ("validation"). Use validate_mermaid to check code without saving it, and render_diagram to look at the picture.
 
 Deleting moves a diagram to the trash, from which restore_diagram brings it back for 30 days.
+
+Comments: people leave comments on diagrams, often on one box or arrow. When asked to work through them, read them with list_comments, make the change, then reply with add_comment saying what you did and mark the thread done with resolve_comment. Your comments carry the person's name, so write them as their assistant would.
 `.trim();
 
 // --- Inputs, as the agent sees them --------------------------------------------------
@@ -134,6 +140,7 @@ export class McpServerFactory {
     private readonly folders: FoldersService,
     private readonly sharing: SharingService,
     private readonly renders: RenderService,
+    private readonly comments: CommentsService,
     @InjectThrottlerStorage() private readonly throttling: ThrottlerStorage,
   ) {}
 
@@ -698,7 +705,7 @@ export class McpServerFactory {
             .enum(SHARE_ROLES)
             .optional()
             .describe(
-              'viewer (default): look only. editor: signed-in holders may edit.',
+              'viewer (default): look only. commenter: signed-in holders may also comment. editor: signed-in holders may edit.',
             ),
           expires_in_hours: z
             .number()
@@ -727,6 +734,119 @@ export class McpServerFactory {
           linkId: link.id,
         };
       },
+    );
+
+    const commentText = z
+      .string()
+      .trim()
+      .min(1)
+      .max(MAX_COMMENT_LENGTH)
+      .refine(noNul, 'The text contains a NUL character.')
+      .describe('What to say, as plain text.');
+    const threadId = z
+      .uuid()
+      .describe('The id of a comment thread, from list_comments.');
+
+    tool(
+      'list_comments',
+      {
+        description:
+          'Lists the comment threads on a diagram, oldest first: who said what, which part of the drawing each is about (anchor: the Mermaid id of a node, edge, subgraph or participant, and the text it showed; null for the whole diagram), and whether it is resolved.',
+        input: {
+          id: diagramId,
+          resolved: z
+            .boolean()
+            .optional()
+            .describe(
+              'Only resolved threads (true) or only open ones (false). Omit for all.',
+            ),
+        },
+        readOnly: true,
+        idempotent: true,
+      },
+      async (args) => {
+        const threads = await this.comments.list(principal, args.id);
+        return {
+          threads: threads.filter(
+            (thread) =>
+              args.resolved === undefined ||
+              (thread.resolvedAt !== null) === args.resolved,
+          ),
+        };
+      },
+    );
+
+    tool(
+      'add_comment',
+      {
+        description:
+          "Adds a comment to a diagram the user can comment on. With thread_id it replies to that thread (and opens it again if it was resolved); otherwise it starts a new thread, on the whole diagram or, with anchor_id, on one part of the drawing. Comments are signed with the user's name and seen by everyone who can open the diagram.",
+        input: {
+          id: diagramId,
+          text: commentText,
+          thread_id: threadId.optional(),
+          anchor_type: z
+            .enum(COMMENT_ANCHOR_TYPES)
+            .optional()
+            .describe(
+              'What anchor_id names: node, edge or group (subgraph) in a flowchart; participant, message or note in a sequence diagram. Default node.',
+            ),
+          anchor_id: z
+            .string()
+            .min(1)
+            .max(MAX_ANCHOR_LENGTH)
+            .refine(noNul, 'The id contains a NUL character.')
+            .optional()
+            .describe(
+              'The Mermaid id of the part to comment on, such as a node id. Only for a new thread.',
+            ),
+          anchor_label: z
+            .string()
+            .max(MAX_ANCHOR_LENGTH)
+            .refine(noNul, 'The text contains a NUL character.')
+            .optional()
+            .describe("The text the part shows, such as a node's label."),
+        },
+      },
+      async (args) =>
+        args.thread_id
+          ? this.comments.reply(principal, args.id, args.thread_id, {
+              body: args.text,
+            })
+          : this.comments.create(principal, args.id, {
+              body: args.text,
+              anchor: args.anchor_id
+                ? {
+                    type: args.anchor_type ?? 'node',
+                    id: args.anchor_id,
+                    label: args.anchor_label ?? args.anchor_id,
+                  }
+                : null,
+            }),
+    );
+
+    tool(
+      'resolve_comment',
+      {
+        description:
+          'Marks a comment thread as resolved, for example once what it asked for is done; with resolved=false, opens it again.',
+        input: {
+          id: diagramId,
+          thread_id: threadId,
+          resolved: z
+            .boolean()
+            .optional()
+            .describe('false opens the thread again. Default true.'),
+        },
+        idempotent: true,
+      },
+      async (args) =>
+        this.comments.resolve(
+          principal,
+          args.id,
+          args.thread_id,
+          args.resolved ?? true,
+        ),
     );
   }
 

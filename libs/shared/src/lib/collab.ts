@@ -14,6 +14,14 @@ export const COLLAB_TEXT = 'code';
  */
 export const COLLAB_MESSAGE_META = 100;
 
+/**
+ * Message type of the server's "the comments changed" note: a number that
+ * grows with every change. Whoever shows the comments loads them again; the
+ * comments themselves never travel this way, so that nobody's access is
+ * judged twice.
+ */
+export const COLLAB_MESSAGE_COMMENTS = 101;
+
 /** What the server tells everyone in a diagram about its stored state. */
 export interface CollabMeta {
   title: string;

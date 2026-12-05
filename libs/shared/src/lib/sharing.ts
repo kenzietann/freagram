@@ -2,11 +2,12 @@ import type { AccessRole, DiagramLayout, DiagramTheme } from './diagram';
 import type { DiagramKind } from './diagram-type';
 
 /** What a collaborator or a share link may do. (Owners are never "shared".) */
-export const SHARE_ROLES = ['viewer', 'editor'] as const;
+export const SHARE_ROLES = ['viewer', 'commenter', 'editor'] as const;
 export type ShareRole = (typeof SHARE_ROLES)[number];
 
 export const SHARE_ROLE_LABELS: Record<ShareRole, string> = {
   viewer: 'Can view',
+  commenter: 'Can comment',
   editor: 'Can edit',
 };
 
@@ -130,7 +131,12 @@ export const SHARE_LINK_EXPIRY_PRESETS: ReadonlyArray<{
   { label: '30 days', hours: 24 * 30 },
 ];
 
-const RANK: Record<AccessRole, number> = { viewer: 1, editor: 2, owner: 3 };
+const RANK: Record<AccessRole, number> = {
+  viewer: 1,
+  commenter: 2,
+  editor: 3,
+  owner: 4,
+};
 
 /** True if `role` allows everything `needed` allows. */
 export function roleAtLeast(role: AccessRole, needed: AccessRole): boolean {

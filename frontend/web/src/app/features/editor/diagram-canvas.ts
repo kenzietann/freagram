@@ -322,6 +322,45 @@ export class DiagramCanvas {
     this.y.set((height - box.height * next) / 2 - top * next);
   }
 
+  /**
+   * Brings what the elements draw into the middle of the view, at the zoom
+   * it has — unless all of it is in view already.
+   */
+  reveal(elements: readonly Element[]): void {
+    const diagram = this.diagram();
+    if (!diagram || !elements.length) return;
+    // (Measured now: the canvas may have just been narrowed by a side panel.)
+    const viewport = this.viewport().nativeElement.getBoundingClientRect();
+    const { width, height } = viewport;
+    if (width <= 0 || height <= 0) return;
+    let left = Infinity;
+    let top = Infinity;
+    let right = -Infinity;
+    let bottom = -Infinity;
+    for (const element of elements) {
+      const box = element.getBoundingClientRect();
+      if (box.width === 0 && box.height === 0) continue;
+      left = Math.min(left, box.left - viewport.left);
+      top = Math.min(top, box.top - viewport.top);
+      right = Math.max(right, box.right - viewport.left);
+      bottom = Math.max(bottom, box.bottom - viewport.top);
+    }
+    if (!Number.isFinite(left)) return;
+    const margin = FIT_PADDING;
+    if (
+      left >= margin &&
+      top >= margin &&
+      right <= width - margin &&
+      bottom <= height - margin
+    ) {
+      return;
+    }
+    this.autoFit = false;
+    this.glide();
+    this.x.update((x) => x + width / 2 - (left + right) / 2);
+    this.y.update((y) => y + height / 2 - (top + bottom) / 2);
+  }
+
   /** Whether the canvas fills the screen. */
   readonly isFullscreen = computed(() => this.fullscreen());
 

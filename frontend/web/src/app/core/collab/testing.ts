@@ -33,6 +33,7 @@ export class FakeCollabSession extends CollabDocument implements CollabSession {
   readonly synced = signal(false);
   readonly connected = signal(false);
   readonly meta = signal<CollabMeta | null>(null);
+  readonly commentsRevision = signal(0);
   readonly ended = signal<CollabEnd | null>(null);
   destroyed = false;
 

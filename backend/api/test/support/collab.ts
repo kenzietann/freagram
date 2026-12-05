@@ -1,5 +1,6 @@
 import type { AddressInfo } from 'node:net';
 import {
+  COLLAB_MESSAGE_COMMENTS,
   COLLAB_MESSAGE_META,
   COLLAB_TEXT,
   COLLAB_WS_PATH,
@@ -96,6 +97,8 @@ export class LiveClient {
   readonly provider: WebsocketProvider;
   /** The server's latest word on the stored diagram. */
   meta: CollabMeta | null = null;
+  /** The latest "the comments changed" note: 0 before any. */
+  commentsRevision = 0;
   /** Every time the server closed the connection, oldest first. */
   readonly closes: Array<{ code: number; reason: string }> = [];
 
@@ -124,6 +127,12 @@ export class LiveClient {
       decoder,
     ) => {
       this.meta = JSON.parse(decoding.readVarString(decoder)) as CollabMeta;
+    };
+    this.provider.messageHandlers[COLLAB_MESSAGE_COMMENTS] = (
+      _encoder,
+      decoder,
+    ) => {
+      this.commentsRevision = decoding.readVarUint(decoder);
     };
     this.provider.on('connection-close', (event) => {
       if (event) this.closes.push({ code: event.code, reason: event.reason });

@@ -1830,4 +1830,72 @@ export const ko: Messages = {
   'This part cannot be drawn on its own.':
     '이 파트는 단독으로 그릴 수 없습니다.',
   '{n} parts': '파트 {n}개',
+  'Can comment': '댓글 가능',
+  '@ to mention · Ctrl/⌘ + Enter to send': '@로 멘션 · Ctrl/⌘ + Enter로 보내기',
+  'Comment {n}, {replies} replies': '댓글 {n}, 답글 {replies}개',
+  'Comment {n}': '댓글 {n}',
+  Participant: '참여자',
+  Note: '노트',
+  Comments: '댓글',
+  'Close comments': '댓글 닫기',
+  'Which comments': '표시할 댓글',
+  Resolved: '해결됨',
+  New: '새 댓글',
+  'Click a box, arrow or participant in the drawing to comment on it.':
+    '그림에서 상자, 화살표 또는 참여자를 클릭하면 거기에 댓글을 달 수 있습니다.',
+  'On the whole diagram': '다이어그램 전체에',
+  'On {what}': '{what}에 대해',
+  'New comment': '새 댓글',
+  'Write a comment': '댓글 쓰기',
+  Comment: '댓글 달기',
+  'Loading comments': '댓글을 불러오는 중',
+  'Could not load the comments.': '댓글을 불러오지 못했습니다.',
+  'No resolved comments.': '해결된 댓글이 없습니다.',
+  'No comments yet. Select a box or arrow and choose New, or comment on the whole diagram.':
+    "아직 댓글이 없습니다. 상자나 화살표를 선택하고 '새 댓글'을 누르거나, 다이어그램 전체에 댓글을 다세요.",
+  'No comments yet.': '아직 댓글이 없습니다.',
+  'Show comment {n} on the drawing': '그림에서 댓글 {n} 보기',
+  'This part is no longer in the drawing.':
+    '이 부분은 더 이상 그림에 없습니다.',
+  'No longer in the drawing': '그림에서 사라짐',
+  'The whole diagram': '다이어그램 전체',
+  'Deleted account': '삭제된 계정',
+  '(edited)': '(수정됨)',
+  'Change comment': '댓글 수정',
+  'Remove the whole thread': '스레드 전체 삭제',
+  'Remove comment': '댓글 삭제',
+  Save: '저장',
+  'Resolved by {name}': '{name} 님이 해결함',
+  Reply: '답글',
+  'Open again': '다시 열기',
+  Resolve: '해결',
+  'Remove this thread?': '이 스레드를 삭제할까요?',
+  'Remove this comment?': '이 댓글을 삭제할까요?',
+  'The comment and all its replies are removed for everyone.':
+    '댓글과 모든 답글이 모든 사람에게서 삭제됩니다.',
+  'The comment is removed for everyone.': '댓글이 모든 사람에게서 삭제됩니다.',
+  'That comment is no longer there.': '그 댓글은 더 이상 없습니다.',
+  'Resolved. It is under “Resolved” now.':
+    "해결했습니다. 이제 '해결됨'에 있습니다.",
+  'Opened again.': '다시 열었습니다.',
+  'Could not save the comment. Try again.':
+    '댓글을 저장하지 못했습니다. 다시 시도하세요.',
+  'Comments, {n} open': '댓글, 열린 댓글 {n}개',
+  '{name} can now comment on this diagram':
+    '{name} 님이 이제 이 다이어그램에 댓글을 달 수 있습니다',
+  'Link created. Signed-in people who have it can edit.':
+    '링크를 만들었습니다. 링크가 있고 로그인한 사람은 편집할 수 있습니다.',
+  'Link created. Signed-in people who have it can comment.':
+    '링크를 만들었습니다. 링크가 있고 로그인한 사람은 댓글을 달 수 있습니다.',
+  'Link created. Anyone who has it can view.':
+    '링크를 만들었습니다. 링크가 있는 사람은 누구나 볼 수 있습니다.',
+  'Comment on this diagram': '이 다이어그램에 댓글 달기',
+  'Shared for comments': '댓글용으로 공유됨',
+  'Sign in to comment': '로그인하고 댓글 달기',
+  'Read the comments on a diagram, open and resolved.':
+    '다이어그램의 댓글을 열린 것과 해결된 것 모두 읽습니다.',
+  'Comment on a diagram or a part of it, or reply to a comment.':
+    '다이어그램이나 그 일부에 댓글을 달거나 댓글에 답글을 답니다.',
+  'Mark a comment thread as resolved, or open it again.':
+    '댓글 스레드를 해결됨으로 표시하거나 다시 엽니다.',
 };

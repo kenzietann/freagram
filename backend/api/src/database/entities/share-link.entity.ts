@@ -17,7 +17,7 @@ import { User } from './user.entity';
  * revoked. The token is a bearer secret: never logged.
  */
 @Entity('share_links')
-@Check('ck_share_links_role', `"role" IN ('viewer', 'editor')`)
+@Check('ck_share_links_role', `"role" IN ('viewer', 'commenter', 'editor')`)
 export class ShareLink {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -38,7 +38,7 @@ export class ShareLink {
   @Column({ type: 'varchar', length: 64 })
   token!: string;
 
-  @Column({ type: 'varchar', length: 8 })
+  @Column({ type: 'varchar', length: 16 })
   role!: ShareRole;
 
   @ManyToOne(() => User, { onDelete: 'SET NULL', nullable: true })

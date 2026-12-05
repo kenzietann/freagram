@@ -179,7 +179,7 @@ describe('OpenAPI reference (e2e)', () => {
 
     const link = document.components.schemas['CreateShareLinkBody'];
     expect(link.properties?.['role']).toMatchObject({
-      enum: ['viewer', 'editor'],
+      enum: ['viewer', 'commenter', 'editor'],
     });
     expect(link.required).toEqual(['role']);
 
@@ -224,7 +224,7 @@ describe('OpenAPI reference (e2e)', () => {
       ]),
     );
     expect(diagram.properties?.['role']).toMatchObject({
-      enum: ['owner', 'editor', 'viewer'],
+      enum: ['owner', 'editor', 'commenter', 'viewer'],
     });
 
     const update = document.paths['/api/v1/diagrams/{id}']['patch'];

@@ -1,3 +1,5 @@
+import type { Provider } from '@angular/core';
+import { CommentsApi } from '../../core/api/comments.api';
 import { HttpErrorResponse } from '@angular/common/http';
 import { openVisualDocument } from '@freagram/diagram-edit';
 import type { DiagramDto } from '@freagram/shared';
@@ -190,4 +192,19 @@ export function versionConflict(currentVersion: number): HttpErrorResponse {
     message: 'The diagram has changed since the version you started from.',
     currentVersion,
   });
+}
+
+/**
+ * A diagram without comments, for tests about something else: the editor
+ * asks for the comments as it opens, and this answers at once.
+ */
+export function noComments(): Provider {
+  const none = () => Promise.resolve([]);
+  return {
+    provide: CommentsApi,
+    useValue: {
+      list: none,
+      people: none,
+    } satisfies Partial<CommentsApi>,
+  };
 }

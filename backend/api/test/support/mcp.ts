@@ -5,8 +5,9 @@ import type { TestApp } from './test-app';
 
 /** Puts the test app on a real port: MCP clients speak HTTP, not supertest. */
 export async function listen(testApp: TestApp): Promise<string> {
-  await testApp.app.listen(0, '127.0.0.1');
-  const { port } = testApp.app.getHttpServer().address() as AddressInfo;
+  const server = testApp.app.getHttpServer();
+  if (!server.listening) await testApp.app.listen(0, '127.0.0.1');
+  const { port } = server.address() as AddressInfo;
   return `http://127.0.0.1:${port}/mcp`;
 }
 

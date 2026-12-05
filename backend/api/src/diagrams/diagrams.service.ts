@@ -171,10 +171,11 @@ export class DiagramsService {
       )
       .addSelect('d.ownerId', 'owner_id')
       .addSelect('o.name', 'owner_name')
-      // 2 = editor, 1 = viewer; null for the caller's own diagrams.
+      // 3 = editor, 2 = commenter, 1 = viewer; null for the caller's own.
       .addSelect(
         query.shared
-          ? `(SELECT MAX(CASE g.role WHEN 'editor' THEN 2 ELSE 1 END)
+          ? `(SELECT MAX(CASE g.role WHEN 'editor' THEN 3
+                                     WHEN 'commenter' THEN 2 ELSE 1 END)
                 FROM (${grantsSql(':userId')}) g
                WHERE g.diagram_id = d.id)`
           : 'NULL',
@@ -196,9 +197,11 @@ export class DiagramsService {
           row,
           row.access_rank === null
             ? 'owner'
-            : Number(row.access_rank) >= 2
+            : Number(row.access_rank) >= 3
               ? 'editor'
-              : 'viewer',
+              : Number(row.access_rank) === 2
+                ? 'commenter'
+                : 'viewer',
         ),
       ),
       total,

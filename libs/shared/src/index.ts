@@ -1,6 +1,7 @@
 export * from './lib/api-keys';
 export * from './lib/auth';
 export * from './lib/collab';
+export * from './lib/comments';
 export * from './lib/diagram';
 export * from './lib/diagram-error';
 export * from './lib/diagram-type';

@@ -9,6 +9,11 @@
  */
 import type {
   AccessRole,
+  CommentAnchorDto,
+  CommentAnchorType,
+  CommentDto,
+  CommentPersonDto,
+  CommentThreadDto,
   ApiErrorBody,
   ApiKeyDto,
   ApiScope,
@@ -226,6 +231,43 @@ export class InviteResultModel {
   kind!: 'collaborator' | 'invitation';
   collaborator?: CollaboratorModel;
   invitation?: InvitationModel;
+}
+
+export class CommentPersonModel implements CommentPersonDto {
+  userId!: string;
+  name!: string;
+  avatarUrl!: string | null;
+}
+
+/** Where a thread is on the drawing. */
+export class CommentAnchorModel implements CommentAnchorDto {
+  type!: CommentAnchorType;
+  /** The id Mermaid gives the part: a node's id, an edge's `L_a_b_0`… */
+  id!: string;
+  /** The text the part showed when the thread was started. */
+  label!: string;
+}
+
+export class CommentModel implements CommentDto {
+  id!: string;
+  /** Null once the author's account is gone. */
+  author!: CommentPersonModel | null;
+  body!: string;
+  createdAt!: string;
+  /** Set when the words were changed after posting. */
+  editedAt!: string | null;
+}
+
+export class CommentThreadModel implements CommentThreadDto {
+  /** The id of its first comment. */
+  id!: string;
+  /** Null: about the whole diagram. */
+  anchor!: CommentAnchorModel | null;
+  /** Set while the thread is resolved. */
+  resolvedAt!: string | null;
+  resolvedBy!: CommentPersonModel | null;
+  /** Oldest first. */
+  comments!: CommentModel[];
 }
 
 export class ShareLinkMemberModel implements ShareLinkMemberDto {

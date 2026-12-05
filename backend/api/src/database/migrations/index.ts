@@ -11,6 +11,7 @@ import { AddPrivacyConsent1796774400000 } from './1796774400000-AddPrivacyConsen
 import { AddShareScope1796860800000 } from './1796860800000-AddShareScope';
 import { ReadWithWrite1796947200000 } from './1796947200000-ReadWithWrite';
 import { CreateOAuth1797033600000 } from './1797033600000-CreateOAuth';
+import { CreateComments1797120000000 } from './1797120000000-CreateComments';
 
 /**
  * Ordered list of every migration. Add new migrations to the end.
@@ -30,4 +31,5 @@ export const MIGRATIONS = [
   AddShareScope1796860800000,
   ReadWithWrite1796947200000,
   CreateOAuth1797033600000,
+  CreateComments1797120000000,
 ] as const;

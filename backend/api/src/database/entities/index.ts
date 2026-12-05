@@ -1,5 +1,6 @@
 import { ApiKey } from './api-key.entity';
 import { Collaborator } from './collaborator.entity';
+import { DiagramComment } from './diagram-comment.entity';
 import { DiagramCollabState } from './diagram-collab-state.entity';
 import { DiagramInvitation } from './diagram-invitation.entity';
 import { DiagramVersion } from './diagram-version.entity';
@@ -15,6 +16,7 @@ import { User } from './user.entity';
 
 export * from './api-key.entity';
 export * from './collaborator.entity';
+export * from './diagram-comment.entity';
 export * from './diagram-collab-state.entity';
 export * from './diagram-invitation.entity';
 export * from './diagram-version.entity';
@@ -50,4 +52,5 @@ export const ENTITIES = [
   OAuthGrant,
   OAuthToken,
   OAuthCode,
+  DiagramComment,
 ] as const;

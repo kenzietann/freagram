@@ -140,10 +140,33 @@
             [attr.aria-pressed]="history.open()"
             [class.is-on]="history.open()"
             [title]="t('Version history')"
-            (click)="history.toggle()"
+            (click)="toggleHistory()"
           >
             <fg-icon [icon]="icons.history" />
             <span class="actions__label">{{ t('History') }}</span>
+          </button>
+        }
+        @if (!diagram.deletedAt) {
+          <button
+            type="button"
+            class="fg-btn fg-btn--ghost comments-toggle"
+            [attr.aria-label]="
+              comments.openCount()
+                ? t('Comments, {n} open', { n: comments.openCount() })
+                : t('Comments')
+            "
+            [attr.aria-pressed]="comments.open()"
+            [class.is-on]="comments.open()"
+            [title]="t('Comments')"
+            (click)="toggleComments()"
+          >
+            <fg-icon [icon]="icons.comments" />
+            <span class="actions__label">{{ t('Comments') }}</span>
+            @if (comments.openCount()) {
+              <span class="comments-toggle__count" aria-hidden="true">{{
+                comments.openCount()
+              }}</span>
+            }
           </button>
         }
         @if (store.editable()) {
@@ -305,7 +328,8 @@
         class="workspace"
         [class.is-collapsed]="collapsed()"
         [class.is-resizing]="resizing()"
-        [class.has-history]="history.open()"
+        [class.has-history]="history.open() || comments.open()"
+        [class.is-placing]="comments.placing()"
         [style.--_code-width.px]="codeWidth()"
       >
         <section class="code" [attr.aria-label]="t('Mermaid source')" [hidden]="collapsed()">
@@ -331,7 +355,7 @@
             [collab]="store.collab()"
             [readOnly]="!store.editable()"
             [error]="store.renderError()"
-            [highlight]="visual.selectedSource()"
+            [highlight]="visual.selectedSource() ?? comments.highlight()"
             (caretMoved)="visual.hintAt($event)"
             (valueChange)="store.edit($event)"
           />
@@ -431,6 +455,9 @@
               <fg-visual-layer canvasOverlay />
             }
             @if (!still) {
+              <fg-comment-pins canvasOverlay />
+            }
+            @if (!still) {
               <fg-visual-toolbar canvasChrome />
             }
             @if (presenting) {
@@ -452,8 +479,11 @@
           </fg-diagram-canvas>
         </section>
 
+        <!-- The version history and the comments take turns at the side. -->
         @if (history.open()) {
           <fg-history-panel class="history" />
+        } @else if (comments.open()) {
+          <fg-comments-panel class="history" />
         }
       </div>
     }

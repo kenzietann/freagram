@@ -55,6 +55,18 @@ function toDateInputValue(date: Date): string {
  * Who can open a diagram: people invited by email, and links. Only the owner
  * gets to see this dialog.
  */
+/** What is said once someone has been given access, by role. */
+const ADDED_TOASTS: Record<ShareRole, string> = {
+  editor: msg('{name} can now edit this diagram'),
+  commenter: msg('{name} can now comment on this diagram'),
+  viewer: msg('{name} can now view this diagram'),
+};
+const LINK_TOASTS: Record<ShareRole, string> = {
+  editor: msg('Link created. Signed-in people who have it can edit.'),
+  commenter: msg('Link created. Signed-in people who have it can comment.'),
+  viewer: msg('Link created. Anyone who has it can view.'),
+};
+
 @Component({
   selector: 'fg-share-dialog',
   imports: [Icon, Avatar, LocalDatePipe],
@@ -182,12 +194,7 @@ export class ShareDialog {
           ),
         }));
         this.toasts.success(
-          this.t(
-            added.role === 'editor'
-              ? '{name} can now edit this diagram'
-              : '{name} can now view this diagram',
-            { name: added.name },
-          ),
+          this.t(ADDED_TOASTS[added.role], { name: added.name }),
         );
       } else {
         const saved = result.invitation;
@@ -347,11 +354,7 @@ export class ShareDialog {
         ...sharing,
         links: [...sharing.links, link],
       }));
-      this.toasts.success(
-        link.role === 'editor'
-          ? 'Link created. Signed-in people who have it can edit.'
-          : 'Link created. Anyone who has it can view.',
-      );
+      this.toasts.success(LINK_TOASTS[link.role]);
     } catch (error) {
       this.linkError.set(
         apiErrorMessage(error, msg('Could not create the link.')),

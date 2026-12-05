@@ -9,7 +9,7 @@ import { provideRouter } from '@angular/router';
 import type { DiagramDto } from '@freagram/shared';
 import { MermaidRenderer } from '../../core/mermaid/mermaid-renderer';
 import { EditorPage } from './editor.page';
-import { FakeRenderer, aDiagram, aDrawing } from './testing';
+import { FakeRenderer, aDiagram, aDrawing, noComments } from './testing';
 
 const FLOW = [
   'flowchart TD',
@@ -146,6 +146,7 @@ describe('EditorPage: editing on the canvas', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        noComments(),
         { provide: MermaidRenderer, useValue: renderer },
       ],
     }).compileComponents();

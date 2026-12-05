@@ -138,7 +138,7 @@ export class SharingService {
       invitationEmail({
         inviter: inviter?.name ?? 'Someone',
         title: diagram.title,
-        canEdit: role === 'editor',
+        role,
         url: `${this.config.appUrl}/d/${diagram.id}`,
         hasAccount,
       }),

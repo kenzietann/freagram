@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import {
   COLLAB_CLOSE,
+  COLLAB_MESSAGE_COMMENTS,
   COLLAB_MESSAGE_META,
   COLLAB_WS_PATH,
   type CollabMeta,
@@ -41,6 +42,7 @@ export class WebSocketCollabSession
   readonly synced = signal(false);
   readonly connected = signal(false);
   readonly meta = signal<CollabMeta | null>(null);
+  readonly commentsRevision = signal(0);
   readonly ended = signal<CollabEnd | null>(null);
 
   private readonly provider: WebsocketProvider;
@@ -66,6 +68,11 @@ export class WebSocketCollabSession
     // The server's note on how the stored diagram stands.
     this.provider.messageHandlers[COLLAB_MESSAGE_META] = (_encoder, decoder) =>
       this.onMeta(decoding.readVarString(decoder));
+    // "The comments changed": a counter that only grows.
+    this.provider.messageHandlers[COLLAB_MESSAGE_COMMENTS] = (
+      _encoder,
+      decoder,
+    ) => this.commentsRevision.set(decoding.readVarUint(decoder));
     // The provider would send every presence change it hears of back to the
     // server, everybody else's included: in a busy diagram, most of the
     // traffic. Only this tab's own presence is news to anyone.

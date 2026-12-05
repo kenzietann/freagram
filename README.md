@@ -171,10 +171,13 @@ sign in as. The API refuses this configuration when `NODE_ENV=production`.
 
 ## Email
 
-Freagram mails four things: the link that confirms a sign-up, a password
-reset link, the link that confirms an existing account's address, and a note
+Freagram mails five things: the link that confirms a sign-up, a password
+reset link, the link that confirms an existing account's address, a note
 to somebody a diagram is shared with (only for a new invitation or a changed
-role, never twice for the same). It sends them through
+role, never twice for the same), and a note to somebody @mentioned in a
+comment (it names who wrote it and links to the thread, but never quotes the
+comment; at most one per diagram and person every 10 minutes, and at most 50
+a day from one writer). It sends them through
 [Resend](https://resend.com), from a domain verified there.
 
 | Setting                | What it is                                                               |
@@ -413,6 +416,27 @@ Every diagram keeps its history; open it with **History** in the editor.
 - The newest 1 000 versions of a diagram are kept (an anti-abuse bound, like
   the 1 MB size limit — not a plan limit).
 
+### Comments
+
+**Comments** in the editor opens the comments at the side, next to the canvas;
+the number on the button is how many threads are still open.
+
+- **New**, then click a box, arrow, participant or note to comment on it — or
+  choose *On the whole diagram*. With something already selected on the canvas,
+  the comment is about that. A numbered marker shows on the part in the
+  drawing; clicking a thread shows its part on the canvas and in the code.
+- Reply, **Resolve** and **Open again** (a reply reopens a resolved thread too).
+  Authors can change or delete their own comments for as long as they may
+  comment; the owner can delete any.
+- Typing `@` offers the people who can open the diagram; whoever is named gets
+  an email with a link straight to the thread.
+- A comment remembers its part by id and by its text. If the id changed, the
+  part is found again by its text; if it is gone, the thread says so and stays.
+- Comments appear for everyone who has the diagram open, as they are written.
+- Anybody who can open a diagram can read its comments. Writing them needs
+  *Can comment* or *Can edit*. Up to 500 threads per diagram and 200 replies
+  per thread, 4 000 characters each (anti-abuse bounds, not plan limits).
+
 ### Export
 
 **Export** in the editor offers:
@@ -580,7 +604,7 @@ Things to know when deploying:
 Only the owner of a diagram decides who else can open it: **Share** in the
 editor.
 
-**People.** Invite someone by email as *Can view* or *Can edit*. If the address
+**People.** Invite someone by email as *Can view*, *Can comment* or *Can edit*. If the address
 belongs to an account, they have access at once and find the diagram under
 **Shared with me**. If nobody has signed in with that address yet, the
 invitation waits and turns into access the first time someone signs in with it
@@ -588,24 +612,28 @@ invitation waits and turns into access the first time someone signs in with it
 emails: tell the person, or send them the diagram's address from the dialog.
 
 **Links.** A share link opens the diagram for anyone who has it — no account
-needed — on a read-only page with pan, zoom and export. Each link is *Can view*
-or *Can edit* and can be given an expiry.
+needed — on a read-only page with pan, zoom and export. Each link is *Can view*,
+*Can comment* or *Can edit* and can be given an expiry.
 
-- Editing always requires signing in, so every change has an author. A
-  signed-in visitor with an edit link gets a "Edit this diagram" button; the
-  diagram then appears under their **Shared with me**.
+- Commenting and editing always require signing in, so every change has an
+  author. A signed-in visitor with a comment or edit link gets a "Comment on
+  this diagram" or "Edit this diagram" button; the diagram then appears under
+  their **Shared with me**.
 - **Revoke** stops a link immediately, including for people who added the
   diagram to their account through it. Expiry does the same.
 - The link is the secret: it is a 256-bit random address, never listed
   anywhere, and the page asks search engines not to index it.
 
-| What                                   | Viewer | Editor | Owner |
-| -------------------------------------- | :----: | :----: | :---: |
-| Open, pan/zoom, export, make a copy    |   ✓    |   ✓    |   ✓   |
-| Edit title, source, theme, layout      |        |   ✓    |   ✓   |
-| Version history: view and restore      |        |   ✓    |   ✓   |
-| Folder, favourite, trash, delete       |        |        |   ✓   |
-| Share: invite, links, remove people    |        |        |   ✓   |
+| What                                   | Viewer | Commenter | Editor | Owner |
+| -------------------------------------- | :----: | :-------: | :----: | :---: |
+| Open, pan/zoom, export, make a copy    |   ✓    |     ✓     |   ✓    |   ✓   |
+| Read comments                          |   ✓    |     ✓     |   ✓    |   ✓   |
+| Write, reply to and resolve comments   |        |     ✓     |   ✓    |   ✓   |
+| Edit title, source, theme, layout      |        |           |   ✓    |   ✓   |
+| Version history: view and restore      |        |           |   ✓    |   ✓   |
+| Delete anybody's comment               |        |           |        |   ✓   |
+| Folder, favourite, trash, delete       |        |           |        |   ✓   |
+| Share: invite, links, remove people    |        |           |        |   ✓   |
 
 A diagram in the trash is closed to everyone but its owner, and its links lead
 nowhere until it is restored. Anyone can leave a diagram that was shared with
@@ -776,7 +804,10 @@ timeline, the best fit), checks each with `validate_mermaid`, shows them with
 | `render_diagram`      | Get a picture (PNG image content, or SVG) of a diagram or code  |
 | `get_diagram_history` | List versions, or read one                                      |
 | `restore_version`     | Make a past version current again                               |
-| `create_share_link`   | Create a view or edit link, optionally expiring                 |
+| `create_share_link`   | Create a view, comment or edit link, optionally expiring        |
+| `list_comments`       | Read the comment threads, open or resolved                      |
+| `add_comment`         | Start a thread (on a part, or the whole diagram), or reply      |
+| `resolve_comment`     | Resolve a thread, or open it again                              |
 
 Diagrams are also MCP **resources**: `diagram://<id>` is a diagram's Mermaid
 source.

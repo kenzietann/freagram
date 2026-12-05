@@ -206,6 +206,10 @@ export class CollabService
     );
   }
 
+  commentsChanged(diagramId: string): void {
+    this.rooms.get(diagramId)?.commentsChanged();
+  }
+
   accessChanged(diagramId: string): void {
     const room = this.rooms.get(diagramId);
     if (room) void this.check(room);
