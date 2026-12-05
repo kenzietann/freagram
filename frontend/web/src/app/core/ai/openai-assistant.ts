@@ -46,6 +46,7 @@ export class OpenAiAssistant extends DiagramAssistant {
     key: string,
     init: RequestInit = {},
     model = '',
+    withImage = false,
   ): Promise<Response> {
     let response: Response;
     try {
@@ -71,7 +72,7 @@ export class OpenAiAssistant extends DiagramAssistant {
         { provider: this.name },
       );
     }
-    if (!response.ok) throw await this.explain(response, model);
+    if (!response.ok) throw await this.explain(response, model, withImage);
     return response;
   }
 
@@ -79,6 +80,7 @@ export class OpenAiAssistant extends DiagramAssistant {
   private async explain(
     response: Response,
     model: string,
+    withImage = false,
   ): Promise<AssistantError> {
     let said = '';
     try {
@@ -99,6 +101,22 @@ export class OpenAiAssistant extends DiagramAssistant {
         '';
     } catch {
       // No readable body.
+    }
+    // A model that reads text only, sent a picture: mostly a 400 or 422
+    // about images (OpenAI "image_url is only supported by certain models",
+    // Groq "content must be a string", DeepSeek "unknown variant image_url").
+    if (
+      withImage &&
+      (response.status === 400 || response.status === 422) &&
+      /image|vision|multimodal|content must be a string|variant/i.test(said)
+    ) {
+      return new AssistantError(
+        'model',
+        msg(
+          'The model “{model}” cannot read pictures. In Settings, choose a model from {provider} that can.',
+        ),
+        { provider: this.name, model },
+      );
     }
     // (Google and xAI answer a wrong key with 400.)
     const badKey =
@@ -194,11 +212,25 @@ export class OpenAiAssistant extends DiagramAssistant {
           stream: true,
           messages: [
             { role: 'system', content: SYSTEM_PROMPT },
-            { role: 'user', content: userMessage(request) },
+            {
+              role: 'user',
+              content: request.image
+                ? [
+                    {
+                      type: 'image_url',
+                      image_url: {
+                        url: `data:${request.image.mediaType};base64,${request.image.data}`,
+                      },
+                    },
+                    { type: 'text', text: userMessage(request) },
+                  ]
+                : userMessage(request),
+            },
           ],
         }),
       },
       request.model,
+      request.image !== undefined,
     );
 
     let text = '';

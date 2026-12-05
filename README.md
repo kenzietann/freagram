@@ -450,6 +450,13 @@ own API key** from the provider you choose: **Anthropic** (Claude), **OpenAI**,
 - **It checks its own work.** An answer that is not valid Mermaid goes back
   to Claude once, with what Mermaid reported, before you see it. If it still
   does not draw, the proposal says so.
+- **From your text or a picture.** _New diagram → From your text_ takes notes,
+  an article, a request ("an ER diagram of a library's loans") or a picture
+  (a whiteboard photo, a sketch, a screenshot of an old diagram: paste it,
+  drop it or choose a file) and draws it four ways to pick from. The picture
+  is made smaller in the browser (longest side 1568 px, JPEG) and goes to
+  your provider like the text does; the model must be one that reads
+  pictures.
 - When Claude has a question instead of a diagram, or something goes wrong
   (the key is not accepted, the model is not available to it, Anthropic is
   busy), the box says so in plain words.
