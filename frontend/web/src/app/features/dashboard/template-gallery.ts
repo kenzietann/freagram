@@ -87,7 +87,7 @@ export interface TemplateChoice {
                 <span class="template__name">{{ t('From your text') }}</span>
                 <span class="template__description">{{
                   t(
-                    'Paste text and pick from diagrams the assistant draws of it.'
+                    'Paste text or a picture, and pick from diagrams the assistant draws of it.'
                   )
                 }}</span>
               </button>

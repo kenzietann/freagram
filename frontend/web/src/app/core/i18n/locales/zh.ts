@@ -1756,11 +1756,11 @@ export const zh: Messages = {
   'Mind map': '思维导图',
   'Best fit': '最合适',
   'From your text': '从你的文字',
-  'Paste text and pick from diagrams the assistant draws of it.':
-    '粘贴文字，从助手画出的图中选择。',
+  'Paste text or a picture, and pick from diagrams the assistant draws of it.':
+    '粘贴文字或图片，从助手画出的图中挑选。',
   'Diagram from your text': '用你的文字生成图',
-  'Paste notes or an article, or say what to draw, such as “an ER diagram of a library’s loans”. The assistant draws it in several ways, and you pick the one that says it best.':
-    '粘贴笔记或文章，或者写下要画什么，比如“图书馆借阅的 ER 图”。助手会用几种方式画出来，你选最能表达的那一个。',
+  'Paste notes or an article, add a picture of a whiteboard or a sketch, or say what to draw, such as “an ER diagram of a library’s loans”. The assistant draws it in several ways, and you pick the one that says it best.':
+    '粘贴笔记或文章，添加一张白板或草图的照片，或者写下要画什么，比如“图书馆借阅的 ER 图”。助手会用几种方式画出来，你选最能表达的那一个。',
   'Pick the drawing that says it best.': '选择最能表达的那张图。',
   'Your text': '你的文字',
   'Paste or write your text here': '在这里粘贴或输入文字',
@@ -1772,6 +1772,20 @@ export const zh: Messages = {
   'Use the {kind}': '使用{kind}',
   'Change the text': '修改文字',
   'Draw again': '重新画',
+  'The picture to draw from': '要转成图的图片',
+  'Remove the picture': '移除图片',
+  'Use another picture': '换一张图片',
+  'Add a picture': '添加图片',
+  'or paste or drop one into the text box': '或粘贴、拖放到文本框中',
+  'That file is not a picture.': '这个文件不是图片。',
+  'That picture is too large. Use one under 25 MB.':
+    '图片太大了。请使用小于 25 MB 的图片。',
+  'That picture could not be read. Try another one.':
+    '无法读取这张图片。请换一张试试。',
+  'Diagram from a picture': '由图片生成的图',
+  'The model “{model}” cannot read pictures. In Settings, choose a model from {provider} that can.':
+    '模型“{model}”无法读取图片。请在设置中选择 {provider} 的可读取图片的模型。',
+  'Not a fit for this picture': '不适合这张图片',
   'Not a fit for this text': '不适合这段文字',
   'This one could not be drawn. Try drawing again.':
     '这一张没能画出来。请重新画一次。',

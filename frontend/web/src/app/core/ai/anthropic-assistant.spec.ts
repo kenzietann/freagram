@@ -195,6 +195,25 @@ describe('AnthropicAssistant', () => {
     }
   });
 
+  it('sends a picture before the request', async () => {
+    await assistant.ask(
+      request({ code: '', image: { mediaType: 'image/jpeg', data: 'AAAA' } }),
+      { key: KEY },
+    );
+    expect(sent[0].body?.['messages']).toEqual([
+      {
+        role: 'user',
+        content: [
+          {
+            type: 'image',
+            source: { type: 'base64', media_type: 'image/jpeg', data: 'AAAA' },
+          },
+          { type: 'text', text: '<request>\nAdd a review step\n</request>' },
+        ],
+      },
+    ]);
+  });
+
   it('sends a model it does not know no setting that model may not know', async () => {
     await assistant.ask(request({ model: 'claude-next-9' }), { key: KEY });
     expect(sent[0].body?.['model']).toBe('claude-next-9');
