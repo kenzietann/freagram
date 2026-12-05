@@ -82,7 +82,7 @@
             <p class="hint" id="invite-hint">
               @let inviteHint =
                 i18n.parts(
-                  'Freagram does not send emails. People you invite find the diagram under “Shared with me” — or send them {*}.'
+                  'People you invite get an email with a link, and find the diagram under “Shared with me” — or send them {*}.'
                 );
               {{ inviteHint[0]
               }}<button type="button" class="link-button" (click)="copyDiagramAddress()">
@@ -187,7 +187,7 @@
             <p class="hint">
               {{
                 t(
-                  'Anyone who has a link can view the diagram, without an account. Editing through a link requires signing in.'
+                  'Anyone who has a link can view the diagram, without an account. Commenting or editing through a link requires signing in.'
                 )
               }}
             </p>

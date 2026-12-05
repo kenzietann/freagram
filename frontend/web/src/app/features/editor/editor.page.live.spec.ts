@@ -12,7 +12,7 @@ import { FakeCollabConnector, aCollabUser } from '../../core/collab/testing';
 import { MermaidRenderer } from '../../core/mermaid/mermaid-renderer';
 import { EditorPage } from './editor.page';
 import { EditorStore } from './editor.store';
-import { FakeRenderer, aDiagram } from './testing';
+import { FakeRenderer, aDiagram, noComments } from './testing';
 
 /** jsdom has no layout engine; CodeMirror and the canvas both need one. */
 function installLayoutStubs() {
@@ -93,6 +93,7 @@ describe('EditorPage, editing live', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        noComments(),
         { provide: MermaidRenderer, useValue: renderer },
         { provide: CollabConnector, useValue: connector },
       ],

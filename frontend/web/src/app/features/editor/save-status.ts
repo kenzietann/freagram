@@ -4,7 +4,14 @@ import {
   computed,
   inject,
 } from '@angular/core';
-import { Check, CircleAlert, CloudOff, Eye, Pencil } from 'lucide';
+import {
+  Check,
+  CircleAlert,
+  CloudOff,
+  Eye,
+  MessageSquare,
+  Pencil,
+} from 'lucide';
 import { Icon } from '../../core/ui/icon';
 import { EditorStore } from './editor.store';
 import { msg } from '../../core/i18n/i18n.service';
@@ -99,12 +106,19 @@ export class SaveStatus {
             icon: CloudOff,
             action: null,
           }
-        : {
-            state: 'readonly',
-            label: msg('View only'),
-            icon: Eye,
-            action: null,
-          };
+        : this.store.diagram()?.role === 'commenter'
+          ? {
+              state: 'readonly',
+              label: msg('Can comment'),
+              icon: MessageSquare,
+              action: null,
+            }
+          : {
+              state: 'readonly',
+              label: msg('View only'),
+              icon: Eye,
+              action: null,
+            };
     }
     if (live === 'on') {
       switch (this.store.saveState()) {

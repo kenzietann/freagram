@@ -6,6 +6,7 @@ import { CollabModule } from '../collab/collab.module';
 import { RateLimitModule } from '../common/rate-limit.module';
 import { ConfigModule } from '../config/config.module';
 import { DatabaseModule } from '../database/database.module';
+import { CommentsModule } from '../comments/comments.module';
 import { DiagramsModule } from '../diagrams/diagrams.module';
 import { FoldersModule } from '../folders/folders.module';
 import { HealthModule } from '../health/health.module';
@@ -32,6 +33,7 @@ import { UsersModule } from '../users/users.module';
     FoldersModule,
     DiagramsModule,
     SharingModule,
+    CommentsModule,
     RenderModule,
     McpModule,
     CollabModule,

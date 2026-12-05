@@ -60,7 +60,7 @@
 
   @if (shared()) {
     <span class="fg-badge access" [class.fg-badge--primary]="item.role === 'editor'">
-      {{ t(item.role === 'editor' ? 'Can edit' : 'View only') }}
+      {{ t(access()) }}
     </span>
   }
 

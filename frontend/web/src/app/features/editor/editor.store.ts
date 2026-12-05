@@ -25,6 +25,7 @@ import {
   themeForMode,
   themeMeta,
   clearedDiagramCode,
+  roleAtLeast,
 } from '@freagram/shared';
 import { apiErrorCode, apiErrorMessage } from '../../core/api/api-error';
 import { DiagramsApi } from '../../core/api/diagrams.api';
@@ -131,7 +132,11 @@ export class EditorStore {
 
   readonly canEdit = computed(() => {
     const diagram = this.diagram();
-    return !!diagram && diagram.role !== 'viewer' && diagram.deletedAt === null;
+    return (
+      !!diagram &&
+      roleAtLeast(diagram.role, 'editor') &&
+      diagram.deletedAt === null
+    );
   });
   /** A past version being looked at instead of the live source. */
   readonly preview = signal<DiagramVersionDto | null>(null);
@@ -141,6 +146,10 @@ export class EditorStore {
   // --- Live editing ------------------------------------------------------------------
   readonly liveState = signal<LiveState>('off');
   private readonly session = signal<CollabSession | null>(null);
+  /** Grows whenever somebody changes the comments (see CommentsStore). */
+  readonly commentsRevision = computed(
+    () => this.session()?.commentsRevision() ?? 0,
+  );
   /** Whether live edits are travelling right now (false while reconnecting). */
   readonly liveConnected = computed(
     () => this.liveState() === 'on' && (this.session()?.connected() ?? false),
@@ -350,7 +359,7 @@ export class EditorStore {
     this.liveState.set('connecting');
     this.lastMeta = null;
     const session = this.connector.open(diagram.id, {
-      canEdit: diagram.role !== 'viewer',
+      canEdit: roleAtLeast(diagram.role, 'editor'),
     });
     session.text.observe(this.onLiveText);
     this.session.set(session);

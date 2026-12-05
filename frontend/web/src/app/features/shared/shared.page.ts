@@ -58,6 +58,7 @@ import {
 } from '../editor/parts/parts-view';
 import { ExportDialogService } from '../editor/export-dialog';
 import { I18n, msg } from '../../core/i18n/i18n.service';
+import type { ShareRole } from '@freagram/shared';
 
 /**
  * - missing:     no such link (a mistyped or truncated address)
@@ -71,6 +72,18 @@ type LoadState = 'loading' | 'ready' | 'missing' | 'unavailable' | 'error';
  * Needs no account. Signed-in visitors can take it into their own workspace,
  * where an edit link lets them edit.
  */
+/** What the badge says a link allows, and what signing in is for. */
+const LINK_BADGES: Record<ShareRole, string> = {
+  editor: msg('Shared for editing'),
+  commenter: msg('Shared for comments'),
+  viewer: msg('View only'),
+};
+const SIGN_IN_LABELS: Record<ShareRole, string> = {
+  editor: msg('Sign in to edit'),
+  commenter: msg('Sign in to comment'),
+  viewer: msg('Sign in'),
+};
+
 @Component({
   selector: 'fg-shared-page',
   imports: [
@@ -90,6 +103,8 @@ type LoadState = 'loading' | 'ready' | 'missing' | 'unavailable' | 'error';
   styleUrl: './shared.page.scss',
 })
 export class SharedPage {
+  protected readonly linkBadges = LINK_BADGES;
+  protected readonly signInLabels = SIGN_IN_LABELS;
   protected readonly t = inject(I18n).t;
   /** From the `/s/:token` route parameter. */
   readonly token = input.required<string>();

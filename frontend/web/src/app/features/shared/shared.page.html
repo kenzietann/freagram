@@ -55,7 +55,7 @@
           </a>
           <h1 class="title">{{ diagram.title }}</h1>
           <span class="fg-badge" [class.fg-badge--primary]="diagram.role === 'editor'">
-            {{ t(diagram.role === 'editor' ? 'Shared for editing' : 'View only') }}
+            {{ t(linkBadges[diagram.role]) }}
           </span>
 
           <span class="bar__spacer"></span>
@@ -85,9 +85,11 @@
                 } @else {
                   <fg-icon
                     [icon]="
-                      diagram.access === 'viewer' || (!diagram.access && diagram.role === 'viewer')
-                        ? icons.open
-                        : icons.edit
+                      diagram.access === 'editor' ||
+                      diagram.access === 'owner' ||
+                      (!diagram.access && diagram.role === 'editor')
+                        ? icons.edit
+                        : icons.open
                     "
                   />
                 }
@@ -95,6 +97,8 @@
                   {{ t('Open in the editor') }}
                 } @else if (diagram.role === 'editor') {
                   {{ t('Edit this diagram') }}
+                } @else if (diagram.role === 'commenter') {
+                  {{ t('Comment on this diagram') }}
                 } @else {
                   {{ t('Keep in “Shared with me”') }}
                 }
@@ -107,7 +111,7 @@
                 [queryParams]="signInParams()"
               >
                 <fg-icon [icon]="icons.signIn" />
-                {{ t(diagram.role === 'editor' ? 'Sign in to edit' : 'Sign in') }}
+                {{ t(signInLabels[diagram.role]) }}
               </a>
             }
           </div>

@@ -992,8 +992,8 @@ export const es: Messages = {
   'Email address to invite': 'Correo que invitar',
   'What the invited person can do': 'Lo que podrá hacer la persona invitada',
   Invite: 'Invitar',
-  'Freagram does not send emails. People you invite find the diagram under “Shared with me” — or send them {*}.':
-    'Freagram no envía correos. Las personas que invitas encuentran el diagrama en “Compartidos conmigo”, o envíales {*}.',
+  'People you invite get an email with a link, and find the diagram under “Shared with me” — or send them {*}.':
+    'Las personas que invitas reciben un correo con un enlace y encuentran el diagrama en “Compartidos conmigo”, o envíales {*}.',
   "the diagram's address": 'la dirección del diagrama',
   'People with access': 'Personas con acceso',
   '{name} (you)': '{name} (tú)',
@@ -1006,8 +1006,8 @@ export const es: Messages = {
   'Cancel the invitation for {email}': 'Cancelar la invitación de {email}',
   'Cancel invitation': 'Cancelar invitación',
   'Share links': 'Enlaces para compartir',
-  'Anyone who has a link can view the diagram, without an account. Editing through a link requires signing in.':
-    'Cualquiera que tenga un enlace puede ver el diagrama, sin cuenta. Editar a través de un enlace requiere iniciar sesión.',
+  'Anyone who has a link can view the diagram, without an account. Commenting or editing through a link requires signing in.':
+    'Cualquiera que tenga un enlace puede ver el diagrama, sin cuenta. Comentar o editar a través de un enlace requiere iniciar sesión.',
   'What people with the new link can do':
     'Lo que pueden hacer las personas con el nuevo enlace',
   'When the new link expires': 'Cuándo caduca el nuevo enlace',
@@ -1855,4 +1855,73 @@ export const es: Messages = {
   'This part cannot be drawn on its own.':
     'Esta parte no se puede dibujar por separado.',
   '{n} parts': '{n} partes',
+  'Can comment': 'Puede comentar',
+  '@ to mention · Ctrl/⌘ + Enter to send':
+    '@ para mencionar · Ctrl/⌘ + Intro para enviar',
+  'Comment {n}, {replies} replies': 'Comentario {n}, {replies} respuestas',
+  'Comment {n}': 'Comentario {n}',
+  Participant: 'Participante',
+  Note: 'Nota',
+  Comments: 'Comentarios',
+  'Close comments': 'Cerrar comentarios',
+  'Which comments': 'Qué comentarios',
+  Resolved: 'Resueltos',
+  New: 'Nuevo',
+  'Click a box, arrow or participant in the drawing to comment on it.':
+    'Haz clic en un cuadro, una flecha o un participante del dibujo para comentarlo.',
+  'On the whole diagram': 'Sobre todo el diagrama',
+  'On {what}': 'Sobre {what}',
+  'New comment': 'Nuevo comentario',
+  'Write a comment': 'Escribe un comentario',
+  Comment: 'Comentar',
+  'Loading comments': 'Cargando comentarios',
+  'Could not load the comments.': 'No se pudieron cargar los comentarios.',
+  'No resolved comments.': 'No hay comentarios resueltos.',
+  'No comments yet. Select a box or arrow and choose New, or comment on the whole diagram.':
+    'Aún no hay comentarios. Selecciona un cuadro o una flecha y elige Nuevo, o comenta todo el diagrama.',
+  'No comments yet.': 'Aún no hay comentarios.',
+  'Show comment {n} on the drawing': 'Mostrar el comentario {n} en el dibujo',
+  'This part is no longer in the drawing.':
+    'Esta parte ya no está en el dibujo.',
+  'No longer in the drawing': 'Ya no está en el dibujo',
+  'The whole diagram': 'Todo el diagrama',
+  'Deleted account': 'Cuenta eliminada',
+  '(edited)': '(editado)',
+  'Change comment': 'Cambiar comentario',
+  'Remove the whole thread': 'Quitar todo el hilo',
+  'Remove comment': 'Quitar comentario',
+  Save: 'Guardar',
+  'Resolved by {name}': 'Resuelto por {name}',
+  Reply: 'Responder',
+  'Open again': 'Reabrir',
+  Resolve: 'Resolver',
+  'Remove this thread?': '¿Quitar este hilo?',
+  'Remove this comment?': '¿Quitar este comentario?',
+  'The comment and all its replies are removed for everyone.':
+    'El comentario y todas sus respuestas se quitan para todos.',
+  'The comment is removed for everyone.': 'El comentario se quita para todos.',
+  'That comment is no longer there.': 'Ese comentario ya no existe.',
+  'Resolved. It is under “Resolved” now.':
+    'Resuelto. Ahora está en «Resueltos».',
+  'Opened again.': 'Reabierto.',
+  'Could not save the comment. Try again.':
+    'No se pudo guardar el comentario. Inténtalo de nuevo.',
+  'Comments, {n} open': 'Comentarios, {n} abiertos',
+  '{name} can now comment on this diagram':
+    '{name} ya puede comentar este diagrama',
+  'Link created. Signed-in people who have it can edit.':
+    'Enlace creado. Quienes lo tengan y hayan iniciado sesión pueden editar.',
+  'Link created. Signed-in people who have it can comment.':
+    'Enlace creado. Quienes lo tengan y hayan iniciado sesión pueden comentar.',
+  'Link created. Anyone who has it can view.':
+    'Enlace creado. Cualquiera que lo tenga puede verlo.',
+  'Comment on this diagram': 'Comentar este diagrama',
+  'Shared for comments': 'Compartido para comentar',
+  'Sign in to comment': 'Inicia sesión para comentar',
+  'Read the comments on a diagram, open and resolved.':
+    'Lee los comentarios de un diagrama, abiertos y resueltos.',
+  'Comment on a diagram or a part of it, or reply to a comment.':
+    'Comenta un diagrama o una parte de él, o responde a un comentario.',
+  'Mark a comment thread as resolved, or open it again.':
+    'Marca un hilo de comentarios como resuelto, o reábrelo.',
 };

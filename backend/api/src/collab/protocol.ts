@@ -1,4 +1,8 @@
-import { COLLAB_MESSAGE_META, type CollabMeta } from '@freagram/shared';
+import {
+  COLLAB_MESSAGE_COMMENTS,
+  COLLAB_MESSAGE_META,
+  type CollabMeta,
+} from '@freagram/shared';
 import * as decoding from 'lib0/decoding';
 import * as encoding from 'lib0/encoding';
 import * as awarenessProtocol from 'y-protocols/awareness';
@@ -42,6 +46,14 @@ export function awarenessMessage(
 }
 
 /** How the stored diagram stands: only the server ever sends this. */
+/** "The comments changed": a counter, so that a client can tell notes apart. */
+export function commentsMessage(revision: number): Uint8Array {
+  const encoder = encoding.createEncoder();
+  encoding.writeVarUint(encoder, COLLAB_MESSAGE_COMMENTS);
+  encoding.writeVarUint(encoder, revision);
+  return encoding.toUint8Array(encoder);
+}
+
 export function metaMessage(meta: CollabMeta): Uint8Array {
   const encoder = encoding.createEncoder();
   encoding.writeVarUint(encoder, COLLAB_MESSAGE_META);

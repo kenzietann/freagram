@@ -985,8 +985,8 @@ export const ja: Messages = {
   'Email address to invite': '招待するメールアドレス',
   'What the invited person can do': '招待した人にできること',
   Invite: '招待',
-  'Freagram does not send emails. People you invite find the diagram under “Shared with me” — or send them {*}.':
-    'Freagram はメールを送信しません。招待された人は「共有されたもの」でダイアグラムを見つけられます。または {*} を送ってください。',
+  'People you invite get an email with a link, and find the diagram under “Shared with me” — or send them {*}.':
+    '招待された人にはリンク付きのメールが届き、「共有されたもの」でダイアグラムを見つけられます。または {*} を送ってください。',
   "the diagram's address": 'ダイアグラムのアドレス',
   'People with access': 'アクセスできるユーザー',
   '{name} (you)': '{name}（あなた）',
@@ -999,8 +999,8 @@ export const ja: Messages = {
   'Cancel the invitation for {email}': '{email} への招待を取り消す',
   'Cancel invitation': '招待を取り消す',
   'Share links': '共有リンク',
-  'Anyone who has a link can view the diagram, without an account. Editing through a link requires signing in.':
-    'リンクを知っている人は誰でも、アカウントなしでダイアグラムを閲覧できます。リンクからの編集にはサインインが必要です。',
+  'Anyone who has a link can view the diagram, without an account. Commenting or editing through a link requires signing in.':
+    'リンクを知っている人は誰でも、アカウントなしでダイアグラムを閲覧できます。リンクからのコメントや編集にはサインインが必要です。',
   'What people with the new link can do': '新しいリンクでできること',
   'When the new link expires': '新しいリンクの有効期限',
   'Expires on a date…': '日付を指定…',
@@ -1842,4 +1842,73 @@ export const ja: Messages = {
   'On its own': '単独で',
   'This part cannot be drawn on its own.': 'このパーツは単独では描けません。',
   '{n} parts': '{n} パーツ',
+  'Can comment': 'コメント可',
+  '@ to mention · Ctrl/⌘ + Enter to send':
+    '@ でメンション · Ctrl/⌘ + Enter で送信',
+  'Comment {n}, {replies} replies': 'コメント {n}、返信 {replies} 件',
+  'Comment {n}': 'コメント {n}',
+  Participant: '参加者',
+  Note: 'ノート',
+  Comments: 'コメント',
+  'Close comments': 'コメントを閉じる',
+  'Which comments': '表示するコメント',
+  Resolved: '解決済み',
+  New: '新規',
+  'Click a box, arrow or participant in the drawing to comment on it.':
+    '図の中のボックス、矢印、参加者をクリックすると、そこにコメントできます。',
+  'On the whole diagram': '図全体について',
+  'On {what}': '{what} について',
+  'New comment': '新しいコメント',
+  'Write a comment': 'コメントを書く',
+  Comment: 'コメントする',
+  'Loading comments': 'コメントを読み込み中',
+  'Could not load the comments.': 'コメントを読み込めませんでした。',
+  'No resolved comments.': '解決済みのコメントはありません。',
+  'No comments yet. Select a box or arrow and choose New, or comment on the whole diagram.':
+    'まだコメントはありません。ボックスや矢印を選んで「新規」を押すか、図全体にコメントしてください。',
+  'No comments yet.': 'まだコメントはありません。',
+  'Show comment {n} on the drawing': 'コメント {n} を図の上で表示',
+  'This part is no longer in the drawing.': 'この部分はもう図にありません。',
+  'No longer in the drawing': '図から消えています',
+  'The whole diagram': '図全体',
+  'Deleted account': '削除されたアカウント',
+  '(edited)': '(編集済み)',
+  'Change comment': 'コメントを編集',
+  'Remove the whole thread': 'スレッド全体を削除',
+  'Remove comment': 'コメントを削除',
+  Save: '保存',
+  'Resolved by {name}': '{name} が解決済みにしました',
+  Reply: '返信',
+  'Open again': '再び開く',
+  Resolve: '解決済みにする',
+  'Remove this thread?': 'このスレッドを削除しますか？',
+  'Remove this comment?': 'このコメントを削除しますか？',
+  'The comment and all its replies are removed for everyone.':
+    'コメントとすべての返信が、全員から見えなくなります。',
+  'The comment is removed for everyone.':
+    'コメントが全員から見えなくなります。',
+  'That comment is no longer there.': 'そのコメントはもうありません。',
+  'Resolved. It is under “Resolved” now.':
+    '解決済みにしました。「解決済み」に移りました。',
+  'Opened again.': '再び開きました。',
+  'Could not save the comment. Try again.':
+    'コメントを保存できませんでした。もう一度お試しください。',
+  'Comments, {n} open': 'コメント、未解決 {n} 件',
+  '{name} can now comment on this diagram':
+    '{name} はこの図にコメントできるようになりました',
+  'Link created. Signed-in people who have it can edit.':
+    'リンクを作成しました。リンクを持っていてサインインした人は編集できます。',
+  'Link created. Signed-in people who have it can comment.':
+    'リンクを作成しました。リンクを持っていてサインインした人はコメントできます。',
+  'Link created. Anyone who has it can view.':
+    'リンクを作成しました。リンクを持っている人は誰でも閲覧できます。',
+  'Comment on this diagram': 'この図にコメントする',
+  'Shared for comments': 'コメント用に共有',
+  'Sign in to comment': 'サインインしてコメント',
+  'Read the comments on a diagram, open and resolved.':
+    '図のコメントを、未解決のものも解決済みのものも読みます。',
+  'Comment on a diagram or a part of it, or reply to a comment.':
+    '図やその一部にコメントするか、コメントに返信します。',
+  'Mark a comment thread as resolved, or open it again.':
+    'コメントのスレッドを解決済みにするか、再び開きます。',
 };

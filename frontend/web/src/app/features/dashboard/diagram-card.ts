@@ -34,7 +34,7 @@ import {
   type DashboardLayout,
   DashboardStore,
 } from './dashboard.store';
-import { I18n } from '../../core/i18n/i18n.service';
+import { I18n, msg } from '../../core/i18n/i18n.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -89,6 +89,16 @@ export class DiagramCard {
   );
   /** Someone else's diagram, shared with the user. */
   protected readonly shared = computed(() => this.diagram().role !== 'owner');
+  /** What the badge on a shared diagram says the person may do. */
+  protected readonly access = computed(
+    () =>
+      ({
+        owner: '',
+        editor: msg('Can edit'),
+        commenter: msg('Can comment'),
+        viewer: msg('View only'),
+      })[this.diagram().role],
+  );
   protected readonly kindIcon = computed(() => KIND_ICONS[this.diagram().kind]);
   protected readonly kindLabel = computed(
     () => DIAGRAM_KIND_LABELS[this.diagram().kind],

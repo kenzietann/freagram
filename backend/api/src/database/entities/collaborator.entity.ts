@@ -19,7 +19,7 @@ import { User } from './user.entity';
  */
 @Entity('collaborators')
 @Unique('uq_collaborators_diagram_user', ['diagramId', 'userId'])
-@Check('ck_collaborators_role', `"role" IN ('viewer', 'editor')`)
+@Check('ck_collaborators_role', `"role" IN ('viewer', 'commenter', 'editor')`)
 export class Collaborator {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -54,7 +54,7 @@ export class Collaborator {
   @Column({ type: 'varchar', length: 320 })
   email!: string;
 
-  @Column({ type: 'varchar', length: 8 })
+  @Column({ type: 'varchar', length: 16 })
   role!: ShareRole;
 
   @ManyToOne(() => User, { onDelete: 'SET NULL', nullable: true })

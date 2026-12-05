@@ -11,6 +11,8 @@ import {
   DestroyRef,
   ElementRef,
   HostListener,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -55,6 +57,7 @@ import {
   TriangleAlert,
   Users,
   X,
+  MessageSquare,
 } from 'lucide';
 import type { ExportFormat } from '../../core/export/export.service';
 import { Icon } from '../../core/ui/icon';
@@ -76,6 +79,9 @@ import { ShareDialogService } from '../share/share-dialog';
 import { ExportDialogService } from './export-dialog';
 import { HistoryPanel } from './history-panel';
 import { HistoryStore } from './history.store';
+import { CommentPins } from './comments/comment-pins';
+import { CommentsPanel } from './comments/comments-panel';
+import { CommentsStore } from './comments/comments.store';
 import { Presence } from './presence';
 import { SaveStatus } from './save-status';
 import {
@@ -146,6 +152,8 @@ function remember(key: string, value: string): void {
     PartsPresenter,
     SaveStatus,
     HistoryPanel,
+    CommentsPanel,
+    CommentPins,
     Presence,
     AssistantBar,
     VisualLayer,
@@ -157,7 +165,13 @@ function remember(key: string, value: string): void {
     CdkMenuItemRadio,
     CdkMenuTrigger,
   ],
-  providers: [EditorStore, HistoryStore, VisualEditor, AssistantStore],
+  providers: [
+    EditorStore,
+    HistoryStore,
+    VisualEditor,
+    AssistantStore,
+    CommentsStore,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './editor.page.html',
   styleUrl: './editor.page.scss',
@@ -169,9 +183,12 @@ export class EditorPage {
   /** `?part=<id>&view=solo`: see PartsView. */
   readonly part = input<string>();
   readonly view = input<string>();
+  /** `?comment=<thread id>`: the thread a mention email points to. */
+  readonly comment = input<string>();
 
   protected readonly store = inject(EditorStore);
   protected readonly history = inject(HistoryStore);
+  protected readonly comments = inject(CommentsStore);
   protected readonly visual = inject(VisualEditor);
   protected readonly assistant = inject(AssistantStore);
   protected readonly pageTheme = inject(ThemeService);
@@ -223,6 +240,7 @@ export class EditorPage {
     image: ImageIcon,
     document: FileText,
     copy: Copy,
+    comments: MessageSquare,
     close: X,
     clear: Eraser,
   };
@@ -285,6 +303,33 @@ export class EditorPage {
       const id = this.id();
       // Only the id is a reason to load again — not what loading touches.
       untracked(() => void this.store.load(id));
+    });
+    // A mention email points to one thread: show it once the diagram is here.
+    effect(() => {
+      const thread = this.comment();
+      const loaded = this.store.diagram()?.id === this.id();
+      if (thread && loaded) {
+        untracked(() => this.comments.focusWhenLoaded(thread));
+      }
+    });
+    // The thread pointed out comes into view on the canvas — measured once
+    // the page is drawn, since opening the comments narrows the canvas.
+    const injector = inject(Injector);
+    effect(() => {
+      const id = this.comments.focused();
+      if (!id) return;
+      afterNextRender(
+        {
+          read: () => {
+            const entry = this.comments
+              .placed()
+              .find((one) => one.thread.id === id);
+            const shape = entry?.place?.located.shape;
+            if (shape) this.canvas()?.reveal([shape]);
+          },
+        },
+        { injector },
+      );
     });
     effect(() => {
       const title = this.store.diagram()?.title;
@@ -485,6 +530,8 @@ export class EditorPage {
    * or the parts are presented (there it goes to the part clicked).
    */
   protected pick(pick: CanvasPick): void {
+    // Choosing what a new comment is about.
+    if (this.comments.placeAt(pick.target)) return;
     if (this.parts.mode() === 'solo' || this.parts.presenting())
       this.parts.pick(pick);
     else this.visual.pick(pick);
@@ -545,7 +592,23 @@ export class EditorPage {
    * Keys pressed while the canvas has the focus — or one of the tools
    * above it, for the keys that mean nothing to a button.
    */
+  /** The comments and the version history share the side of the page. */
+  protected toggleComments(): void {
+    if (!this.comments.open()) this.history.close();
+    this.comments.toggle();
+  }
+
+  protected toggleHistory(): void {
+    if (!this.history.open()) this.comments.close();
+    void this.history.toggle();
+  }
+
   protected onCanvasKey(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.comments.placing()) {
+      event.preventDefault();
+      this.comments.cancel();
+      return;
+    }
     // (A presentation is only looked at.)
     if (this.parts.presenting()) return;
     const target = event.target as Element;

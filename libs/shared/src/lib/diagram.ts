@@ -32,8 +32,11 @@ export const DEFAULT_DIAGRAM_THEME: DiagramTheme = 'default';
 export const DEFAULT_DIAGRAM_LAYOUT: DiagramLayout = 'elk';
 export const DEFAULT_DIAGRAM_TITLE = 'Untitled diagram';
 
-/** What the caller may do with a diagram. */
-export const ACCESS_ROLES = ['owner', 'editor', 'viewer'] as const;
+/**
+ * What the caller may do with a diagram, strongest first. A commenter sees
+ * it like a viewer and may also leave comments on it.
+ */
+export const ACCESS_ROLES = ['owner', 'editor', 'commenter', 'viewer'] as const;
 export type AccessRole = (typeof ACCESS_ROLES)[number];
 
 /** A diagram without its source: what lists and search results return. */

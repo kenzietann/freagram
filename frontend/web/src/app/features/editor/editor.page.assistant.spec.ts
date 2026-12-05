@@ -17,7 +17,7 @@ import {
 import { AuthService } from '../../core/auth/auth.service';
 import { MermaidRenderer } from '../../core/mermaid/mermaid-renderer';
 import { EditorPage } from './editor.page';
-import { FakeRenderer, aDiagram } from './testing';
+import { FakeRenderer, aDiagram, noComments } from './testing';
 
 const FLOW = 'flowchart TD\n  A[Start] --> B[Done]\n';
 const BETTER = 'flowchart TD\n  A[Start] --> R[Review]\n  R --> B[Done]\n';
@@ -129,6 +129,7 @@ describe('EditorPage: the assistant', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        noComments(),
         { provide: MermaidRenderer, useValue: new FakeRenderer() },
         { provide: DiagramAssistant, useValue: claude },
         { provide: AuthService, useValue: { user: signal(user) } },

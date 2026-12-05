@@ -1,5 +1,6 @@
 import {
   COLLAB_CLOSE,
+  COLLAB_MESSAGE_COMMENTS,
   COLLAB_MESSAGE_META,
   type CollabMeta,
   type CollabUser,
@@ -315,6 +316,21 @@ describe('WebSocketCollabSession', () => {
     // Something that is not a report at all changes nothing.
     socket().sends(metaMessage('{not json'));
     expect(session.meta()).toMatchObject({ title: 'Renamed', version: 2 });
+  });
+
+  it('counts the server’s notes that the comments changed', () => {
+    connects();
+    expect(session.commentsRevision()).toBe(0);
+    const note = (revision: number) => {
+      const encoder = encoding.createEncoder();
+      encoding.writeVarUint(encoder, COLLAB_MESSAGE_COMMENTS);
+      encoding.writeVarUint(encoder, revision);
+      return encoding.toUint8Array(encoder);
+    };
+    socket().sends(note(1));
+    expect(session.commentsRevision()).toBe(1);
+    socket().sends(note(2));
+    expect(session.commentsRevision()).toBe(2);
   });
 
   describe('when the connection is lost', () => {

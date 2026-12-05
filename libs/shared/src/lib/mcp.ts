@@ -146,6 +146,27 @@ export const MCP_TOOLS = [
     scope: 'diagrams:share',
     destructive: false,
   },
+  {
+    name: 'list_comments',
+    title: 'List comments',
+    summary: 'Read the comments on a diagram, open and resolved.',
+    scope: 'diagrams:read',
+    destructive: false,
+  },
+  {
+    name: 'add_comment',
+    title: 'Add a comment',
+    summary: 'Comment on a diagram or a part of it, or reply to a comment.',
+    scope: 'diagrams:write',
+    destructive: false,
+  },
+  {
+    name: 'resolve_comment',
+    title: 'Resolve a comment',
+    summary: 'Mark a comment thread as resolved, or open it again.',
+    scope: 'diagrams:write',
+    destructive: false,
+  },
 ] as const satisfies readonly McpToolInfo[];
 
 export type McpToolName = (typeof MCP_TOOLS)[number]['name'];

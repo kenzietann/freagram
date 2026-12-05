@@ -12,7 +12,7 @@ import { ToastService } from '../../core/ui/toast';
 import { EditorPage } from './editor.page';
 import { ShareDialogService } from '../share/share-dialog';
 import { ExportDialogService } from './export-dialog';
-import { FakeRenderer, aDiagram } from './testing';
+import { FakeRenderer, aDiagram, noComments } from './testing';
 import { ThemeService } from '../../core/theme/theme.service';
 
 /** jsdom has no layout engine; CodeMirror and the canvas both need one. */
@@ -108,6 +108,7 @@ describe('EditorPage', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        noComments(),
         { provide: MermaidRenderer, useValue: renderer },
       ],
     }).compileComponents();
@@ -373,6 +374,12 @@ describe('EditorPage', () => {
     expect(editorView().state.readOnly).toBe(true);
     expect(saveStatus()).toBe('View only');
     expect(element.querySelector('.banner')).toBeNull();
+  });
+
+  it('is read-only for somebody who may comment, and says they may', async () => {
+    await open(aDiagram({ role: 'commenter' }));
+    expect(editorView().state.readOnly).toBe(true);
+    expect(saveStatus()).toBe('Can comment');
   });
 
   it('says so when the diagram does not exist or is not accessible', async () => {

@@ -85,6 +85,11 @@ export interface CollabSession extends CollabBinding {
   readonly connected: Signal<boolean>;
   /** The server's latest word on the stored diagram. */
   readonly meta: Signal<CollabMeta | null>;
+  /**
+   * Grows each time the server says the diagram's comments changed: whoever
+   * shows them loads them again. 0 until the first such note.
+   */
+  readonly commentsRevision: Signal<number>;
   /** Everybody else who has the diagram open: one entry per person. */
   readonly people: Signal<CollabUser[]>;
   /** What the others have selected on the canvas (one entry per tab). */

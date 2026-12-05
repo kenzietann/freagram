@@ -19,7 +19,10 @@ import { User } from './user.entity';
  */
 @Entity('diagram_invitations')
 @Unique('uq_diagram_invitations_diagram_email', ['diagramId', 'email'])
-@Check('ck_diagram_invitations_role', `"role" IN ('viewer', 'editor')`)
+@Check(
+  'ck_diagram_invitations_role',
+  `"role" IN ('viewer', 'commenter', 'editor')`,
+)
 export class DiagramInvitation {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -39,7 +42,7 @@ export class DiagramInvitation {
   @Column({ type: 'varchar', length: 320 })
   email!: string;
 
-  @Column({ type: 'varchar', length: 8 })
+  @Column({ type: 'varchar', length: 16 })
   role!: ShareRole;
 
   @ManyToOne(() => User, { onDelete: 'SET NULL', nullable: true })

@@ -95,13 +95,17 @@ function clip(value: string, max: number): string {
 export function invitationEmail(options: {
   inviter: string;
   title: string;
-  canEdit: boolean;
+  role: 'viewer' | 'commenter' | 'editor';
   url: string;
   hasAccount: boolean;
 }): Email {
   const inviter = clip(options.inviter, 60) || 'Someone';
   const title = clip(options.title, 80) || 'Untitled';
-  const can = options.canEdit ? 'view and edit' : 'view';
+  const can = {
+    viewer: 'view',
+    commenter: 'view and comment on',
+    editor: 'view and edit',
+  }[options.role];
   const heading = 'A diagram was shared with you';
   const lines = [
     `${inviter} shared the diagram “${title}” with you on Freagram. You can ${can} it.`,
@@ -157,5 +161,36 @@ export function accountExistsEmail(signInUrl: string, resetUrl: string): Email {
     subject: 'You already have a Freagram account',
     html: sheet(heading, lines, { label: 'Sign in', url: signInUrl }, footer),
     text: plain(heading, lines, signInUrl, footer),
+  };
+}
+
+/**
+ * Somebody named the person in a comment. Who and where, never what: the
+ * comment's words are not repeated outside Freagram.
+ */
+export function mentionEmail(options: {
+  author: string;
+  title: string;
+  url: string;
+}): Email {
+  const author = clip(options.author, 60) || 'Someone';
+  const title = clip(options.title, 80) || 'Untitled';
+  const heading = 'You were mentioned in a comment';
+  const lines = [
+    `${author} mentioned you in a comment on the diagram “${title}” on Freagram.`,
+    'Open the diagram to read it and reply.',
+    'The name and the title above were written by people using Freagram, not by Freagram. Freagram never asks for your password or payment by email.',
+  ];
+  const footer =
+    'You get this email because somebody mentioned you in a comment on a diagram you can open. Freagram sends at most one such email about a diagram every ten minutes.';
+  return {
+    subject: 'You were mentioned in a comment on Freagram',
+    html: sheet(
+      heading,
+      lines,
+      { label: 'Open the comment', url: options.url },
+      footer,
+    ),
+    text: plain(heading, lines, options.url, footer),
   };
 }
