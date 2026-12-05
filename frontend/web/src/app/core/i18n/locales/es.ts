@@ -992,8 +992,8 @@ export const es: Messages = {
   'Email address to invite': 'Correo que invitar',
   'What the invited person can do': 'Lo que podrá hacer la persona invitada',
   Invite: 'Invitar',
-  'Freagram does not send emails. People you invite find the diagram under “Shared with me” — or send them {*}.':
-    'Freagram no envía correos. Las personas que invitas encuentran el diagrama en “Compartidos conmigo”, o envíales {*}.',
+  'People you invite get an email with a link, and find the diagram under “Shared with me” — or send them {*}.':
+    'Las personas que invitas reciben un correo con un enlace y encuentran el diagrama en “Compartidos conmigo”, o envíales {*}.',
   "the diagram's address": 'la dirección del diagrama',
   'People with access': 'Personas con acceso',
   '{name} (you)': '{name} (tú)',
@@ -1006,8 +1006,8 @@ export const es: Messages = {
   'Cancel the invitation for {email}': 'Cancelar la invitación de {email}',
   'Cancel invitation': 'Cancelar invitación',
   'Share links': 'Enlaces para compartir',
-  'Anyone who has a link can view the diagram, without an account. Editing through a link requires signing in.':
-    'Cualquiera que tenga un enlace puede ver el diagrama, sin cuenta. Editar a través de un enlace requiere iniciar sesión.',
+  'Anyone who has a link can view the diagram, without an account. Commenting or editing through a link requires signing in.':
+    'Cualquiera que tenga un enlace puede ver el diagrama, sin cuenta. Comentar o editar a través de un enlace requiere iniciar sesión.',
   'What people with the new link can do':
     'Lo que pueden hacer las personas con el nuevo enlace',
   'When the new link expires': 'Cuándo caduca el nuevo enlace',

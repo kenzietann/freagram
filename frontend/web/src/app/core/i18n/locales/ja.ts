@@ -985,8 +985,8 @@ export const ja: Messages = {
   'Email address to invite': '招待するメールアドレス',
   'What the invited person can do': '招待した人にできること',
   Invite: '招待',
-  'Freagram does not send emails. People you invite find the diagram under “Shared with me” — or send them {*}.':
-    'Freagram はメールを送信しません。招待された人は「共有されたもの」でダイアグラムを見つけられます。または {*} を送ってください。',
+  'People you invite get an email with a link, and find the diagram under “Shared with me” — or send them {*}.':
+    '招待された人にはリンク付きのメールが届き、「共有されたもの」でダイアグラムを見つけられます。または {*} を送ってください。',
   "the diagram's address": 'ダイアグラムのアドレス',
   'People with access': 'アクセスできるユーザー',
   '{name} (you)': '{name}（あなた）',
@@ -999,8 +999,8 @@ export const ja: Messages = {
   'Cancel the invitation for {email}': '{email} への招待を取り消す',
   'Cancel invitation': '招待を取り消す',
   'Share links': '共有リンク',
-  'Anyone who has a link can view the diagram, without an account. Editing through a link requires signing in.':
-    'リンクを知っている人は誰でも、アカウントなしでダイアグラムを閲覧できます。リンクからの編集にはサインインが必要です。',
+  'Anyone who has a link can view the diagram, without an account. Commenting or editing through a link requires signing in.':
+    'リンクを知っている人は誰でも、アカウントなしでダイアグラムを閲覧できます。リンクからのコメントや編集にはサインインが必要です。',
   'What people with the new link can do': '新しいリンクでできること',
   'When the new link expires': '新しいリンクの有効期限',
   'Expires on a date…': '日付を指定…',

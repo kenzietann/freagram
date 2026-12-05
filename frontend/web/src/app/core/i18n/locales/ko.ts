@@ -978,8 +978,8 @@ export const ko: Messages = {
   'Email address to invite': '초대할 이메일 주소',
   'What the invited person can do': '초대받은 사람이 할 수 있는 일',
   Invite: '초대',
-  'Freagram does not send emails. People you invite find the diagram under “Shared with me” — or send them {*}.':
-    'Freagram은 이메일을 보내지 않습니다. 초대받은 사람은 “공유받은 항목”에서 다이어그램을 찾습니다. 또는 {*}을(를) 보내세요.',
+  'People you invite get an email with a link, and find the diagram under “Shared with me” — or send them {*}.':
+    '초대받은 사람은 링크가 담긴 이메일을 받고, “공유받은 항목”에서 다이어그램을 찾습니다. 또는 {*}을(를) 보내세요.',
   "the diagram's address": '다이어그램 주소',
   'People with access': '접근 권한이 있는 사람',
   '{name} (you)': '{name} (나)',
@@ -992,8 +992,8 @@ export const ko: Messages = {
   'Cancel the invitation for {email}': '{email} 초대 취소',
   'Cancel invitation': '초대 취소',
   'Share links': '공유 링크',
-  'Anyone who has a link can view the diagram, without an account. Editing through a link requires signing in.':
-    '링크가 있는 사람은 누구나 계정 없이 다이어그램을 볼 수 있습니다. 링크로 편집하려면 로그인해야 합니다.',
+  'Anyone who has a link can view the diagram, without an account. Commenting or editing through a link requires signing in.':
+    '링크가 있는 사람은 누구나 계정 없이 다이어그램을 볼 수 있습니다. 링크로 댓글을 달거나 편집하려면 로그인해야 합니다.',
   'What people with the new link can do': '새 링크를 가진 사람이 할 수 있는 일',
   'When the new link expires': '새 링크가 만료되는 때',
   'Expires on a date…': '날짜에 만료…',

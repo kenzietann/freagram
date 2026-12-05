@@ -965,8 +965,8 @@ export const zh: Messages = {
   'Email address to invite': '要邀请的邮箱地址',
   'What the invited person can do': '被邀请者可以做什么',
   Invite: '邀请',
-  'Freagram does not send emails. People you invite find the diagram under “Shared with me” — or send them {*}.':
-    'Freagram 不发送邮件。你邀请的人会在“与我共享”中找到图表——或者发给他们{*}。',
+  'People you invite get an email with a link, and find the diagram under “Shared with me” — or send them {*}.':
+    '你邀请的人会收到一封带链接的邮件，并在“与我共享”中找到图表——或者发给他们{*}。',
   "the diagram's address": '图表的地址',
   'People with access': '有访问权限的人',
   '{name} (you)': '{name}（你）',
@@ -979,8 +979,8 @@ export const zh: Messages = {
   'Cancel the invitation for {email}': '取消对 {email} 的邀请',
   'Cancel invitation': '取消邀请',
   'Share links': '共享链接',
-  'Anyone who has a link can view the diagram, without an account. Editing through a link requires signing in.':
-    '任何拥有链接的人都可以查看图表，无需账户。通过链接编辑需要登录。',
+  'Anyone who has a link can view the diagram, without an account. Commenting or editing through a link requires signing in.':
+    '任何拥有链接的人都可以查看图表，无需账户。通过链接评论或编辑需要登录。',
   'What people with the new link can do': '新链接的持有者可以做什么',
   'When the new link expires': '新链接何时过期',
   'Expires on a date…': '在指定日期过期…',

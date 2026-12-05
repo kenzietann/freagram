@@ -376,6 +376,12 @@ describe('EditorPage', () => {
     expect(element.querySelector('.banner')).toBeNull();
   });
 
+  it('is read-only for somebody who may comment, and says they may', async () => {
+    await open(aDiagram({ role: 'commenter' }));
+    expect(editorView().state.readOnly).toBe(true);
+    expect(saveStatus()).toBe('Can comment');
+  });
+
   it('says so when the diagram does not exist or is not accessible', async () => {
     await open(null, (request) =>
       request.flush(
