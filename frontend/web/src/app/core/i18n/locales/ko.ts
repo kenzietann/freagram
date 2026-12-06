@@ -1930,4 +1930,13 @@ export const ko: Messages = {
     '그 관계는 더 이상 다이어그램에 없습니다.',
   'There is no such line.': '그런 선은 없습니다.',
   'There is no such end.': '그런 끝은 없습니다.',
+  'Added an attribute': '속성을 추가했습니다',
+  'Add attribute': '속성 추가',
+  'Add an attribute to this entity': '이 엔터티에 속성 추가',
+  'Attribute “{text}” of “{entity}”': '“{entity}”의 속성 “{text}”',
+  'That attribute is no longer in the diagram.':
+    '그 속성은 더 이상 다이어그램에 없습니다.',
+  'Write an attribute as a type and a name, such as “string email”, then any keys (PK, FK, UK) and a comment in quotes.':
+    '속성은 “string email”처럼 타입과 이름으로 쓰고, 그 뒤에 키(PK, FK, UK)와 따옴표로 묶은 설명을 붙입니다.',
+  Attribute: '속성',
 };

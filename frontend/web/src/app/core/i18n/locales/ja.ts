@@ -1944,4 +1944,13 @@ export const ja: Messages = {
     'そのリレーションシップはもう図にありません。',
   'There is no such line.': 'そのような線はありません。',
   'There is no such end.': 'そのような端はありません。',
+  'Added an attribute': '属性を追加しました',
+  'Add attribute': '属性を追加',
+  'Add an attribute to this entity': 'このエンティティに属性を追加',
+  'Attribute “{text}” of “{entity}”': '「{entity}」の属性「{text}」',
+  'That attribute is no longer in the diagram.':
+    'その属性はもう図にありません。',
+  'Write an attribute as a type and a name, such as “string email”, then any keys (PK, FK, UK) and a comment in quotes.':
+    '属性は「string email」のように型と名前で書き、その後にキー（PK、FK、UK）と引用符で囲んだコメントを続けます。',
+  Attribute: '属性',
 };

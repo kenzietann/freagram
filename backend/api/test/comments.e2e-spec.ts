@@ -227,6 +227,18 @@ describe('Comments (e2e)', () => {
       expect(JSON.stringify(listed)).not.toContain('@');
     });
 
+    it('can be about an attribute of an ER entity', async () => {
+      const attribute = {
+        type: 'attribute',
+        id: 'CUSTOMER:0',
+        label: 'string email PK',
+      };
+      const started = await cole
+        .post(comments(), { body: 'Unique?', anchor: attribute })
+        .expect(201);
+      expect(started.body.anchor).toEqual(attribute);
+    });
+
     it('are resolved and reopened, and a reply reopens them', async () => {
       const threadId = await startThread(cole);
       const resolved = await eddie

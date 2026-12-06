@@ -571,6 +571,16 @@ export class VisualEditor {
     );
   }
 
+  /** Adds a member to what is selected: an attribute to an entity. */
+  addMember(): void {
+    const target = this.selected();
+    if (!target?.canAddMember) return;
+    this.run(
+      { type: 'addMember', target: target.ref },
+      this.t('Added an attribute'),
+    );
+  }
+
   /** Adds a node (or participant); connected from the selection if asked. */
   add(connected = false): void {
     const from = connected ? this.selected()?.ref : undefined;

@@ -789,7 +789,7 @@ export class McpServerFactory {
             .enum(COMMENT_ANCHOR_TYPES)
             .optional()
             .describe(
-              'What anchor_id names: node, edge or group (subgraph) in a flowchart; participant, message or note in a sequence diagram. Default node.',
+              'What anchor_id names: node, edge or group (subgraph) in a flowchart; participant, message or note in a sequence diagram; node (entity), edge (relationship) or attribute (`ENTITY:0`, its first attribute) in an ER diagram. Default node.',
             ),
           anchor_id: z
             .string()

@@ -103,6 +103,53 @@ describe('parseEr', () => {
     expect(names).toEqual(['A', 'A', 'B']);
   });
 
+  it('reads the attributes of an entity, from all its blocks', () => {
+    const code = [
+      'erDiagram',
+      '  A {',
+      '    string name',
+      '    int id PK, FK "the #quot;key#quot;"',
+      '    %% a comment',
+      '    varchar(10,2) price UK',
+      '  }',
+      '  B { string a int b }',
+      '  A {',
+      '    date added',
+      '  }',
+    ].join('\n');
+    const model = parseEr(code);
+    expect(model?.understood).toBe(true);
+    const [a, b] = model?.entities ?? [];
+    expect(
+      a.attributes.map(({ type, name, keys, comment, index }) => [
+        index,
+        type,
+        name,
+        keys,
+        comment,
+      ]),
+    ).toEqual([
+      [0, 'string', 'name', [], null],
+      [1, 'int', 'id', ['PK', 'FK'], 'the "key"'],
+      [2, 'varchar(10,2)', 'price', ['UK'], null],
+      [3, 'date', 'added', [], null],
+    ]);
+    expect(
+      code.slice(a.attributes[1].range.from, a.attributes[1].range.to),
+    ).toBe('int id PK, FK "the #quot;key#quot;"');
+    expect(b.attributes.map((attribute) => attribute.name)).toEqual(['a', 'b']);
+  });
+
+  it.each([
+    ['an attribute without a name', 'erDiagram\n  A {\n    string\n  }'],
+    ['a name that is a key', 'erDiagram\n  A {\n    string PK\n  }'],
+    ['a name that starts with a digit', 'erDiagram\n  A {\n    int 2id\n  }'],
+    ['a comment before the keys', 'erDiagram\n  A {\n    int id "c" PK\n  }'],
+    ['a word too many', 'erDiagram\n  A {\n    int id extra\n  }'],
+  ])('does not claim to understand %s', (_, code) => {
+    expect(parseEr(code)?.understood).toBe(false);
+  });
+
   it.each([
     [
       'cardinalities in words',

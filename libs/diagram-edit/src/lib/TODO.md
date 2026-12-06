@@ -61,9 +61,11 @@ existing adapters can ignore.
       composition `*--`, aggregation `o--`, association `-->`, dependency
       `..>`, realization `..|>`, plain `--` / `..`); label a relation; delete;
       put classes into a namespace.
-- [ ] **Model:** members. Either a `member` element type whose `ref.id` is
-      `<class>#<n>`, or (simpler, and enough to start with) the class's text
-      edited as several lines: name, then one member per line.
+- [ ] **Model:** members. ER attributes show the way: an element type of
+      their own whose `ref.id` is `<owner>:<n>`, `canAddMember` on the owner
+      and the `addMember` action ("Add attribute" in the toolbar); a class
+      member would need its own `ElementType` (and comment anchor type) or
+      a more general name for `attribute`.
 - [ ] Locator: classes are `g.node`s, relations are `path.relation` with ids
       of the form `id_<A>_<B>_<n>`, namespaces are `g.cluster`s — as seen in
       Mermaid 12.4; confirm in the agreement suite before relying on it.
@@ -149,9 +151,8 @@ existing adapters can ignore.
 
 ### ER diagrams
 
-- [ ] Attributes (`string email PK "their login"`) are kept, but cannot be
-      added, changed or deleted on the canvas: they need a model of their own,
-      as class members do.
+- [ ] Attributes can be added, rewritten and deleted, but not reordered
+      (drag a row up or down).
 - [ ] Cardinalities written in words (`one or more`, `only one`…) and
       relationships whose label has several words without quotes are not
       read: such a diagram is edited as code.

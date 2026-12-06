@@ -189,6 +189,8 @@ const locateSequence: Locator = (svg) => {
 
 // --- ER diagrams ----------------------------------------------------------------------------
 // g.node#<svg>-entity-<name>-<n>              an entity, with its attributes
+//   > g.row-rect-odd / g.row-rect-even         …a row for each attribute, in order
+//   > g.label.attribute-type / -name / -keys / -comment   …and what each says
 // path[data-edge][data-id="id_entity-…_<n>"]  a relationship's line
 // g.edgeLabel > g.label[data-id="…"]          …and its label
 
@@ -204,6 +206,26 @@ const locateEr: Locator = (svg) => {
         node.querySelector('.label.name') ?? node.querySelector('.label'),
       ),
       parts: [node],
+    });
+    const rows = [...node.children].filter(
+      (child) =>
+        child.classList.contains('row-rect-odd') ||
+        child.classList.contains('row-rect-even'),
+    );
+    const column = (name: string) => [
+      ...node.querySelectorAll(`:scope > .label.attribute-${name}`),
+    ];
+    const columns = ['type', 'name', 'keys', 'comment'].map(column);
+    rows.forEach((row, index) => {
+      const labels = columns
+        .map((cells) => cells[index])
+        .filter((cell): cell is Element => !!cell);
+      located.push({
+        ref: { type: 'attribute', id: `${match[1]}:${index}` },
+        shape: row as SVGGraphicsElement,
+        labels: graphics(...labels),
+        parts: [row, ...labels],
+      });
     });
   }
   located.push(...locateEdges(svg));

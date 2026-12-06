@@ -24,7 +24,7 @@ import { User } from './user.entity';
 @Entity('diagram_comments')
 @Check(
   'ck_diagram_comments_anchor_type',
-  `"anchor_type" IN ('node', 'edge', 'group', 'participant', 'message', 'note')`,
+  `"anchor_type" IN ('node', 'edge', 'group', 'participant', 'message', 'note', 'attribute')`,
 )
 export class DiagramComment {
   @PrimaryGeneratedColumn('uuid')

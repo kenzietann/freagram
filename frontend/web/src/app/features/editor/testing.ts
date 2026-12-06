@@ -110,6 +110,17 @@ export function aDrawing(code: string): RenderedDiagram {
       });
       draw(drawn, 'rect');
       draw(drawn, 'g', { class: 'label' }, node.text);
+      // An entity's attributes: a row each, and what it says.
+      for (const attribute of of('attribute')) {
+        if (!attribute.ref.id.startsWith(`${node.ref.id}:`)) continue;
+        draw(draw(drawn, 'g', { class: 'row-rect-odd' }), 'rect');
+        draw(
+          drawn,
+          'g',
+          { class: 'label attribute-type' },
+          attribute.text.replace(/"/g, ''),
+        );
+      }
     });
   } else if (source?.kind === 'sequence') {
     for (const participant of of('participant')) {

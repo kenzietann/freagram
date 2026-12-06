@@ -475,12 +475,14 @@ export class EditorPage {
       }
     }
     if (this.visual.usable()) {
-      const participant = this.visual.document()?.addLabel === 'participant';
-      add(
-        msg('Diagram'),
-        participant ? msg('Add a participant') : msg('Add a node'),
-        () => this.visual.add(),
-      );
+      const what = this.visual.document()?.addLabel;
+      const label =
+        what === 'participant'
+          ? msg('Add a participant')
+          : what === 'entity'
+            ? msg('Add an entity')
+            : msg('Add a node');
+      add(msg('Diagram'), label, () => this.visual.add());
     }
     return list;
   }

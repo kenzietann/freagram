@@ -22,6 +22,7 @@ import {
   ChevronDown,
   Group,
   Info,
+  ListPlus,
   MousePointer2,
   Pencil,
   RotateCcw,
@@ -177,6 +178,18 @@ import { I18n, msg } from '../../../core/i18n/i18n.service';
             >
               <fg-icon [icon]="icons.connect" />
               <fg-icon [icon]="icons.chevron" [size]="12" />
+            </button>
+          }
+          @if (one.canAddMember) {
+            <button
+              type="button"
+              class="tool"
+              [attr.aria-label]="t('Add attribute')"
+              [title]="t('Add an attribute to this entity')"
+              [disabled]="idle"
+              (click)="addMember()"
+            >
+              <fg-icon [icon]="icons.addMember" />
             </button>
           }
           @if (one.canUngroup) {
@@ -471,6 +484,7 @@ export class VisualToolbar {
   protected readonly icons = {
     add: Plus,
     addConnected: SquarePlus,
+    addMember: ListPlus,
     select: MousePointer2,
     text: Pencil,
     shape: Shapes,
@@ -575,6 +589,11 @@ export class VisualToolbar {
   // lost — and Delete, Enter… go on working on what is selected.
   protected add(connected = false): void {
     this.visual.add(connected);
+    this.canvas.keepFocus();
+  }
+
+  protected addMember(): void {
+    this.visual.addMember();
     this.canvas.keepFocus();
   }
 

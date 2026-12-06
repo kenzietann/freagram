@@ -515,6 +515,26 @@ test.describe('visual editor', () => {
       .click();
     await expect(source(page)).toContainText('CUSTOMER ||..|{ ORDER : places');
 
+    // --- attributes: a new one, typed over; another one rewritten --------
+    const orderAgain = await centreOf(entity('ORDER'));
+    await page.mouse.click(orderAgain.x, orderAgain.y);
+    await tool(page, 'Add attribute').click();
+    await expect(textField(page)).toHaveValue('string name');
+    await typeText(page, 'date placed');
+    await expect(source(page)).toContainText('date placed');
+    await expect(drawing(page)).toContainText('placed');
+
+    const email = await centreOf(
+      entity('CUSTOMER').locator('g.row-rect-odd, g.row-rect-even').first(),
+    );
+    await page.mouse.dblclick(email.x, email.y);
+    await expect(textField(page)).toHaveValue('string email PK');
+    await typeText(page, 'varchar(255) email pk, uk "sign-in"');
+    await expect(source(page)).toContainText(
+      'varchar(255) email PK, UK "sign-in"',
+    );
+    await expect(drawing(page)).toContainText('sign-in');
+
     // --- a related entity, named as it is typed ------------------------------
     const order = await centreOf(entity('ORDER'));
     await page.mouse.click(order.x, order.y);
