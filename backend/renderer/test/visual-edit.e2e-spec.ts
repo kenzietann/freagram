@@ -199,6 +199,17 @@ erDiagram
     classDef big font-size:20px
     class Thing,c big
 `,
+  attributes: `erDiagram
+    ITEM { string sku PK int count }
+    ITEM {
+        varchar(10,2) price UK "with tax"
+        %% kept
+        string[] tags
+    }
+    ITEM ||--o{ TAG : has
+    TAG {
+    }
+`,
   lonely: `erDiagram
     X {
         string a
@@ -238,8 +249,10 @@ describe('Visual editing against real Mermaid (e2e)', () => {
     return dom.window.document.documentElement as unknown as SVGSVGElement;
   }
 
+  // (Without quotes: an attribute's comment is written in them, and drawn
+  // without.)
   const said = (text: string | null | undefined) =>
-    (text ?? '').replace(/\s+/g, '');
+    (text ?? '').replace(/[\s"]+/g, '');
   /** What a part of the drawing says, all its lines together. */
   const shown = (located: LocatedElement | null) =>
     said(located?.labels.map((label) => label.textContent).join(''));
@@ -314,6 +327,7 @@ describe('Visual editing against real Mermaid (e2e)', () => {
         }
       }
       if (element.canConnect) actions.push({ type: 'add', from: target });
+      if (element.canAddMember) actions.push({ type: 'addMember', target });
       if (element.canUngroup) actions.push({ type: 'ungroup', target });
       actions.push({ type: 'delete', targets: [target] });
     }
@@ -343,6 +357,7 @@ describe('Visual editing against real Mermaid (e2e)', () => {
     /has a look set in the code/,
     /cannot be done to this part/,
     /no groups to edit/,
+    /Write an attribute as a type and a name/,
   ];
 
   const describeAction = (action: VisualAction) => JSON.stringify(action);

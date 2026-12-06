@@ -33,12 +33,13 @@ describe('ER diagrams on the canvas', () => {
     const document = open();
     expect(document.elements.map((element) => element.name)).toEqual([
       'Entity “CUSTOMER”',
+      'Attribute “string email” of “CUSTOMER”',
       'Entity “ORDER”',
       'Entity “LINE_ITEM”',
       'Relationship “places” between “CUSTOMER” and “ORDER”',
       'Relationship “contains” between “ORDER” and “LINE_ITEM”',
     ]);
-    const places = document.elements[3];
+    const places = document.elements[4];
     expect(places.ref).toEqual({ type: 'edge', id: PLACES });
     expect(
       places.variantGroups?.map((group) => [group.id, group.value]),
@@ -87,9 +88,11 @@ describe('ER diagrams on the canvas', () => {
       expect(code).toContain(
         'ORDER["Say #quot;hi#quot;, 50#37; a#92;b #35;1;"]',
       );
-      expect(erAdapter.open(code)?.elements[1].text).toBe(
-        'Say "hi", 50% a\\b #1;',
-      );
+      expect(
+        erAdapter
+          .open(code)
+          ?.elements.find((element) => element.ref.id === 'ORDER')?.text,
+      ).toBe('Say "hi", 50% a\\b #1;');
     });
 
     it('changes an alias it already has', () => {
@@ -276,6 +279,96 @@ describe('ER diagrams on the canvas', () => {
           'erDiagram\n  A ||--o{ B : x\n  style A fill:#fde\n  class A,B big\n',
         ),
       ).toBe('erDiagram\n  B\n  class B big\n');
+    });
+  });
+
+  describe('attributes', () => {
+    const EMAIL = { type: 'attribute' as const, id: 'CUSTOMER:0' };
+
+    it('offers each one, by its entity and place', () => {
+      const document = open();
+      const attribute = document.elements.find(
+        (element) => element.ref.type === 'attribute',
+      );
+      expect(attribute).toMatchObject({
+        ref: EMAIL,
+        text: 'string email PK',
+        name: 'Attribute “string email” of “CUSTOMER”',
+        canEditText: true,
+        canConnect: false,
+      });
+      expect(document.elements[0].canAddMember).toBe(true);
+    });
+
+    it('rewrites one from what is typed', () => {
+      expect(
+        apply({
+          type: 'setText',
+          target: EMAIL,
+          text: 'varchar(255)  email pk,fk  "their "login""',
+        }),
+      ).toContain('    varchar(255) email PK, FK "their #quot;login#quot;"\n');
+    });
+
+    it('says how to write one when what is typed is not one', () => {
+      const outcome = open().apply({
+        type: 'setText',
+        target: EMAIL,
+        text: 'just one word',
+      });
+      expect(outcome).toEqual({
+        ok: false,
+        reason: expect.stringContaining('a type and a name'),
+      });
+    });
+
+    it('adds one at the end of the block, to be typed over', () => {
+      const outcome = open().apply({
+        type: 'addMember',
+        target: { type: 'node', id: 'CUSTOMER' },
+      });
+      if (!outcome.ok) throw new Error(outcome.reason);
+      expect(outcome.code).toContain(
+        '    string email PK\n    string name\n  }',
+      );
+      expect(outcome.editText).toEqual({ type: 'attribute', id: 'CUSTOMER:1' });
+    });
+
+    it('gives an entity without a block one', () => {
+      expect(
+        apply({ type: 'addMember', target: { type: 'node', id: 'ORDER' } }),
+      ).toBe(`${SHOP.trimEnd()}\n  ORDER {\n    string name\n  }\n`);
+      expect(
+        apply(
+          { type: 'addMember', target: { type: 'node', id: 'Solo' } },
+          'erDiagram\n  Solo\n',
+        ),
+      ).toBe('erDiagram\n  Solo {\n      string name\n  }\n');
+      expect(
+        apply(
+          {
+            type: 'addMember',
+            target: { type: 'node', id: 'A' },
+            text: 'int b',
+          },
+          'erDiagram\n  A { string a }\n',
+        ),
+      ).toBe('erDiagram\n  A { string a int b }\n');
+    });
+
+    it('deletes one, and leaves the others', () => {
+      expect(apply({ type: 'delete', targets: [EMAIL] })).toBe(
+        SHOP.replace('    string email PK\n', ''),
+      );
+      expect(
+        apply(
+          {
+            type: 'delete',
+            targets: [{ type: 'attribute', id: 'A:0' }],
+          },
+          'erDiagram\n  A { string a int b }\n',
+        ),
+      ).toBe('erDiagram\n  A { int b }\n');
     });
   });
 

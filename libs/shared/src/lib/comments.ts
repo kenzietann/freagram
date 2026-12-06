@@ -16,6 +16,7 @@ export const COMMENT_ANCHOR_TYPES = [
   'participant',
   'message',
   'note',
+  'attribute',
 ] as const;
 export type CommentAnchorType = (typeof COMMENT_ANCHOR_TYPES)[number];
 

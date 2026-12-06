@@ -387,8 +387,10 @@ new line and `Esc` leaves the text as it was.
   written, or gives the entity an alias where the text cannot be a name) and
   relationships (reword them; choose how many at either end — exactly one,
   zero or one, one or more, zero or more — and a solid or dashed line, each
-  from a menu that pictures it in crow's-foot notation). Attributes are
-  edited as code.
+  from a menu that pictures it in crow's-foot notation). Attributes are rows
+  of their own: click one to select it, double-click to rewrite it
+  (`varchar(255) email PK, UK "sign-in"`), **Add attribute** on an entity,
+  and comment on any of them.
 - **Only what is certain.** The visual editor reads the source with a reader
   of its own, and offers its tools only if it understood all of it _and_ the
   drawing shows exactly what it read. Where a diagram uses syntax it has not

@@ -53,6 +53,11 @@ export {
   CARDINALITIES,
   ER_LINES,
   RELATIONSHIP_GROUPS,
+  attributeId,
   erAdapter,
 } from './lib/er/adapter';
-export { NEW_ENTITY_TEXT, NEW_RELATIONSHIP_TEXT } from './lib/er/edit';
+export {
+  NEW_ATTRIBUTE_TEXT,
+  NEW_ENTITY_TEXT,
+  NEW_RELATIONSHIP_TEXT,
+} from './lib/er/edit';

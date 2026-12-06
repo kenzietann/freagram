@@ -1957,4 +1957,13 @@ export const es: Messages = {
     'Esa relación ya no está en el diagrama.',
   'There is no such line.': 'No existe esa línea.',
   'There is no such end.': 'No existe ese extremo.',
+  'Added an attribute': 'Atributo añadido',
+  'Add attribute': 'Añadir atributo',
+  'Add an attribute to this entity': 'Añadir un atributo a esta entidad',
+  'Attribute “{text}” of “{entity}”': 'Atributo «{text}» de «{entity}»',
+  'That attribute is no longer in the diagram.':
+    'Ese atributo ya no está en el diagrama.',
+  'Write an attribute as a type and a name, such as “string email”, then any keys (PK, FK, UK) and a comment in quotes.':
+    'Escribe un atributo como un tipo y un nombre, por ejemplo «string email», seguidos de las claves (PK, FK, UK) y de un comentario entre comillas.',
+  Attribute: 'Atributo',
 };

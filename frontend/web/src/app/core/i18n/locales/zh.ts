@@ -1878,4 +1878,12 @@ export const zh: Messages = {
   'That relationship is no longer in the diagram.': '该关系已不在图中。',
   'There is no such line.': '没有这种线。',
   'There is no such end.': '没有这种端点。',
+  'Added an attribute': '已添加属性',
+  'Add attribute': '添加属性',
+  'Add an attribute to this entity': '为此实体添加属性',
+  'Attribute “{text}” of “{entity}”': '“{entity}”的属性“{text}”',
+  'That attribute is no longer in the diagram.': '该属性已不在图中。',
+  'Write an attribute as a type and a name, such as “string email”, then any keys (PK, FK, UK) and a comment in quotes.':
+    '属性写作类型和名称，例如“string email”，后面可跟键（PK、FK、UK）和用引号括起的注释。',
+  Attribute: '属性',
 };

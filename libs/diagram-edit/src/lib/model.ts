@@ -4,7 +4,8 @@ import type { Range } from './text';
 /**
  * What an editable thing in a diagram is. Flowcharts have nodes, edges and
  * groups (subgraphs); sequence diagrams have participants, messages and
- * notes; ER diagrams have entities (nodes) and relationships (edges).
+ * notes; ER diagrams have entities (nodes), relationships (edges) and
+ * the attributes of entities.
  */
 export type ElementType =
   | 'node'
@@ -12,7 +13,8 @@ export type ElementType =
   | 'group'
   | 'participant'
   | 'message'
-  | 'note';
+  | 'note'
+  | 'attribute';
 
 /**
  * Identifies one editable thing. The id is the one Mermaid itself uses for
@@ -105,6 +107,8 @@ export interface VisualElement {
   canGroup: boolean;
   /** Is a group that can be dissolved, keeping what is in it. */
   canUngroup: boolean;
+  /** Can be given a member: an attribute of an entity (`addMember`). */
+  canAddMember?: boolean;
   /** For a connection: what it connects. */
   from?: ElementRef;
   to?: ElementRef;
@@ -125,7 +129,9 @@ export type VisualAction =
   | { type: 'delete'; targets: readonly ElementRef[] }
   /** `text`: the new group's title. */
   | { type: 'group'; targets: readonly ElementRef[]; text?: string }
-  | { type: 'ungroup'; target: ElementRef };
+  | { type: 'ungroup'; target: ElementRef }
+  /** A new member of `target` (an entity's attribute); `text` as typed. */
+  | { type: 'addMember'; target: ElementRef; text?: string };
 
 export type EditResult =
   | {
@@ -154,6 +160,8 @@ export interface VisualDocument {
   readonly connectionLabel: string;
   /** Whether elements can be put into groups at all. */
   readonly supportsGroups: boolean;
+  /** What `addMember` adds here ("attribute"), if anything. */
+  readonly memberLabel?: string;
   /** Carries out an action. The document itself stays as it is. */
   apply(action: VisualAction): EditResult;
 }

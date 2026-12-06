@@ -107,6 +107,21 @@ export type ErStatement =
   | EntityStatement
   | PlainStatement;
 
+/** `string email PK "their login"`: one row of an entity's block. */
+export interface ErAttribute {
+  /** The entity it belongs to. */
+  entity: string;
+  /** Its place among the entity's attributes, from 0. */
+  index: number;
+  type: string;
+  name: string;
+  /** `PK`, `FK`, `UK`, as written. */
+  keys: string[];
+  /** Its comment, entity codes read as characters. */
+  comment: string | null;
+  range: Range;
+}
+
 export interface ErEntity {
   id: string;
   /** Mermaid's number for it: entities are counted as they are first met. */
@@ -115,8 +130,11 @@ export interface ErEntity {
   text: string;
   /** The statement that gives it its alias, if any. */
   aliased: EntityStatement | null;
-  /** Its block of attributes, if it has one. */
+  /** Its (first) block of attributes, if it has one. */
   block: EntityStatement | null;
+  /** All its blocks: Mermaid puts their attributes together. */
+  blocks: EntityStatement[];
+  attributes: ErAttribute[];
   /** Everywhere its name is written. */
   uses: ErName[];
 }
@@ -173,6 +191,8 @@ export function parseEr(code: string): ErModel | null {
         text: name.id,
         aliased: null,
         block: null,
+        blocks: [],
+        attributes: [],
         uses: [],
       };
       entities.set(name.id, entity);
@@ -236,6 +256,26 @@ export function parseEr(code: string): ErModel | null {
     }
   }
   if (inside) understood = false;
+
+  // What the blocks say, now that each one's end is known.
+  for (const entity of entities.values()) {
+    for (const statement of entity.blocks) {
+      const block = statement.block;
+      if (!block || code[block.to - 1] !== '}') continue;
+      const read = readAttributes(code, block.from + 1, block.to - 1);
+      if (!read) {
+        understood = false;
+        continue;
+      }
+      for (const attribute of read) {
+        entity.attributes.push({
+          ...attribute,
+          entity: entity.id,
+          index: entity.attributes.length,
+        });
+      }
+    }
+  }
 
   function read(text: string, range: Range, index: number): ErStatement | null {
     const at = range.from;
@@ -324,7 +364,10 @@ export function parseEr(code: string): ErModel | null {
         found.aliased = statement;
         found.text = alias.text;
       }
-      if (block) found.block ??= statement;
+      if (block) {
+        found.block ??= statement;
+        found.blocks.push(statement);
+      }
       return statement;
     }
     return null;
@@ -341,6 +384,124 @@ export function parseEr(code: string): ErModel | null {
     ),
     understood,
   };
+}
+
+/** A type or a name of an attribute, as Mermaid reads one. */
+export const ATTRIBUTE_WORD = /^[\p{L}_*][\p{L}\p{N}_\-[\]().,*]*$/u;
+const KEY = /^(PK|FK|UK)$/i;
+
+function isAttributeWord(word: string): boolean {
+  // (A comma only inside parentheses: `varchar(10,2)`.)
+  const commas = word.replace(/\([^()]*\)/g, '');
+  return ATTRIBUTE_WORD.test(word) && !commas.includes(',') && !KEY.test(word);
+}
+
+/** The keys behind a name, `PK, FK`: null if that is not what they are. */
+export function readKeys(written: string): string[] | null {
+  const keys = written.split(',').map((key) => key.trim());
+  return keys.every((key) => KEY.test(key)) ? keys : null;
+}
+
+type ReadAttribute = Omit<ErAttribute, 'entity' | 'index'>;
+
+/**
+ * The attributes between `from` and `to` (inside a block's braces): a type
+ * and a name, then perhaps keys and a comment, as many as there are — one
+ * to a line as a rule, but Mermaid does not insist. Null if anything there
+ * is not an attribute.
+ */
+export function readAttributes(
+  code: string,
+  from: number,
+  to: number,
+): ReadAttribute[] | null {
+  interface Token {
+    text: string;
+    from: number;
+    to: number;
+    quoted: boolean;
+  }
+  const tokens: Token[] = [];
+  let at = from;
+  while (at < to) {
+    if (/\s/.test(code[at])) {
+      at++;
+    } else if (code.startsWith('%%', at)) {
+      at = Math.min(lineEndAt(code, at), to);
+    } else if (code[at] === '"') {
+      const close = code.indexOf('"', at + 1);
+      if (close === -1 || close >= to || code.slice(at, close).includes('\n')) {
+        return null;
+      }
+      tokens.push({
+        text: code.slice(at, close + 1),
+        from: at,
+        to: close + 1,
+        quoted: true,
+      });
+      at = close + 1;
+    } else {
+      let end = at;
+      while (end < to && !/[\s"]/.test(code[end])) end++;
+      tokens.push({
+        text: code.slice(at, end),
+        from: at,
+        to: end,
+        quoted: false,
+      });
+      at = end;
+    }
+  }
+
+  const attributes: ReadAttribute[] = [];
+  let next = 0;
+  while (next < tokens.length) {
+    const [type, name] = [tokens[next], tokens[next + 1]];
+    if (
+      !name ||
+      type.quoted ||
+      name.quoted ||
+      !isAttributeWord(type.text) ||
+      !isAttributeWord(name.text)
+    ) {
+      return null;
+    }
+    next += 2;
+    let last = name;
+    // Keys: `PK`, `PK,FK`, `PK , FK`… over as many words as they take.
+    let written = '';
+    let end = next;
+    while (
+      end < tokens.length &&
+      !tokens[end].quoted &&
+      /^[,\s]*((PK|FK|UK)[,\s]*)+$|^,$/i.test(tokens[end].text)
+    ) {
+      written += tokens[end].text;
+      end++;
+    }
+    let keys: string[] = [];
+    if (end > next) {
+      const read = readKeys(written);
+      if (!read) return null;
+      keys = read;
+      last = tokens[end - 1];
+      next = end;
+    }
+    let comment: string | null = null;
+    if (tokens[next]?.quoted) {
+      comment = decodeText(tokens[next].text.slice(1, -1));
+      last = tokens[next];
+      next++;
+    }
+    attributes.push({
+      type: type.text,
+      name: name.text,
+      keys,
+      comment,
+      range: { from: type.from, to: last.to },
+    });
+  }
+  return attributes;
 }
 
 function lineEndAt(code: string, position: number): number {

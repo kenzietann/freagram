@@ -31,6 +31,9 @@ const ER = [
   'erDiagram',
   '  CUSTOMER ||--o{ ORDER : places',
   '  ORDER ||--|{ LINE_ITEM : contains',
+  '  ORDER {',
+  '    int id PK',
+  '  }',
   '',
 ].join('\n');
 const PLACES = 'id_entity-CUSTOMER-0_entity-ORDER-1_0';
@@ -250,8 +253,11 @@ describe('VisualToolbar', () => {
       'Edit text',
       'Add a related entity',
       'Connect to',
+      'Add attribute',
       'Delete',
     ]);
+    await select({ type: 'attribute', id: 'ORDER:0' });
+    expect(tools()).toEqual(['Add entity', 'Select', 'Edit text', 'Delete']);
     await select(edge(PLACES));
     expect(tools()).toEqual([
       'Add entity',
@@ -288,6 +294,21 @@ describe('VisualToolbar', () => {
     await choose('Line', 'Dashed line (non-identifying)');
     expect(lines()[1]).toBe('  CUSTOMER |o..|{ ORDER : places');
     expect(visual.selected()?.ref).toEqual(edge(PLACES));
+  });
+
+  it('adds an attribute to the selected entity, ready to be typed over', async () => {
+    await opened(ER);
+    await select(node('ORDER'));
+    tool('Add attribute').click();
+    await settle();
+    expect(lines().slice(3, 7)).toEqual([
+      '  ORDER {',
+      '    int id PK',
+      '    string name',
+      '  }',
+    ]);
+    expect(visual.editing()).toEqual({ type: 'attribute', id: 'ORDER:1' });
+    expect(canvas.keepFocus).toHaveBeenCalled();
   });
 
   it('adds and relates entities', async () => {

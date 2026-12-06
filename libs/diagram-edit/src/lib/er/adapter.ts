@@ -12,14 +12,33 @@ import {
 import {
   type Outcome,
   type RelationshipPart,
+  addAttribute,
   addEntity,
+  attributeText,
   addRelationship,
   remove,
+  setAttribute,
   setEntityText,
   setRelationshipLabel,
   setRelationshipPart,
 } from './edit';
-import { type ErModel, parseEr, relationshipId } from './parse';
+import {
+  type ErAttribute,
+  type ErModel,
+  parseEr,
+  relationshipId,
+} from './parse';
+
+/** An attribute's id: its entity's, and its place there (`CUSTOMER:0`). */
+export function attributeId(entity: string, index: number): string {
+  return `${entity}:${index}`;
+}
+
+function attributeOf(model: ErModel, id: string): ErAttribute | undefined {
+  const at = id.lastIndexOf(':');
+  const entity = model.entities.find((each) => each.id === id.slice(0, at));
+  return entity?.attributes[Number(id.slice(at + 1))];
+}
 
 /** How many, at one end of a relationship. */
 export const CARDINALITIES: readonly Variant[] = [
@@ -59,7 +78,25 @@ function describe(model: ErModel): VisualElement[] {
       canConnect: true,
       canGroup: false,
       canUngroup: false,
+      canAddMember: true,
     });
+    for (const attribute of entity.attributes) {
+      elements.push({
+        ref: { type: 'attribute', id: attributeId(entity.id, attribute.index) },
+        text: attributeText(attribute),
+        ...naming('Attribute “{text}” of “{entity}”', {
+          text: `${attribute.type} ${attribute.name}`,
+          entity: entity.text,
+        }),
+        source: attribute.range,
+        variant: null,
+        variants: [],
+        canEditText: true,
+        canConnect: false,
+        canGroup: false,
+        canUngroup: false,
+      });
+    }
   }
   for (const relationship of model.relationships) {
     elements.push({
@@ -142,6 +179,14 @@ function apply(model: ErModel, action: VisualAction): EditResult {
         const outcome = setEntityText(model, target.id, text);
         return result(outcome, [{ type: 'node', id: outcome.id ?? target.id }]);
       }
+      if (target.type === 'attribute') {
+        const attribute = attributeOf(model, target.id);
+        if (!attribute) break;
+        return result(
+          setAttribute(model, attribute.entity, attribute.index, text),
+          [target],
+        );
+      }
       if (target.type === 'edge') {
         const number = relationshipNumber(model, target.id);
         const outcome = setRelationshipLabel(model, number, text);
@@ -183,6 +228,15 @@ function apply(model: ErModel, action: VisualAction): EditResult {
       const added = edgeAfter(outcome.code, outcome.number ?? 0);
       return result(outcome, added, added[0]);
     }
+    case 'addMember': {
+      if (action.target.type !== 'node') break;
+      const outcome = addAttribute(model, action.target.id, action.text);
+      const added: ElementRef = {
+        type: 'attribute',
+        id: attributeId(action.target.id, outcome.index ?? 0),
+      };
+      return result(outcome, [added], added);
+    }
     case 'delete': {
       const entities = new Set(
         action.targets
@@ -195,7 +249,11 @@ function apply(model: ErModel, action: VisualAction): EditResult {
           .map((target) => relationshipNumber(model, target.id))
           .filter((number) => number >= 0),
       );
-      return result(remove(model, entities, relationships), []);
+      const attributes = action.targets
+        .filter((target) => target.type === 'attribute')
+        .map((target) => attributeOf(model, target.id))
+        .filter((attribute) => attribute !== undefined);
+      return result(remove(model, entities, relationships, attributes), []);
     }
     case 'group':
     case 'ungroup':
@@ -208,6 +266,7 @@ class ErDocument implements VisualDocument {
   readonly kind = 'er' as const;
   readonly addLabel = 'entity';
   readonly connectionLabel = 'relationship';
+  readonly memberLabel = 'attribute';
   readonly supportsGroups = false;
   readonly elements: readonly VisualElement[];
 

@@ -41,6 +41,7 @@ const ANCHOR_KINDS: Record<CommentAnchorType, string> = {
   participant: msg('Participant'),
   message: msg('Message'),
   note: msg('Note'),
+  attribute: msg('Attribute'),
 };
 
 /** Side panel: the comments on the diagram, and writing new ones. */

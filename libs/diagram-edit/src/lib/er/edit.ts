@@ -3,12 +3,16 @@ import {
   applyEdits,
   indentAt,
   insertLinesAfter,
+  lineEnd,
+  lineStart,
   newlineOf,
   removal,
 } from '../text';
 import {
+  ATTRIBUTE_WORD,
   BARE_NAME,
   type Cardinality,
+  type ErAttribute,
   type ErEntity,
   type ErLine,
   type ErModel,
@@ -18,6 +22,7 @@ import {
   LINES,
   RIGHT_ENDS,
   parseEr,
+  readKeys,
 } from './parse';
 
 /**
@@ -28,6 +33,8 @@ export type Outcome = { code: string } | { reason: string };
 
 export const NEW_ENTITY_TEXT = 'New entity';
 export const NEW_RELATIONSHIP_TEXT = 'relates to';
+/** A new attribute: a type and a name, to be typed over. */
+export const NEW_ATTRIBUTE_TEXT = 'string name';
 
 const KEYWORDS =
   /^(direction|style|classDef|class|accTitle|accDescr|title|erDiagram)$/i;
@@ -304,6 +311,7 @@ export function remove(
   model: ErModel,
   entities: ReadonlySet<string>,
   relationships: ReadonlySet<number>,
+  attributes: readonly ErAttribute[] = [],
 ): Outcome {
   const code = model.code;
   const newline = newlineOf(code);
@@ -368,6 +376,179 @@ export function remove(
       }
     }
   }
+  for (const attribute of attributes) {
+    // (An entity that goes takes its attributes along anyway.)
+    if (entities.has(attribute.entity)) continue;
+    const start = lineStart(code, attribute.range.from);
+    const alone =
+      /^[ \t]*$/.test(code.slice(start, attribute.range.from)) &&
+      /^[ \t\r]*$/.test(
+        code.slice(attribute.range.to, lineEnd(code, attribute.range.to)),
+      );
+    if (alone) {
+      edits.push(removal(code, attribute.range));
+    } else {
+      // Others on its line: take it, and the space that parts it from them.
+      let { from, to } = attribute.range;
+      const end = lineEnd(code, to);
+      if (
+        /\S/.test(code.slice(to, end)) &&
+        !/^\s*\}/.test(code.slice(to, end))
+      ) {
+        while (to < end && /[ \t]/.test(code[to])) to++;
+      } else {
+        while (from > start && /[ \t]/.test(code[from - 1])) from--;
+      }
+      edits.push({ from, to, insert: '' });
+    }
+  }
   if (edits.length === 0 && goingSet.size === 0) return { code };
   return finish(model, edits);
+}
+
+/**
+ * An attribute as typed (`int id PK, FK "the key"`), as it is written in
+ * the source; null if it is not one.
+ */
+export function writtenAttribute(text: string): string | null {
+  const match =
+    /^\s*(\S+)\s+(\S+)((?:\s*,?\s*(?:PK|FK|UK)\b)*)\s*(?:"(.*)")?\s*$/isu.exec(
+      text.replace(/\s+/g, ' '),
+    );
+  if (!match) return null;
+  const [, type, name, writtenKeys, comment] = match;
+  const word = (value: string) =>
+    ATTRIBUTE_WORD.test(value) &&
+    !/^(PK|FK|UK)$/i.test(value) &&
+    !value.replace(/\([^()]*\)/g, '').includes(',');
+  if (!word(type) || !word(name)) return null;
+  const keys = writtenKeys.trim()
+    ? readKeys(writtenKeys.trim().replace(/^,\s*/, ''))
+    : [];
+  if (!keys) return null;
+  return [
+    type,
+    name,
+    ...(keys.length ? [keys.map((key) => key.toUpperCase()).join(', ')] : []),
+    ...(comment !== undefined ? [`"${quotable(comment.trim())}"`] : []),
+  ].join(' ');
+}
+
+/** The attribute as the canvas shows it for editing: what was written. */
+export function attributeText(attribute: ErAttribute): string {
+  return [
+    attribute.type,
+    attribute.name,
+    ...(attribute.keys.length ? [attribute.keys.join(', ')] : []),
+    ...(attribute.comment !== null ? [`"${attribute.comment}"`] : []),
+  ].join(' ');
+}
+
+export function setAttribute(
+  model: ErModel,
+  id: string,
+  index: number,
+  text: string,
+): Outcome {
+  const attribute = entityOf(model, id)?.attributes[index];
+  if (!attribute)
+    return { reason: 'That attribute is no longer in the diagram.' };
+  const written = writtenAttribute(text);
+  if (!written)
+    return {
+      reason:
+        'Write an attribute as a type and a name, such as “string email”, then any keys (PK, FK, UK) and a comment in quotes.',
+    };
+  return finish(model, [{ ...attribute.range, insert: written }]);
+}
+
+/** How much deeper attributes sit than their block: as elsewhere in it. */
+function attributeStep(model: ErModel): string {
+  for (const entity of model.entities) {
+    const first = entity.attributes[0];
+    const block = entity.blocks[0];
+    if (!first || !block) continue;
+    const inner = indentAt(model.code, first.range.from);
+    const outer = indentAt(model.code, block.range.from);
+    if (inner.startsWith(outer) && inner.length > outer.length) {
+      return inner.slice(outer.length);
+    }
+  }
+  return '    ';
+}
+
+/**
+ * Gives an entity one more attribute, at the end of its (last) block — or
+ * a block, if it has none yet.
+ */
+export function addAttribute(
+  model: ErModel,
+  id: string,
+  text = NEW_ATTRIBUTE_TEXT,
+): Outcome & { index?: number } {
+  const entity = entityOf(model, id);
+  if (!entity) return { reason: 'That entity is no longer in the diagram.' };
+  const written = writtenAttribute(text);
+  if (!written)
+    return {
+      reason:
+        'Write an attribute as a type and a name, such as “string email”, then any keys (PK, FK, UK) and a comment in quotes.',
+    };
+  const code = model.code;
+  const newline = newlineOf(code);
+  const index = entity.attributes.length;
+  const step = attributeStep(model);
+  const block = entity.blocks.at(-1);
+  if (block?.block) {
+    const close = block.block.to - 1;
+    const last = entity.attributes.at(-1);
+    const sameLine = !code.slice(block.block.from, close).includes('\n');
+    if (sameLine) {
+      // `A { string a }` stays on its line; `A {}` opens up.
+      const before = code.slice(block.block.from + 1, close);
+      const insert = before.trim()
+        ? `${before.endsWith(' ') ? '' : ' '}${written} `
+        : `${newline}${indentAt(code, block.range.from)}${step}${written}${newline}${indentAt(code, block.range.from)}`;
+      return {
+        ...finish(model, [{ from: close, to: close, insert }]),
+        index,
+      };
+    }
+    const indent = last
+      ? indentAt(code, last.range.from)
+      : `${indentAt(code, block.range.from)}${step}`;
+    const after = last ? last.range.to : block.block.from + 1;
+    return {
+      ...finish(model, [insertLinesAfter(code, after, [indent + written])]),
+      index,
+    };
+  }
+  // No block yet: on the line that declares it, or on lines of its own.
+  const own = model.statements.find(
+    (statement) => statement.type === 'entity' && statement.name.id === id,
+  );
+  if (own) {
+    const indent = indentAt(code, own.range.from);
+    return {
+      ...finish(model, [
+        {
+          from: own.range.to,
+          to: own.range.to,
+          insert: ` {${newline}${indent}${step}${written}${newline}${indent}}`,
+        },
+      ]),
+      index,
+    };
+  }
+  const indent = bodyIndent(model);
+  return {
+    ...finish(model, [
+      insertLinesAfter(code, lastLine(model), [
+        `${indent}${writtenName(id)} {`,
+        `${indent}${step}${written}`,
+        `${indent}}`,
+      ]),
+    ]),
+    index,
+  };
 }
