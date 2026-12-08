@@ -161,7 +161,24 @@ export class AnthropicAssistant extends DiagramAssistant {
           model: request.model,
           max_tokens: MAX_TOKENS,
           system: SYSTEM_PROMPT,
-          messages: [{ role: 'user', content: userMessage(request) }],
+          messages: [
+            {
+              role: 'user',
+              content: request.image
+                ? [
+                    {
+                      type: 'image',
+                      source: {
+                        type: 'base64',
+                        media_type: request.image.mediaType,
+                        data: request.image.data,
+                      },
+                    },
+                    { type: 'text', text: userMessage(request) },
+                  ]
+                : userMessage(request),
+            },
+          ],
           ...effortFor(request.model),
         },
         { signal },

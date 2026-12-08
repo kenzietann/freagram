@@ -98,6 +98,39 @@ describe('OpenAiAssistant', () => {
     }
   });
 
+  it('sends a picture before the request, as a data URL', async () => {
+    const { calls, assistant: ai } = assistant(() =>
+      stream([text('```mermaid\nflowchart TD\n  A --> B\n```')]),
+    );
+    await ai.ask(
+      { ...REQUEST, image: { mediaType: 'image/jpeg', data: 'AAAA' } },
+      { key: 'k' },
+    );
+    const body = JSON.parse(calls[0].init.body as string);
+    expect(body.messages[1].content).toEqual([
+      { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,AAAA' } },
+      { type: 'text', text: '<request>\nA login flow\n</request>' },
+    ]);
+  });
+
+  it('says when the model cannot read pictures', async () => {
+    const { assistant: ai } = assistant(
+      () =>
+        new Response(
+          '{"error":{"message":"Invalid content type. image_url is only supported by certain models."}}',
+          { status: 400 },
+        ),
+    );
+    const withPicture = ai.ask(
+      { ...REQUEST, image: { mediaType: 'image/jpeg', data: 'AAAA' } },
+      { key: 'k' },
+    );
+    await expect(withPicture).rejects.toMatchObject({
+      kind: 'model',
+      message: expect.stringContaining('cannot read pictures'),
+    });
+  });
+
   it('knows a wrong key when a provider answers it with 400', async () => {
     const { assistant: ai } = assistant(
       () =>
