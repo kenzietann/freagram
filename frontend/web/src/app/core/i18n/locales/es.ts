@@ -1824,11 +1824,11 @@ export const es: Messages = {
   'Mind map': 'Mapa mental',
   'Best fit': 'El más adecuado',
   'From your text': 'Desde tu texto',
-  'Paste text and pick from diagrams the assistant draws of it.':
-    'Pega un texto y elige entre los diagramas que el asistente dibuja de él.',
+  'Paste text or a picture, and pick from diagrams the assistant draws of it.':
+    'Pega un texto o una imagen y elige entre los diagramas que el asistente dibuja.',
   'Diagram from your text': 'Diagrama a partir de tu texto',
-  'Paste notes or an article, or say what to draw, such as “an ER diagram of a library’s loans”. The assistant draws it in several ways, and you pick the one that says it best.':
-    'Pega notas o un artículo, o di qué dibujar, como «un diagrama ER de los préstamos de una biblioteca». El asistente lo dibuja de varias formas y tú eliges la que mejor lo explica.',
+  'Paste notes or an article, add a picture of a whiteboard or a sketch, or say what to draw, such as “an ER diagram of a library’s loans”. The assistant draws it in several ways, and you pick the one that says it best.':
+    'Pega notas o un artículo, añade una foto de una pizarra o un boceto, o di qué dibujar, como «un diagrama ER de los préstamos de una biblioteca». El asistente lo dibuja de varias formas y tú eliges la que mejor lo explica.',
   'Pick the drawing that says it best.':
     'Elige el dibujo que mejor lo explica.',
   'Your text': 'Tu texto',
@@ -1841,6 +1841,21 @@ export const es: Messages = {
   'Use the {kind}': 'Usar: {kind}',
   'Change the text': 'Cambiar el texto',
   'Draw again': 'Dibujar de nuevo',
+  'The picture to draw from': 'La imagen que se va a dibujar',
+  'Remove the picture': 'Quitar la imagen',
+  'Use another picture': 'Usar otra imagen',
+  'Add a picture': 'Añadir una imagen',
+  'or paste or drop one into the text box':
+    'o pégala o suéltala en el cuadro de texto',
+  'That file is not a picture.': 'Ese archivo no es una imagen.',
+  'That picture is too large. Use one under 25 MB.':
+    'Esa imagen es demasiado grande. Usa una de menos de 25 MB.',
+  'That picture could not be read. Try another one.':
+    'No se pudo leer esa imagen. Prueba con otra.',
+  'Diagram from a picture': 'Diagrama a partir de una imagen',
+  'The model “{model}” cannot read pictures. In Settings, choose a model from {provider} that can.':
+    'El modelo «{model}» no puede leer imágenes. En Ajustes, elige un modelo de {provider} que sí pueda.',
+  'Not a fit for this picture': 'No encaja con esta imagen',
   'Not a fit for this text': 'No encaja con este texto',
   'This one could not be drawn. Try drawing again.':
     'Este no se pudo dibujar. Prueba a dibujar de nuevo.',

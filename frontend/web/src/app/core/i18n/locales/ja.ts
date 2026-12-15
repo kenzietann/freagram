@@ -1812,11 +1812,11 @@ export const ja: Messages = {
   'Mind map': 'マインドマップ',
   'Best fit': '最適な形',
   'From your text': 'テキストから',
-  'Paste text and pick from diagrams the assistant draws of it.':
-    'テキストを貼り付けると、アシスタントが描いた図から選べます。',
+  'Paste text or a picture, and pick from diagrams the assistant draws of it.':
+    '文章や画像を貼り付けて、アシスタントが描いた図から選びます。',
   'Diagram from your text': 'テキストから図を作る',
-  'Paste notes or an article, or say what to draw, such as “an ER diagram of a library’s loans”. The assistant draws it in several ways, and you pick the one that says it best.':
-    'メモや記事を貼り付けるか、「図書館の貸出のER図」のように描きたいものを書いてください。アシスタントがいくつかの形で描くので、一番伝わるものを選んでください。',
+  'Paste notes or an article, add a picture of a whiteboard or a sketch, or say what to draw, such as “an ER diagram of a library’s loans”. The assistant draws it in several ways, and you pick the one that says it best.':
+    'メモや記事を貼り付けるか、ホワイトボードやスケッチの写真を加えるか、「図書館の貸出のER図」のように描きたいものを書いてください。アシスタントがいくつかの形で描くので、一番伝わるものを選んでください。',
   'Pick the drawing that says it best.': '一番伝わる図を選んでください。',
   'Your text': 'あなたのテキスト',
   'Paste or write your text here':
@@ -1829,6 +1829,21 @@ export const ja: Messages = {
   'Use the {kind}': '{kind}を使う',
   'Change the text': 'テキストを変える',
   'Draw again': 'もう一度描く',
+  'The picture to draw from': '図にする画像',
+  'Remove the picture': '画像を外す',
+  'Use another picture': '別の画像を使う',
+  'Add a picture': '画像を追加',
+  'or paste or drop one into the text box':
+    'またはテキスト欄に貼り付け・ドロップ',
+  'That file is not a picture.': 'このファイルは画像ではありません。',
+  'That picture is too large. Use one under 25 MB.':
+    '画像が大きすぎます。25 MB 未満の画像を使ってください。',
+  'That picture could not be read. Try another one.':
+    '画像を読み込めませんでした。別の画像を試してください。',
+  'Diagram from a picture': '画像から作った図',
+  'The model “{model}” cannot read pictures. In Settings, choose a model from {provider} that can.':
+    'モデル「{model}」は画像を読めません。設定で、画像を読める {provider} のモデルを選んでください。',
+  'Not a fit for this picture': 'この画像には合いません',
   'Not a fit for this text': 'この文章には合いません',
   'This one could not be drawn. Try drawing again.':
     'これは描けませんでした。もう一度描いてみてください。',

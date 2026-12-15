@@ -16,9 +16,18 @@ import { importFresh } from '../update/fresh-import';
  * which is only loaded when somebody first uses the assistant.
  */
 
+/** A picture sent along with a request, such as a photo of a whiteboard. */
+export interface AssistantImage {
+  mediaType: 'image/jpeg' | 'image/png';
+  /** The picture's bytes, in base64. */
+  data: string;
+}
+
 export interface AssistantRequest {
   /** What the person asked for, in their own words. */
   prompt: string;
+  /** A picture to draw from, if any. Not every model can read one. */
+  image?: AssistantImage;
   /** The diagram as it is now. Empty if there is none yet. */
   code: string;
   /** What Mermaid reports is wrong with it, if it cannot be drawn. */

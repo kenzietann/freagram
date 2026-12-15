@@ -18,7 +18,7 @@ import {
   type DiagramStyle,
   themeMeta,
 } from '@freagram/shared';
-import { ArrowLeft, RotateCcw, X } from 'lucide';
+import { ArrowLeft, ImagePlus, RotateCcw, X } from 'lucide';
 import { firstValueFrom } from 'rxjs';
 import {
   type AskOptions,
@@ -27,6 +27,12 @@ import {
   FIX_PROMPT,
 } from '../../core/ai/assistant';
 import { AiSettings } from '../../core/ai/ai-settings';
+import {
+  type Picture,
+  PictureError,
+  firstPicture,
+  readPicture,
+} from '../../core/ai/picture';
 import {
   MAX_VISUALIZE_TEXT,
   VISUAL_KINDS,
@@ -114,7 +120,7 @@ class Drawing {
             @if (candidates().length === 0) {
               {{
                 t(
-                  'Paste notes or an article, or say what to draw, such as “an ER diagram of a library’s loans”. The assistant draws it in several ways, and you pick the one that says it best.'
+                  'Paste notes or an article, add a picture of a whiteboard or a sketch, or say what to draw, such as “an ER diagram of a library’s loans”. The assistant draws it in several ways, and you pick the one that says it best.'
                 )
               }}
             } @else {
@@ -144,9 +150,53 @@ class Drawing {
             [placeholder]="t('Paste or write your text here')"
             [value]="text()"
             (input)="text.set(textField.value)"
+            (paste)="pasted($event)"
+            (dragover)="$event.preventDefault()"
+            (drop)="dropped($event)"
             (keydown.control.enter)="draw()"
             (keydown.meta.enter)="draw()"
           ></textarea>
+          <div class="visualize__picture">
+            @if (picture(); as chosen) {
+              <figure class="picture">
+                <img
+                  class="picture__image"
+                  [src]="chosen.preview"
+                  [alt]="t('The picture to draw from')"
+                />
+                <button
+                  type="button"
+                  class="fg-btn fg-btn--ghost fg-btn--icon picture__remove"
+                  [attr.aria-label]="t('Remove the picture')"
+                  (click)="picture.set(null)"
+                >
+                  <fg-icon [icon]="icons.close" />
+                </button>
+              </figure>
+            }
+            <input
+              #pictureField
+              type="file"
+              accept="image/*"
+              class="fg-visually-hidden"
+              tabindex="-1"
+              aria-hidden="true"
+              (change)="chosen(pictureField)"
+            />
+            <button
+              type="button"
+              class="fg-btn fg-btn--ghost visualize__add"
+              (click)="pictureField.click()"
+            >
+              <fg-icon [icon]="icons.picture" />
+              {{ picture() ? t('Use another picture') : t('Add a picture') }}
+            </button>
+            @if (!picture()) {
+              <span class="visualize__hint">{{
+                t('or paste or drop one into the text box')
+              }}</span>
+            }
+          </div>
           <p class="visualize__count" [class.is-over]="tooLong()">
             {{
               t('{count} of {max} characters', {
@@ -180,7 +230,7 @@ class Drawing {
           <button
             type="button"
             class="fg-btn fg-btn--primary"
-            [disabled]="text().trim() === '' || tooLong()"
+            [disabled]="(text().trim() === '' && !picture()) || tooLong()"
             (click)="draw()"
           >
             {{ t('Draw it') }}
@@ -226,7 +276,9 @@ class Drawing {
                     <div class="candidate__body candidate__body--failed">
                       <p class="candidate__unfit">
                         <span class="candidate__unfit-title">{{
-                          t('Not a fit for this text')
+                          picture()
+                            ? t('Not a fit for this picture')
+                            : t('Not a fit for this text')
                         }}</span>
                         <span>{{ candidate.reason }}</span>
                       </p>
@@ -268,6 +320,40 @@ class Drawing {
     .visualize__text {
       min-height: 14rem;
       resize: vertical;
+    }
+
+    .visualize__picture {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--fg-space-2) var(--fg-space-3);
+    }
+
+    .visualize__hint {
+      color: var(--fg-text-subtle);
+      font-size: var(--fg-text-sm);
+    }
+
+    .picture {
+      position: relative;
+      margin: 0;
+      border: 1px solid var(--fg-border-strong);
+      background: var(--fg-surface);
+      line-height: 0;
+    }
+
+    .picture__image {
+      display: block;
+      max-width: 9rem;
+      max-height: 6rem;
+      object-fit: contain;
+    }
+
+    .picture__remove {
+      position: absolute;
+      inset-block-start: 2px;
+      inset-inline-end: 2px;
+      background: var(--fg-surface);
     }
 
     .visualize__count {
@@ -371,11 +457,18 @@ export class VisualizeDialog {
   private readonly assistant = inject(DiagramAssistant);
   private readonly renderer = inject(MermaidRenderer);
 
-  protected readonly icons = { close: X, back: ArrowLeft, again: RotateCcw };
+  protected readonly icons = {
+    close: X,
+    back: ArrowLeft,
+    again: RotateCcw,
+    picture: ImagePlus,
+  };
   protected readonly max = MAX_VISUALIZE_TEXT;
   protected readonly background = themeMeta(STYLE.theme).background;
 
   protected readonly text = signal('');
+  /** A picture to draw from, made ready to send. */
+  protected readonly picture = signal<Picture | null>(null);
   protected readonly problem = signal<string | null>(null);
   protected readonly candidates = signal<readonly Candidate[]>([]);
   protected readonly tooLong = computed(
@@ -392,9 +485,46 @@ export class VisualizeDialog {
     inject(DestroyRef).onDestroy(() => this.running?.abort());
   }
 
+  protected pasted(event: ClipboardEvent): void {
+    const file = firstPicture(event.clipboardData?.items ?? []);
+    if (!file) return;
+    event.preventDefault();
+    void this.usePicture(file);
+  }
+
+  protected dropped(event: DragEvent): void {
+    const file = firstPicture(event.dataTransfer?.items ?? []);
+    if (!file) return;
+    event.preventDefault();
+    void this.usePicture(file);
+  }
+
+  protected chosen(field: HTMLInputElement): void {
+    const file = field.files?.[0];
+    field.value = '';
+    if (file) void this.usePicture(file);
+  }
+
+  private async usePicture(file: File): Promise<void> {
+    this.problem.set(null);
+    try {
+      this.picture.set(await readPicture(file));
+    } catch (error) {
+      const reason = error instanceof PictureError ? error.reason : null;
+      this.problem.set(
+        reason === 'not-a-picture'
+          ? this.t('That file is not a picture.')
+          : reason === 'too-large'
+            ? this.t('That picture is too large. Use one under 25 MB.')
+            : this.t('That picture could not be read. Try another one.'),
+      );
+    }
+  }
+
   protected draw(): void {
     const text = this.text().trim();
-    if (text === '' || this.tooLong()) return;
+    const picture = this.picture();
+    if ((text === '' && !picture) || this.tooLong()) return;
     const key = this.settings.key();
     if (!key) {
       this.problem.set(
@@ -420,7 +550,7 @@ export class VisualizeDialog {
       signal: control.signal,
     };
     for (const kind of VISUAL_KINDS) {
-      void this.drawOne(text, kind, options, control);
+      void this.drawOne(text, picture, kind, options, control);
     }
   }
 
@@ -432,11 +562,17 @@ export class VisualizeDialog {
 
   protected choose(code: string): void {
     this.running?.abort();
-    this.ref.close({ title: titleFromText(this.text()), code });
+    this.ref.close({
+      title:
+        titleFromText(this.text()) ||
+        (this.picture() ? this.t('Diagram from a picture') : ''),
+      code,
+    });
   }
 
   private async drawOne(
     text: string,
+    picture: Picture | null,
     kind: VisualKind,
     options: AskOptions,
     control: AbortController,
@@ -450,7 +586,15 @@ export class VisualizeDialog {
     };
     try {
       let reply = await this.assistant.ask(
-        { prompt: visualizePrompt(text, kind), code: '', error: null, model },
+        {
+          prompt: visualizePrompt(text, kind, picture !== null),
+          ...(picture && {
+            image: { mediaType: picture.mediaType, data: picture.data },
+          }),
+          code: '',
+          error: null,
+          model,
+        },
         options,
       );
       if (reply.kind === 'message') {
