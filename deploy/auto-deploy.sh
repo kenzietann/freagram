@@ -9,11 +9,26 @@
 #
 # Run it from cron on the server (see docs/DEPLOYMENT.md, "Automatic deploys"):
 #
-#   */2 * * * * flock -n /tmp/freagram-deploy.lock $HOME/apps/freagram-prod/deploy/auto-deploy.sh >> $HOME/logs/freagram/deploy.log 2>&1
+#   */2 * * * * flock -n /tmp/freagram-deploy.lock $HOME/apps/freagram-prod/deploy/auto-deploy.sh
+#
+# It writes to ~/logs/freagram/deploy.log (LOG_FILE).
 #
 # Going back restores the code, not the database: a migration that already
 # ran stays. The backup taken just before the deploy is there for that.
 set -eu
+
+# The script keeps its own log, and makes the folder for it: cron only runs
+# it. (Sent to a log by the cron line instead, a folder that has gone missing
+# stops the job before it starts, and nothing says so: no deploy for eleven
+# days in December 2026.) Run by hand, it speaks to the terminal.
+LOG_FILE=${LOG_FILE:-$HOME/logs/freagram/deploy.log}
+if [ -z "${FREAGRAM_LOGGING:-}" ] && [ ! -t 1 ]; then
+  if mkdir -p "$(dirname "$LOG_FILE")" 2> /dev/null; then
+    exec >> "$LOG_FILE" 2>&1
+  fi
+  # (What this script runs writes to the same log.)
+  export FREAGRAM_LOGGING=1
+fi
 
 # A deploy replaces this very file; run from a copy so that the shell does
 # not read the new version halfway through.
@@ -82,6 +97,14 @@ healthy() {
 }
 
 up() { docker compose up -d --build --wait --wait-timeout 300; }
+
+# Optional: a dead man's switch (healthchecks.io or the like) hears from
+# every run that got this far, so that a job that has stopped running at all
+# is noticed too: DEPLOY_PING_URL, here or in .env.
+ping=${DEPLOY_PING_URL:-$(sed -n 's/^DEPLOY_PING_URL=//p' .env | tail -n 1)}
+if [ -n "$ping" ]; then
+  curl -fs -m 10 -o /dev/null "$ping" || true
+fi
 
 git fetch --quiet origin "$BRANCH"
 current=$(git rev-parse HEAD)

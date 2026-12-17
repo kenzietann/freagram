@@ -283,7 +283,7 @@ as Cloudflare R2, works):
 
 ```bash
 # Every night at 03:17
-17 3 * * * flock -n /tmp/freagram-backup.lock $HOME/apps/freagram-prod/deploy/backup.sh >> $HOME/backups/freagram/backup.log 2>&1
+17 3 * * * flock -n /tmp/freagram-backup.lock $HOME/apps/freagram-prod/deploy/backup.sh
 
 # ~/.config/freagram/restic.env (chmod 600)
 RESTIC_REPOSITORY=s3:https://<account-id>.r2.cloudflarestorage.com/<bucket>
@@ -309,9 +309,17 @@ server only asks GitHub, so it needs no open port and GitHub holds no key to
 it.
 
 ```bash
-mkdir -p ~/logs/freagram
-*/2 * * * * flock -n /tmp/freagram-deploy.lock $HOME/apps/freagram-prod/deploy/auto-deploy.sh >> $HOME/logs/freagram/deploy.log 2>&1
+*/2 * * * * flock -n /tmp/freagram-deploy.lock $HOME/apps/freagram-prod/deploy/auto-deploy.sh
 ```
+
+The scripts keep their own logs and make the folders for them
+(`~/logs/freagram/deploy.log`, `~/backups/freagram/backup.log` and
+`prune-logs.log`; `LOG_FILE` names another). Do not send their output to a
+file from the cron line: if that file's folder goes missing, cron cannot
+start the job at all and nothing says so. To hear when the deploy job has
+stopped running for any reason, set `DEPLOY_PING_URL` in `.env` to a dead
+man's switch (such as a healthchecks.io check with a period of a few
+minutes): every run pings it.
 
 Going back restores the code, not the database: a migration that already
 ran stays, and the backup taken just before the deploy is the way back.
