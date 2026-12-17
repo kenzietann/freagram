@@ -28,6 +28,8 @@
       <!-- The title block of the sheet: what it is called, whether it is
            saved, and which revision this is. -->
       <div class="cell cell--title">
+        <!-- (The page's heading, for whoever does not see the title field.) -->
+        <h1 class="fg-visually-hidden">{{ title() }}</h1>
         <label class="cell__label fg-lettering" for="diagram-title">{{ t('Title') }}</label>
         <input
           #titleInput
@@ -325,6 +327,7 @@
 
       <div
         #workspace
+        role="main"
         class="workspace"
         [class.is-collapsed]="collapsed()"
         [class.is-resizing]="resizing()"
@@ -433,6 +436,25 @@
             >
               <fg-icon [icon]="icons.showCode" /> {{ t('Show code') }}
             </button>
+            <!-- The code is out of sight: what is wrong with it is said here. -->
+            @if (store.renderError(); as error) {
+              <div class="stage__problem" role="status" aria-live="polite">
+                <fg-icon [icon]="icons.warning" />
+                <p>
+                  @if (error.line !== null) {
+                    <strong>{{ t('Line {n}', { n: error.line }) }}</strong>
+                  }
+                  {{ error.message }}
+                </p>
+                <button
+                  type="button"
+                  class="fg-btn"
+                  (click)="error.line !== null ? goToError() : toggleCode()"
+                >
+                  {{ t('Show code') }}
+                </button>
+              </div>
+            }
           }
           @let presenting = parts.presenting();
           <!-- A part drawn on its own, or a presentation: nothing is edited. -->

@@ -24,9 +24,20 @@ export const DIAGRAM_THEME_META: Readonly<
   Record<DiagramTheme, DiagramThemeMeta>
 > = {
   // --- Built into Mermaid ---------------------------------------------------
+  // What a diagram looks like unless something else is chosen: white boxes
+  // with a dark outline and dark lines, the easiest to read. (Mermaid's
+  // "redux"; Mermaid's own default, lavender, is "Classic" below.)
   default: {
     id: 'default',
     label: 'Default',
+    dark: false,
+    background: LIGHT,
+    mermaidTheme: 'redux',
+    swatch: ['#ffffff', '#28253d', '#28253d'],
+  },
+  classic: {
+    id: 'classic',
+    label: 'Classic',
     dark: false,
     background: LIGHT,
     mermaidTheme: 'default',
@@ -255,7 +266,8 @@ export function themeMeta(theme: DiagramTheme): DiagramThemeMeta {
 
 /** The dark theme each light theme is drawn as on a dark page, and back. */
 const DARK_TWIN: Partial<Record<DiagramTheme, DiagramTheme>> = {
-  default: 'dark',
+  default: 'redux-dark',
+  classic: 'dark',
   neutral: 'dark',
   forest: 'dark',
   neo: 'neo-dark',
@@ -266,9 +278,9 @@ const DARK_TWIN: Partial<Record<DiagramTheme, DiagramTheme>> = {
   ember: 'graphite',
 };
 const LIGHT_TWIN: Partial<Record<DiagramTheme, DiagramTheme>> = {
-  dark: 'default',
+  dark: 'classic',
   'neo-dark': 'neo',
-  'redux-dark': 'redux',
+  'redux-dark': 'default',
   'redux-dark-color': 'redux-color',
   blueprint: 'blueline',
   graphite: 'neutral',
@@ -340,10 +352,77 @@ export interface MermaidRenderOptions extends DiagramStyle {
  * in labels and disables click handlers. Mermaid treats it (and the size
  * limits) as "secure" keys, so diagram source cannot override them.
  */
-const LABEL_CSS = [
-  '.edgeLabel, .edgeLabel p, .labelBkg, .cluster-label p { background-color: transparent !important; }',
-  '.edgeLabel rect, .edgeLabel .background { opacity: 0 !important; }',
-].join('\n');
+/**
+ * What every theme is drawn with on top of its own colours:
+ *
+ * - The label of a line sits on a small chip, so that it reads as belonging
+ *   to its line, on any surface (a tinted group, the canvas). The chip is a
+ *   veil, not a colour of its own; the line stops short of it (see
+ *   diagram-render's clearLabels), as it does of the title of a group.
+ * - Lines are 2px, whatever the theme draws them with: a 1px line is lost
+ *   over a long run, and gone when zoomed out.
+ * - What is written in boxes and as the title of a group is a little
+ *   heavier than body text, so that it holds up when the diagram is small.
+ * - In the default look, groups are tinted (see GROUP_TINTS).
+ */
+/**
+ * Tints for the groups of the default look, one after the other, so that a
+ * diagram of several groups is told apart by colour at a glance: a pale
+ * fill and a soft outline of the same hue. (A colour given to a group in
+ * the code — `style Web fill:…` — is written on the group itself and wins.)
+ */
+const GROUP_TINTS: ReadonlyArray<readonly [light: string, line: string]> = [
+  ['#eff6ff', '#93c5fd'],
+  ['#ecfdf5', '#6ee7b7'],
+  ['#f5f3ff', '#c4b5fd'],
+  ['#fef2f2', '#fca5a5'],
+  ['#fefce8', '#fde047'],
+];
+const GROUP_TINTS_DARK: ReadonlyArray<readonly [string, string]> = [
+  ['rgba(96, 165, 250, 0.10)', 'rgba(96, 165, 250, 0.55)'],
+  ['rgba(52, 211, 153, 0.10)', 'rgba(52, 211, 153, 0.55)'],
+  ['rgba(167, 139, 250, 0.10)', 'rgba(167, 139, 250, 0.55)'],
+  ['rgba(248, 113, 113, 0.10)', 'rgba(248, 113, 113, 0.55)'],
+  ['rgba(250, 204, 21, 0.10)', 'rgba(250, 204, 21, 0.50)'],
+];
+
+function groupTints(dark: boolean): string[] {
+  const tints = dark ? GROUP_TINTS_DARK : GROUP_TINTS;
+  const count = tints.length;
+  const rules: string[] = [];
+  // Groups inside a group start further along, so that a group and the one
+  // around it do not get the same tint.
+  ['.cluster', '.root .root .cluster', '.root .root .root .cluster'].forEach(
+    (selector, depth) => {
+      tints.forEach((_, position) => {
+        const [fill, line] = tints[(position + depth * 2) % count];
+        rules.push(
+          `${selector}:nth-of-type(${count}n+${position + 1}) > rect { fill: ${fill}; stroke: ${line}; stroke-width: 1.5px; }`,
+        );
+      });
+    },
+  );
+  return rules;
+}
+
+function themeCss(meta: DiagramThemeMeta): string {
+  const chip = meta.dark
+    ? 'rgba(255, 255, 255, 0.16)'
+    : 'rgba(96, 102, 128, 0.18)';
+  const tinted = meta.mermaidTheme.startsWith('redux');
+  return [
+    '.edgeLabel, .labelBkg, .cluster-label p { background-color: transparent !important; }',
+    '.edgeLabel foreignObject { overflow: visible; }',
+    `.edgeLabel p:not(:empty) { background-color: ${chip} !important; box-shadow: 0 0 0 3px ${chip}; border-radius: 2px; }`,
+    `.edgeLabel rect, .edgeLabel .background { fill: ${chip} !important; opacity: 1 !important; }`,
+    '.edge-thickness-normal { stroke-width: 2px !important; }',
+    '.nodeLabel, .node .label, .node text, .cluster-label, .cluster-label text { font-weight: 500; }',
+    ...(tinted ? groupTints(meta.dark) : []),
+  ].join('\n');
+}
+
+/** Wide enough for the dates of a few months to stand side by side. */
+const GANTT_WIDTH = 1100;
 
 export function buildMermaidConfig(
   options: MermaidRenderOptions,
@@ -374,9 +453,11 @@ export function buildMermaidConfig(
       dropShadow: 'none',
       fontFamily,
     },
-    // Labels have no box behind them: the surface shows through, and lines
-    // stop short of them instead (see diagram-render's clearLabels).
-    themeCSS: LABEL_CSS,
+    themeCSS: themeCss(meta),
+    // A Gantt chart is as wide as the element it is drawn into, which here
+    // is a narrow one off screen: without a width of its own its dates are
+    // written on top of each other.
+    gantt: { useWidth: GANTT_WIDTH },
     ...(options.htmlLabels === false && {
       htmlLabels: false,
       flowchart: { htmlLabels: false },

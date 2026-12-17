@@ -1981,4 +1981,5 @@ export const es: Messages = {
   'Write an attribute as a type and a name, such as “string email”, then any keys (PK, FK, UK) and a comment in quotes.':
     'Escribe un atributo como un tipo y un nombre, por ejemplo «string email», seguidos de las claves (PK, FK, UK) y de un comentario entre comillas.',
   Attribute: 'Atributo',
+  Classic: 'Clásico',
 };

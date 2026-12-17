@@ -1900,4 +1900,5 @@ export const zh: Messages = {
   'Write an attribute as a type and a name, such as “string email”, then any keys (PK, FK, UK) and a comment in quotes.':
     '属性写作类型和名称，例如“string email”，后面可跟键（PK、FK、UK）和用引号括起的注释。',
   Attribute: '属性',
+  Classic: '经典',
 };

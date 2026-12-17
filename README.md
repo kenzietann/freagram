@@ -210,7 +210,7 @@ language lacks. To add a language, add a file and a line to `locales/index.ts`.
 
 **Light and dark are one setting for the whole app, the canvas included.**
 Every diagram theme has a light and a dark twin (Blueline ↔ Blueprint,
-Default ↔ Dark, Neo ↔ Neo dark…); the canvas shows the twin that matches the
+Default ↔ Redux dark, Classic ↔ Dark, Neo ↔ Neo dark…); the canvas shows the twin that matches the
 app, so a dark diagram never sits in a light app or the other way round.
 Choosing a dark theme for a diagram turns the app dark with it. What is stored
 with the diagram does not change when someone only switches the app's theme,
@@ -293,6 +293,15 @@ autocomplete with snippets, search), the live canvas on the right.
   themes (Tidewater, Blueline, Blueprint, Ember, Graphite). The canvas takes
   the colour of the diagram's theme; where the app is dark and the diagram is
   not, the editor offers to switch the diagram to Blueprint.
+- **Made to be read.** The default look is white boxes with dark outlines
+  (Mermaid's own lavender is the theme _Classic_), and each group gets a
+  pale tint of its own unless the code gives it a colour. In every theme
+  lines are 2px, the label of a line sits on a small chip, and a line stops
+  short of a group's title instead of running through it. The drawing is
+  redrawn sharp at every zoom, up to 800%. Zoomed out on a big diagram,
+  lines and outlines keep their thickness on screen; selecting a box or a
+  line fades what it is not joined to, so one path can be followed through
+  a busy diagram.
 
 | Shortcut                | Action                                      |
 | ----------------------- | ------------------------------------------- |

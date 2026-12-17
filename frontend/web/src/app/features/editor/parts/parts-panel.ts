@@ -308,10 +308,9 @@ export class PartsPanel {
   readonly splitting = input(false);
   readonly split = output<void>();
 
-  protected readonly open = signal(
-    typeof window === 'undefined' ||
-      window.matchMedia?.('(min-width: 48rem)').matches !== false,
-  );
+  // Closed until asked for: open, the list lies over the top corner of the
+  // drawing it is about.
+  protected readonly open = signal(false);
 
   protected readonly icons = {
     parts: Layers,

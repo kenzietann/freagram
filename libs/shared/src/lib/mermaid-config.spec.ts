@@ -157,6 +157,32 @@ describe('node shadows', () => {
   });
 });
 
+describe('what every diagram is drawn with', () => {
+  it('draws the default look as white boxes with dark outlines, and keeps the old one as Classic', () => {
+    expect(themeMeta('default').mermaidTheme).toBe('redux');
+    expect(themeMeta('classic').mermaidTheme).toBe('default');
+  });
+
+  it('puts line labels on a chip, draws lines at 2px and gives Gantt charts room', () => {
+    const light = buildMermaidConfig({
+      kind: 'flowchart',
+      theme: 'default',
+      layout: 'elk',
+    });
+    const dark = buildMermaidConfig({
+      kind: 'flowchart',
+      theme: 'dark',
+      layout: 'elk',
+    });
+    expect(light['themeCSS']).toContain(
+      '.edge-thickness-normal { stroke-width: 2px',
+    );
+    expect(light['themeCSS']).toContain('.edgeLabel p:not(:empty)');
+    expect(light['themeCSS']).not.toBe(dark['themeCSS']);
+    expect(light['gantt']).toEqual({ useWidth: 1100 });
+  });
+});
+
 describe('themeForMode', () => {
   it('keeps a theme that already suits the page', () => {
     expect(themeForMode('blueline', false)).toBe('blueline');
@@ -166,7 +192,10 @@ describe('themeForMode', () => {
   it('turns a theme into its twin on the other kind of page', () => {
     expect(themeForMode('blueline', true)).toBe('blueprint');
     expect(themeForMode('blueprint', false)).toBe('blueline');
-    expect(themeForMode('default', true)).toBe('dark');
+    expect(themeForMode('default', true)).toBe('redux-dark');
+    expect(themeForMode('redux-dark', false)).toBe('default');
+    expect(themeForMode('classic', true)).toBe('dark');
+    expect(themeForMode('dark', false)).toBe('classic');
     expect(themeForMode('neo-dark', false)).toBe('neo');
   });
 

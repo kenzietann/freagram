@@ -13,8 +13,10 @@
     <!-- The app has its own light and dark themes: extensions that darken
          pages (Dark Reader) are asked to leave it alone. -->
     <meta name="darkreader-lock" />
-    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <script src="theme-init.js"></script>
+    <!-- (The query is there for browsers that were told to keep the icon
+         of an earlier design for a year: to them this is another file.) -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2" />
+    <script src="theme-init.js?v=2"></script>
   </head>
   <body>
     <fg-root></fg-root>

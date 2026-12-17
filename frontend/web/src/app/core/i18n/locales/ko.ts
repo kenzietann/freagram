@@ -1954,4 +1954,5 @@ export const ko: Messages = {
   'Write an attribute as a type and a name, such as “string email”, then any keys (PK, FK, UK) and a comment in quotes.':
     '속성은 “string email”처럼 타입과 이름으로 쓰고, 그 뒤에 키(PK, FK, UK)와 따옴표로 묶은 설명을 붙입니다.',
   Attribute: '속성',
+  Classic: '클래식',
 };

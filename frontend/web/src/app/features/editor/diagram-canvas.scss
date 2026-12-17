@@ -4,7 +4,7 @@
   // the app itself is dark, and what is on screen is what an export shows.
   // The drawing lies directly on the grid, which shows between its shapes.
   --_surface: #ffffff;
-  --_grid-ink: #c9d2ee;
+  --_grid-ink: #d3daf0;
   --_ink: #0c1440;
   --_ink-muted: #3a4675;
   --_panel: #fdfeff;
@@ -26,7 +26,7 @@
 }
 
 :host(.is-dark) {
-  --_grid-ink: #33496f;
+  --_grid-ink: #2b3e61;
   --_ink: #e6f0ff;
   --_ink-muted: #a8bce2;
   --_panel: #0e2140;
@@ -44,15 +44,15 @@
   touch-action: none;
   user-select: none;
 
-  // The grid: a cross at every second step, a dot at the steps between. It
-  // moves and scales together with the diagram. (Drawn once, as a mask, so
+  // The grid: a quiet dot at every step, so that the diagram is the loudest
+  // thing on the canvas. It moves and scales together with the diagram. (Drawn once, as a mask, so
   // that it takes the colour of whatever theme the diagram is in.)
   &::before {
     content: '';
     position: absolute;
     inset: 0;
     background-color: var(--_grid-ink);
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M6 10h8M10 6v8' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'/%3E%3Ccircle cx='30' cy='10' r='1.1'/%3E%3Ccircle cx='10' cy='30' r='1.1'/%3E%3Ccircle cx='30' cy='30' r='1.1'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='10' cy='10' r='1.1'/%3E%3Ccircle cx='30' cy='10' r='1.1'/%3E%3Ccircle cx='10' cy='30' r='1.1'/%3E%3Ccircle cx='30' cy='30' r='1.1'/%3E%3C/svg%3E");
     mask-position: var(--_x, 0) var(--_y, 0);
     mask-size: calc(var(--_grid, 20px) * 2) calc(var(--_grid, 20px) * 2);
     pointer-events: none;
@@ -73,8 +73,14 @@
   top: 0;
   left: 0;
   transform-origin: 0 0;
-  will-change: transform;
   transition: opacity var(--fg-duration) var(--fg-ease);
+
+  // Only while it moves: a layer kept for good is a picture drawn at 100%
+  // and stretched, which blurs every letter once zoomed in.
+  &.is-moving,
+  &.is-animating {
+    will-change: transform;
+  }
 
   &.is-animating {
     transition:

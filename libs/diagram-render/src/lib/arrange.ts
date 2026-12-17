@@ -633,6 +633,28 @@ export function clearLabels(svg: SVGSVGElement): void {
       height: own.height + 2 * LABEL_GAP,
     });
   }
+  // The titles of groups, too: a line that runs through one makes both hard
+  // to read, so it stops short of the title and goes on behind it.
+  for (const title of svg.querySelectorAll('g.cluster-label')) {
+    if (!title.textContent?.trim()) continue;
+    const object = title.querySelector('foreignObject');
+    const own =
+      (object && {
+        x: number(object, 'x'),
+        y: number(object, 'y'),
+        width: number(object, 'width'),
+        height: number(object, 'height'),
+      }) ||
+      ownBox(title);
+    if (!own || own.width <= 0 || own.height <= 0) continue;
+    const place = translation(title);
+    holes.push({
+      x: own.x + place.x - LABEL_GAP,
+      y: own.y + place.y - LABEL_GAP / 2,
+      width: own.width + 2 * LABEL_GAP,
+      height: own.height + LABEL_GAP,
+    });
+  }
   if (holes.length === 0) {
     for (const group of lines) {
       if (group.getAttribute('mask') === `url(#${id})`)

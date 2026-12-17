@@ -289,9 +289,19 @@ import { I18n } from '../core/i18n/i18n.service';
         padding: 0 var(--fg-space-3);
       }
 
-      .commands span,
       .commands__keys {
         display: none;
+      }
+
+      // Out of sight, not gone: the icon alone is what is seen, and the
+      // button is still called "Commands".
+      .commands span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
       }
     }
 

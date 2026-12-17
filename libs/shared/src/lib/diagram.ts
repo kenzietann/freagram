@@ -10,6 +10,8 @@ export type DiagramLayout = (typeof DIAGRAM_LAYOUTS)[number];
  */
 export const DIAGRAM_THEMES = [
   'default',
+  // Mermaid's own default look; ours (`default`) is its "redux".
+  'classic',
   'neutral',
   'dark',
   'forest',

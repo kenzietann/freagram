@@ -48,6 +48,15 @@ const READABLE_SCALE = 0.6;
 const BUTTON_ZOOM_STEP = 1.25;
 const KEY_PAN_STEP = 60;
 const BASE_GRID = 20;
+/**
+ * Zoomed out this far, lines keep their thickness on screen (see
+ * `_parts.scss`), so that the shape of a big diagram stays readable.
+ */
+const FAR_SCALE = 0.75;
+
+/** How long the view rests before it is drawn sharp at its new size. */
+const SETTLE_MS = 160;
+
 /** A press that moves less than this is a click, not a drag. */
 const CLICK_SLOP = 4;
 
@@ -102,6 +111,7 @@ function clamp(value: number, min: number, max: number): number {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.is-dark]': 'dark()',
+    '[class.is-far]': 'scale() < FAR_SCALE',
     '[style.--_surface]': 'background()',
   },
   templateUrl: './diagram-canvas.html',
@@ -150,6 +160,7 @@ export class DiagramCanvas {
   private readonly surface =
     viewChild.required<ElementRef<HTMLElement>>('surface');
 
+  protected readonly FAR_SCALE = FAR_SCALE;
   protected readonly scale = signal(1);
   /** How far the diagram is zoomed in: 1 is actual size. */
   readonly zoom = this.scale.asReadonly();
@@ -161,8 +172,16 @@ export class DiagramCanvas {
   protected readonly fullscreen = signal(false);
 
   protected readonly transform = computed(
-    () => `translate3d(${this.x()}px, ${this.y()}px, 0) scale(${this.scale()})`,
+    () => `translate(${this.x()}px, ${this.y()}px) scale(${this.scale()})`,
   );
+  /**
+   * The view is on the move (panned, zoomed) right now. Only then is the
+   * diagram kept as one picture for the browser to shift and stretch; once
+   * it rests the browser draws it afresh at its size, so that text and
+   * lines are sharp at any zoom, not a stretched picture of themselves.
+   */
+  protected readonly moving = signal(false);
+  private movingTimer: ReturnType<typeof setTimeout> | undefined;
   protected readonly percent = computed(() => Math.round(this.scale() * 100));
   /** Grid spacing follows the zoom but never gets too dense or too sparse. */
   protected readonly grid = computed(() => {
@@ -196,6 +215,16 @@ export class DiagramCanvas {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+
+    effect(() => {
+      this.transform();
+      untracked(() => {
+        this.moving.set(true);
+        clearTimeout(this.movingTimer);
+        this.movingTimer = setTimeout(() => this.moving.set(false), SETTLE_MS);
+      });
+    });
+    destroyRef.onDestroy(() => clearTimeout(this.movingTimer));
 
     afterNextRender(() => {
       const element = this.viewport().nativeElement;

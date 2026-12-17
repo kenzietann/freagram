@@ -55,10 +55,10 @@ describe('DiagramCanvas', () => {
     element.querySelector<HTMLButtonElement>(
       `button[aria-label="${label}"]`,
     ) as HTMLButtonElement;
-  /** translate3d(x, y, 0) scale(s) → numbers. */
+  /** translate(x, y) scale(s) → numbers. */
   const transform = () => {
     const match =
-      /translate3d\(([-\d.]+)px, ([-\d.]+)px, 0(?:px)?\) scale\(([-\d.]+)\)/.exec(
+      /translate\(([-\d.]+)px, ([-\d.]+)px\) scale\(([-\d.]+)\)/.exec(
         content().style.transform,
       );
     if (!match)

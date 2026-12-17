@@ -9,3 +9,4 @@ export * from './lib/locate';
 export * from './lib/arrange';
 export * from './lib/focus';
 export * from './lib/changes';
+export * from './lib/trace';
