@@ -3,7 +3,9 @@
 #
 # Run it from cron on the server (see docs/DEPLOYMENT.md, "Backups"):
 #
-#   17 3 * * * flock -n /tmp/freagram-backup.lock $HOME/apps/freagram-prod/deploy/backup.sh >> $HOME/backups/freagram/backup.log 2>&1
+#   17 3 * * * flock -n /tmp/freagram-backup.lock $HOME/apps/freagram-prod/deploy/backup.sh
+#
+# It writes to ~/backups/freagram/backup.log (LOG_FILE).
 #
 # A dump on the same disk does not survive the disk. When
 # ~/.config/freagram/restic.env exists, each dump (and .env, which holds the
@@ -15,6 +17,19 @@ APP_DIR=${APP_DIR:-$HOME/apps/freagram-prod}
 BACKUP_DIR=${BACKUP_DIR:-$HOME/backups/freagram}
 KEEP_DAYS=${KEEP_DAYS:-14}
 RESTIC_ENV=${RESTIC_ENV:-$HOME/.config/freagram/restic.env}
+
+# The script keeps its own log, and makes the folder for it: cron only runs
+# it. (Sent to a log by the cron line instead, a folder that has gone missing
+# stops the job before it starts, and nothing says so: no deploy for eleven
+# days in December 2026.) Run by hand, it speaks to the terminal.
+LOG_FILE=${LOG_FILE:-$BACKUP_DIR/backup.log}
+if [ -z "${FREAGRAM_LOGGING:-}" ] && [ ! -t 1 ]; then
+  if mkdir -p "$(dirname "$LOG_FILE")" 2> /dev/null; then
+    exec >> "$LOG_FILE" 2>&1
+  fi
+  # (What this script runs writes to the same log.)
+  export FREAGRAM_LOGGING=1
+fi
 
 say() { echo "$(date -u +%FT%TZ) $*"; }
 fail() {
