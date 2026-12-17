@@ -167,6 +167,18 @@ server {
     return 200 '{"country":"$visitor_country"}';
   }
 
+  # The two files whose names carry no fingerprint: a browser asks each time
+  # whether its copy is still the latest (a cheap "not modified" if it is),
+  # so that a new icon or theme script reaches everybody. (Cached "forever",
+  # the icon of an earlier design stayed in browsers for a year.)
+  location ~ ^/(?:favicon\.svg|theme-init\.js)$ {
+    try_files $uri =404;
+    add_header Cache-Control "no-cache";
+    add_header Content-Security-Policy $csp always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Strict-Transport-Security $hsts always;
+  }
+
   # Fingerprinted build output can be cached forever.
   location ~* \.(?:js|css|woff2?|ttf|svg|png|jpg|jpeg|gif|ico|webp)$ {
     try_files $uri =404;

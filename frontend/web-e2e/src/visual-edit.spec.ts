@@ -183,10 +183,11 @@ test.describe('visual editor', () => {
         .toBe(true);
     const line = (id: string) => lineOf(page, id);
 
-    // A label has no box behind it: the canvas shows through.
+    // A label sits on a chip that is a veil, not a colour of its own: the
+    // surface under it still shows through.
     await expect(
       drawing(page).locator('g.edgeLabel p').filter({ hasText: 'then' }),
-    ).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    ).toHaveCSS('background-color', 'rgba(96, 102, 128, 0.18)');
 
     // --- drag a node: it goes where it is put, its lines go with it --------
     const before = await centreOf(nodeSaying(page, 'Build'));

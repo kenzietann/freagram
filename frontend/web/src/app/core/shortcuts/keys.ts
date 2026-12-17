@@ -45,7 +45,7 @@ import { keyLabels } from './shortcuts';
       min-width: 1.125rem;
       height: 1.125rem;
       padding: 0 0.25rem;
-      font-size: 0.625rem;
+      font-size: 0.6875rem;
     }
   `,
 })

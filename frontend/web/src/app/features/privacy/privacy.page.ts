@@ -29,7 +29,7 @@ import { PRIVACY_CONTACT, PRIVACY_POLICY } from './privacy-content';
         >
           <fg-logo [size]="28" [wordmark]="true" />
         </a>
-        <fg-language-picker [quiet]="true" />
+        <fg-language-picker class="top__language" [quiet]="true" />
       </header>
 
       <main class="sheet">
@@ -100,6 +100,11 @@ import { PRIVACY_CONTACT, PRIVACY_POLICY } from './privacy-content';
       gap: var(--fg-space-4);
       height: var(--fg-space-16);
       padding-inline: clamp(var(--fg-space-5), 5vw, var(--fg-space-16));
+    }
+
+    // (On the table the page lies on, as on the sign-in page.)
+    .top__language {
+      color: var(--fg-on-table);
     }
 
     .top__brand {

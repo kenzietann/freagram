@@ -416,6 +416,38 @@
   box-shadow: var(--fg-shadow-raised);
 }
 
+.stage__problem {
+  position: absolute;
+  top: calc(2 * var(--fg-space-3) + var(--fg-control-height));
+  left: var(--fg-space-3);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--fg-space-2);
+  max-width: min(32rem, calc(100% - 2 * var(--fg-space-3)));
+  padding: var(--fg-space-2) var(--fg-space-3);
+  border: 1px solid var(--fg-danger);
+  border-radius: var(--fg-radius-md);
+  background: var(--fg-surface);
+  color: var(--fg-text);
+  font-size: var(--fg-text-sm);
+  box-shadow: var(--fg-shadow-raised);
+
+  > fg-icon {
+    flex: none;
+    color: var(--fg-danger);
+  }
+
+  p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .fg-btn {
+    flex: none;
+  }
+}
+
 // The app is dark, the diagram is light: an offer to make the diagram dark too.
 // --- Loading / missing ----------------------------------------------------------
 .state {
@@ -587,9 +619,10 @@
   }
 }
 
-// On a narrow canvas the drawing tools in the middle of the top edge would
-// sit on the parts panel: it goes below them.
-@container canvas (max-width: 44rem) {
+// Unless the canvas is wide, the drawing tools in the middle of the top
+// edge would sit on the parts panel once something is selected (they are
+// widest then): it goes below them.
+@container canvas (max-width: 68rem) {
   fg-diagram-canvas:has(fg-visual-toolbar) fg-parts-panel {
     --_parts-top: calc(2 * var(--fg-space-3) + var(--fg-control-height) + 4px);
   }

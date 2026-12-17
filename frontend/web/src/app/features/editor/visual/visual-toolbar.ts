@@ -342,6 +342,14 @@ import { I18n, msg } from '../../../core/i18n/i18n.service';
       margin-inline: auto;
     }
 
+    // (On a narrow canvas the bar is as wide as there is room, and what
+    // does not fit is reached by scrolling it sideways.)
+    .bar {
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
     .bar,
     .note {
       display: flex;

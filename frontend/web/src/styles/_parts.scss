@@ -26,3 +26,45 @@ svg[data-fg-focus] {
     transition: none;
   }
 }
+
+// Following what is selected through a busy drawing (diagram-render's
+// trace.ts): what it is not joined to steps back.
+svg[data-fg-tracing] {
+  [data-fg-trace] {
+    transition: opacity 160ms ease-out;
+  }
+
+  [data-fg-trace='off'] {
+    opacity: 0.28;
+  }
+}
+
+// A big diagram, zoomed out (the canvas says so with `is-far`, and how far
+// with `--_zoom`): lines and the outlines of boxes keep the thickness they
+// have on screen instead of thinning away with everything else. Words and
+// titles stay as they are written.
+fg-diagram-canvas.is-far .surface svg {
+  .flowchart-link,
+  .relationshipLine,
+  .transition,
+  .relation,
+  [data-edge='true'] {
+    stroke-width: calc(2px / max(var(--_zoom, 1), 0.2)) !important;
+  }
+
+  .node > rect,
+  .node > polygon,
+  .node > circle,
+  .node > ellipse,
+  .node > path,
+  .node > g > path,
+  .node .label-container {
+    stroke-width: calc(1.5px / max(var(--_zoom, 1), 0.2)) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  svg[data-fg-tracing] [data-fg-trace] {
+    transition: none;
+  }
+}

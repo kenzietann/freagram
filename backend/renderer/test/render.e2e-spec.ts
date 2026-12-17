@@ -98,7 +98,13 @@ describe('Renderer (e2e, headless Chromium)', () => {
       expect(dark.data).toContain(
         `fill="${themeMeta('blueprint').background}"`,
       );
-      expect([dark.width, dark.height]).toEqual([elk.width, elk.height]);
+      // (Among themes of one family: the default look draws roomier boxes.)
+      const classic = (await renderer.render({ code: FLOW, theme: 'classic' }))
+        .body;
+      expect([dark.width, dark.height]).toEqual([
+        classic.width,
+        classic.height,
+      ]);
     });
 
     it.each([

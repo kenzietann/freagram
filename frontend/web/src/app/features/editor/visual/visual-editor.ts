@@ -27,6 +27,7 @@ import {
   arrangeFlowchart,
   indexDiagram,
   matchesSource,
+  traceSelection,
 } from '@freagram/diagram-render';
 import { ToastService } from '../../../core/ui/toast';
 import type { CanvasDrag, CanvasPick } from '../diagram-canvas';
@@ -195,6 +196,17 @@ export class VisualEditor {
   });
 
   constructor() {
+    // What is selected is followed through the drawing: its lines and what
+    // they lead to stay, the rest steps back.
+    effect(() => {
+      const index = this.index();
+      const svg = this.editor.rendered()?.svg;
+      const document = this.document();
+      const selected = this.selected();
+      if (!index || !svg || !document) return;
+      traceSelection(svg, index, document.elements, selected?.ref ?? null);
+    });
+
     effect(() => {
       const index = this.index();
       const state = this.state();

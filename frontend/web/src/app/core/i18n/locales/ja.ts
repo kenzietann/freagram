@@ -1968,4 +1968,5 @@ export const ja: Messages = {
   'Write an attribute as a type and a name, such as “string email”, then any keys (PK, FK, UK) and a comment in quotes.':
     '属性は「string email」のように型と名前で書き、その後にキー（PK、FK、UK）と引用符で囲んだコメントを続けます。',
   Attribute: '属性',
+  Classic: 'クラシック',
 };
