@@ -1,7 +1,7 @@
 {
   "name": "freagram",
   "version": "0.0.0",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "dev": "nx run-many -t serve -p api renderer web",
     "dev:api": "nx serve api",
